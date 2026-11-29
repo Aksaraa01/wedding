@@ -150,7 +150,7 @@ animation:none
 .sandhya-ivory-root .tpl-preload-stage{position:absolute;inset:0;z-index:2}
 .sandhya-ivory-root .tpl-preload-eyebrow,.sandhya-ivory-root .tpl-preload-names{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;opacity:0}
 .sandhya-ivory-root .tpl-preload-eyebrow{padding-inline:.3em;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;font-size:12px;letter-spacing:.42em;text-align:center;text-transform:uppercase;color:var(--tpl-preload-color-soft);animation:tpl-preload-fade-in-out 1.7s ease-in-out .5s forwards}
-.sandhya-ivory-root .tpl-preload-names{display:inline-flex;align-items:baseline;gap:14px;font-size:max(19px,min(clamp(28px,5.6vw,44px),calc(min(430px,84vw) / (var(--names-len,14) * .6))));line-height:1.15;color:var(--tpl-preload-color);animation:tpl-preload-names-in 1.5s ease-out 2s forwards,tpl-preload-names-shift 1.5s cubic-bezier(.2,.7,.2,1) 3.5s forwards}
+.sandhya-ivory-root .tpl-preload-names{display:inline-flex;align-items:baseline;gap:14px;font-size:max(19px,min(clamp(28px,5.6vw,44px),calc(min(430px,84vw) / (var(--names-len,14) * .6))));line-height:1.15;color:var(--tpl-preload-color);animation:tpl-preload-names-in 1.5s ease-out 2s forwards,sandhya-ivory-preload-names-shift 1.5s cubic-bezier(.2,.7,.2,1) 3.5s forwards}
 .sandhya-ivory-root .tpl-preload-names,.sandhya-ivory-root .tpl-preload-names em{font-style:italic;font-weight:400}
 .sandhya-ivory-root .tpl-preload-names__amp{font-style:italic;color:var(--tpl-preload-accent);font-size:1.1em;line-height:.9}
 .sandhya-ivory-root .tpl-preload-monogram-mask{position:absolute;top:50%;left:50%;transform:translate(-50%,calc(-50% - 90px));clip-path:inset(0 -100vw);line-height:1;padding:18px 28px}
@@ -160,13 +160,14 @@ animation:none
    fits one line on a phone instead of dropping the third character. */
 .sandhya-ivory-root .tpl-preload-monogram.is-long{gap:clamp(8px,2vw,16px);font-size:clamp(46px,9vw,78px)}
 .sandhya-ivory-root .tpl-preload-monogram.is-longer{gap:clamp(4px,1vw,8px);font-size:clamp(28px,5.5vw,44px)}
-.sandhya-ivory-root .tpl-preload-hashtag{position:absolute;top:50%;left:50%;transform:translate(-50%,calc(-50% + 78px));margin:0;padding-inline:.2em;white-space:nowrap;font-family:var(--sandhya-ivory-font-accent);font-weight:400;font-size:clamp(18px,4.6vw,24px);line-height:1.1;letter-spacing:.02em;color:var(--tpl-preload-accent);opacity:0;animation:sandhya-ivory-preload-tag-in .9s cubic-bezier(.2,.7,.2,1) 3.6s forwards}
-@keyframes sandhya-ivory-preload-tag-in{0%{opacity:0;transform:translate(-50%,calc(-50% + 86px))}to{opacity:1;transform:translate(-50%,calc(-50% + 78px))}}
+.sandhya-ivory-root .tpl-preload-hashtag{position:absolute;top:50%;left:50%;transform:translate(-50%,calc(-50% + 15px));margin:0;padding-inline:.2em;white-space:nowrap;font-family:var(--sandhya-ivory-font-accent);font-weight:400;font-size:clamp(22px,5.4vw,30px);line-height:1.1;letter-spacing:.02em;color:var(--tpl-preload-accent);opacity:0;animation:sandhya-ivory-preload-tag-in .9s cubic-bezier(.2,.7,.2,1) 3.6s forwards}
+@keyframes sandhya-ivory-preload-tag-in{0%{opacity:0;transform:translate(-50%,calc(-50% + 23px))}to{opacity:1;transform:translate(-50%,calc(-50% + 15px))}}
+@keyframes sandhya-ivory-preload-names-shift{0%{transform:translate(-50%,-50%)}to{transform:translate(-50%,calc(-50% + 72px))}}
 .sandhya-ivory-root .tpl-preload-brand{position:absolute;left:50%;bottom:clamp(32px,7vh,64px);z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:translate(-50%,8px);animation:tpl-preload-brand-in 1s cubic-bezier(.4,0,.2,1) 4.8s forwards}
 .sandhya-ivory-root .tpl-preload-brand__logo{display:block;height:clamp(22px,3vh,30px);width:auto}
 @keyframes tpl-preload-fade-in-out{20%{opacity:1}80%{opacity:1}}
 @keyframes tpl-preload-pulse{50%{transform:translateY(0) scale(1)}}
-@media (prefers-reduced-motion:reduce){.sandhya-ivory-root .tpl-preload-eyebrow,.sandhya-ivory-root .tpl-preload-names{animation-duration:.3s!important;animation-delay:0s,.8s!important}.sandhya-ivory-root .tpl-preload-monogram{animation:tpl-preload-monogram-rise .4s ease 1.2s forwards}.sandhya-ivory-root .tpl-preload-brand{animation-duration:.4s!important;animation-delay:1.5s!important}.sandhya-ivory-root .tpl-preload-hashtag{animation:none;opacity:1;transform:translate(-50%,calc(-50% + 78px))}}
+@media (prefers-reduced-motion:reduce){.sandhya-ivory-root .tpl-preload-eyebrow,.sandhya-ivory-root .tpl-preload-names{animation-duration:.3s!important;animation-delay:0s,.8s!important}.sandhya-ivory-root .tpl-preload-monogram{animation:tpl-preload-monogram-rise .4s ease 1.2s forwards}.sandhya-ivory-root .tpl-preload-brand{animation-duration:.4s!important;animation-delay:1.5s!important}.sandhya-ivory-root .tpl-preload-hashtag{animation:none;opacity:1;transform:translate(-50%,calc(-50% + 15px))}}
 
 /* Footer — mirrors the Dark Split Rail closing (Aksara logo → WhatsApp) */
 .sandhya-ivory-root .tpl-footer__link{display:inline-flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none}
