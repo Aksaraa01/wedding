@@ -516,6 +516,9 @@ export default function SandhyaIvory(profile: TemplateProps) {
                 ))}
               </span>
             </div>
+            {profile.display_name && (
+              <p className="tpl-preload-hashtag">{profile.display_name}</p>
+            )}
           </div>
           <div className="tpl-preload-brand">
             <img src={A} alt={t("aksaraaBrand", lang)} className="tpl-preload-brand__logo" />
@@ -567,9 +570,6 @@ export default function SandhyaIvory(profile: TemplateProps) {
           <div className="scene__bg"><div className="scene__zoom">{bgVerse && <img src={bgVerse} alt="" decoding="async" />}</div></div>
           <div className="scene__veil scene__veil--deep" />
           <div className="scene__content verse">
-            {profile.display_name && (
-              <p className="verse__hashtag hand reveal" style={{ "--d": ".3s" } as React.CSSProperties}>{profile.display_name}</p>
-            )}
             {profile.quote_text && (
               <blockquote className="verse__text serif-i reveal" style={{ "--d": ".6s" } as React.CSSProperties}>{profile.quote_text}</blockquote>
             )}
