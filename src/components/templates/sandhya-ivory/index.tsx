@@ -488,7 +488,7 @@ export default function SandhyaIvory(profile: TemplateProps) {
 
       {hasVideo && videoEmbed && opened && (
         createPortal(
-          <BackgroundVideo embed={videoEmbed} poster={cover} signal={scene === "finale" ? 1 : 0} />,
+          <BackgroundVideo embed={videoEmbed} poster={cover} signal={scene === "finale" ? 1 : 0} clean />,
           document.body
         )
       )}
