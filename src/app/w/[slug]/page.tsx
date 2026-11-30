@@ -10,7 +10,13 @@ import { getRowGates, getFeatureIncluded } from "@/lib/featureGates"
 import { getWpPostAlive } from "@/lib/wpPostCache"
 import { cachedRead } from "@/lib/refCache"
 import { ASSETS } from "@/lib/assets"
-import { thumbUrl, thumbStoryImages } from "@/lib/storageUrl"
+import {
+  thumbUrl,
+  thumbStoryImages,
+  portraitCropUrl,
+  coverFullUrl,
+  usesHighQualityMedia,
+} from "@/lib/storageUrl"
 import { childFullNamesLine, resolveChildren, thumbChildren } from "@/lib/children"
 import { toOgImageUrl } from "@/lib/storage"
 import { prettifyGuestSlug, FALLBACK_GUEST_NAME, findGuestForTo, guestToFromParams } from "@/lib/guest-link"
@@ -280,6 +286,10 @@ export default async function WeddingInvitation({
   }
 
   const canonicalSlug = profile.slug || slug
+  // Canary: couples on the high-quality media path get the 9:16 portrait crop
+  // (full-bleed scenes) and the 2100px full-width cover (panning scenes)
+  // instead of the 800/1200 thumbnails. Everyone else is unchanged.
+  const hqMedia = usesHighQualityMedia(canonicalSlug)
 
   // Reference data (package gates/features) is shared across couples and
   // changes rarely — cache per package type so repeat views skip these reads.
@@ -491,14 +501,14 @@ export default async function WeddingInvitation({
         slug={canonicalSlug}
         guest_name={guestName}
         couple_illustration_url={(thumbUrl(profile.couple_illustration_url, 800) as string) || undefined}
-        cover_photos={(thumbUrl(profile.cover_photos, 1200) as typeof profile.cover_photos) || undefined}
+        cover_photos={((hqMedia ? coverFullUrl(profile.cover_photos) : thumbUrl(profile.cover_photos, 1200)) as typeof profile.cover_photos) || undefined}
         couple_initials={profile.couple_initials || undefined}
         display_name={profile.display_name || undefined}
         grayscale={profile.grayscale || undefined}
         groom_full_name={profile.groom_full_name || undefined}
         bride_full_name={profile.bride_full_name || undefined}
-        groom_photo_url={(thumbUrl(profile.groom_photo_url, 800) as typeof profile.groom_photo_url) || undefined}
-        bride_photo_url={(thumbUrl(profile.bride_photo_url, 800) as typeof profile.bride_photo_url) || undefined}
+        groom_photo_url={((hqMedia ? portraitCropUrl(profile.groom_photo_url) : thumbUrl(profile.groom_photo_url, 800)) as typeof profile.groom_photo_url) || undefined}
+        bride_photo_url={((hqMedia ? portraitCropUrl(profile.bride_photo_url) : thumbUrl(profile.bride_photo_url, 800)) as typeof profile.bride_photo_url) || undefined}
         groom_parents={profile.groom_parents || undefined}
         bride_parents={profile.bride_parents || undefined}
         groom_instagram={profile.groom_instagram || undefined}
