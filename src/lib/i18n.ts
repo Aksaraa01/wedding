@@ -141,6 +141,10 @@ export const I18N = {
 
   // Generic closing
   withLoveAndGratitude: { id: "Kami yang berbahagia", en: "With love and gratitude" },
+  welcomeInvite: {
+    id: "Dengan penuh sukacita kami mengundang Anda untuk berbagi hari dimulainya selamanya kami.",
+    en: "With great joy we invite you to share the day we begin our forever.",
+  },
   withRespectAndGratitude: { id: "Dengan hormat dan rasa syukur", en: "With respect and gratitude" },
   thankYou: { id: "Terima Kasih", en: "Thank You" },
 

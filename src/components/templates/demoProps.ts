@@ -3865,8 +3865,6 @@ DEMO_PROPS_BY_CODE.noir = {
     cover_guest_label: "Dear",
     open_button: "Open Invitation",
     welcome_note: "With great joy we invite you to share the day we begin our forever.",
-    mempelai_title: "The Bride & Groom",
-    mempelai_intro: "Two families, one celebration — with love, we introduce ourselves.",
     agenda_title: "The Celebration",
     events_intro:
       "With the blessing of our families, we invite you to celebrate the beginning of our life together, God willing, on:",

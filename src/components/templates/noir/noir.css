@@ -957,3 +957,9 @@
 .noir-root .video-gallery .inner .video-outer .video > .title {
   text-align: center;
 }
+
+/* couple names stay on one line; the component shrinks the size to fit */
+.noir-root .couple-details .couple-name,
+.noir-root .welcome-wrap .couple-title {
+  white-space: nowrap;
+}

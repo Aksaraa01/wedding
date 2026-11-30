@@ -3352,8 +3352,6 @@ TEMPLATE_EXTRA_FIELDS.push(
   { key: "welcome_note", label: "Kalimat Sambutan", labelEn: "Welcome Note", section: "pembuka", order: 10, multiline: true, rows: 3, templates: ["noir"], placeholders: { noir: "Dengan penuh sukacita kami mengundang Anda untuk berbagi hari dimulainya selamanya kami." }, placeholdersEn: { noir: "With great joy we invite you to share the day we begin our forever." } },
   { key: "groom_label", label: "Label Mempelai Pria", labelEn: "Groom Label", section: "mempelai", order: 5, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Mempelai Pria" }, placeholdersEn: { "dark-split-rail": "The Groom" } },
   { key: "bride_label", label: "Label Mempelai Wanita", labelEn: "Bride Label", section: "mempelai", order: 6, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Mempelai Wanita" }, placeholdersEn: { "dark-split-rail": "The Bride" } },
-  { key: "mempelai_title", label: "Judul Mempelai", labelEn: "Couple Heading", section: "mempelai", order: 10, templates: ["noir"], placeholders: { noir: "Kedua Mempelai" }, placeholdersEn: { noir: "The Bride & Groom" } },
-  { key: "mempelai_intro", label: "Pengantar Mempelai", labelEn: "Couple Intro", section: "mempelai", order: 20, multiline: true, rows: 2, templates: ["noir"], placeholders: { noir: "Dua keluarga, satu perayaan — dengan cinta, kami memperkenalkan diri." }, placeholdersEn: { noir: "Two families, one celebration — with love, we introduce ourselves." } },
   { key: "agenda_title", label: "Judul Acara", labelEn: "Event Heading", section: "acara", order: 20, templates: ["noir"], placeholders: { noir: "Rangkaian Acara" }, placeholdersEn: { noir: "The Celebration" } },
   { key: "events_intro", label: "Kalimat Pengantar Acara", labelEn: "Event Intro", section: "acara", order: 30, multiline: true, rows: 3, templates: ["noir"], placeholders: { noir: "Dengan restu keluarga, kami mengundang Anda untuk merayakan awal perjalanan hidup kami bersama." }, placeholdersEn: { noir: "With the blessing of our families, we invite you to celebrate the beginning of our life together." } },
   { key: "maps_label", label: "Teks Tautan Peta", labelEn: "Maps Link", section: "acara", order: 40, templates: ["noir"], placeholders: { noir: "Lihat Lokasi" }, placeholdersEn: { noir: "View Maps" } },
@@ -3421,7 +3419,6 @@ TEMPLATE_EXTRA_FIELDS.push(
 
 // Headings that individual ports render but the shared table never declared.
 TEMPLATE_EXTRA_FIELDS.push(
-  { key: "couple_order", label: "Urutan Mempelai", labelEn: "Couple Order", section: "mempelai", order: 8, templates: ["noir"] },
   { key: "hero_kicker", label: "Label Kecil Hero", labelEn: "Hero Kicker", section: "sampul", order: 11, templates: [] },
   { key: "couple_title", label: "Judul Mempelai", labelEn: "Couple Heading", section: "mempelai", order: 10, templates: [] },
   { key: "gallery_caption", label: "Keterangan Galeri", labelEn: "Gallery Caption", section: "galeri", order: 30, multiline: true, rows: 2, templates: [] },
@@ -3617,9 +3614,6 @@ const EXTRA_HINT_PINS: Record<string, Record<string, { id: string; en: string }>
   "pixel-quest": {
     dresscode_title: { id: "Dress Code", en: "Dress Code" },
     wishes_intro: { id: "Tinggalkan ucapan untuk kami.", en: "Leave a wish for us." },
-  },
-  "noir": {
-    couple_order: { id: "Urutan Mempelai", en: "Couple Order" },
   },
   "nihara-mist": {
     gallery_intro: { id: "Sekilas momen kebersamaan kami.", en: "A glimpse of our moments together." },

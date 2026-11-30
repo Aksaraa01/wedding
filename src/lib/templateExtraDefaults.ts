@@ -2435,8 +2435,8 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Buka Undangan"
     },
     "welcome_note": {
-      "en": "With love and gratitude",
-      "id": "Kami yang berbahagia"
+      "en": "With great joy we invite you to share the day we begin our forever.",
+      "id": "Dengan penuh sukacita kami mengundang Anda untuk berbagi hari dimulainya selamanya kami."
     },
     "agenda_title": {
       "en": "The Celebration",

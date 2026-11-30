@@ -194,7 +194,7 @@ export default function Noir(profile: TemplateProps) {
   const greeting = tc.cover_guest_label || t("toGuest", lang)
   const openLabel = tc.open_button || t("openInvitation", lang)
   const welcomeTitle = tc.welcome_title || coupleShort
-  const welcomeNote = tc.welcome_note || t("withLoveAndGratitude", lang)
+  const welcomeNote = tc.welcome_note || t("welcomeInvite", lang)
   const quoteText = (profile.quote_text || "").trim()
   const quoteSource = (profile.quote_source || "").trim()
   const agendaTitle = tc.agenda_title || t("secEvent", lang)
@@ -306,6 +306,27 @@ export default function Noir(profile: TemplateProps) {
       seconds: Math.floor((diff / 1000) % 60),
     }
   }, [targetMs, now])
+
+  // A couple name never wraps: shrink the type until it fits one line.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const fit = () => {
+      root.querySelectorAll<HTMLElement>(".couple-name, .welcome-wrap .couple-title").forEach((el) => {
+        el.style.fontSize = ""
+        const max = parseFloat(getComputedStyle(el).fontSize) || 32
+        let size = max
+        while (size > 14 && el.scrollWidth > el.clientWidth + 1) {
+          size -= 1
+          el.style.fontSize = `${size}px`
+        }
+      })
+    }
+    fit()
+    document.fonts?.ready.then(fit).catch(() => {})
+    window.addEventListener("resize", fit)
+    return () => window.removeEventListener("resize", fit)
+  }, [groomName, brideName, welcomeTitle])
 
   // ── reveal: one observer, the reference's AOS attributes ─────────────────
   useEffect(() => {
@@ -527,7 +548,6 @@ export default function Noir(profile: TemplateProps) {
   }
 
   const rootStyle = { "--bg-cover": `url("${cover}")` } as CSSProperties
-  const brideFirst = tc.couple_order === "bride-first"
   const nameParts = splitCoupleName(coupleShort)
   const coupleNameNode = nameParts ? (
     <>
@@ -789,9 +809,7 @@ export default function Noir(profile: TemplateProps) {
           {/* 5 — Mempelai */}
           <section className="couple-wrap">
             <div className="couple">
-              {/* The theme reverses this column with .bride-first, so the DOM
-                  order stays groom→bride and the editor's order is honoured. */}
-              <div className={`couple-body${brideFirst ? " bride-first" : ""} show-picture`}>
+              <div className="couple-body show-picture">
                 {person("groom")}
                 {person("bride")}
               </div>
