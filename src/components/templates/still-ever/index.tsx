@@ -344,7 +344,7 @@ export default function StillEver(profile: TemplateProps) {
           crops the player's own chrome (title band) off the top edge. */}
       {hasVideo && opened && (
         <div className="se-bgfilm">
-          <BackgroundVideo embed={videoEmbed} poster={cover} signal={1} dim />
+          <BackgroundVideo embed={videoEmbed} poster={cover} signal={1} dim clean />
         </div>
       )}
       {hasVideo && opened && <div className="se-bgveil" aria-hidden="true" />}

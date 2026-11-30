@@ -1,21 +1,15 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import { normalizeVideoUrl } from "../shared/lib"
-import AutoplayYouTube from "../shared/AutoplayYouTube"
+import AmbientFilm from "../shared/AmbientFilm"
 
 /**
  * Full-bleed looping YouTube film used as a page background.
  *
- * Two YouTube behaviours make a raw `<iframe>` unsuitable here:
- *  - captions/subtitles stay on for viewers whose CC preference is enabled
- *    (`cc_load_policy=0` only sets a default, it cannot override it), and
- *  - the player paints its own chrome (title bar, share button, transport strip)
- *    over the first seconds of playback.
- * So the film is driven through the IFrame API (captions unloaded on ready) and
- * the poster stays on top until the player reports PLAYING and that startup
- * chrome has faded. If autoplay is blocked the poster simply stays — the guest
- * never sees a title bar on what is supposed to be a background.
+ * The behaviour (poster until playback, captions off with `clean`) lives in
+ * AmbientFilm, which the templates that paint their own finale backdrop
+ * (nihara-mist, manjari) use directly so they can keep their own geometry,
+ * parallax and filters.
  */
 export default function BackgroundVideo({
   embed,
@@ -32,36 +26,18 @@ export default function BackgroundVideo({
 }) {
   const base = normalizeVideoUrl(embed)
   const id = base.split("/").filter(Boolean).pop() || ""
-  const [started, setStarted] = useState(false)
-  const [revealed, setRevealed] = useState(false)
-  const startedRef = useRef(false)
-
-  const onPlay = () => {
-    if (startedRef.current) return
-    startedRef.current = true
-    setStarted(true)
-  }
-
-  // ~7 s is how long YouTube keeps its start chrome over a playing embed.
-  useEffect(() => {
-    if (!started) return
-    const timer = window.setTimeout(() => setRevealed(true), 7000)
-    return () => window.clearTimeout(timer)
-  }, [started])
 
   if (!/\/embed\//.test(base)) return null
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0">
-      <div className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2">
-        <AutoplayYouTube videoId={id} title="Video Latar" signal={signal} clean={clean} onPlay={onPlay} />
-      </div>
-      <div
-        className={`absolute inset-0 bg-black transition-opacity duration-1000 ${revealed ? "opacity-0" : "opacity-100"}`}
-        aria-hidden
-      >
-        {poster && <img src={poster} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />}
-      </div>
+      <AmbientFilm
+        videoId={id}
+        poster={poster}
+        signal={signal}
+        clean={clean}
+        className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
+      />
       {dim && (
         <div
           className="absolute inset-0"

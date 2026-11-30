@@ -13,6 +13,7 @@ import {
 } from "../shared/lib"
 import Wishes from "./Wishes"
 import InvitationOverlay from "@/components/InvitationOverlay"
+import AmbientFilm from "../shared/AmbientFilm"
 import { resolveBankLogo } from "@/lib/bankList"
 import "./manjari.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
@@ -49,13 +50,6 @@ function isDirectVideo(url: string): boolean {
   return /\.(mp4|webm|mov)(\?|#|$)/i.test(url)
 }
 
-function youtubeBackground(url: string): string {
-  const id = url.match(/\/embed\/([^?&/]+)/)?.[1] || url.match(/[?&]v=([^&]+)/)?.[1] || ""
-  if (!id) return url
-  const base = url.split("?")[0]
-  return `${base}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&iv_load_policy=3&rel=0&playsinline=1`
-}
-
 export default function Manjari(profile: TemplateProps) {
   const lang = normalizeLanguage(profile.language)
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -87,6 +81,7 @@ export default function Manjari(profile: TemplateProps) {
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? profile.gift_address || "" : ""
   const hasGift = profile.gift_section_visible !== false && (accounts.length > 0 || !!giftAddress)
   const videoEmbed = normalizeVideoUrl(profile.video_url)
+  const verseVideoId = videoEmbed.match(/\/embed\/([^?&/]+)/)?.[1] || videoEmbed.match(/[?&]v=([^&]+)/)?.[1] || ""
   const directVideo = isDirectVideo(profile.video_url || "")
   const hasVideo = gates.video !== false && profile.video_section_visible !== false && !!videoEmbed
   const hasGallery = photos.length > 0 || hasVideo
@@ -164,8 +159,8 @@ export default function Manjari(profile: TemplateProps) {
             <div className="pointer-events-none absolute inset-0 z-0">
               {opened && directVideo ? (
                 <video className="manjari-verse-media" src={profile.video_url} autoPlay muted loop playsInline aria-hidden="true" />
-              ) : opened && videoEmbed ? (
-                <iframe className="manjari-verse-media" src={youtubeBackground(videoEmbed)} title="" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" aria-hidden="true" />
+              ) : opened && verseVideoId ? (
+                <AmbientFilm videoId={verseVideoId} poster={cover} clean title="" className="manjari-verse-media" />
               ) : null}
             </div>
             <div className="manjari-verse-shade" />
