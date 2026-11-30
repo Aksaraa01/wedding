@@ -80,10 +80,20 @@ export function thumbPathsFor(pathOrUrl: string): string[] {
     ? storagePathFromUrl(pathOrUrl)
     : pathOrUrl.replace(/^\/+/, "").split("?")[0]
   if (!path) return []
-  return thumbWidthsForPath(path).map((w) => {
+  const derivatives = thumbWidthsForPath(path).map((w) => {
     const withoutExt = path.replace(/\.[^./]+$/, "")
     return `${THUMB_PREFIX}/${w}/${withoutExt}.webp`
   })
+  // Full-bleed derivatives are optional (canary/backfilled objects only), but
+  // they must be removed with the original or they leak storage forever.
+  if (thumbWidthsForPath(path).length) {
+    const withoutExt = path.replace(/\.[^./]+$/, "")
+    derivatives.push(
+      `${PORTRAIT_CROP_PREFIX}/${withoutExt}.webp`,
+      `${THUMB_PREFIX}/${COVER_FULL_WIDTH}/${withoutExt}.webp`
+    )
+  }
+  return derivatives
 }
 
 export function toTransformedUrl(
@@ -140,6 +150,98 @@ export function thumbUrl(value: unknown, width: number): unknown {
   }
   if (Array.isArray(value)) return value.map((v) => thumbUrl(v, width))
   return value
+}
+
+// --- Full-bleed derivatives -------------------------------------------------
+// Templates that paint couple media edge-to-edge through `object-fit: cover`
+// throw away 55-70% of a landscape photo's width (the frame is ~9:19.5). Two
+// extra derivatives fix that without re-encoding anything per request:
+//
+//   thumbs/portrait/{path}.webp  — 9:16 centre crop at native resolution. Same
+//                                  framing the browser shows today, but every
+//                                  pixel is used instead of 30-45% of them.
+//   thumbs/2100/{path}.webp      — full-width up to 2100px, for templates that
+//                                  pan the crop window at runtime (pre-cropping
+//                                  those would change the composition).
+//
+// Neither width is part of `thumbWidthsForPath()`, so nothing is ever rewritten
+// to these paths unless a caller explicitly asks. They only exist for objects
+// the backfill/generation script has processed — a missing object would render
+// blank, since template <img>s have no onError fallback.
+export const COVER_FULL_WIDTH = 2100
+const PORTRAIT_CROP_PREFIX = `${THUMB_PREFIX}/portrait`
+
+function derivablePath(pathOrUrl: string): string | null {
+  const path = pathOrUrl.includes("/") && /^https?:\/\//i.test(pathOrUrl)
+    ? storagePathFromUrl(pathOrUrl)
+    : pathOrUrl.replace(/^\/+/, "").split("?")[0]
+  if (!path) return null
+  if (!thumbWidthsForPath(path).length) return null
+  return path
+}
+
+export function portraitCropPathFor(pathOrUrl: string): string | null {
+  const path = derivablePath(pathOrUrl)
+  if (!path) return null
+  return `${PORTRAIT_CROP_PREFIX}/${path.replace(/\.[^./]+$/, "")}.webp`
+}
+
+export function coverFullPathFor(pathOrUrl: string, width = COVER_FULL_WIDTH): string | null {
+  const path = derivablePath(pathOrUrl)
+  if (!path) return null
+  return `${THUMB_PREFIX}/${width}/${path.replace(/\.[^./]+$/, "")}.webp`
+}
+
+// Mirror of `toTransformedUrl` for paths outside the width matrix.
+function derivativeUrl(urlOrPath: string, thumbPath: string | null): string {
+  if (!thumbPath) return urlOrPath
+  if (!/^https?:\/\//i.test(urlOrPath)) {
+    const base = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+    return base ? `${base}${OBJECT_MARKER}${thumbPath}` : urlOrPath
+  }
+  const idx = urlOrPath.indexOf(OBJECT_MARKER)
+  const origin = idx >= 0
+    ? urlOrPath.slice(0, idx)
+    : urlOrPath.slice(0, urlOrPath.indexOf(LEGACY_MARKER))
+  return `${origin}${OBJECT_MARKER}${thumbPath}`
+}
+
+function mapMediaShape(value: unknown, make: (url: string) => string | null): unknown {
+  if (typeof value === "string") {
+    const s = value.trim()
+    if (!s) return value
+    if (s.startsWith("[") || s.startsWith("{")) {
+      try {
+        return JSON.stringify(mapMediaShape(JSON.parse(s), make))
+      } catch {
+        return value
+      }
+    }
+    return derivativeUrl(s, make(s))
+  }
+  if (Array.isArray(value)) return value.map((v) => mapMediaShape(v, make))
+  return value
+}
+
+// Portrait (9:16) derivative — for full-bleed couple/cover scenes.
+export function portraitCropUrl(value: unknown): unknown {
+  return mapMediaShape(value, portraitCropPathFor)
+}
+
+// Highest-resolution full-width derivative — for templates that pan/zoom.
+export function coverFullUrl(value: unknown, width = COVER_FULL_WIDTH): unknown {
+  return mapMediaShape(value, (url) => coverFullPathFor(url, width))
+}
+
+// TEMPORARY CANARY: the two derivative kinds above are generated only for these
+// profiles while framing/quality is validated on a live invitation. Every other
+// profile keeps the existing 800/1200 thumbnails. Remove this gate (and request
+// the derivatives template-wide) only after `scripts/portrait-crops.mjs --all`
+// reports full coverage — a missing object renders blank, not a fallback.
+const MEDIA_QUALITY_CANARY_SLUGS = new Set(["alan-melva"])
+
+export function usesHighQualityMedia(slug: string | null | undefined): boolean {
+  return !!slug && MEDIA_QUALITY_CANARY_SLUGS.has(slug.trim().toLowerCase())
 }
 
 export function thumbStoryImages(stories: unknown, width = 800): unknown {

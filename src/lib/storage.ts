@@ -4,6 +4,8 @@ import {
   thumbPathsFor,
   thumbWidthsForPath,
   toTransformedUrl,
+  portraitCropPathFor,
+  coverFullPathFor,
 } from "./storageUrl"
 
 export {
@@ -190,6 +192,69 @@ async function normalizeGuestPhoto(
   }
 }
 
+// Couple media that templates paint full-bleed. These folders also get the
+// portrait (9:16) and full-width (2100) derivatives below; everything else
+// (bank logos, CS uploads, seeded art) only needs the 400/800/1200 matrix.
+const FULL_BLEED_PREFIXES = ["template-media/", "general/"]
+
+function needsFullBleedDerivatives(path: string) {
+  if (path.startsWith("template-media/og/")) return false
+  return FULL_BLEED_PREFIXES.some((prefix) => path.startsWith(prefix))
+}
+
+type SharpFactory = (typeof import("sharp"))["default"]
+
+// Must stay in sync with scripts/portrait-crops.mjs (same crop rectangle and
+// quality), which backfills objects uploaded before these existed. Runs inside
+// the caller's `withSharpSlot` — never acquire a second slot here.
+async function generateFullBleedDerivatives(
+  sharp: SharpFactory,
+  input: Buffer,
+  path: string
+) {
+  const meta = await sharp(input, { limitInputPixels: GUEST_PHOTO_MAX_INPUT_PIXELS }).metadata()
+  let width = meta.width || 0
+  let height = meta.height || 0
+  if (!width || !height) return
+  if ((meta.orientation || 1) >= 5) [width, height] = [height, width]
+
+  const portraitPath = portraitCropPathFor(path)
+  if (portraitPath) {
+    const cropWidth = Math.max(1, Math.min(width, Math.floor(height * (9 / 16))))
+    const cropHeight = Math.max(1, Math.min(height, Math.round(cropWidth / (9 / 16))))
+    const left = Math.max(0, Math.floor((width - cropWidth) / 2))
+    const top = Math.max(0, Math.floor((height - cropHeight) / 2))
+    const portrait = await sharp(input, { limitInputPixels: GUEST_PHOTO_MAX_INPUT_PIXELS })
+      .rotate()
+      .extract({ left, top, width: cropWidth, height: cropHeight })
+      .resize({ width: 1200, withoutEnlargement: true })
+      .webp({ quality: 78, effort: 5 })
+      .toBuffer()
+    await uploadDerivative(portraitPath, portrait)
+  }
+
+  const coverPath = coverFullPathFor(path)
+  if (coverPath) {
+    const cover = await sharp(input, { limitInputPixels: GUEST_PHOTO_MAX_INPUT_PIXELS })
+      .rotate()
+      .resize({ width: 2100, withoutEnlargement: true })
+      .webp({ quality: 78, effort: 4 })
+      .toBuffer()
+    await uploadDerivative(coverPath, cover)
+  }
+}
+
+async function uploadDerivative(path: string, out: Buffer) {
+  const { error } = await supabaseAdmin.storage.from(BUCKET).upload(
+    path,
+    uploadBody(out, "image/webp"),
+    { upsert: false, contentType: "image/webp", cacheControl: "31536000" }
+  )
+  if (error && !/already exists|duplicate/i.test(error.message)) {
+    console.warn(`[storage] derivative ${path} failed:`, error.message)
+  }
+}
+
 // Generate every pre-defined WebP derivative for a stored object. Best-effort:
 // a derivative failure must never make the original upload fail.
 async function generateThumbnails(body: File | Buffer, path: string) {
@@ -221,6 +286,9 @@ async function generateThumbnails(body: File | Buffer, path: string) {
         if (error && !/already exists|duplicate/i.test(error.message)) {
           console.warn(`[storage] thumb ${thumbPath} failed:`, error.message)
         }
+      }
+      if (needsFullBleedDerivatives(path)) {
+        await generateFullBleedDerivatives(sharp, input, path)
       }
     })
   } catch (err) {

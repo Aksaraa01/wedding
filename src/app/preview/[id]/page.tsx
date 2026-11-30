@@ -2,7 +2,13 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { getTemplateComponent } from "@/components/templates"
-import { thumbUrl, thumbStoryImages } from "@/lib/storageUrl"
+import {
+  thumbUrl,
+  thumbStoryImages,
+  portraitCropUrl,
+  coverFullUrl,
+  usesHighQualityMedia,
+} from "@/lib/storageUrl"
 import { resolveChildren, thumbChildren } from "@/lib/children"
 import { getRowGates, getFeatureIncluded } from "@/lib/featureGates"
 import { cachedRead } from "@/lib/refCache"
@@ -90,6 +96,8 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
   const giftAddress = (giftAddrRes.data as any)?.full_address || undefined
   const giftAddressName = (giftAddrRes.data as any)?.recipient_name || undefined
   const trackUrl = (trackRes.data as any)?.audio_url || ASSETS.defaultMusic
+  // Canary: keep the couple's own preview identical to what guests receive.
+  const hqMedia = usesHighQualityMedia(profile.slug)
 
   return (
     <Template
@@ -99,14 +107,14 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
       slug={profile.slug || ""}
       guest_name={normalizeLanguage(profile.language) === "en" ? "Guest" : "Tamu Undangan"}
       couple_illustration_url={(thumbUrl(profile.couple_illustration_url, 800) as string) || undefined}
-      cover_photos={(thumbUrl(profile.cover_photos, 1200) as typeof profile.cover_photos) || undefined}
+      cover_photos={((hqMedia ? coverFullUrl(profile.cover_photos) : thumbUrl(profile.cover_photos, 1200)) as typeof profile.cover_photos) || undefined}
       couple_initials={profile.couple_initials || undefined}
       display_name={profile.display_name || undefined}
       grayscale={profile.grayscale || undefined}
       groom_full_name={profile.groom_full_name || undefined}
       bride_full_name={profile.bride_full_name || undefined}
-      groom_photo_url={(thumbUrl(profile.groom_photo_url, 800) as typeof profile.groom_photo_url) || undefined}
-      bride_photo_url={(thumbUrl(profile.bride_photo_url, 800) as typeof profile.bride_photo_url) || undefined}
+      groom_photo_url={((hqMedia ? portraitCropUrl(profile.groom_photo_url) : thumbUrl(profile.groom_photo_url, 800)) as typeof profile.groom_photo_url) || undefined}
+      bride_photo_url={((hqMedia ? portraitCropUrl(profile.bride_photo_url) : thumbUrl(profile.bride_photo_url, 800)) as typeof profile.bride_photo_url) || undefined}
       groom_parents={profile.groom_parents || undefined}
       bride_parents={profile.bride_parents || undefined}
       groom_instagram={profile.groom_instagram || undefined}
