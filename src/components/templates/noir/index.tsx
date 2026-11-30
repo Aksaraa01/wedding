@@ -90,15 +90,6 @@ function youtubeId(url?: string | null): string {
   return ""
 }
 
-// The cover prints the bride under the groom: "Groom &" then a line break.
-function splitCoupleName(name: string): [string, string] | null {
-  const i = name.lastIndexOf(" & ")
-  if (i < 0) return null
-  const left = name.slice(0, i).trim()
-  const right = name.slice(i + 3).trim()
-  return left && right ? [left, right] : null
-}
-
 export default function Noir(profile: TemplateProps) {
   const lang = normalizeLanguage(profile.language)
   const gates = profile.feature_gates || {}
@@ -312,7 +303,11 @@ export default function Noir(profile: TemplateProps) {
     const root = rootRef.current
     if (!root) return
     const fit = () => {
-      root.querySelectorAll<HTMLElement>(".couple-name, .welcome-wrap .couple-title").forEach((el) => {
+      root
+        .querySelectorAll<HTMLElement>(
+          ".couple-name, .welcome-wrap .couple-title, .cover .head h1, .top-cover .head h1, .primary-pane .details h1, .footnote-title"
+        )
+        .forEach((el) => {
         el.style.fontSize = ""
         const max = parseFloat(getComputedStyle(el).fontSize) || 32
         let size = max
@@ -548,16 +543,6 @@ export default function Noir(profile: TemplateProps) {
   }
 
   const rootStyle = { "--bg-cover": `url("${cover}")` } as CSSProperties
-  const nameParts = splitCoupleName(coupleShort)
-  const coupleNameNode = nameParts ? (
-    <>
-      {nameParts[0]} &amp;
-      <br />
-      {nameParts[1]}
-    </>
-  ) : (
-    coupleShort
-  )
 
   const person = (kind: "groom" | "bride") => {
     const isGroom = kind === "groom"
@@ -623,7 +608,7 @@ export default function Noir(profile: TemplateProps) {
                 {kicker}
               </p>
               <h1 data-aos="zoom-in" data-aos-duration="1200" data-aos-delay="700">
-                {coupleNameNode}
+                {coupleShort}
               </h1>
               {hashtag ? (
                 <p className="bottom-text" data-aos="fade-up" data-aos-duration="1200">
@@ -675,7 +660,7 @@ export default function Noir(profile: TemplateProps) {
                   {kicker}
                 </p>
                 <h1 data-aos="zoom-in" data-aos-duration="1200" data-aos-delay="700">
-                  {coupleNameNode}
+                  {coupleShort}
                 </h1>
                 {hashtag ? (
                   <p className="bottom-text" data-aos="fade-up" data-aos-duration="1200">
@@ -722,7 +707,7 @@ export default function Noir(profile: TemplateProps) {
                   {kicker}
                 </p>
                 <h1 data-aos="fade-up" data-aos-duration="1000" data-aos-delay="100">
-                  {coupleNameNode}
+                  {coupleShort}
                 </h1>
                 {coverDate ? (
                   <p className="date" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="300">

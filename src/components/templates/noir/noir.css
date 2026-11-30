@@ -960,6 +960,10 @@
 
 /* couple names stay on one line; the component shrinks the size to fit */
 .noir-root .couple-details .couple-name,
-.noir-root .welcome-wrap .couple-title {
+.noir-root .welcome-wrap .couple-title,
+.noir-root .cover .head h1,
+.noir-root .top-cover .head h1,
+.noir-root .primary-pane .details h1,
+.noir-root .footnote .footnote-title {
   white-space: nowrap;
 }
