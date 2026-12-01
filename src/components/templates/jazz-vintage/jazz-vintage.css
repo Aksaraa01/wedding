@@ -865,8 +865,9 @@ html:has(body.jv-locked) {
 
 .jv-event {
   position: relative;
-  margin: 0 0 6cqw;
-  padding: 12cqw 15cqw 14cqw;
+  width: calc(100% + 4cqw);
+  margin: 0 -2cqw 6cqw;
+  padding: 13cqw 13cqw 14cqw;
   background: url("/templates/jazz-vintage/frame-cream.webp") center / 100% 100% no-repeat;
   text-align: center;
 }
@@ -878,7 +879,7 @@ html:has(body.jv-locked) {
 .jv-event__name {
   margin: 0 0 1.6cqw;
   font-family: var(--jv-serif);
-  font-size: clamp(22px, 7cqw, 36px);
+  font-size: clamp(24px, 7.4cqw, 38px);
   font-weight: 500;
   line-height: 1.25;
   color: var(--jv-burgundy);
@@ -895,7 +896,7 @@ html:has(body.jv-locked) {
 .jv-event__venue {
   margin: 0 0 1cqw;
   font-family: var(--jv-serif);
-  font-size: clamp(18px, 6.4cqw, 28px);
+  font-size: clamp(19px, 6.8cqw, 30px);
   font-weight: 500;
   line-height: 1.3;
   color: var(--jv-burgundy);
@@ -908,6 +909,7 @@ html:has(body.jv-locked) {
   font-size: clamp(11px, 3.35cqw, 16px);
   line-height: 1.6;
   color: rgba(59, 42, 34, 0.85);
+  margin-bottom: 2cqw;
 }
 
 .jv-event__actions {
@@ -915,7 +917,7 @@ html:has(body.jv-locked) {
   flex-direction: column;
   align-items: center;
   gap: 2.6cqw;
-  margin-top: 4.6cqw;
+  margin-top: 5.5cqw;
 }
 
 /* ---------- countdown (390 × 396 save-the-date canvas) ---------- */
@@ -927,7 +929,7 @@ html:has(body.jv-locked) {
   position: relative;
   width: 100%;
   aspect-ratio: 390 / 396;
-  margin: 0 0 4.6cqw;
+  margin: 0 0 1.5cqw;
   container-type: inline-size;
 }
 
@@ -943,7 +945,7 @@ html:has(body.jv-locked) {
 .jv-watch {
   position: absolute;
   right: -2.05%;
-  top: 61.26%;
+  top: 52%;
   width: 37.26%;
   aspect-ratio: 310 / 400;
   z-index: 3;
@@ -1894,13 +1896,13 @@ html:has(body.jv-locked) {
 
 .jv-closing__chandelier {
   position: absolute;
-  left: 35.9%;
+  left: 50%;
   top: 2.81%;
   width: 28.2%;
   z-index: 1;
   opacity: 0.9;
   transform-origin: 50% 0;
-  animation: jv-sway 11s ease-in-out infinite;
+  animation: jv-sway-centered 7s ease-in-out infinite;
 }
 
 .jv-closing__copy {
@@ -2254,18 +2256,23 @@ html:has(body.jv-locked) {
 }
 
 @keyframes jv-sway-soft {
-  0%, 100% { transform: rotate(-1.6deg); }
-  50% { transform: rotate(1.6deg); }
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.015); }
 }
 
 @keyframes jv-garland-sway {
-  0%, 100% { transform: rotate(-1.1deg) translateY(0); }
-  50% { transform: rotate(1.1deg) translateY(1.5px); }
+  0%, 100% { transform: rotate(-1.5deg) translateY(0) scale(1); }
+  50% { transform: rotate(1.5deg) translateY(2px) scale(1.008); }
 }
 
 @keyframes jv-sway-centered {
-  0%, 100% { transform: translateX(-50%) rotate(-1deg); }
-  50% { transform: translateX(-50%) rotate(1deg); }
+  0%, 100% { transform: translateX(-50%) rotate(-1.3deg) scale(1); }
+  50% { transform: translateX(-50%) rotate(1.3deg) scale(1.008); }
+}
+
+@keyframes jv-glow {
+  0%, 100% { filter: drop-shadow(0 6px 9px rgba(40, 10, 12, 0.18)) drop-shadow(0 0 0 rgba(255, 220, 160, 0)); }
+  50% { filter: drop-shadow(0 6px 9px rgba(40, 10, 12, 0.18)) drop-shadow(0 0 12px rgba(255, 220, 160, 0.3)); }
 }
 
 @keyframes jv-eq {
@@ -2296,7 +2303,8 @@ html:has(body.jv-locked) {
 .jv-gate__chandelier {
   animation:
     jv-fade 1s 0.12s ease both,
-    jv-sway-centered 9s 1.3s ease-in-out infinite;
+    jv-sway-centered 6.5s 1.1s ease-in-out infinite,
+    jv-glow 5s 1.1s ease-in-out infinite;
 }
 
 .jv-gate__names {
@@ -2323,7 +2331,7 @@ html:has(body.jv-locked) {
   transform-origin: 50% 0;
   animation:
     jv-rise 1.1s 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both,
-    jv-garland-sway 8s 1.7s ease-in-out infinite;
+    jv-garland-sway 5.5s 1.4s ease-in-out infinite;
 }
 
 .jv-gate__open {
@@ -2378,11 +2386,13 @@ html:has(body.jv-locked) {
 
 .jv-music__garland {
   transform-origin: 50% 0;
-  animation: jv-garland-sway 7.5s ease-in-out infinite;
+  animation:
+    jv-rise 1.05s 0.05s cubic-bezier(0.22, 0.61, 0.36, 1) both,
+    jv-garland-sway 5.2s 1.2s ease-in-out infinite;
 }
 
 .jv-music__sheet {
-  animation: jv-fade 1.2s 0.1s ease both;
+  animation: jv-rise 1.1s 0.15s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .jv-music__card {
@@ -2403,7 +2413,7 @@ html:has(body.jv-locked) {
   transform-origin: 50% 6%;
   animation:
     jv-drop 1s 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both,
-    jv-sway-soft 6.5s 1.7s ease-in-out infinite;
+    jv-sway-soft 4.8s 1.5s ease-in-out infinite;
 }
 
 .jv-welcome__tulle {
@@ -2411,7 +2421,9 @@ html:has(body.jv-locked) {
 }
 
 .jv-welcome__stage.is-in .jv-welcome__tulle {
-  animation: jv-sway-soft 8s 0.8s ease-in-out infinite;
+  animation:
+    jv-vintage-in 0.95s 0.62s cubic-bezier(0.22, 0.61, 0.36, 1) both,
+    jv-sway-soft 6s 1.5s ease-in-out infinite;
 }
 
 .jv-welcome__stage.is-in .jv-welcome__title {
@@ -2445,15 +2457,15 @@ html:has(body.jv-locked) {
 }
 
 .jv-event__plate.is-in .jv-event__orchid--left {
-  animation: jv-sway-soft 6.4s 0.6s ease-in-out infinite;
+  animation: jv-sway-soft 4.6s 0.5s ease-in-out infinite;
 }
 
 .jv-event__plate.is-in .jv-event__orchid--right {
-  animation: jv-sway-soft 7.2s 1s ease-in-out infinite;
+  animation: jv-sway-soft 5.2s 0.8s ease-in-out infinite;
 }
 
 .jv-event__plate.is-in .jv-event__tagwrap {
-  animation: jv-sway-soft 5.6s 0.8s ease-in-out infinite;
+  animation: jv-sway-soft 4.4s 0.7s ease-in-out infinite;
 }
 
 .jv-event__plate.is-in {
@@ -2477,7 +2489,7 @@ html:has(body.jv-locked) {
   transform-origin: 50% 12%;
   animation:
     jv-drop 1s 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both,
-    jv-sway-soft 7s 1.7s ease-in-out infinite;
+    jv-sway-soft 5.5s 1.5s ease-in-out infinite;
 }
 
 .jv-count.is-in .jv-count__unit {
@@ -2626,5 +2638,79 @@ html:has(body.jv-locked) {
     opacity: 1 !important;
     translate: none !important;
     filter: none !important;
+  }
+}
+
+/* ---- depth: the swaying ornaments carry a soft cast shadow so the motion
+   never reads as a flat sticker ---- */
+.jv-gate__garland,
+.jv-music__garland,
+.jv-welcome__cameo,
+.jv-welcome__tulle,
+.jv-event__orchid,
+.jv-event__tagwrap,
+.jv-day__bow,
+.jv-day__bouquet {
+  filter: drop-shadow(0 6px 9px rgba(40, 10, 12, 0.16));
+}
+
+/* ---- rundown: the bow and the bouquet breathe ---- */
+.jv-day__stage.is-in .jv-day__bow {
+  transform-origin: 50% 12%;
+  animation: jv-sway-soft 4.8s 0.3s ease-in-out infinite;
+}
+
+.jv-day__stage.is-in .jv-day__bouquet {
+  transform-origin: 50% 92%;
+  animation: jv-sway-soft 5.6s 0.6s ease-in-out infinite;
+}
+
+/* ---- sepatah kata dari kami: jewel box behind the card, velvet bow on the
+   corner, both arriving with the card ---- */
+.jv-opening__box {
+  position: absolute;
+  left: -18%;
+  bottom: -12%;
+  width: 60%;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgba(50, 20, 15, 0.18));
+}
+
+.jv-opening__bow {
+  position: absolute;
+  right: -8%;
+  top: -8%;
+  width: 26%;
+  z-index: 3;
+  transform-origin: 50% 8%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 9px rgba(40, 10, 12, 0.16));
+}
+
+.jv-opening__card {
+  z-index: 1;
+}
+
+.jv-opening__copy {
+  z-index: 2;
+}
+
+.jv-opening__stage.is-in .jv-opening__box {
+  animation: jv-vintage-in 1.2s 0.08s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.jv-opening__stage.is-in .jv-opening__bow {
+  animation:
+    jv-drop 1s 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both,
+    jv-sway-soft 5s 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-day__bow,
+  .jv-day__bouquet,
+  .jv-opening__box,
+  .jv-opening__bow {
+    animation: none !important;
   }
 }

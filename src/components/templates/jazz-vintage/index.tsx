@@ -410,7 +410,6 @@ export default function JazzVintage(profile: TemplateProps) {
 
           <div className="jv-pad">
           <div className="jv-person" data-jv-reveal>
-            <p className="jv-eyebrow">{t("mempelaiGroom", lang)}</p>
             <p className="jv-person__name">{groomFull}</p>
             {profile.groom_parents && (
               <>
@@ -435,7 +434,6 @@ export default function JazzVintage(profile: TemplateProps) {
           </p>
 
           <div className="jv-person" data-jv-reveal>
-            <p className="jv-eyebrow">{t("mempelaiBride", lang)}</p>
             <p className="jv-person__name">{brideFull}</p>
             {profile.bride_parents && (
               <>
@@ -461,7 +459,9 @@ export default function JazzVintage(profile: TemplateProps) {
         {hasOpening && (
           <section className="jv-sec jv-opening" id="pembuka" aria-label={t("welcomeKicker", lang)}>
             <div className="jv-opening__stage" data-jv-reveal>
+              <img className="jv-opening__box" src={JV.jewelBox} alt="" aria-hidden="true" loading="lazy" />
               <img className="jv-opening__card" src={JV.cardCream} alt="" aria-hidden="true" loading="lazy" />
+              <img className="jv-opening__bow" src={JV.velvetBow} alt="" aria-hidden="true" loading="lazy" />
               <div className="jv-opening__copy">
                 <h2 className="jv-opening__title">{openingTitle || tc.pembuka_title || t("saveTheDate", lang)}</h2>
                 {openingBody && <p className="jv-opening__body">{openingBody}</p>}
@@ -771,7 +771,7 @@ export default function JazzVintage(profile: TemplateProps) {
             )}
 
             {(!giftTabs || giftTab === "transfer") && accounts.length > 0 && (
-              <div className="jv-gift__panel" data-jv-reveal>
+              <div className="jv-gift__panel">
                 <p className="jv-gift__lead">{tc.gift_transfer_lead || t("giftTransferLead", lang)}</p>
                 {accounts.map((account, index) => (
                   <div className="jv-bank" key={`${account.account_number}-${index}`}>
@@ -797,7 +797,7 @@ export default function JazzVintage(profile: TemplateProps) {
             )}
 
             {(!giftTabs || giftTab === "address") && giftAddress && (
-              <div className="jv-gift__panel" data-jv-reveal>
+              <div className="jv-gift__panel">
                 <p className="jv-gift__lead">{tc.gift_address_lead || t("giftAddressLead", lang)}</p>
                 <div className="jv-bank">
                   {giftAddressName && <p className="jv-bank__name">{giftAddressName}</p>}
