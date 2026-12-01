@@ -884,7 +884,7 @@ html:has(body.jv-locked) {
   position: relative;
   width: calc(100% + 10cqw);
   margin: 0 -5cqw 6cqw;
-  padding: 14cqw 12cqw 15cqw;
+  padding: 14cqw 14.5cqw 16cqw;
   background: url("/templates/jazz-vintage/frame-cream.webp") center / 100% 100% no-repeat;
   text-align: center;
 }
@@ -2031,26 +2031,77 @@ html:has(body.jv-locked) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 54px;
+  height: 54px;
   padding: 0;
-  border: 1px solid rgba(242, 230, 210, 0.55);
+  border: 1px solid rgba(242, 230, 210, 0.45);
   border-radius: 50%;
-  background: rgba(106, 20, 36, 0.92);
+  background: rgba(30, 10, 14, 0.94);
   color: var(--jv-cream);
   box-shadow: 0 8px 20px rgba(20, 4, 8, 0.35);
   cursor: pointer;
   animation: jv-fab-in 0.5s var(--jv-ease) 0.4s both;
 }
 
-.jv-fab svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* a little brass tonearm across the record */
+.jv-fab::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 7px;
+  width: 2px;
+  height: 17px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #efe1c4, #b49b6f);
+  transform: rotate(30deg);
+  transform-origin: top center;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.jv-vinyl {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 23%, rgba(0, 0, 0, 0.35) 24%, transparent 26%),
+    repeating-radial-gradient(circle at 50% 50%, #1b1215 0 2px, #2b1c21 2px 3.5px, #150e11 3.5px 5px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 0 10px rgba(0, 0, 0, 0.6);
+}
+
+.jv-vinyl__label {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8f2a3d, #6a1424 70%);
+  box-shadow: inset 0 0 0 1px rgba(242, 230, 210, 0.35);
+}
+
+.jv-vinyl__label::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7%;
+  height: 7%;
+  min-width: 2px;
+  min-height: 2px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--jv-cream);
+}
+
+.jv-fab.is-playing .jv-vinyl {
+  animation: jv-spin 3.6s linear infinite;
+}
+
+@keyframes jv-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes jv-fab-in {

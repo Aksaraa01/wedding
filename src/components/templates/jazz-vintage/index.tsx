@@ -933,15 +933,14 @@ export default function JazzVintage(profile: TemplateProps) {
       {opened && trackUrl && (
         <button
           type="button"
-          className="jv-fab"
+          className={`jv-fab${playing ? " is-playing" : ""}`}
           onClick={toggleMusic}
           aria-label={playing ? t("pauseMusic", lang) : t("playMusic", lang)}
           aria-pressed={playing}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-            {playing ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="M16 9.5 21 14.5M21 9.5 16 14.5" />}
-          </svg>
+          <span className="jv-vinyl" aria-hidden="true">
+            <span className="jv-vinyl__label" />
+          </span>
         </button>
       )}
 
