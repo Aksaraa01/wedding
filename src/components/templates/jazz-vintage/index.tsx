@@ -182,7 +182,7 @@ export default function JazzVintage(profile: TemplateProps) {
 
   const openInvitation = useCallback(() => {
     setOpened(true)
-    window.setTimeout(() => setGateMounted(false), 900)
+    window.setTimeout(() => setGateMounted(false), 1150)
     window.scrollTo({ top: 0, behavior: "auto" })
     const audio = audioRef.current
     if (audio) {
@@ -205,6 +205,10 @@ export default function JazzVintage(profile: TemplateProps) {
 
   // One observer, one class (see playbook §0.7).
   useEffect(() => {
+    // Nothing below the cover is watched until the guest opens it: the first
+    // screens then play their entrance as the curtain parts instead of having
+    // already finished behind the gate.
+    if (!opened) return
     const root = rootRef.current
     if (!root) return
     const nodes = Array.from(root.querySelectorAll<HTMLElement>("[data-jv-reveal]"))
@@ -293,7 +297,8 @@ export default function JazzVintage(profile: TemplateProps) {
       {gateMounted && (
         <div className={`jv-gate${opened ? " is-leaving" : ""}`} onClick={opened ? undefined : openInvitation} aria-hidden={opened || undefined}>
           <div className="jv-gate__stage">
-            <img className="jv-gate__bg" src={JV.coverCurtain} alt="" aria-hidden="true" fetchPriority="high" />
+            <img className="jv-gate__curtain jv-gate__curtain--left" src={JV.coverCurtain} alt="" aria-hidden="true" fetchPriority="high" />
+            <img className="jv-gate__curtain jv-gate__curtain--right" src={JV.coverCurtain} alt="" aria-hidden="true" fetchPriority="high" />
             <img className="jv-gate__chandelier" src={JV.coverChandelier} alt="" aria-hidden="true" />
             <h1 className="jv-gate__names">
               <span>{groom}</span>
@@ -321,7 +326,8 @@ export default function JazzVintage(profile: TemplateProps) {
         <section className="jv-sec jv-welcome" id="welcome" aria-label={t("welcomeKicker", lang)}>
           {trackUrl && (
             <div className="jv-music" data-jv-reveal>
-              <img className="jv-music__sheet" src={JV.sheetMusic} alt="" aria-hidden="true" />
+              <img className="jv-music__sheet jv-music__sheet--left" src={JV.sheetMusic} alt="" aria-hidden="true" />
+              <img className="jv-music__sheet jv-music__sheet--right" src={JV.sheetMusic} alt="" aria-hidden="true" />
               <div className="jv-music__rhythm" aria-hidden="true">
                 {Array.from({ length: 13 }).map((_, index) => (
                   <span key={index} style={{ "--i": index } as CSSProperties} />

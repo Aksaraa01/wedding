@@ -3930,7 +3930,7 @@ DEMO_PROPS_BY_CODE["jazz-vintage"] = {
     "Dengan penuh rasa syukur, kami mengundang Anda untuk hadir dan menjadi bagian dari hari istimewa kami.",
   sessions: [
     {
-      name: "Solemnisation",
+      name: "Akad Nikah",
       date: "2027-07-17",
       time: "15:00 WIB",
       venue: "Gedung Kencana Sari",

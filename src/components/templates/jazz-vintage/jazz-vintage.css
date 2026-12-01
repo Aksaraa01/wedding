@@ -103,7 +103,7 @@ html:has(body.jv-locked) {
   background: #3a1016;
 }
 
-.jv-gate__bg,
+.jv-gate__curtain,
 .jv-gate__table,
 .jv-gate__garland,
 .jv-gate__chandelier {
@@ -113,12 +113,21 @@ html:has(body.jv-locked) {
   -webkit-user-drag: none;
 }
 
-.jv-gate__bg {
+.jv-gate__curtain {
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   z-index: 0;
+  will-change: transform;
+}
+
+.jv-gate__curtain--left {
+  clip-path: inset(0 50% 0 0);
+}
+
+.jv-gate__curtain--right {
+  clip-path: inset(0 0 0 50%);
 }
 
 .jv-gate__chandelier {
@@ -425,6 +434,14 @@ html:has(body.jv-locked) {
   width: 109.56%;
   z-index: 1;
   pointer-events: none;
+}
+
+.jv-music__sheet--left {
+  clip-path: inset(0 50% 0 0);
+}
+
+.jv-music__sheet--right {
+  clip-path: inset(0 0 0 50%);
 }
 
 .jv-music__card {
@@ -865,9 +882,9 @@ html:has(body.jv-locked) {
 
 .jv-event {
   position: relative;
-  width: calc(100% + 4cqw);
-  margin: 0 -2cqw 6cqw;
-  padding: 13cqw 13cqw 14cqw;
+  width: calc(100% + 10cqw);
+  margin: 0 -5cqw 6cqw;
+  padding: 14cqw 12cqw 15cqw;
   background: url("/templates/jazz-vintage/frame-cream.webp") center / 100% 100% no-repeat;
   text-align: center;
 }
@@ -879,7 +896,7 @@ html:has(body.jv-locked) {
 .jv-event__name {
   margin: 0 0 1.6cqw;
   font-family: var(--jv-serif);
-  font-size: clamp(24px, 7.4cqw, 38px);
+  font-size: clamp(25px, 7.8cqw, 40px);
   font-weight: 500;
   line-height: 1.25;
   color: var(--jv-burgundy);
@@ -896,7 +913,7 @@ html:has(body.jv-locked) {
 .jv-event__venue {
   margin: 0 0 1cqw;
   font-family: var(--jv-serif);
-  font-size: clamp(19px, 6.8cqw, 30px);
+  font-size: clamp(20px, 7.2cqw, 32px);
   font-weight: 500;
   line-height: 1.3;
   color: var(--jv-burgundy);
@@ -906,7 +923,7 @@ html:has(body.jv-locked) {
   margin: 0 auto;
   max-width: 100%;
   font-family: var(--jv-sans);
-  font-size: clamp(11px, 3.35cqw, 16px);
+  font-size: clamp(11px, 3.5cqw, 16px);
   line-height: 1.6;
   color: rgba(59, 42, 34, 0.85);
   margin-bottom: 2cqw;
@@ -2296,13 +2313,13 @@ html:has(body.jv-locked) {
 }
 
 /* ---- cover: entrance chorus, then the curtain lifts away ---- */
-.jv-gate__bg {
+.jv-gate__curtain {
   animation: jv-fade 1.2s ease both;
 }
 
 .jv-gate__chandelier {
   animation:
-    jv-fade 1s 0.12s ease both,
+    jv-fade-down 1.1s 0.12s ease both,
     jv-sway-centered 6.5s 1.1s ease-in-out infinite,
     jv-glow 5s 1.1s ease-in-out infinite;
 }
@@ -2339,8 +2356,32 @@ html:has(body.jv-locked) {
 }
 
 .jv-gate.is-leaving {
-  animation: jv-gate-leave 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  background: transparent;
+  animation: none;
   pointer-events: none;
+}
+
+.jv-gate.is-leaving .jv-gate__stage {
+  background: transparent;
+}
+
+.jv-gate.is-leaving .jv-gate__curtain--left {
+  animation: jv-curtain-left 1.05s cubic-bezier(0.33, 0.05, 0.2, 1) forwards;
+}
+
+.jv-gate.is-leaving .jv-gate__curtain--right {
+  animation: jv-curtain-right 1.05s cubic-bezier(0.33, 0.05, 0.2, 1) forwards;
+}
+
+.jv-gate.is-leaving .jv-gate__names,
+.jv-gate.is-leaving .jv-gate__date,
+.jv-gate.is-leaving .jv-gate__dear,
+.jv-gate.is-leaving .jv-gate__guest,
+.jv-gate.is-leaving .jv-gate__open,
+.jv-gate.is-leaving .jv-gate__table,
+.jv-gate.is-leaving .jv-gate__garland,
+.jv-gate.is-leaving .jv-gate__chandelier {
+  animation: jv-fade-out 0.42s ease forwards;
 }
 
 /* ---- music card: swinging garland, rhythm band behind the player ---- */
@@ -2391,13 +2432,16 @@ html:has(body.jv-locked) {
     jv-garland-sway 5.2s 1.2s ease-in-out infinite;
 }
 
-.jv-music__sheet {
-  animation: jv-rise 1.1s 0.15s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+.jv-music__sheet--left {
+  animation: jv-in-left 1.15s 0.15s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.jv-music__sheet--right {
+  animation: jv-in-right 1.15s 0.15s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .jv-music__card {
   z-index: 3;
-  animation: jv-rise 1.1s 0.25s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 /* ---- welcome: jewel box, card frame, cameo bow and the greeting ---- */
@@ -2679,13 +2723,14 @@ html:has(body.jv-locked) {
 
 .jv-opening__bow {
   position: absolute;
-  right: -8%;
-  top: -8%;
+  right: 0;
+  top: -4%;
   width: 26%;
   z-index: 3;
-  transform-origin: 50% 8%;
+  transform: rotate(-8deg);
+  transform-origin: 50% 50%;
   pointer-events: none;
-  filter: drop-shadow(0 6px 9px rgba(40, 10, 12, 0.16));
+  filter: drop-shadow(0 6px 9px rgba(40, 10, 12, 0.18));
 }
 
 .jv-opening__card {
@@ -2711,6 +2756,46 @@ html:has(body.jv-locked) {
   .jv-day__bouquet,
   .jv-opening__box,
   .jv-opening__bow {
+    animation: none !important;
+  }
+}
+
+/* ---- curtain parting + sheet-music halves + the last keyframes ---- */
+@keyframes jv-fade-down {
+  from { opacity: 0; translate: 0 -26px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes jv-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes jv-curtain-left {
+  from { transform: none; }
+  to { transform: translateX(-55%) rotate(-1.2deg); }
+}
+
+@keyframes jv-curtain-right {
+  from { transform: none; }
+  to { transform: translateX(55%) rotate(1.2deg); }
+}
+
+@keyframes jv-in-left {
+  from { opacity: 0; translate: -30px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes jv-in-right {
+  from { opacity: 0; translate: 30px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-gate__curtain,
+  .jv-gate__curtain--left,
+  .jv-gate__curtain--right,
+  .jv-music__sheet--left,
+  .jv-music__sheet--right {
     animation: none !important;
   }
 }
