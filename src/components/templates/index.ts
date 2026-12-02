@@ -2188,11 +2188,10 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       motion: { enabled: true, duration: 0.9, stagger: 0.08 },
     },
     content: {
-      // The cover and the closing are the reference's own painted stage
-      // (curtain, chandelier, velvet table). A cover-photo slot would be an
-      // upload the design never renders; portraits come from the mempelai
-      // fields and the film poster falls back to the first gallery photo.
-      cover_slots: 0,
+      // Three semantic cover slots: two vintage prints under the music player
+      // and the closing portrait that sits in the oval frame on the curtain.
+      cover_slots: 3,
+      cover_slot_labels: ["Foto Kenangan 1", "Foto Kenangan 2", "Foto Penutup"],
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,

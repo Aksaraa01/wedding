@@ -132,7 +132,20 @@ export default function JazzVintage(profile: TemplateProps) {
   const heroPhoto = coverPhoto(profile)
   const groomPortrait = groomPhoto(profile.groom_photo_url)
   const bridePortrait = bridePhoto(profile.bride_photo_url)
-  const filmPoster = gallery[0] || (profile.cover_photos && flattenPhotos(profile.cover_photos)[0]) || heroPhoto
+  const coverPhotos = flattenPhotos(profile.cover_photos).filter(Boolean)
+  const filmPoster = gallery[0] || coverPhotos[0] || heroPhoto
+  // Slot 1 & 2: two vintage prints under the music player. Slot 3: the closing
+  // portrait that replaces the old chandelier. Both fall back to the couple's
+  // own photos when a slot is still empty.
+  const welcomePrints = (() => {
+    const out = [...coverPhotos]
+    for (const photo of [...gallery, ...storyPhotos]) {
+      if (out.length >= 2) break
+      if (!out.includes(photo)) out.push(photo)
+    }
+    return out.slice(0, 2)
+  })()
+  const closingPhoto = coverPhotos[2] || groomPortrait || bridePortrait || heroPhoto
 
   const [opened, setOpened] = useState(false)
   const [gateMounted, setGateMounted] = useState(true)
@@ -379,6 +392,22 @@ export default function JazzVintage(profile: TemplateProps) {
                 </button>
               </div>
               <img className="jv-music__garland" src={JV.garland} alt="" aria-hidden="true" />
+            </div>
+          )}
+
+          {welcomePrints.length > 0 && (
+            <div className="jv-welcome__photos" data-jv-reveal>
+              {welcomePrints.map((photo, index) => (
+                <button
+                  type="button"
+                  className={`jv-welcome__photo jv-welcome__photo--${index === 0 ? "left" : "right"}`}
+                  key={`${photo}-${index}`}
+                  onClick={() => setViewer({ photos: welcomePrints, index })}
+                  aria-label={t("photoViewer", lang)}
+                >
+                  <img src={photo} alt="" loading="lazy" />
+                </button>
+              ))}
             </div>
           )}
 
@@ -911,7 +940,10 @@ export default function JazzVintage(profile: TemplateProps) {
         <section className="jv-closing" id="closing" aria-label={t("secClosing", lang)}>
           <div className="jv-closing__stage">
             <img className="jv-closing__bg" src={JV.coverCurtain} alt="" aria-hidden="true" loading="lazy" />
-            <img className="jv-closing__chandelier" src={JV.coverChandelier} alt="" aria-hidden="true" loading="lazy" />
+            <div className="jv-closing__portrait" data-jv-reveal>
+              <img className="jv-closing__photo" src={closingPhoto} alt="" loading="lazy" />
+              <img className="jv-closing__frame" src={JV.frameOval} alt="" aria-hidden="true" loading="lazy" />
+            </div>
             <div className="jv-closing__copy" data-jv-reveal>
               <p className="jv-closing__kicker">{tc.closing_kicker || t("thankYou", lang)}</p>
               <p className="jv-closing__message">{closingMessage}</p>
