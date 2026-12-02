@@ -546,7 +546,9 @@ export default function Sandhya(profile: TemplateProps) {
             <header className="cover__top">
               <p className="label reveal" style={{ "--d": ".2s" } as React.CSSProperties}>{t("theWeddingOf", lang)}</p>
               <h1 className="cover__names display reveal" style={{ "--d": ".45s" } as React.CSSProperties}>
-                {groomShort} <em aria-hidden="true">&</em><br />{brideShort}
+                {groomShort && <span className="cover__names__row">{groomShort}</span>}
+                {groomShort && brideShort && <em className="cover__names__amp" aria-hidden="true">&amp;</em>}
+                {brideShort && <span className="cover__names__row">{brideShort}</span>}
               </h1>
               {dateLong && <p className="meta cover__date reveal" style={{ "--d": ".7s" } as React.CSSProperties}>{dateLong}</p>}
             </header>
