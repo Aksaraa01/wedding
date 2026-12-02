@@ -1005,12 +1005,23 @@ export default function JazzVintage(profile: TemplateProps) {
               <feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="2" seed="11" result="noise">
                 <animate
                   attributeName="baseFrequency"
-                  dur="26s"
-                  values="0.006 0.018;0.0085 0.023;0.006 0.018"
+                  dur="10s"
+                  values="0.007 0.02;0.012 0.03;0.007 0.02"
                   repeatCount="indefinite"
                 />
               </feTurbulence>
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="13" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <filter id="jv-lace-wave" x="-12%" y="-30%" width="124%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.02 0.05" numOctaves="2" seed="4" result="laceNoise">
+                <animate
+                  attributeName="baseFrequency"
+                  dur="8s"
+                  values="0.02 0.05;0.03 0.066;0.02 0.05"
+                  repeatCount="indefinite"
+                />
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="laceNoise" scale="7" xChannelSelector="R" yChannelSelector="G" />
             </filter>
           </svg>
           <div className="jv-closing__stage">

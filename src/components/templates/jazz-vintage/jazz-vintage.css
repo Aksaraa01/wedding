@@ -873,6 +873,7 @@ html:has(body.jv-locked) {
   height: 50.6%;
   object-fit: cover;
   object-position: 50% 16%;
+  clip-path: ellipse(35% 33.7% at 50% 35.8%);
 }
 
 .jv-portrait__frame {
@@ -1348,6 +1349,7 @@ html:has(body.jv-locked) {
   margin: 6cqw auto 0;
   opacity: 0.9;
   pointer-events: none;
+  filter: url(#jv-lace-wave);
 }
 
 /* ---------- rundown ---------- */
@@ -2079,6 +2081,7 @@ html:has(body.jv-locked) {
   height: 50.6%;
   object-fit: cover;
   object-position: 50% 16%;
+  clip-path: ellipse(35% 33.7% at 50% 35.8%);
 }
 
 .jv-closing__frame {
@@ -3042,7 +3045,8 @@ html:has(body.jv-locked) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jv-closing__bg {
+  .jv-closing__bg,
+  .jv-chapter__lace {
     filter: none;
   }
 
