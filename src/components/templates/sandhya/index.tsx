@@ -743,10 +743,14 @@ export default function Sandhya(profile: TemplateProps) {
             </div>
             <div className="sheet">
               <section className="sheet__section sheet__section--opening" data-io>
-                <p className="label opening__eyebrow">{tc.opening_kicker || (lang === "en" ? "With Joy" : "Dengan Sukacita")}</p>
                 <h3 className="opening__title">{openingTitle}</h3>
                 <p className="opening__text serif-i">{openingDescription}</p>
-                <img className="opening__flower" src="/templates/sandhya/flower-1.webp" alt="" aria-hidden="true" />
+                <svg className="opening__rings" viewBox="0 0 120 90" fill="none" aria-hidden="true" focusable="false">
+                  <circle cx="46" cy="58" r="24" stroke="currentColor" strokeWidth="1.1" />
+                  <circle cx="74" cy="58" r="24" stroke="currentColor" strokeWidth="1.1" />
+                  <path d="M46 18 L53 26 L46 34 L39 26 Z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
+                  <path d="M39 26 H53" stroke="currentColor" strokeWidth="1.1" />
+                </svg>
               </section>
 
               {stories.length > 0 && (
@@ -788,7 +792,6 @@ export default function Sandhya(profile: TemplateProps) {
                     </div>
                   )}
                   <div className="gallery__quote-wrap">
-                    <span className="gallery__quote-mark" aria-hidden="true">"</span>
                     <p className="gallery__quote serif-i">{galleryQuote}</p>
                     <p className="gallery__quote-sign hand">{coupleLabel}</p>
                   </div>

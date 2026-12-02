@@ -954,7 +954,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Label Bagian Pembuka",
     placeholders: { "love-line": "with grateful hearts", "film-roll": "Prologue", teatro: "Prologue", "emerald-heirloom": "A Word of Welcome" },
     placeholder: "With Blessings",
-    templates: ["cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "emerald-heirloom", "sandhya", "piano-garden", "altar-garden", "dark-split-rail"],
+    templates: ["cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "emerald-heirloom", "piano-garden", "altar-garden", "dark-split-rail"],
   },
   {
     key: "mempelai_kicker",
@@ -3517,7 +3517,7 @@ export const EXTRA_ALIASES: Record<string, string> = {
 
 // Fields that exist for other templates but were never registered here.
 const EXTRA_ADD_TEMPLATES: Record<string, string[]> = {
-  "sandhya-ivory": ["cover_apology", "gallery_quote", "gallery_title", "gift_intro_title", "gift_intro_description", "closing_message", "dresscode_title", "countdown_title", "countdown_days", "countdown_hours", "countdown_minutes", "countdown_seconds", "save_date_label", "opening_kicker", "love_story_title", "inviting_title", "wishes_title", "wishes_intro"],
+  "sandhya-ivory": ["cover_apology", "gallery_quote", "gallery_title", "gift_intro_title", "gift_intro_description", "closing_message", "dresscode_title", "countdown_title", "countdown_days", "countdown_hours", "countdown_minutes", "countdown_seconds", "save_date_label", "love_story_title", "inviting_title", "wishes_title", "wishes_intro"],
   "adat-banjar": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],
   "adat-betawi": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],
   "adat-dayak": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],

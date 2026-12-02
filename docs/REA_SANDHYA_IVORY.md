@@ -18,7 +18,12 @@ existing dark Sandhya design remains unchanged for current couples.
 
 The two transparent baby's-breath illustrations are copied from Sandhya into
 `public/templates/sandhya-ivory/`. The unused Sandhya background images and
-2.2 MB parallax video are intentionally not copied.
+2.2 MB parallax video are intentionally not copied. The opening section draws a
+line-art wedding-ring ornament inline (`opening__rings`, tinted with `--warm`)
+instead of a flower; the flowers remain in the closing frame.
+
+The gallery quote renders as plain text — no decorative opening quotation mark —
+and the opening section has no eyebrow/kicker line above its title.
 
 ## Section contract
 
@@ -31,7 +36,7 @@ The two transparent baby's-breath illustrations are copied from Sandhya into
 | 5 | Livestream | `livestream.url` | `livestream_visible !== false` | one extra event card when URL exists | profile fields; `sandhyaLivestreamDescription` | same event-card motion |
 | 6 | Dress code | `dresscode.colors[]` | `dresscode_visible !== false` | hidden when no colors | `dresscode_title`; generated palette sentence | rise + swatch reveal |
 | 7 | Finale hero | countdown, calendar link, finale photo/video | always when date exists | date absent ⇒ zeroed countdown; calendar hidden without date | `countdown_title`, unit labels, `save_date_label` | finale dolly + rise |
-| 8 | Opening | opening title/description, flower | always | empty profile values use bilingual defaults | profile fields; `opening_kicker` | IntersectionObserver rise |
+| 8 | Opening | opening title/description, wedding-ring ornament | always | empty profile values use bilingual defaults | profile fields (no kicker) | IntersectionObserver rise |
 | 9 | Love story | `stories[]` | `feature_gates.story !== false` and `story_visible !== false` | hidden when empty; alternating photo/text chapters | `love_story_title`; profile story data | clip-path photo + plate rise |
 | 10 | Gallery | `gallery_photos[]` | always when photos or video exist | one photo ⇒ single row; >2 ⇒ reverse marquee; lightbox supports 1/many | `gallery_title`, `gallery_intro`, `gallery_quote` | marquee + IO reveal |
 | 11 | Video | YouTube `video_url` | `feature_gates.video !== false` and `video_section_visible !== false` | YouTube only; hidden when no valid YouTube ID | `sandhyaWeddingFilm` | late-mounted YouTube player |
