@@ -405,7 +405,15 @@ export default function JazzVintage(profile: TemplateProps) {
                   onClick={() => setViewer({ photos: welcomePrints, index })}
                   aria-label={t("photoViewer", lang)}
                 >
-                  <img src={photo} alt="" loading="lazy" />
+                  <img
+                    src={photo}
+                    alt=""
+                    loading="lazy"
+                    onError={(event) => {
+                      const button = event.currentTarget.closest("button")
+                      if (button) button.style.display = "none"
+                    }}
+                  />
                 </button>
               ))}
             </div>
@@ -686,7 +694,15 @@ export default function JazzVintage(profile: TemplateProps) {
                     onClick={() => setViewer({ photos: storyPhotos, index })}
                     aria-label={t("photoViewer", lang)}
                   >
-                    <img src={photo} alt="" loading="lazy" />
+                    <img
+                    src={photo}
+                    alt=""
+                    loading="lazy"
+                    onError={(event) => {
+                      const button = event.currentTarget.closest("button")
+                      if (button) button.style.display = "none"
+                    }}
+                  />
                   </button>
                 ))}
               </div>
@@ -732,7 +748,15 @@ export default function JazzVintage(profile: TemplateProps) {
                   onClick={() => setViewer({ photos: gallery, index })}
                   aria-label={`${t("viewPhoto", lang).replace("{n}", String(index + 1))}`}
                 >
-                  <img src={photo} alt="" loading="lazy" />
+                  <img
+                    src={photo}
+                    alt=""
+                    loading="lazy"
+                    onError={(event) => {
+                      const button = event.currentTarget.closest("button")
+                      if (button) button.style.display = "none"
+                    }}
+                  />
                 </button>
               ))}
             </div>
@@ -941,7 +965,24 @@ export default function JazzVintage(profile: TemplateProps) {
           <div className="jv-closing__stage">
             <img className="jv-closing__bg" src={JV.coverCurtain} alt="" aria-hidden="true" loading="lazy" />
             <div className="jv-closing__portrait" data-jv-reveal>
-              <img className="jv-closing__photo" src={closingPhoto} alt="" loading="lazy" />
+              <img
+                className="jv-closing__photo"
+                src={closingPhoto}
+                alt=""
+                loading="lazy"
+                onError={(event) => {
+                  const img = event.currentTarget
+                  const step = Number(img.dataset.fb || 0)
+                  const chain = [groomPortrait, bridePortrait, heroPhoto]
+                  const next = chain[step]
+                  if (next && img.src !== next) {
+                    img.dataset.fb = String(step + 1)
+                    img.src = next
+                  } else {
+                    img.style.visibility = "hidden"
+                  }
+                }}
+              />
               <img className="jv-closing__frame" src={JV.frameOval} alt="" aria-hidden="true" loading="lazy" />
             </div>
             <div className="jv-closing__copy" data-jv-reveal>
