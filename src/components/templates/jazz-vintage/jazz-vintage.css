@@ -902,12 +902,21 @@ html:has(body.jv-locked) {
   color: var(--jv-burgundy);
 }
 
-.jv-event__when {
-  margin: 0 0 2cqw;
+.jv-event__date {
+  margin: 0;
   font-family: var(--jv-sans);
   font-size: clamp(10px, 3.2cqw, 15px);
   letter-spacing: 0.04em;
-  color: rgba(59, 42, 34, 0.8);
+  color: rgba(59, 42, 34, 0.82);
+}
+
+.jv-event__time {
+  margin: 0.8cqw 0 2cqw;
+  font-family: var(--jv-sans);
+  font-size: clamp(10px, 3.2cqw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(59, 42, 34, 0.9);
 }
 
 .jv-event__venue {
@@ -2265,6 +2274,18 @@ html:has(body.jv-locked) {
   .jv-fab {
     left: 14px;
     bottom: 14px;
+  }
+
+  /* One-screen cover on every handset: keep the 390 × 844 design at "cover"
+     size so it always fills the width and height, cropping the excess instead
+     of showing bars at the sides. */
+  .jv-gate {
+    overflow: hidden;
+  }
+
+  .jv-gate__stage {
+    width: max(100vw, calc(100dvh * 390 / 844));
+    height: max(100dvh, calc(100vw * 844 / 390));
   }
 }
 

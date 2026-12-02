@@ -16,7 +16,7 @@ import {
   groomPhoto,
   videoSource,
 } from "../shared/lib"
-import { formatIdDate, normalizeLanguage, t } from "@/lib/i18n"
+import { formatDate, formatIdDate, normalizeLanguage, t } from "@/lib/i18n"
 import Wishes from "./Wishes"
 import { JV, rundownArt } from "./assets"
 import "./jazz-vintage.css"
@@ -504,9 +504,10 @@ export default function JazzVintage(profile: TemplateProps) {
               {sessions.map((session, index) => (
                 <article className="jv-event" key={`${session.name || "event"}-${index}`} data-jv-reveal>
                   <h3 className="jv-event__name">{session.name || t("weddingEventFallback", lang)}</h3>
-                  <p className="jv-event__when">
-                    {[formatIdDate(session.date || profile.estimated_wedding_date, lang), session.time].filter(Boolean).join(" · ")}
+                  <p className="jv-event__date">
+                    {formatDate(session.date || profile.estimated_wedding_date, lang)}
                   </p>
+                  {session.time && <p className="jv-event__time">{session.time}</p>}
                   {session.venue && <p className="jv-event__venue">{session.venue}</p>}
                   {session.address && <p className="jv-event__address">{session.address}</p>}
                   <div className="jv-event__actions">
