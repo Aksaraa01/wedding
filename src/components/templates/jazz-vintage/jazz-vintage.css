@@ -637,6 +637,83 @@ html:has(body.jv-locked) {
   pointer-events: none;
 }
 
+/* ---------- welcome: the wedding-of title block ---------- */
+.jv-welcome__titleblock {
+  margin: 0 auto 3.5cqw;
+  text-align: center;
+}
+
+.jv-welcome__flourish {
+  display: block;
+  width: 46%;
+  height: 2.6cqw;
+  margin: 0 auto 2.2cqw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 98 9'%3E%3Cpath d='M0 4.5h40M58 4.5h40' stroke='%236a1424' stroke-width='.8'/%3E%3Cpath d='M49 4.5c-3-3.5-7-3.5-7 0s4 3.5 7 0c3 3.5 7 3.5 7 0s-4-3.5-7 0z' fill='none' stroke='%236a1424' stroke-width='.9'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0.5;
+}
+
+.jv-welcome__titleblock .jv-welcome__flourish:last-child {
+  margin: 2.2cqw auto 0;
+}
+
+.jv-welcome__kicker {
+  margin: 0 0 1.6cqw;
+  font-family: var(--jv-sans);
+  font-size: clamp(9px, 2.56cqw, 12px);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--jv-olive);
+}
+
+.jv-welcome__names {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 2.4cqw;
+  max-width: 100%;
+  margin: 0 auto 1.6cqw;
+  font-family: var(--jv-serif);
+  font-size: clamp(32px, 10.5cqw, 52px);
+  font-weight: 400;
+  line-height: 1.06;
+  white-space: nowrap;
+  color: var(--jv-burgundy);
+}
+
+.jv-welcome__names span {
+  white-space: nowrap;
+}
+
+.jv-welcome__amp {
+  font-size: 0.55em;
+  opacity: 0.9;
+}
+
+.jv-welcome__date {
+  margin: 0;
+  font-family: var(--jv-sans);
+  font-size: clamp(9px, 3.08cqw, 14px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(59, 42, 34, 0.72);
+}
+
+.jv-welcome__titleblock.is-in .jv-welcome__kicker {
+  animation: jv-vintage-text 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.jv-welcome__titleblock.is-in .jv-welcome__names {
+  animation: jv-vintage-text 1s 0.12s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.jv-welcome__titleblock.is-in .jv-welcome__date {
+  animation: jv-vintage-text 0.9s 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
 /* ---------- welcome: two vintage prints under the player ---------- */
 .jv-welcome__photos {
   display: flex;
@@ -2006,7 +2083,37 @@ html:has(body.jv-locked) {
 }
 
 .jv-closing__portrait.is-in {
-  animation: jv-vintage-in 1.2s 0.1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation:
+    jv-vintage-in 1.2s 0.1s cubic-bezier(0.22, 0.61, 0.36, 1) both,
+    jv-hang-sway 7s 1.8s ease-in-out infinite;
+}
+
+.jv-closing__bow {
+  position: absolute;
+  left: 50%;
+  top: -8%;
+  width: 42%;
+  transform: translateX(-50%) rotate(4deg);
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgba(20, 4, 8, 0.4));
+}
+
+.jv-closing__sprig {
+  position: absolute;
+  right: -9%;
+  bottom: 1%;
+  width: 42%;
+  transform: rotate(14deg);
+  z-index: 3;
+  opacity: 0.95;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(20, 4, 8, 0.3));
+}
+
+@keyframes jv-hang-sway {
+  0%, 100% { transform: translateX(-50%) rotate(-1deg); }
+  50% { transform: translateX(-50%) rotate(1deg); }
 }
 
 .jv-closing__copy {
@@ -2946,5 +3053,18 @@ html:has(body.jv-locked) {
   .jv-music__sheet--left,
   .jv-music__sheet--right {
     animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-closing__portrait,
+  .jv-closing__bow,
+  .jv-closing__sprig,
+  .jv-welcome__titleblock .jv-welcome__kicker,
+  .jv-welcome__titleblock .jv-welcome__names,
+  .jv-welcome__titleblock .jv-welcome__date {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
   }
 }

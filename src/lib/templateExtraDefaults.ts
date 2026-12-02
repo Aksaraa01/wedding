@@ -1570,6 +1570,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Play music",
       "id": "Putar musik"
     },
+    "wedding_of_label": {
+      "en": "The Wedding of",
+      "id": "Pernikahan"
+    },
     "mempelai_title": {
       "en": "The Couple",
       "id": "Kedua Mempelai"

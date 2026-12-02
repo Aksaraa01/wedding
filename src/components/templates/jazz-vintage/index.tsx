@@ -155,6 +155,7 @@ export default function JazzVintage(profile: TemplateProps) {
   const [giftTab, setGiftTab] = useState<"transfer" | "address">(accounts.length || !giftAddress ? "transfer" : "address")
   const [toast, setToast] = useState("")
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const namesRef = useRef<HTMLParagraphElement | null>(null)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const toastTimer = useRef<number | null>(null)
 
@@ -171,6 +172,29 @@ export default function JazzVintage(profile: TemplateProps) {
       if (toastTimer.current) window.clearTimeout(toastTimer.current)
     }
   }, [])
+
+  useEffect(() => {
+    const el = namesRef.current
+    if (!el) return
+    const fit = () => {
+      el.style.fontSize = ""
+      el.style.width = "max-content"
+      el.style.maxWidth = "none"
+      const max = (el.parentElement?.clientWidth || 390) * 0.94
+      let size = parseFloat(getComputedStyle(el).fontSize) || 40
+      let guard = 0
+      while (el.getBoundingClientRect().width > max && size > 18 && guard < 60) {
+        size -= 1
+        el.style.fontSize = `${size}px`
+        guard += 1
+      }
+      el.style.width = ""
+      el.style.maxWidth = ""
+    }
+    fit()
+    window.addEventListener("resize", fit)
+    return () => window.removeEventListener("resize", fit)
+  }, [groom, bride, opened])
 
   const toggleMusic = useCallback(() => {
     const audio = audioRef.current
@@ -394,6 +418,20 @@ export default function JazzVintage(profile: TemplateProps) {
               <img className="jv-music__garland" src={JV.garland} alt="" aria-hidden="true" />
             </div>
           )}
+
+          <div className="jv-welcome__titleblock" data-jv-reveal>
+            <span className="jv-welcome__flourish" aria-hidden="true" />
+            <p className="jv-welcome__kicker">{tc.wedding_of_label || t("theWeddingOf", lang)}</p>
+            <p className="jv-welcome__names" ref={namesRef}>
+              <span>{groom}</span>
+              <span className="jv-welcome__amp">{"&"}</span>
+              <span>{bride}</span>
+            </p>
+            <p className="jv-welcome__date">
+              {formatIdDate(profile.estimated_wedding_date || sessions[0]?.date, lang)}
+            </p>
+            <span className="jv-welcome__flourish" aria-hidden="true" />
+          </div>
 
           {welcomePrints.length > 0 && (
             <div className="jv-welcome__photos" data-jv-reveal>
@@ -965,6 +1003,7 @@ export default function JazzVintage(profile: TemplateProps) {
           <div className="jv-closing__stage">
             <img className="jv-closing__bg" src={JV.coverCurtain} alt="" aria-hidden="true" loading="lazy" />
             <div className="jv-closing__portrait" data-jv-reveal>
+              <img className="jv-closing__bow" src={JV.bouquet} alt="" aria-hidden="true" loading="lazy" />
               <img
                 className="jv-closing__photo"
                 src={closingPhoto}
@@ -984,6 +1023,7 @@ export default function JazzVintage(profile: TemplateProps) {
                 }}
               />
               <img className="jv-closing__frame" src={JV.frameOval} alt="" aria-hidden="true" loading="lazy" />
+              <img className="jv-closing__sprig" src={JV.orchid} alt="" aria-hidden="true" loading="lazy" />
             </div>
             <div className="jv-closing__copy" data-jv-reveal>
               <p className="jv-closing__kicker">{tc.closing_kicker || t("thankYou", lang)}</p>

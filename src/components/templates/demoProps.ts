@@ -3605,6 +3605,7 @@ DEMO_PROPS_BY_CODE.olan = {
     cover_kicker: "Wedding Invitation",
     cover_guest_label: "Dear",
     open_button: "Open Invitation",
+    wedding_of_label: "The Wedding Of",
     gallery_title: "Portraits of Us",
     gallery_intro: "",
     video_title: "Our Footage",
@@ -3864,6 +3865,7 @@ DEMO_PROPS_BY_CODE.noir = {
     cover_kicker: "Wedding Invitation",
     cover_guest_label: "Dear",
     open_button: "Open Invitation",
+    wedding_of_label: "The Wedding Of",
     welcome_note: "With great joy we invite you to share the day we begin our forever.",
     agenda_title: "The Celebration",
     events_intro:
@@ -4012,6 +4014,7 @@ DEMO_PROPS_BY_CODE["jazz-vintage"] = {
   template_content: {
     cover_guest_label: "Dear",
     open_button: "Open Invitation",
+    wedding_of_label: "The Wedding Of",
     music_label: "putar musik",
     welcome_title: "Keluarga dan sahabat terkasih!",
     welcome_message:
