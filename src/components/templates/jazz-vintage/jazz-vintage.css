@@ -873,7 +873,6 @@ html:has(body.jv-locked) {
   height: 50.6%;
   object-fit: cover;
   object-position: 50% 16%;
-  clip-path: ellipse(35% 33.7% at 50% 35.8%);
 }
 
 .jv-portrait__frame {
@@ -2081,7 +2080,6 @@ html:has(body.jv-locked) {
   height: 50.6%;
   object-fit: cover;
   object-position: 50% 16%;
-  clip-path: ellipse(35% 33.7% at 50% 35.8%);
 }
 
 .jv-closing__frame {
