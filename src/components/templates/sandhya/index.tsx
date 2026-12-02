@@ -745,11 +745,11 @@ export default function Sandhya(profile: TemplateProps) {
               <section className="sheet__section sheet__section--opening" data-io>
                 <h3 className="opening__title">{openingTitle}</h3>
                 <p className="opening__text serif-i">{openingDescription}</p>
-                <svg className="opening__rings" viewBox="0 0 120 90" fill="none" aria-hidden="true" focusable="false">
-                  <circle cx="46" cy="58" r="24" stroke="currentColor" strokeWidth="1.1" />
-                  <circle cx="74" cy="58" r="24" stroke="currentColor" strokeWidth="1.1" />
-                  <path d="M46 18 L53 26 L46 34 L39 26 Z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
-                  <path d="M39 26 H53" stroke="currentColor" strokeWidth="1.1" />
+                <svg className="opening__rings" viewBox="0 0 124 92" fill="none" aria-hidden="true" focusable="false">
+                  <circle cx="47" cy="62" r="26" stroke="currentColor" strokeWidth="1.2" />
+                  <circle cx="77" cy="62" r="26" stroke="currentColor" strokeWidth="1.2" />
+                  <path d="M47 14 L55 24 L47 34 L39 24 Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+                  <path d="M39 24 H55" stroke="currentColor" strokeWidth="1.2" />
                 </svg>
               </section>
 
