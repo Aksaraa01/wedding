@@ -1000,10 +1000,22 @@ export default function JazzVintage(profile: TemplateProps) {
 
         {/* 16 — CLOSING */}
         <section className="jv-closing" id="closing" aria-label={t("secClosing", lang)}>
+          <svg className="jv-wave-defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <filter id="jv-curtain-wave" x="-6%" y="-6%" width="112%" height="112%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="2" seed="11" result="noise">
+                <animate
+                  attributeName="baseFrequency"
+                  dur="26s"
+                  values="0.006 0.018;0.0085 0.023;0.006 0.018"
+                  repeatCount="indefinite"
+                />
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </svg>
           <div className="jv-closing__stage">
             <img className="jv-closing__bg" src={JV.coverCurtain} alt="" aria-hidden="true" loading="lazy" />
             <div className="jv-closing__portrait" data-jv-reveal>
-              <img className="jv-closing__bow" src={JV.bouquet} alt="" aria-hidden="true" loading="lazy" />
               <img
                 className="jv-closing__photo"
                 src={closingPhoto}
@@ -1023,7 +1035,6 @@ export default function JazzVintage(profile: TemplateProps) {
                 }}
               />
               <img className="jv-closing__frame" src={JV.frameOval} alt="" aria-hidden="true" loading="lazy" />
-              <img className="jv-closing__sprig" src={JV.orchid} alt="" aria-hidden="true" loading="lazy" />
             </div>
             <div className="jv-closing__copy" data-jv-reveal>
               <p className="jv-closing__kicker">{tc.closing_kicker || t("thankYou", lang)}</p>

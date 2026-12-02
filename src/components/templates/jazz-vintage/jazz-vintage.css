@@ -2044,6 +2044,13 @@ html:has(body.jv-locked) {
   isolation: isolate;
 }
 
+.jv-wave-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .jv-closing__bg {
   position: absolute;
   inset: 0;
@@ -2051,6 +2058,7 @@ html:has(body.jv-locked) {
   height: 100%;
   object-fit: cover;
   z-index: 0;
+  filter: url(#jv-curtain-wave);
 }
 
 .jv-closing__portrait {
@@ -2086,29 +2094,6 @@ html:has(body.jv-locked) {
   animation:
     jv-vintage-in 1.2s 0.1s cubic-bezier(0.22, 0.61, 0.36, 1) both,
     jv-hang-sway 7s 1.8s ease-in-out infinite;
-}
-
-.jv-closing__bow {
-  position: absolute;
-  left: 50%;
-  top: -8%;
-  width: 42%;
-  transform: translateX(-50%) rotate(4deg);
-  z-index: 3;
-  pointer-events: none;
-  filter: drop-shadow(0 8px 12px rgba(20, 4, 8, 0.4));
-}
-
-.jv-closing__sprig {
-  position: absolute;
-  right: -9%;
-  bottom: 1%;
-  width: 42%;
-  transform: rotate(14deg);
-  z-index: 3;
-  opacity: 0.95;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 10px rgba(20, 4, 8, 0.3));
 }
 
 @keyframes jv-hang-sway {
@@ -3057,9 +3042,11 @@ html:has(body.jv-locked) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .jv-closing__bg {
+    filter: none;
+  }
+
   .jv-closing__portrait,
-  .jv-closing__bow,
-  .jv-closing__sprig,
   .jv-welcome__titleblock .jv-welcome__kicker,
   .jv-welcome__titleblock .jv-welcome__names,
   .jv-welcome__titleblock .jv-welcome__date {
