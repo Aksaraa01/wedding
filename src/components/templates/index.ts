@@ -2190,8 +2190,8 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
     content: {
       // Three semantic cover slots: two vintage prints under the music player
       // and the closing portrait that sits in the oval frame on the curtain.
-      cover_slots: 3,
-      cover_slot_labels: ["Foto Kenangan 1", "Foto Kenangan 2", "Foto Penutup"],
+      cover_slots: 5,
+      cover_slot_labels: ["Foto Kenangan 1", "Foto Kenangan 2", "Foto Penutup", "Foto Cerita 1", "Foto Cerita 2"],
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,

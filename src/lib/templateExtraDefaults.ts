@@ -1550,14 +1550,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "It is an honour and a joy for us that you would come and give us your blessing.",
       "id": "Merupakan kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir dan memberikan doa restu."
     },
-    "welcome_title": {
-      "en": "Dearest family and friends",
-      "id": "Keluarga dan sahabat terkasih!"
-    },
-    "welcome_message": {
-      "en": "With joyful hearts, we invite you to share the day we begin our life together.",
-      "id": "Dengan penuh sukacita, kami ingin Anda hadir di hari pernikahan kami dan berbagi momen istimewa ini bersama."
-    },
     "cover_guest_label": {
       "en": "Dear Guest",
       "id": "Tamu Terhormat"

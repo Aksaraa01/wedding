@@ -133,7 +133,6 @@ export default function JazzVintage(profile: TemplateProps) {
   const groomPortrait = groomPhoto(profile.groom_photo_url)
   const bridePortrait = bridePhoto(profile.bride_photo_url)
   const coverPhotos = flattenPhotos(profile.cover_photos).filter(Boolean)
-  const filmPoster = gallery[0] || coverPhotos[0] || heroPhoto
   // Slot 1 & 2: two vintage prints under the music player. Slot 3: the closing
   // portrait that replaces the old chandelier. Both fall back to the couple's
   // own photos when a slot is still empty.
@@ -151,7 +150,6 @@ export default function JazzVintage(profile: TemplateProps) {
   const [gateMounted, setGateMounted] = useState(true)
   const [playing, setPlaying] = useState(false)
   const [viewer, setViewer] = useState<Viewer>(null)
-  const [filmOpen, setFilmOpen] = useState(false)
   const [giftTab, setGiftTab] = useState<"transfer" | "address">(accounts.length || !giftAddress ? "transfer" : "address")
   const [toast, setToast] = useState("")
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -276,11 +274,10 @@ export default function JazzVintage(profile: TemplateProps) {
   }, [])
 
   useEffect(() => {
-    if (!viewer && !filmOpen) return
+    if (!viewer) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setViewer(null)
-        setFilmOpen(false)
       }
       if (!viewer) return
       if (event.key === "ArrowLeft") stepViewer(-1)
@@ -288,7 +285,7 @@ export default function JazzVintage(profile: TemplateProps) {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [viewer, filmOpen, stepViewer])
+  }, [viewer, stepViewer])
 
   const copyValue = useCallback(
     async (value: string, message: string) => {
@@ -303,7 +300,6 @@ export default function JazzVintage(profile: TemplateProps) {
     !profile.template_demo &&
     opened &&
     !viewer &&
-    !filmOpen &&
     (!!profile.guest_id || (profile.guest_link_strict === false && !!profile.guest_slug)) &&
     !!profile.wedding_profile_id
 
@@ -314,8 +310,16 @@ export default function JazzVintage(profile: TemplateProps) {
   const selectedDay = target ? target.getDate() : -1
   const giftTabs = accounts.length > 0 && !!giftAddress
 
-  const welcomeTitle = tc.welcome_title || t("welcomeTitle", lang)
-  const welcomeMessage = tc.welcome_message || t("welcomeMessage", lang)
+  const quoteText = (profile.quote_text || "").trim()
+  const quoteSource = (profile.quote_source || "").trim()
+  const displayName = (profile.display_name || "").trim()
+  const hashtagLabel = displayName.startsWith("#")
+    ? displayName
+    : `#${`${groom}${bride}`.replace(/[^A-Za-z]/g, "")}`.trim()
+  const storyPrints = (() => {
+    const out = [coverPhotos[3], coverPhotos[4], ...storyPhotos, ...gallery].filter(Boolean) as string[]
+    return out.filter((photo, index) => out.indexOf(photo) === index).slice(0, 2)
+  })()
 
   return (
     <div className={`jv-root${opened ? " is-open" : " is-locked"}`} ref={rootRef} lang={lang}>
@@ -430,6 +434,7 @@ export default function JazzVintage(profile: TemplateProps) {
             <p className="jv-welcome__date">
               {formatIdDate(profile.estimated_wedding_date || sessions[0]?.date, lang)}
             </p>
+            <p className="jv-welcome__hashtag">{hashtagLabel}</p>
             <span className="jv-welcome__flourish" aria-hidden="true" />
           </div>
 
@@ -447,6 +452,11 @@ export default function JazzVintage(profile: TemplateProps) {
                     src={photo}
                     alt=""
                     loading="lazy"
+                    onLoad={(event) => {
+                      const img = event.currentTarget
+                      const item = img.closest(".jv-gallery__item")
+                      if (item) item.setAttribute("data-orientation", img.naturalWidth > img.naturalHeight ? "landscape" : "portrait")
+                    }}
                     onError={(event) => {
                       const button = event.currentTarget.closest("button")
                       if (button) button.style.display = "none"
@@ -460,8 +470,9 @@ export default function JazzVintage(profile: TemplateProps) {
           <div className="jv-welcome__stage" data-jv-reveal>
             <img className="jv-welcome__box" src={JV.jewelBox} alt="" aria-hidden="true" loading="lazy" />
             <div className="jv-welcome__card">
-              <h2 className="jv-welcome__title">{welcomeTitle}</h2>
-              <p className="jv-welcome__body">{welcomeMessage}</p>
+              <p className="jv-welcome__quote-kicker">{t("secQuote", lang)}</p>
+              <p className="jv-welcome__quote">{quoteText || t("welcomeMessage", lang)}</p>
+              {quoteSource && <p className="jv-welcome__source">{quoteSource}</p>}
             </div>
             <img className="jv-welcome__cameo" src={JV.cameo} alt="" aria-hidden="true" loading="lazy" />
             <img className="jv-welcome__tulle" src={JV.tulleBow} alt="" aria-hidden="true" loading="lazy" />
@@ -492,12 +503,7 @@ export default function JazzVintage(profile: TemplateProps) {
           <div className="jv-pad">
           <div className="jv-person" data-jv-reveal>
             <p className="jv-person__name">{groomFull}</p>
-            {profile.groom_parents && (
-              <>
-                <p className="jv-person__of">{t("sonOf", lang)}</p>
-                <p className="jv-person__parents">{profile.groom_parents}</p>
-              </>
-            )}
+            {profile.groom_parents && <p className="jv-person__parents">{profile.groom_parents}</p>}
             {profile.groom_instagram && (
               <a
                 className="jv-person__ig"
@@ -516,12 +522,7 @@ export default function JazzVintage(profile: TemplateProps) {
 
           <div className="jv-person" data-jv-reveal>
             <p className="jv-person__name">{brideFull}</p>
-            {profile.bride_parents && (
-              <>
-                <p className="jv-person__of">{t("daughterOf", lang)}</p>
-                <p className="jv-person__parents">{profile.bride_parents}</p>
-              </>
-            )}
+            {profile.bride_parents && <p className="jv-person__parents">{profile.bride_parents}</p>}
             {profile.bride_instagram && (
               <a
                 className="jv-person__ig"
@@ -722,20 +723,25 @@ export default function JazzVintage(profile: TemplateProps) {
               </p>
             )}
 
-            {storyPhotos.length > 0 && (
+            {storyPrints.length > 0 && (
               <div className="jv-story__photos" data-jv-reveal>
-                {storyPhotos.slice(0, 2).map((photo, index) => (
+                {storyPrints.map((photo, index) => (
                   <button
                     type="button"
                     className={`jv-story__photo jv-story__photo--${index === 0 ? "left" : "right"}`}
                     key={`${photo}-${index}`}
-                    onClick={() => setViewer({ photos: storyPhotos, index })}
+                    onClick={() => setViewer({ photos: storyPrints, index })}
                     aria-label={t("photoViewer", lang)}
                   >
                     <img
                     src={photo}
                     alt=""
                     loading="lazy"
+                    onLoad={(event) => {
+                      const img = event.currentTarget
+                      const item = img.closest(".jv-gallery__item")
+                      if (item) item.setAttribute("data-orientation", img.naturalWidth > img.naturalHeight ? "landscape" : "portrait")
+                    }}
                     onError={(event) => {
                       const button = event.currentTarget.closest("button")
                       if (button) button.style.display = "none"
@@ -756,7 +762,7 @@ export default function JazzVintage(profile: TemplateProps) {
                     <h3 className="jv-chapter__title">{story.title || `${t("storyPart", lang)} ${index + 1}`}</h3>
                     {story.description && <p className="jv-chapter__body">{story.description}</p>}
                   </div>
-                  {index < stories.length - 1 && <img className="jv-chapter__lace" src={JV.lace} alt="" aria-hidden="true" loading="lazy" />}
+                  <img className="jv-chapter__lace" src={JV.lace} alt="" aria-hidden="true" loading="lazy" />
                 </article>
               ))}
             </div>
@@ -790,6 +796,11 @@ export default function JazzVintage(profile: TemplateProps) {
                     src={photo}
                     alt=""
                     loading="lazy"
+                    onLoad={(event) => {
+                      const img = event.currentTarget
+                      const item = img.closest(".jv-gallery__item")
+                      if (item) item.setAttribute("data-orientation", img.naturalWidth > img.naturalHeight ? "landscape" : "portrait")
+                    }}
                     onError={(event) => {
                       const button = event.currentTarget.closest("button")
                       if (button) button.style.display = "none"
@@ -814,16 +825,25 @@ export default function JazzVintage(profile: TemplateProps) {
                 </p>
               )}
             </div>
-            <button type="button" className="jv-film" onClick={() => setFilmOpen(true)} data-jv-reveal aria-label={t("playFilm", lang)}>
-              <img className="jv-film__poster" src={filmPoster} alt="" loading="lazy" />
-              <img className="jv-film__frame" src={JV.frameCream} alt="" aria-hidden="true" loading="lazy" />
-              <span className="jv-film__play" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false">
-                  <path d="M8 4.5 20 12 8 19.5z" />
-                </svg>
-              </span>
-              <span className="jv-film__caption">{tc.video_caption || t("watch", lang)}</span>
-            </button>
+            <div className="jv-film" data-jv-reveal>
+              <div className="jv-film__stage">
+                {video.kind === "file" ? (
+                  <video className="jv-film__player" src={video.src} controls playsInline preload="metadata" />
+                ) : (
+                  <iframe
+                    className="jv-film__player"
+                    src={video.src}
+                    title={tc.video_title || t("secVideo", lang)}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              {(tc.video_caption || t("watch", lang)) && (
+                <p className="jv-film__caption">{tc.video_caption || t("watch", lang)}</p>
+              )}
+            </div>
           </section>
         )}
 
@@ -940,7 +960,6 @@ export default function JazzVintage(profile: TemplateProps) {
                   ))}
                 </ul>
               )}
-              {tc.dresscode_note && <p className="jv-dress__note">{tc.dresscode_note}</p>}
             </div>
             </div>
           </section>
@@ -1130,32 +1149,6 @@ export default function JazzVintage(profile: TemplateProps) {
           <span className="jv-lightbox__count" aria-hidden="true">
             {viewer.index + 1} / {viewer.photos.length}
           </span>
-        </div>
-      )}
-
-      {filmOpen && video && (
-        <div className="jv-filmmodal" role="dialog" aria-modal="true" aria-label={t("secVideo", lang)} onClick={() => setFilmOpen(false)}>
-          <button
-            type="button"
-            className="jv-filmmodal__close"
-            aria-label={t("close", lang)}
-            onClick={() => setFilmOpen(false)}
-          >
-            ×
-          </button>
-          <div className="jv-filmmodal__box" onClick={(event) => event.stopPropagation()}>
-            {video.kind === "file" ? (
-              <video className="jv-filmmodal__video" src={video.src} controls autoPlay playsInline />
-            ) : (
-              <iframe
-                className="jv-filmmodal__video"
-                src={video.src}
-                title={tc.video_title || t("secVideo", lang)}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            )}
-          </div>
         </div>
       )}
 
