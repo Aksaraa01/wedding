@@ -593,7 +593,7 @@ html:has(body.jv-locked) {
   width: 85.31cqw;
   min-height: 108.3cqw;
   margin: 0 auto;
-  padding: 17% 16% 14%;
+  padding: 19% 17% 20%;
   background: url("/templates/jazz-vintage/card-cream.webp") center / 100% 100% no-repeat;
   text-align: center;
 }
@@ -611,9 +611,9 @@ html:has(body.jv-locked) {
 
 .jv-welcome__quote {
   margin: 0;
-  padding-right: 15%;
+  padding-right: 16%;
   font-family: var(--jv-serif);
-  font-size: clamp(18px, 5.4cqw, 28px);
+  font-size: clamp(17px, 5.2cqw, 27px);
   font-style: italic;
   font-weight: 500;
   line-height: 1.35;

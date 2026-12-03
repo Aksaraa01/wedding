@@ -2195,7 +2195,9 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,
-      story_photo: true,
+      // Story photos live in the COVER slots (Foto Cerita 1/2); the story
+      // editor no longer asks for a per-chapter image.
+      story_photo: false,
       initials: false,
       sections: {
         opening_description: true,

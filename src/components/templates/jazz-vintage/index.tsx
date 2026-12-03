@@ -317,7 +317,7 @@ export default function JazzVintage(profile: TemplateProps) {
     ? displayName
     : `#${`${groom}${bride}`.replace(/[^A-Za-z]/g, "")}`.trim()
   const storyPrints = (() => {
-    const out = [coverPhotos[3], coverPhotos[4], ...storyPhotos, ...gallery].filter(Boolean) as string[]
+    const out = [coverPhotos[3], coverPhotos[4], ...gallery].filter(Boolean) as string[]
     return out.filter((photo, index) => out.indexOf(photo) === index).slice(0, 2)
   })()
 
