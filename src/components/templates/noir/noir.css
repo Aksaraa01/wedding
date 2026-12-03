@@ -712,6 +712,9 @@
 }
 
 .noir-root .activity-details .activity-hall {
+  font-size: calc(var(--body-text-size) + var(--fs-extra-3));
+  font-weight: 500;
+  line-height: 1.4;
   margin-bottom: 10px;
 }
 
@@ -782,9 +785,9 @@
 
 /* the film player has to fill the 16:9 frame the theme reserves; without this
    the YouTube iframe inherits a zero-height content box and never shows */
-.noir-root .video-gallery .preview.is-playing > div,
-.noir-root .video-gallery .preview.is-playing iframe,
-.noir-root .video-gallery .preview.is-playing video {
+.noir-root .video-gallery .preview > div,
+.noir-root .video-gallery .preview iframe,
+.noir-root .video-gallery .preview video {
   border: 0;
   height: 100%;
   inset: 0;

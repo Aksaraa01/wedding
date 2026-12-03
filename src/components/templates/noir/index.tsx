@@ -1101,17 +1101,12 @@ export default function Noir(profile: TemplateProps) {
                         )
                       ) : (
                         <>
-                          {videoPoster ? (
-                            <img
-                              src={`https://i.ytimg.com/vi/${videoPoster}/maxresdefault.jpg`}
-                              alt=""
-                              loading="lazy"
-                              onError={(event) => {
-                                const img = event.currentTarget
-                                const fallback = `https://i.ytimg.com/vi/${videoPoster}/hqdefault.jpg`
-                                if (img.src !== fallback) img.src = fallback
-                              }}
-                            />
+                          {/* the film runs muted as the preview; the button opens
+                              the same film with controls */}
+                          {video.kind === "file" ? (
+                            <video src={video.src} autoPlay muted loop playsInline />
+                          ) : videoPoster ? (
+                            <AutoplayYouTube videoId={videoPoster} title={videoTitle} autoplay />
                           ) : null}
                           <button type="button" className="play-btn" onClick={() => setVideoOn(true)} aria-label={videoTitle}>
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
