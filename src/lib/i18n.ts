@@ -145,6 +145,19 @@ export const I18N = {
     id: "Dengan penuh sukacita kami mengundang Anda untuk berbagi hari dimulainya selamanya kami.",
     en: "With great joy we invite you to share the day we begin our forever.",
   },
+  welcomeGreeting: { id: "Salam sejahtera", en: "Warm greetings" },
+  videoCaptionDefault: {
+    id: "Momen menjelang hari bahagia kami.",
+    en: "The days before our big day.",
+  },
+  galleryIntroDefault: {
+    id: "Sekilas momen kebersamaan kami.",
+    en: "A glimpse of our moments together.",
+  },
+  closingBlessingDefault: {
+    id: "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami.",
+    en: "It is a joy and an honour for us if you would join us to offer your blessings.",
+  },
   withRespectAndGratitude: { id: "Dengan hormat dan rasa syukur", en: "With respect and gratitude" },
   thankYou: { id: "Terima Kasih", en: "Thank You" },
 

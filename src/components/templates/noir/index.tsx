@@ -184,8 +184,10 @@ export default function Noir(profile: TemplateProps) {
   const kicker = tc.cover_kicker || t("weddingInvitation", lang)
   const greeting = tc.cover_guest_label || t("toGuest", lang)
   const openLabel = tc.open_button || t("openInvitation", lang)
-  const welcomeTitle = tc.welcome_title || coupleShort
-  const welcomeNote = tc.welcome_note || t("welcomeInvite", lang)
+  // The welcome band prints the editor's "Kalimat Pembuka": the greeting as the
+  // heading and its description as the subtext.
+  const welcomeTitle = (profile.opening_title || "").trim() || t("welcomeGreeting", lang)
+  const welcomeNote = (profile.opening_description || "").trim() || t("welcomeInvite", lang)
   const quoteText = (profile.quote_text || "").trim()
   const quoteSource = (profile.quote_source || "").trim()
   const agendaTitle = tc.agenda_title || t("secEvent", lang)
@@ -196,9 +198,9 @@ export default function Noir(profile: TemplateProps) {
   const storyTitle = tc.love_story_title || t("secStory", lang)
   const rundownTitle = tc.rundown_title || t("rundownHeading", lang)
   const galleryTitle = tc.gallery_title || t("secGallery", lang)
-  const galleryIntro = tc.gallery_intro || ""
+  const galleryIntro = tc.gallery_intro || t("galleryIntroDefault", lang)
   const videoTitle = tc.video_title || t("secVideo", lang)
-  const videoCaption = tc.video_caption || ""
+  const videoCaption = tc.video_caption || t("videoCaptionDefault", lang)
   const giftTitle = tc.gift_intro_title || t("secGift", lang)
   const giftIntro = tc.gift_intro_description || ""
   const copyAccountLabel = tc.copy_account_button || t("copyNumber", lang)
@@ -211,7 +213,7 @@ export default function Noir(profile: TemplateProps) {
   const invitingTitle = tc.inviting_title || t("secInviting", lang)
   const invitingIntro = tc.inviting_intro || ""
   const closingTitle = tc.closing_title || t("thankYou", lang)
-  const closingMessage = tc.closing_message || t("withLoveAndGratitude", lang)
+  const closingMessage = tc.closing_message || t("closingBlessingDefault", lang)
   const closingBrand = tc.closing_brand || t("digitalWeddingInvitation", lang)
 
   const countdownLabels = [

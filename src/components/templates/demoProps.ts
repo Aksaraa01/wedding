@@ -3781,9 +3781,9 @@ DEMO_PROPS_BY_CODE.noir = {
   bride_parents: "Mr. Larasatya Putra & Mrs. Indah Larasatya",
   groom_instagram: "@wedding.aksaraa",
   bride_instagram: "@wedding.aksaraa",
-  opening_title: "A Beginning",
+  opening_title: "Warmest Greetings",
   opening_description:
-    "With hearts full of gratitude, we invite you to witness the day our two lives become one — a quiet promise, kept for a lifetime.",
+    "Together with our families, we joyfully invite you to celebrate this special moment with us. Your presence, love, and warm wishes will complete our happiness on this memorable day.",
   quote_text:
     "And of His signs is that He created for you from yourselves mates that you may find tranquillity in them; and He placed between you affection and mercy.",
   quote_source: "QS. Ar-Rum: 21",
@@ -3866,7 +3866,6 @@ DEMO_PROPS_BY_CODE.noir = {
     cover_guest_label: "Dear",
     open_button: "Open Invitation",
     wedding_of_label: "The Wedding Of",
-    welcome_note: "With great joy we invite you to share the day we begin our forever.",
     agenda_title: "The Celebration",
     events_intro:
       "With the blessing of our families, we invite you to celebrate the beginning of our life together, God willing, on:",

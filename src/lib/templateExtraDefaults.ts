@@ -2438,10 +2438,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Open Invitation",
       "id": "Buka Undangan"
     },
-    "welcome_note": {
-      "en": "With great joy we invite you to share the day we begin our forever.",
-      "id": "Dengan penuh sukacita kami mengundang Anda untuk berbagi hari dimulainya selamanya kami."
-    },
     "agenda_title": {
       "en": "The Celebration",
       "id": "Rangkaian Acara"
@@ -2470,9 +2466,17 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Gallery",
       "id": "Galeri"
     },
+    "gallery_intro": {
+      "en": "A glimpse of our moments together.",
+      "id": "Sekilas momen kebersamaan kami."
+    },
     "video_title": {
       "en": "Video",
       "id": "Video"
+    },
+    "video_caption": {
+      "en": "The days before our big day.",
+      "id": "Momen menjelang hari bahagia kami."
     },
     "gift_intro_title": {
       "en": "Wedding Gift",
@@ -2511,8 +2515,8 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Terima Kasih"
     },
     "closing_message": {
-      "en": "With love and gratitude",
-      "id": "Kami yang berbahagia"
+      "en": "It is a joy and an honour for us if you would join us to offer your blessings.",
+      "id": "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami."
     },
     "closing_brand": {
       "en": "Digital Wedding Invitation",

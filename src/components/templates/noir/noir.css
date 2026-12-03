@@ -967,3 +967,10 @@
 .noir-root .footnote .footnote-title {
   white-space: nowrap;
 }
+
+/* gift and dress-code intros read as a centred paragraph under the heading */
+.noir-root .wedding-gift-head .wedding-gift-description {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
