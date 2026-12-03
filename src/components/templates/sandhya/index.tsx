@@ -745,11 +745,63 @@ export default function Sandhya(profile: TemplateProps) {
               <section className="sheet__section sheet__section--opening" data-io>
                 <h3 className="opening__title">{openingTitle}</h3>
                 <p className="opening__text serif-i">{openingDescription}</p>
-                <svg className="opening__rings" viewBox="0 0 124 92" fill="none" aria-hidden="true" focusable="false">
-                  <circle cx="47" cy="62" r="26" stroke="currentColor" strokeWidth="1.2" />
-                  <circle cx="77" cy="62" r="26" stroke="currentColor" strokeWidth="1.2" />
-                  <path d="M47 14 L55 24 L47 34 L39 24 Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-                  <path d="M39 24 H55" stroke="currentColor" strokeWidth="1.2" />
+                <svg className="opening__rings" viewBox="0 0 200 150" fill="none" aria-hidden="true" focusable="false">
+                  <defs>
+                    <radialGradient id="sd-gold" cx="0.36" cy="0.26" r="0.86">
+                      <stop offset="0" stopColor="#fff7d8" />
+                      <stop offset="0.18" stopColor="#f6dd9c" />
+                      <stop offset="0.38" stopColor="#dcb25a" />
+                      <stop offset="0.58" stopColor="#b0832e" />
+                      <stop offset="0.78" stopColor="#7d5a17" />
+                      <stop offset="0.92" stopColor="#c79a3f" />
+                      <stop offset="1" stopColor="#6a4a12" />
+                    </radialGradient>
+                    <linearGradient id="sd-dia" x1="0" y1="0" x2="0.6" y2="1">
+                      <stop offset="0" stopColor="#ffffff" />
+                      <stop offset="0.4" stopColor="#fdf4dc" />
+                      <stop offset="0.75" stopColor="#e9d3a2" />
+                      <stop offset="1" stopColor="#c6a768" />
+                    </linearGradient>
+                    <filter id="sd-sh" x="-50%" y="-50%" width="200%" height="200%">
+                      <feDropShadow dx="0" dy="2.6" stdDeviation="2.2" floodColor="#2b1f0c" floodOpacity="0.38" />
+                    </filter>
+                    <filter id="sd-soft" x="-60%" y="-60%" width="220%" height="220%">
+                      <feGaussianBlur stdDeviation="0.45" />
+                    </filter>
+                    <filter id="sd-blur" x="-60%" y="-60%" width="220%" height="220%">
+                      <feGaussianBlur stdDeviation="3" />
+                    </filter>
+                  </defs>
+                  <ellipse cx="100" cy="130" rx="44" ry="5.5" fill="#2b1f0c" opacity="0.22" filter="url(#sd-blur)" />
+                  <g filter="url(#sd-sh)">
+                    <circle cx="112" cy="82" r="38" stroke="url(#sd-gold)" strokeWidth="8.2" />
+                    <circle cx="112" cy="82" r="42.1" stroke="#2b1f0c" strokeWidth="0.8" opacity="0.16" />
+                    <circle cx="112" cy="82" r="33.9" stroke="#2b1f0c" strokeWidth="0.8" opacity="0.14" />
+                    <circle cx="112" cy="82" r="34.8" stroke="#ffffff" strokeWidth="0.8" opacity="0.28" />
+                    <circle cx="88" cy="82" r="38" stroke="url(#sd-gold)" strokeWidth="8.2" />
+                    <circle cx="88" cy="82" r="42.1" stroke="#2b1f0c" strokeWidth="0.8" opacity="0.16" />
+                    <circle cx="88" cy="82" r="33.9" stroke="#2b1f0c" strokeWidth="0.8" opacity="0.14" />
+                    <circle cx="88" cy="82" r="34.8" stroke="#ffffff" strokeWidth="0.8" opacity="0.28" />
+                    <path d="M 76.28 69.08 A 38 38 0 0 1 105.16 44.76" stroke="#fff8dd" strokeWidth="2.4" strokeLinecap="round" opacity="0.75" filter="url(#sd-soft)" />
+                    <path d="M 131.76 113.92 A 38 38 0 0 1 146.96 94.92" stroke="#fff8dd" strokeWidth="1.1" strokeLinecap="round" opacity="0.35" />
+                    <path d="M 52.28 69.08 A 38 38 0 0 1 81.16 44.76" stroke="#fff8dd" strokeWidth="2.4" strokeLinecap="round" opacity="0.75" filter="url(#sd-soft)" />
+                    <path d="M 107.76 113.92 A 38 38 0 0 1 122.96 94.92" stroke="#fff8dd" strokeWidth="1.1" strokeLinecap="round" opacity="0.35" />
+                    <path d="M 108.5 118.4 A 38 38 0 0 1 92.5 113.2" stroke="url(#sd-gold)" strokeWidth="8.2" strokeLinecap="butt" />
+                    <g fill="#fff3cf" opacity="0.9">
+                      <circle cx="62" cy="104" r="1.4" />
+                      <circle cx="72" cy="113" r="1.4" />
+                      <circle cx="138" cy="104" r="1.4" />
+                      <circle cx="128" cy="113" r="1.4" />
+                    </g>
+                    <path d="M 79 12 L 97 12 L 102 22 L 74 22 Z" fill="url(#sd-dia)" stroke="#9fb3c0" strokeWidth="0.6" />
+                    <path d="M 74 22 L 88 35 L 102 22 Z" fill="url(#sd-dia)" stroke="#9fb3c0" strokeWidth="0.6" />
+                    <path d="M 79 12 L 88 22 L 97 12 M 88 12 L 88 35 M 74 22 L 88 22 M 102 22 L 88 22" stroke="#ffffff" strokeWidth="0.55" opacity="0.9" />
+                    <path d="M 82 15 L 88 13 L 94 15" stroke="#ffffff" strokeWidth="1" opacity="0.95" />
+                    <path d="M 75 23 L 80 46 M 101 23 L 96 46" stroke="url(#sd-gold)" strokeWidth="2.3" strokeLinecap="round" />
+                    <path d="M 81 45 Q 88 41 95 45" stroke="url(#sd-gold)" strokeWidth="2.1" />
+                  </g>
+                  <path d="M 58 7 l 2.24 4.76 4.76 2.24 -4.76 2.24 -2.24 4.76 -2.24 -4.76 -4.76 -2.24 4.76 -2.24 Z" fill="#ffffff" opacity="0.95" />
+                  <path d="M 122 17 l 1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6 -3.4 -3.4 -1.6 3.4 -1.6 Z" fill="#ffffff" opacity="0.75" />
                 </svg>
               </section>
 

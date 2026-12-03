@@ -219,7 +219,7 @@ animation:none
 .sandhya-ivory-root .sheet__section--opening{padding-top:6px}
 .sandhya-ivory-root .opening__title{font-family:var(--sandhya-ivory-font-heading);font-weight:500;font-size:clamp(28px,6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 14px}
 .sandhya-ivory-root .opening__text{max-width:32ch;margin:0 auto;font-size:clamp(15px,3.6vw,17px);line-height:1.75;color:var(--ink-dim)}
-.sandhya-ivory-root .opening__rings{display:block;width:clamp(96px,24vw,132px);height:auto;margin:24px auto 0;color:var(--warm);opacity:.92}
+.sandhya-ivory-root .opening__rings{display:block;width:clamp(96px,24vw,132px);height:auto;margin:24px auto 0}
 
 .sandhya-ivory-root .gallery__intro{max-width:36ch;margin:-12px auto 26px;font-size:clamp(13px,3.6vw,15px);line-height:1.7;color:var(--ink-dim);text-shadow:none}
 
