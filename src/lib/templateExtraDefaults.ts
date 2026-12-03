@@ -2798,10 +2798,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Seconds",
       "id": "Detik"
     },
-    "opening_kicker": {
-      "en": "With Joy",
-      "id": "Dengan Sukacita"
-    },
     "love_story_title": {
       "en": "Our Love Story",
       "id": "Perjalanan Cinta"
@@ -2863,10 +2859,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     "countdown_seconds": {
       "en": "Seconds",
       "id": "Detik"
-    },
-    "opening_kicker": {
-      "en": "With Joy",
-      "id": "Dengan Sukacita"
     },
     "love_story_title": {
       "en": "Our Love Story",
