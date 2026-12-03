@@ -1315,6 +1315,16 @@ html:has(body.jv-locked) {
   font-variant-numeric: tabular-nums;
 }
 
+.jv-save-note {
+  margin: 2.4cqw 0 0;
+  font-family: var(--jv-sans);
+  font-size: clamp(9px, 3.08cqw, 14px);
+  font-style: italic;
+  line-height: 1.6;
+  color: rgba(59, 42, 34, 0.7);
+  text-align: center;
+}
+
 .jv-count__label {
   margin-top: 1cqw;
   font-family: var(--jv-sans);

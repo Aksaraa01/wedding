@@ -545,7 +545,7 @@ export default function JazzVintage(profile: TemplateProps) {
               <img className="jv-opening__card" src={JV.cardCream} alt="" aria-hidden="true" loading="lazy" />
               <img className="jv-opening__bow" src={JV.velvetBow} alt="" aria-hidden="true" loading="lazy" />
               <div className="jv-opening__copy">
-                <h2 className="jv-opening__title">{openingTitle || tc.pembuka_title || t("saveTheDate", lang)}</h2>
+                <h2 className="jv-opening__title">{openingTitle || t("saveTheDate", lang)}</h2>
                 {openingBody && <p className="jv-opening__body">{openingBody}</p>}
               </div>
             </div>
@@ -645,11 +645,6 @@ export default function JazzVintage(profile: TemplateProps) {
               <h2 className="jv-title" data-jv-reveal>
                 {tc.countdown_title || t("saveTheDate", lang)}
               </h2>
-              {tc.countdown_intro && (
-                <p className="jv-lead" data-jv-reveal>
-                  {tc.countdown_intro}
-                </p>
-              )}
             </div>
 
             <div className="jv-savedate" data-jv-reveal>
@@ -705,6 +700,7 @@ export default function JazzVintage(profile: TemplateProps) {
                 <a className="jv-btn jv-btn--solid" href={gcal} target="_blank" rel="noopener noreferrer" data-jv-reveal>
                   {tc.calendar_button || t("saveToCalendar", lang)}
                 </a>
+                {tc.save_date_note && <p className="jv-save-note">{tc.save_date_note}</p>}
               </div>
             )}
           </section>

@@ -4025,6 +4025,7 @@ DEMO_PROPS_BY_CODE["jazz-vintage"] = {
     events_intro: "Kami menantikan kehadiran Anda di hari bahagia kami.",
     maps_label: "Open Map",
     calendar_button: "Save the Date",
+    save_date_note: "Tambahkan ke kalender Anda agar tidak lupa.",
     countdown_title: "Kami menanti Anda",
     countdown_intro: "Hitung mundur menuju hari bahagia kami.",
     love_story_title: "Cerita kami",

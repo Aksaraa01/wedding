@@ -1570,10 +1570,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "The Couple",
       "id": "Kedua Mempelai"
     },
-    "pembuka_title": {
-      "en": "Save the Date",
-      "id": "Simpan Tanggal"
-    },
     "events_title": {
       "en": "The Celebration",
       "id": "Rangkaian Acara"
