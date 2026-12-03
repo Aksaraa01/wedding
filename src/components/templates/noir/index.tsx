@@ -1083,6 +1083,11 @@ export default function Noir(profile: TemplateProps) {
                   <h1 data-aos="zoom-out-up" data-aos-duration="1000">
                     {videoTitle}
                   </h1>
+                  {videoCaption ? (
+                    <p className="video-caption" data-aos="fade-up" data-aos-duration="1000">
+                      {videoCaption}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="video-outer">
                   <div className="video">
@@ -1116,11 +1121,6 @@ export default function Noir(profile: TemplateProps) {
                         </>
                       )}
                     </div>
-                    {videoCaption ? (
-                      <div className="title">
-                        <h2 data-aos="fade-up" data-aos-duration="1000">{videoCaption}</h2>
-                      </div>
-                    ) : null}
                   </div>
                 </div>
               </div>

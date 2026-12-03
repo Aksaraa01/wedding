@@ -977,3 +977,10 @@
   margin-right: auto;
   text-align: center;
 }
+
+/* the film caption sits under the "Our Film" heading, above the frame */
+.noir-root .video-gallery .inner > .title .video-caption {
+  margin: 8px auto 0;
+  max-width: 34rem;
+  text-align: center;
+}
