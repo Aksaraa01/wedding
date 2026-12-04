@@ -1,4 +1,4 @@
--- Register the in-house "Ayyara" template: the two-pane black/red poster
+-- Register the in-house "AADC" template: the two-pane black/red poster
 -- invitation ported from the Katsudoto "exclusive-ayyara" theme. A fixed
 -- black-and-white cover pane on the left (61%, desktop) and a black scroll
 -- column on the right (39%): PT Sans Narrow condensed display, Red Hat
@@ -17,7 +17,7 @@
 INSERT INTO web_templates
   (code, name, description, preview_image_url, demo_url, sort_order, category, source_type, package_eligibility, tier, is_active, no_photo)
 VALUES
-  ('ayyara', 'Ayyara',
+  ('ayyara', 'AADC',
    'Undangan dua panel bergaya poster: foto hitam-putih di kiri, sampul dengan empat pita warna di kanan, tipografi kondensasi merah di atas hitam, cerita cinta besar, rundown bergaris, galeri berbingkai hitam, dan tampilan mobile layar penuh.',
    '/templates/ayyara/thumbnail.webp',
    '/templates/ayyara/preview', 46, 'Modern', 'inhouse',

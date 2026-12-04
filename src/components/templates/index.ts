@@ -2226,7 +2226,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
 
   {
     code: "ayyara",
-    name: "Ayyara",
+    name: "AADC",
     description:
       "Undangan dua panel bergaya poster: foto hitam-putih di kiri, sampul dengan empat pita warna di kanan, tipografi kondensasi merah di atas hitam, penekanan besar pada cerita, rundown, galeri berbingkai hitam, dan adaptasi mobile layar penuh.",
     theme: {
