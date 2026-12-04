@@ -299,6 +299,24 @@
     "style": "normal",
     "bytes": 25888
   },
+  "cinzeldecorative-400.woff2": {
+    "family": "Cinzel Decorative",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 14420
+  },
+  "cinzeldecorative-700.woff2": {
+    "family": "Cinzel Decorative",
+    "weight": "700",
+    "style": "normal",
+    "bytes": 8548
+  },
+  "cinzeldecorative-900.woff2": {
+    "family": "Cinzel Decorative",
+    "weight": "900",
+    "style": "normal",
+    "bytes": 8048
+  },
   "pinyonscript-400.woff2": {
     "family": "Pinyon Script",
     "weight": "400",
@@ -821,29 +839,41 @@
     "style": "normal",
     "bytes": 27812
   },
+  "imperialscript-400.woff2": {
+    "family": "Imperial Script",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 23744
+  },
+  "halant-300.woff2": {
+    "family": "Halant",
+    "weight": "300",
+    "style": "normal",
+    "bytes": 10388
+  },
+  "halant-400.woff2": {
+    "family": "Halant",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 10752
+  },
+  "halant-600.woff2": {
+    "family": "Halant",
+    "weight": "600",
+    "style": "normal",
+    "bytes": 10808
+  },
+  "halant-700.woff2": {
+    "family": "Halant",
+    "weight": "700",
+    "style": "normal",
+    "bytes": 10796
+  },
   "mrdafoe-400.woff2": {
     "family": "Mr Dafoe",
     "weight": "400",
     "style": "normal",
     "bytes": 17316
-  },
-  "cinzeldecorative-400.woff2": {
-    "family": "Cinzel Decorative",
-    "weight": "400",
-    "style": "normal",
-    "bytes": 14420
-  },
-  "cinzeldecorative-700.woff2": {
-    "family": "Cinzel Decorative",
-    "weight": "700",
-    "style": "normal",
-    "bytes": 8548
-  },
-  "cinzeldecorative-900.woff2": {
-    "family": "Cinzel Decorative",
-    "weight": "900",
-    "style": "normal",
-    "bytes": 8048
   },
   "abhayalibre-400.woff2": {
     "family": "Abhaya Libre",
@@ -856,54 +886,6 @@
     "weight": "700",
     "style": "normal",
     "bytes": 12856
-  },
-  "cormorantinfant-300-italic.woff2": {
-    "family": "Cormorant Infant",
-    "weight": "300",
-    "style": "italic",
-    "bytes": 36796
-  },
-  "cormorantinfant-400-italic.woff2": {
-    "family": "Cormorant Infant",
-    "weight": "400",
-    "style": "italic",
-    "bytes": 36796
-  },
-  "cormorantinfant-500-italic.woff2": {
-    "family": "Cormorant Infant",
-    "weight": "500",
-    "style": "italic",
-    "bytes": 36796
-  },
-  "cormorantinfant-600-italic.woff2": {
-    "family": "Cormorant Infant",
-    "weight": "600",
-    "style": "italic",
-    "bytes": 36796
-  },
-  "cormorantinfant-300.woff2": {
-    "family": "Cormorant Infant",
-    "weight": "300",
-    "style": "normal",
-    "bytes": 35708
-  },
-  "cormorantinfant-400.woff2": {
-    "family": "Cormorant Infant",
-    "weight": "400",
-    "style": "normal",
-    "bytes": 35708
-  },
-  "cormorantinfant-500.woff2": {
-    "family": "Cormorant Infant",
-    "weight": "500",
-    "style": "normal",
-    "bytes": 35708
-  },
-  "cormorantinfant-600.woff2": {
-    "family": "Cormorant Infant",
-    "weight": "600",
-    "style": "normal",
-    "bytes": 35708
   },
   "cormorantunicase-300.woff2": {
     "family": "Cormorant Unicase",
@@ -988,5 +970,17 @@
     "weight": "700",
     "style": "normal",
     "bytes": 30668
+  },
+  "luxuriousscript-400.woff2": {
+    "family": "Luxurious Script",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 24880
+  },
+  "alike-400.woff2": {
+    "family": "Alike",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 17932
   }
 }

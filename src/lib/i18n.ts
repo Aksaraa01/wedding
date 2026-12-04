@@ -233,6 +233,11 @@ export const I18N = {
     id: "Potongan kecil perjalanan cinta kami.",
     en: "Small pieces of the journey that brought us here.",
   },
+
+  // Romano — pagination / photo labels
+  pageN: { id: "Halaman {n}", en: "Page {n}" },
+  instagramLabel: { id: "Instagram", en: "Instagram" },
+  nextLabel: { id: "Berikutnya", en: "Next" },
   giftIntro: {
     id: "Doa dan kehadiran Anda adalah hadiah terindah bagi kami.",
     en: "Your prayers and presence are the greatest gift to us.",

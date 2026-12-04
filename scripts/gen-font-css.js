@@ -7,8 +7,8 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "fonts", "manifest.json"), "utf8"));
 
-const SERIF = ["DM Serif Display", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Cinzel", "Cinzel Decorative", "Pinyon Script", "Italianno", "Dancing Script", "Alex Brush", "Lora", "Baskervville", "Cormorant", "Bitter", "Allura", "Parisienne", "Waterfall", "Ysabeau Infant", "Bodoni Moda", "Monsieur La Doulaise", "Smythe", "Marcellus", "Abhaya Libre", "Cormorant Unicase", "Newsreader"];
-const CURSIVE = ["Caveat", "Knewave", "Mr Dafoe"];
+const SERIF = ["DM Serif Display", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Cinzel", "Cinzel Decorative", "Pinyon Script", "Italianno", "Dancing Script", "Alex Brush", "Lora", "Baskervville", "Cormorant", "Bitter", "Allura", "Parisienne", "Waterfall", "Ysabeau Infant", "Bodoni Moda", "Monsieur La Doulaise", "Smythe", "Marcellus", "Abhaya Libre", "Cormorant Unicase", "Newsreader", "Alike"];
+const CURSIVE = ["Caveat", "Knewave", "Mr Dafoe", "Luxurious Script"];
 const VAR = {
   Inter: "--font-inter",
   "Playfair Display": "--font-playfair",
@@ -51,6 +51,8 @@ const VAR = {
   "Abhaya Libre": "--font-abhaya",
   "Cormorant Unicase": "--font-unicase",
   Newsreader: "--font-newsreader",
+  "Luxurious Script": "--font-luxuriousscript",
+  Alike: "--font-alike",
   "PT Sans Narrow": "--font-ptsansnarrow",
   "Red Hat Display": "--font-redhatdisplay",
 };

@@ -4151,3 +4151,143 @@ DEMO_PROPS_BY_CODE.ayyara = {
   },
   livestream_visible: true,
 }
+
+DEMO_PROPS_BY_CODE.romano = {
+  ...DEMO_PROPS_BY_CODE.sandhya,
+  slug: "demo",
+  language: "en",
+  groom_name: "Albarn",
+  bride_name: "Faye",
+  groom_full_name: "David Albarn",
+  bride_full_name: "Faye Reed",
+  display_name: "#AlbarnFaye2026",
+  estimated_wedding_date: "2027-02-14",
+  guest_name: "Tamu Undangan",
+  cover_photos: [`${DE}/cover.webp`, `${DE}/cover-3.webp`, `${DE}/cover-5.webp`],
+  groom_photo_url: [`${DE}/groom.webp`],
+  bride_photo_url: [`${DE}/bride.webp`],
+  groom_parents: "Mr. & Mrs. Albarn",
+  bride_parents: "Mr. & Mrs. Reed",
+  groom_instagram: "@wedding.aksaraa",
+  bride_instagram: "@wedding.aksaraa",
+  sessions: [
+    {
+      name: "Vow Ceremony",
+      date: "2027-02-14",
+      time: "08.00 – Finished",
+      venue: "The Colonnade",
+      address: "Jl. Kemang Raya No. 2, Bangka, Mampang Prapatan, Jakarta Selatan 12730",
+      maps_url: "https://maps.app.goo.gl/9bRvrJZZ1xcZSoqa6",
+    },
+    {
+      name: "Reception",
+      date: "2027-02-14",
+      time: "12.00 – Finished",
+      venue: "The Colonnade",
+      address: "Jl. Kemang Raya No. 2, Bangka, Mampang Prapatan, Jakarta Selatan 12730",
+      maps_url: "https://maps.app.goo.gl/UPxWi9HU1w4A9R1j6",
+    },
+  ],
+  stories: [
+    {
+      title: "The Start of Us",
+      description:
+        "At the beginning of our acquaintance, we were in the same class in college. He sent a private chat because he knew we were from the same city. From there we got to know each other.",
+      image_url: `${DE}/cover-3.webp`,
+    },
+    {
+      title: "Two Become One",
+      description:
+        "After getting closer when we met at the Chancellor's Cup, we started communicating and meeting up frequently. Then he expressed his feelings and said he wanted to commit.",
+      image_url: `${DE}/cover-4.webp`,
+    },
+    {
+      title: "Forever Starts Here",
+      description:
+        "Year after year passed and brought us closer, and we became convinced that we were meant to be together. It was not easy to get to this point, but it was all worth it.",
+      image_url: `${DE}/cover-5.webp`,
+    },
+  ],
+  rundown_visible: true,
+  rundown: [
+    { time: "08.00", description: "Guests seated at the colonnade" },
+    { time: "08.30", description: "Vow ceremony" },
+    { time: "10.00", description: "Family photographs" },
+    { time: "12.00", description: "Reception & lunch" },
+    { time: "13.00", description: "Speeches and cake cutting" },
+    { time: "14.30", description: "Farewell" },
+  ],
+  inviting_families: [
+    "The Family of Mr. & Mrs. Albarn",
+    "The Family of Mr. & Mrs. Reed",
+    "The Family of Mr. & Mrs. Whitmore",
+  ],
+  dresscode: {
+    title: "Dress Code",
+    description: "We kindly request our favourite people to dress in our colour palette on our special day.",
+    colors: [
+      { hex: "#6d1219", name: "Burgundy" },
+      { hex: "#bf8c45", name: "Gold" },
+      { hex: "#ddbf94", name: "Champagne" },
+      { hex: "#f2e3c6", name: "Ivory" },
+    ],
+  },
+  livestream: {
+    title: "Live Streaming",
+    description:
+      "We invite those of you who cannot attend in person to join our special moment through a virtual live stream by clicking the following:",
+    buttonLabel: "Live Streaming",
+    url: "https://youtu.be/-ARVwU58l7A",
+  },
+  livestream_visible: true,
+  video_url: "/templates/romano/opening.mp4",
+  template_content: {
+    cover_kicker: "The Wedding of",
+    open_button: "Open Invitation",
+    opening_title: "Endless Love",
+    opening_description:
+      "What greater thing is there for two human souls than to feel that they are joined for life — to strengthen each other in every labour, to rest on each other in every sorrow, and to walk together until the very last parting.",
+    mempelai_title: "Groom & Bride",
+    profiles_intro: "The pleasure of your company is requested at the marriage of",
+    countdown_title: "Count the Date",
+    save_date_label: "Save the Date",
+    inviting_title: "With the Blessing of",
+    inviting_intro: "With deepest gratitude, we also invite our beloved family and friends:",
+    rundown_title: "Order of Events",
+    rundown_intro: "We would be delighted to have you join us for the following programme.",
+    love_story_title: "Our Love Story",
+    livestream_title: "Live Streaming",
+    livestream_intro:
+      "We invite those of you who cannot attend in person to join our special moment through a virtual live stream by clicking the following:",
+    livestream_cta: "Live Streaming",
+    video_title: "Prewedding Video",
+    video_intro: "If there are any problems when playing the video above, please press the button below.",
+    video_caption: "Play Video",
+    gallery_title: "Our Moments",
+    gallery_quote:
+      "Happy marriages begin when we marry the ones we love, and they blossom when we love the ones we marry.",
+    dresscode_title: "Dress Code",
+    dresscode_intro:
+      "We kindly request our favourite people to dress in our colour palette on our special day.",
+    gift_intro_title: "Wedding Gift",
+    gift_intro_description:
+      "Your presence is a present in itself. But if you do wish to give us something else, please tap the button below for further information.",
+    gift_button: "Wedding Gift",
+    gift_popup_intro:
+      "Please send a gift via the following account number, digital wallet or shipping address:",
+    gift_address_note: "Send a Gift",
+    wishes_title: "Best Wishes",
+    wishes_intro:
+      "Leave us your beautiful wishes and most sincere prayers here as we are so excited to embark on this new journey together:",
+    wishes_name_label: "Name",
+    wishes_name_placeholder: "Your name",
+    wishes_message_label: "Your Best Wishes",
+    wishes_message_placeholder: "Write your wishes and prayers…",
+    wishes_submit: "Send Wishes",
+    wishes_empty: "No wishes yet. Be the first.",
+    closing_title: "Thank You",
+    closing_message:
+      "It is a pleasure and honour for us if you are willing to attend and give us your blessing.",
+    maps_label: "View Location",
+  },
+}
