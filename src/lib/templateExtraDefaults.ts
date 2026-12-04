@@ -3103,8 +3103,8 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Anda dapat mengirimkan tanda kasih melalui rekening, dompet digital, atau alamat pengiriman berikut:"
     },
     "gift_address_note": {
-      "en": "Send a Gift",
-      "id": "Kirim Hadiah"
+      "en": "Gift Delivery Address",
+      "id": "Alamat Pengiriman Hadiah"
     },
     "love_story_title": {
       "en": "Our Love Story",
