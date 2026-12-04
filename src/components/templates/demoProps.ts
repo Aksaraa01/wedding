@@ -4070,6 +4070,8 @@ DEMO_PROPS_BY_CODE["jazz-vintage"] = {
 DEMO_PROPS_BY_CODE.ayyara = {
   ...DEMO_PROPS_BY_CODE["sandhya"],
   slug: "demo",
+  language: "en",
+  guest_name: "Honored Guest",
   display_name: "#AlbarnFaye2027",
   estimated_wedding_date: "2027-06-12",
   sessions: (DEMO_PROPS_BY_CODE["sandhya"].sessions || []).map((session) => ({ ...session, date: "2027-06-12" })),
