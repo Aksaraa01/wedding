@@ -193,7 +193,6 @@ export default function Noir(profile: TemplateProps) {
   const agendaTitle = tc.agenda_title || t("secEvent", lang)
   const eventsIntro = tc.events_intro || ""
   const mapsLabel = tc.maps_label || t("viewLocation", lang)
-  const countdownTitle = tc.countdown_title || t("countdown", lang)
   const calendarLabel = tc.calendar_button || t("saveToCalendar", lang)
   const storyTitle = tc.love_story_title || t("secStory", lang)
   const rundownTitle = tc.rundown_title || t("rundownHeading", lang)
@@ -201,6 +200,8 @@ export default function Noir(profile: TemplateProps) {
   const galleryIntro = tc.gallery_intro || t("galleryIntroDefault", lang)
   const videoTitle = tc.video_title || t("secVideo", lang)
   const videoCaption = tc.video_caption || t("videoCaptionDefault", lang)
+  // The section heading is its own field; giftTitle labels the account tab.
+  const giftSectionTitle = tc.gift_section_title || t("secGift", lang)
   const giftTitle = tc.gift_intro_title || t("secGift", lang)
   const giftIntro = tc.gift_intro_description || ""
   const copyAccountLabel = tc.copy_account_button || t("copyNumber", lang)
@@ -214,7 +215,6 @@ export default function Noir(profile: TemplateProps) {
   const invitingIntro = tc.inviting_intro || ""
   const closingTitle = tc.closing_title || t("thankYou", lang)
   const closingMessage = tc.closing_message || t("closingBlessingDefault", lang)
-  const closingBrand = tc.closing_brand || t("digitalWeddingInvitation", lang)
 
   const countdownLabels = [
     { key: "days", label: tc.countdown_days || t("days", lang) },
@@ -1133,7 +1133,7 @@ export default function Noir(profile: TemplateProps) {
               <div className="wedding-gift-inner">
                 <div className="wedding-gift-head">
                   <h1 className="wedding-gift-title" data-aos="zoom-in" data-aos-duration="1500">
-                    {giftTitle}
+                    {giftSectionTitle}
                   </h1>
                   {giftIntro ? (
                     <p className="wedding-gift-description" data-aos="fade-up" data-aos-duration="1000">
@@ -1336,7 +1336,6 @@ export default function Noir(profile: TemplateProps) {
               ) : null}
               <div className="footer" data-aos="zoom-out" data-aos-duration="1200" data-aos-delay="500">
                 <div className="footer-inner flex-column">
-                  <p>{closingBrand}</p>
                   <a
                     className="footer-brand"
                     href="https://aksaraa.com"

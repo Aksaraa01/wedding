@@ -2434,10 +2434,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "View Location",
       "id": "Lihat Lokasi"
     },
-    "countdown_title": {
-      "en": "Countdown",
-      "id": "Hitung Mundur"
-    },
     "calendar_button": {
       "en": "Save to Calendar",
       "id": "Simpan ke Kalender"
@@ -2465,6 +2461,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     "video_caption": {
       "en": "The days before our big day.",
       "id": "Momen menjelang hari bahagia kami."
+    },
+    "gift_section_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
     },
     "gift_intro_title": {
       "en": "Wedding Gift",
@@ -2505,10 +2505,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     "closing_message": {
       "en": "It is a joy and an honour for us if you would join us to offer your blessings.",
       "id": "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami."
-    },
-    "closing_brand": {
-      "en": "Digital Wedding Invitation",
-      "id": "Undangan Pernikahan Digital"
     },
     "countdown_days": {
       "en": "Days",
