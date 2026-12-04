@@ -71,6 +71,9 @@ const FAMILIES = [
   // Newsreader is served as one variable file per style, so 400 covers the
   // whole 200–800 range; extra weights would just duplicate the same bytes.
   { name: "Newsreader", weights: ["400"], styles: ["normal", "italic"] },
+  // Ayyara (2026-12): the reference's condensed poster display + body face.
+  { name: "PT Sans Narrow", weights: ["400", "700"], styles: ["normal"] },
+  { name: "Red Hat Display", weights: ["300", "400", "500", "600", "700"], styles: ["normal"] },
 ];
 
 function cssUrl(f) {

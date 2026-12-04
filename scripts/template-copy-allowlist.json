@@ -1945,6 +1945,12 @@
       "allow": {
         "Aksaraa Wedding": "alt text + WCAG name for the vendor logo in the closing footer"
       }
+    },
+    "ayyara": {
+      "allow": {
+        "Aksaraa Wedding": "brand badge logo alt text, fixed by the platform",
+        "Wedding by Aksaraa": "brand badge CTA, fixed by the platform"
+      }
     }
   }
 }

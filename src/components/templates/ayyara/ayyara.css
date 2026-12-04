@@ -1,0 +1,3345 @@
+/* AYYARA — the reference's black/red "Netflix" invitation, ported from the
+   Katsudoto exclusive-ayyara theme. Every rule is scoped to .ayyara-root.
+   The four cover bands are CSS (green / red / yellow / blue) — the reference
+   ships them as a PNG overlay; here they are part of the template. */
+
+.ayyara-root {
+  --background-primary: #141414;
+  --background-primary-rgb: 20, 20, 20;
+  --background-secondary: #971113;
+  --background-secondary-rgb: 151, 17, 19;
+  --background-tertiary: #b50005;
+  --background-tertiary-rgb: 181, 0, 5;
+  --text-primary: #ec1d23;
+  --text-primary-rgb: 236, 29, 35;
+  --text-secondary: #ffffff;
+  --text-secondary-rgb: 255, 255, 255;
+  --text-tertiary: #ededed;
+  --text-tertiary-rgb: 237, 237, 237;
+  --button-text-primary: #141414;
+  --button-text-primary-rgb: 20, 20, 20;
+  --button-background-primary: #ffffff;
+  --button-background-primary-rgb: 255, 255, 255;
+  --button-text-secondary: #ffffff;
+  --button-text-secondary-rgb: 255, 255, 255;
+  --button-background-secondary: #971113;
+  --button-background-secondary-rgb: 151, 17, 19;
+  --light-clr: #ffffff;
+  --dark-clr: #000000;
+  --quaternary-clr: transparent;
+  --heading-family: var(--font-ptsansnarrow, "PT Sans Narrow"), "Arial Narrow", sans-serif;
+  --body-text-family: var(--font-redhatdisplay, "Red Hat Display"), system-ui, sans-serif;
+  --heading-style: normal;
+  --heading-weight: 700;
+  --heading-size: 56px;
+  --heading-lettercase: uppercase;
+  --body-text-style: normal;
+  --body-text-weight: 500;
+  --body-text-size: 18px;
+  --body-text-lettercase: none;
+  --fs-extra-1: 2px;
+  --fs-extra-2: 4px;
+  --fs-extra-3: 5px;
+  --fs-extra-4: 6px;
+  --fs-extra-5: 10px;
+  --fs-extra-6: 12px;
+  --fs-extra-7: 15px;
+  --fs-extra-8: 20px;
+  --body-height: 100svh;
+
+  position: relative;
+  background-color: var(--background-primary);
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  font-weight: var(--body-text-weight);
+  line-height: 1.5;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 559px) {
+  .ayyara-root {
+    --heading-size: calc(12vw + 1.152px);
+    --body-text-size: calc(4vw + 0.384px);
+  }
+}
+@media (min-width: 560px) and (max-width: 960px) {
+  .ayyara-root {
+    --heading-size: 56px;
+    --body-text-size: 20px;
+  }
+}
+
+.ayyara-root *,
+.ayyara-root *::before,
+.ayyara-root *::after {
+  box-sizing: border-box;
+}
+
+.ayyara-root :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--text-primary);
+  font-family: var(--heading-family);
+  font-size: var(--heading-size);
+  font-style: var(--heading-style);
+  font-weight: var(--heading-weight);
+  line-height: normal;
+  text-transform: var(--heading-lettercase);
+}
+
+.ayyara-root :where(p) {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  font-style: var(--body-text-style);
+  font-weight: var(--body-text-weight);
+  line-height: normal;
+  text-transform: var(--body-text-lettercase);
+}
+
+.ayyara-root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote) {
+  margin: 0;
+  padding: 0;
+}
+
+.ayyara-root :where(ul, ol) {
+  list-style: none;
+}
+
+.ayyara-root :where(img) {
+  display: block;
+  max-width: 100%;
+}
+
+.ayyara-root :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ayyara-root :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ayyara-root sup {
+  font-size: 0.7em;
+}
+
+.ayyara-root ::selection {
+  background: var(--text-primary);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Reference section styles (scoped, wrappers preserved)                      */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .kat-page__side-to-side {
+  display:block;
+  height:100%;
+  min-height:480px;
+  position:relative;
+}
+.ayyara-root .kat-page__side-to-side, .ayyara-root .kat-page__side-to-side * {
+  -webkit-overflow-scrolling:touch;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane {
+  bottom:0;
+  display:flex;
+  flex-direction:column;
+  left:0;
+  overflow:hidden;
+  position:fixed;
+  top:0;
+  width:61%;
+}
+.ayyara-root .kat-page__side-to-side .secondary-pane {
+  margin-left:auto;
+  position:static;
+  right:0;
+  width:39%;
+}
+@media only screen and (max-width:960px) {
+  .ayyara-root .kat-page__side-to-side {
+    height:100dvh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:auto;
+  }
+  .ayyara-root .kat-page__side-to-side .primary-pane {
+    display:none;
+    position:relative;
+    width:100%;
+  }
+  .ayyara-root .kat-page__side-to-side .secondary-pane {
+    position:relative;
+    width:100%;
+  }
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner {
+  bottom:0;
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  left:0;
+  padding:15px 0;
+  position:absolute;
+  right:0;
+  top:0;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner:before {
+  background:linear-gradient(to bottom,rgba(var(--background-primary-rgb),.5) 0,hsla(0,0%,100%,0),rgba(var(--background-primary-rgb),.5) 90%);
+  content:"";
+  height:100%;
+  left:0;
+  position:absolute;
+  top:0;
+  width:100%;
+  z-index:1;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .details {
+  align-items:center;
+  bottom:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  left:0;
+  margin:11% 7%;
+  padding:10px;
+  position:absolute;
+  right:0;
+  text-align:left;
+  top:0;
+  z-index:2;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .details h1 {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:calc(var(--heading-size) + 24px);
+  margin-bottom:10px;
+  padding:0;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .details p {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:calc(var(--body-text-size) + 5px);
+  letter-spacing:4px;
+  margin-bottom:5px;
+  margin-left:7.5px;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .highlight {
+  background:var(--background-secondary);
+  height:100%;
+  left:0;
+  position:absolute;
+  top:0;
+  width:100%;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .highlight .preview-container {
+  display:block;
+  height:100%;
+  width:100%;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .highlight .preview-container .slick-list {
+  height:100%!important;
+  width:100%!important;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .highlight .preview-container .slick-track {
+  height:100%!important;
+  position:relative!important;
+  width:100%!important;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .highlight .preview-container .picture {
+  height:100%!important;
+  left:0;
+  position:absolute!important;
+  top:0;
+  width:100%!important;
+}
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .highlight .preview-container .picture img {
+  display:block;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root section.top-cover {
+  background-color:var(--background-primary);
+  display:flex;
+  display:none;
+  flex-direction:column;
+  height:var(--body-height);
+  left:0;
+  overflow:hidden;
+  position:fixed;
+  top:0;
+  transition:all 1.8s;
+  transition-timing-function:cubic-bezier(.23,.56,.38,.78);
+  -webkit-transition-timing-function:cubic-bezier(.23,.56,.38,.78);
+  -moz-transition-timing-function:cubic-bezier(.23,.56,.38,.78);
+  -o-transition-timing-function:cubic-bezier(.23,.56,.38,.78);
+  width:100%;
+  z-index:999999;
+}
+@media only screen and (max-width:960px) {
+  .ayyara-root section.top-cover {
+    display:flex;
+  }
+}
+.ayyara-root section.top-cover.hide {
+  bottom:120%;
+  pointer-events:none;
+  top:-120%;
+}
+.ayyara-root section.top-cover .inner {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  justify-content:center;
+  position:relative;
+}
+.ayyara-root .wrap-inner {
+  padding:24px;
+}
+.ayyara-root section.top-cover .inner .details {
+  position:relative;
+  text-align:center;
+  width:100%;
+  z-index:2;
+}
+.ayyara-root section.top-cover .inner .details .title-cover {
+  font-size:calc(var(--heading-size) + var(--fs-extra-8) + var(--fs-extra-1));
+}
+.ayyara-root section.top-cover .inner .details .logo-wrap {
+  display:flex;
+  margin-bottom:10px;
+  width:100%;
+}
+.ayyara-root section.top-cover .inner .details .logo-wrap .logo {
+  height:100px;
+  width:100%;
+}
+.ayyara-root section.top-cover .bottom-item {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  position:relative;
+  z-index:1;
+}
+.ayyara-root section.top-cover .bottom-item p {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  margin-top:10px;
+}
+.ayyara-root section.top-cover .bottom-item a.link {
+  background-color:var(--button-background-primary);
+  border:none;
+  border-radius:4px;
+  color:var(--button-text-primary);
+  cursor:pointer;
+  display:inline-block;
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  font-style:normal;
+  margin:0 auto;
+  padding:8px 24px;
+  text-decoration:none;
+  transition:all .25s ease-in-out;
+  vertical-align:top;
+}
+.ayyara-root section.top-cover .bottom-item a.link:hover {
+  background-color:rgba(var(--button-background-primary-rgb),.8);
+  color:var(--button-text-primary);
+}
+.ayyara-root section.top-cover .inner .highlight {
+  background:var(--light-clr);
+  height:100%;
+  left:0;
+  position:absolute;
+  top:0;
+  width:100%;
+}
+.ayyara-root section.top-cover .inner .highlight .preview-container {
+  display:block;
+  height:100%;
+  width:100%;
+}
+.ayyara-root section.top-cover .inner .highlight .preview-container .slick-list {
+  height:100%!important;
+  width:100%!important;
+}
+.ayyara-root section.top-cover .inner .highlight .preview-container .slick-track {
+  height:100%!important;
+  position:relative!important;
+  width:100%!important;
+}
+.ayyara-root section.top-cover .inner .highlight .preview-container .picture {
+  height:100%!important;
+  left:0;
+  position:absolute!important;
+  top:0;
+  width:100%!important;
+}
+.ayyara-root section.top-cover .inner .highlight .preview-container .picture img {
+  display:block;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root .cover-wrapper {
+  display:flex;
+  flex-direction:column;
+  min-height:var(--body-height);
+  overflow:hidden;
+  position:relative;
+}
+.ayyara-root .cover-netflix {
+  height:-webkit-fill-available;
+  mix-blend-mode:multiply;
+  position:absolute;
+  width:100%;
+  z-index:1;
+}
+.ayyara-root .title-cover {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:72px;
+  text-align:left;
+}
+.ayyara-root .cover-wrapper .cover-inner {
+  display:flex;
+  flex-direction:column;
+  flex-grow:1;
+  position:relative;
+}
+.ayyara-root .cover-inner .cover-picture-wrap {
+  z-index:1;
+}
+.ayyara-root .cover-inner .cover-picture-wrap, .ayyara-root .cover-picture-wrap .cover-picture-slider {
+  height:100%;
+  left:0;
+  position:absolute;
+  top:0;
+  width:100%;
+}
+.ayyara-root .cover-picture-slider .slick-list, .ayyara-root .cover-picture-slider .slick-track {
+  height:100%!important;
+  width:100%!important;
+}
+.ayyara-root .cover-picture-slider .slick-track {
+  position:relative!important;
+}
+.ayyara-root .cover-picture-slider .cover-img-wrap {
+  height:100%!important;
+  left:0;
+  position:absolute!important;
+  top:0;
+  width:100%!important;
+}
+.ayyara-root .cover-picture-wrap .cover-img {
+  display:block;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root .cover-inner .cover-details {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  justify-content:space-between;
+  margin-bottom:60px;
+  margin-top:auto;
+  padding:0 20px;
+  position:relative;
+  z-index:3;
+}
+.ayyara-root .cover-details .top-text {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+}
+.ayyara-root .cover-details .prime-title {
+  color:var(--text-secondary);
+  font-family:var(--heading-family);
+  font-size:calc(var(--heading-size));
+}
+.ayyara-root .cover-details .cover-date {
+  font-size:calc(var(--body-text-size) + 1px);
+}
+.ayyara-root .cover-details .bottom-text {
+  font-size:calc(var(--body-text-size));
+}
+.ayyara-root .couple-wrap {
+  overflow:hidden;
+  position:relative;
+}
+.ayyara-root .couple-wrap .couple .bg-bride-groom {
+  background-image:var(--bg-couple-quote);
+  background-position:100%;
+  background-repeat:no-repeat;
+  background-size:cover;
+  height:110%;
+  left:50%;
+  position:absolute;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:110%;
+}
+.ayyara-root .couple-wrap .couple {
+  padding:60px 0 30px;
+}
+.ayyara-root .couple-head {
+  margin:0 auto;
+  text-align:center;
+}
+.ayyara-root .garis_horizontal {
+  display:flex;
+  justify-content:center;
+}
+.ayyara-root .couple-head {
+  color:var(--background-secondary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+}
+.ayyara-root .couple-head .couple-description {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  font-weight:400;
+  margin:14px 0;
+  max-width:360px;
+  width:100%;
+}
+.ayyara-root .couple-head .couple-title {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+  text-align:center;
+}
+.ayyara-root .couple-body {
+  display:flex;
+  flex-direction:column;
+  padding:15px;
+  position:relative;
+  z-index:1;
+}
+.ayyara-root .couple-body.bride-first {
+  flex-direction:column-reverse;
+}
+.ayyara-root .couple-body .couple-info {
+  margin:12px;
+  position:relative;
+}
+.ayyara-root .couple-info .couple-preview-wrap {
+  position:relative;
+}
+.ayyara-root .couple-preview-wrap .couple-preview {
+  display:flex;
+  height:auto;
+  margin:0 auto;
+  overflow:hidden;
+  position:relative;
+  width:auto;
+}
+.ayyara-root .couple-preview .img-wrap {
+  background-color:var(--background-secondary);
+  border-radius:40px 40px 0 0;
+  display:flex;
+  height:37rem;
+  margin:10px auto;
+  overflow:hidden;
+  position:relative;
+  width:100%;
+}
+.ayyara-root .couple-preview .img {
+  display:flex;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root .couple-details {
+  bottom:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:0 8px;
+  position:relative;
+  text-align:center;
+  width:100%;
+}
+.ayyara-root .couple-details.previewed {
+  position:absolute;
+}
+.ayyara-root .couple-details .couple-parents {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  font-weight:400;
+  text-align:center;
+}
+.ayyara-root .couple-details .couple-name {
+  color:var(--text-secondary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+  padding:0 10px;
+}
+.ayyara-root .couple-details .couple-bio {
+  color:var(--text-secondary);
+}
+.ayyara-root .couple-link-wrap {
+  position:relative;
+}
+.ayyara-root .couple-link {
+  border-radius:10px;
+  font-family:var(--body-text-family);
+  padding:8px 16px;
+  text-decoration:none;
+  transition:all .25s ease-in-out;
+  vertical-align:top;
+}
+.ayyara-root .couple-link, .ayyara-root .couple-link>i {
+  background-color:var(--button-background-primary);
+  color:var(--button-text-primary);
+  display:inline-block;
+  font-size:var(--body-text-size);
+}
+.ayyara-root .couple-link>i {
+  border-radius:4px;
+  margin-right:3px;
+  margin-top:-2px;
+  padding:2px;
+  vertical-align:middle;
+}
+.ayyara-root .couple-link:hover {
+  background-color:rgba(var(--button-background-primary-rgb),.8);
+  color:var(--button-text-primary);
+}
+.ayyara-root .separator-wrap {
+  position:relative;
+}
+.ayyara-root .separator-wrap .separator {
+  display:flex;
+}
+.ayyara-root .separator-wrap .couple-separator {
+  color:rgba(var(--text-tertiary-rgb),.1);
+  font-family:var(--body-text-family);
+  font-size:200px;
+  font-style:normal;
+  font-weight:400;
+  line-height:.9;
+  margin:auto;
+  padding:5% 0;
+}
+@media only screen and (min-width:1440px) {
+  .ayyara-root .couple-head {
+    margin:0 auto;
+    text-align:center;
+  }
+  .ayyara-root .couple-body {
+    padding:50px;
+  }
+  .ayyara-root .couple-preview .img-wrap {
+    height:45rem;
+  }
+  .ayyara-root .couple-head .couple-description {
+    max-width:500px;
+  }
+  .ayyara-root .stories-wrap .story-item {
+    padding:20px 80px 0!important;
+  }
+  .ayyara-root .agenda-head .agenda-description {
+    max-width:500px!important;
+  }
+  .ayyara-root .activity-details, .ayyara-root .event-details {
+    max-width:430px!important;
+  }
+  .ayyara-root .video-gallery .inner .video-outer .video .preview {
+    display:block;
+    height:340px;
+    margin:0 auto;
+    overflow:hidden;
+    position:relative;
+    width:100%;
+  }
+  .ayyara-root .video-gallery .inner .video-outer {
+    padding:0;
+  }
+  .ayyara-root .live-streaming>.inner>.body, .ayyara-root .wedding-gift-body, .ayyara-root .wedding-wish-body {
+    padding:40px!important;
+  }
+}
+@media only screen and (min-width:1280px) {
+  .ayyara-root .couple-head {
+    margin:0 auto;
+    text-align:center;
+  }
+  .ayyara-root .couple-body {
+    padding:50px;
+  }
+  .ayyara-root .couple-preview .img-wrap {
+    height:45rem;
+  }
+  .ayyara-root .couple-head .couple-description {
+    max-width:500px;
+  }
+  .ayyara-root .stories-wrap .story-item {
+    padding:20px 80px 0!important;
+  }
+  .ayyara-root .agenda-head .agenda-description {
+    max-width:500px!important;
+  }
+  .ayyara-root .activity-details, .ayyara-root .event-details {
+    max-width:430px!important;
+  }
+  .ayyara-root .video-gallery .inner .video-outer .video .preview {
+    display:block;
+    height:340px;
+    margin:0 auto;
+    overflow:hidden;
+    position:relative;
+    width:100%;
+  }
+  .ayyara-root .video-gallery .inner, .ayyara-root .video-gallery .inner .video-outer {
+    padding:0;
+  }
+  .ayyara-root .live-streaming>.inner>.body, .ayyara-root .wedding-gift-body, .ayyara-root .wedding-wish-body {
+    padding:40px!important;
+  }
+  .ayyara-root .wedding-gift-inner {
+    padding:30px 0 40px;
+  }
+  .ayyara-root .wedding-gift-head {
+    padding:45px!important;
+    text-align:center;
+  }
+}
+@media only screen and (min-width:600px) {
+  .ayyara-root .couple-head {
+    margin:0 auto;
+    text-align:center;
+  }
+  .ayyara-root .couple-body {
+    padding:50px;
+  }
+  .ayyara-root .couple-preview .img-wrap {
+    height:45rem;
+  }
+  .ayyara-root .couple-head .couple-description {
+    max-width:500px;
+  }
+  .ayyara-root .stories-wrap .story-item {
+    padding:20px 80px 0!important;
+  }
+  .ayyara-root .agenda-head .agenda-description {
+    max-width:500px!important;
+  }
+  .ayyara-root .activity-details, .ayyara-root .event-details {
+    max-width:430px!important;
+  }
+  .ayyara-root .video-gallery .inner .video-outer .video .preview {
+    display:block;
+    height:340px;
+    margin:0 auto;
+    overflow:hidden;
+    position:relative;
+    width:100%;
+  }
+  .ayyara-root .video-gallery .inner, .ayyara-root .video-gallery .inner .video-outer {
+    padding:0;
+  }
+  .ayyara-root .live-streaming>.inner>.body {
+    padding:0 60px!important;
+  }
+  .ayyara-root .wedding-gift-body, .ayyara-root .wedding-wish-body {
+    padding:40px!important;
+  }
+  .ayyara-root .wedding-gift-inner {
+    padding:30px 0 40px;
+  }
+  .ayyara-root .wedding-gift-head {
+    padding:45px!important;
+    text-align:center;
+  }
+  .ayyara-root .photo-body {
+    padding:0 70px!important;
+  }
+}
+@media (min-width:1024px) {
+  .ayyara-root .couple-head .couple-description {
+    width:80%;
+  }
+  .ayyara-root .couple-body {
+    padding:20px;
+  }
+  .ayyara-root .stories-wrap .story-item {
+    padding:20px 45px 0!important;
+  }
+}
+.ayyara-root .love-story-wrap {
+  overflow:hidden;
+  position:relative;
+}
+.ayyara-root .love-story-wrap .helicopter-wrap {
+  bottom:0;
+  height:370px;
+  left:0;
+  pointer-events:none;
+  position:absolute;
+  width:100%;
+  z-index:1;
+}
+.ayyara-root .love-story-wrap .helicopter-wrap .helicopter {
+  background-image:var(--helicopter-mini);
+  background-position:0 0;
+  background-repeat:no-repeat;
+  background-size:auto 100%;
+  bottom:-20px;
+  height:370px;
+  position:absolute;
+  right:-140px;
+  transform:scaleX(-1) rotate(-6deg);
+  width:200%;
+}
+.ayyara-root .love-story-wrap .story-inner {
+  margin-bottom:50px;
+  padding:20px 0;
+  position:relative;
+  z-index:3;
+}
+.ayyara-root .story-inner .story-head {
+  position:relative;
+  text-align:left;
+}
+.ayyara-root .story-head .story-title {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+  padding:20px;
+}
+.ayyara-root .story-number-wrap .story-number {
+  color:var(--text-secondary);
+  font-size:var(--heading-size);
+  padding-right:20px;
+}
+.ayyara-root .story-inner .story-body {
+  position:relative;
+}
+.ayyara-root .story-body .stories-wrap {
+  margin:0 auto;
+  width:100%;
+}
+.ayyara-root .stories-wrap .story-item {
+  display:flex;
+  margin:0 auto;
+  padding:20px;
+  position:relative;
+  width:100%;
+}
+.ayyara-root .story-item .story-content {
+  background-color:transparent;
+  background-color:var(--quaternary-clr);
+  box-shadow:0 4px 25px 0 rgba(0,0,0,.1);
+  margin:0 auto;
+  position:relative;
+  width:100%;
+}
+.ayyara-root .story-content .story-preview {
+  display:flex;
+  position:relative;
+}
+.ayyara-root .story-content .story-preview>a {
+  display:inline-block;
+  vertical-align:top;
+}
+.ayyara-root .story-content .story-preview>a>img {
+  border-radius:20px;
+  display:block;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root .story-content .story-details {
+  padding:20px 10px;
+  width:100%;
+}
+.ayyara-root .story-details .story-details-title {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:calc(var(--body-text-size));
+  margin-bottom:.5em;
+}
+.ayyara-root .story-details .story-details-caption {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+}
+.ayyara-root .story-body .stories-nav {
+  align-items:center;
+  display:flex;
+  justify-content:center;
+  margin:0 auto;
+  max-width:42.5px;
+  overflow:hidden;
+  width:100%;
+}
+.ayyara-root .save-date-wrap {
+  margin-bottom:60px;
+  max-height:fit-content;
+  overflow:hidden;
+}
+.ayyara-root .save-date, .ayyara-root .save-date-wrap {
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+.ayyara-root .save-date {
+  flex-grow:1;
+}
+.ayyara-root .save-date-head {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  position:relative;
+  text-align:center;
+}
+.ayyara-root .save-date-head .save-date-title {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+  text-align:center;
+}
+.ayyara-root .save-date-head .save-date-description {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+}
+.ayyara-root .save-body .countdown-body .top-text {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:calc(var(--body-text-size) + 4px);
+  font-style:normal;
+  font-weight:400;
+  letter-spacing:8px;
+  line-height:1.3;
+  margin-top:30px;
+}
+.ayyara-root .save-date-body {
+  margin-top:20px;
+  position:relative;
+}
+.ayyara-root .save-body .countdown-body {
+  text-align:center;
+}
+.ayyara-root .countdown {
+  align-items:center;
+  display:flex;
+  gap:20px;
+  justify-content:center;
+}
+.ayyara-root .countdown .day-hour {
+  margin:24px;
+}
+.ayyara-root .countdown .count-item {
+  align-items:center;
+  border-radius:8px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:16px;
+  text-align:center;
+  width:120px;
+}
+.ayyara-root .save-date-body:nth-child(odd) .countdown .count-item:nth-child(odd) {
+  background-color:var(--background-secondary);
+}
+.ayyara-root .save-date-body:nth-child(2n) .countdown .count-item:nth-child(odd), .ayyara-root .save-date-body:nth-child(odd) .countdown .count-item:nth-child(2n) {
+  background-color:var(--background-tertiary);
+}
+.ayyara-root .save-date-body:nth-child(2n) .countdown .count-item:nth-child(2n) {
+  background-color:var(--background-secondary);
+}
+.ayyara-root .countdown .count-item.blue {
+  background:linear-gradient(135deg,#0970e7,#4c96ed);
+}
+.ayyara-root .countdown .count-item.yellow {
+  background:linear-gradient(135deg,#e5b106,#fbdf8b);
+}
+.ayyara-root .countdown .count-item.red {
+  background:linear-gradient(135deg,#e60815,#ef7a81);
+}
+.ayyara-root .countdown .count-item.green {
+  background:linear-gradient(135deg,#083b4e,#588c9b);
+}
+.ayyara-root .count-item .count-num {
+  color:var(--text-secondary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+  font-style:normal;
+  font-weight:var(--heading-weight);
+}
+.ayyara-root .count-item .count-text {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  line-height:1.3;
+}
+.ayyara-root .add-to-calendar-wrap {
+  display:flex;
+  flex-direction:column;
+  margin-top:40px;
+}
+.ayyara-root .add-to-calendar {
+  background-color:var(--button-background-primary);
+  border:1px solid transparent;
+  border-radius:4px;
+  color:var(--button-text-primary);
+  display:inline-block;
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  margin:0 auto;
+  padding:12px 20px;
+  text-align:center;
+  text-decoration:none;
+  transition:all .25s ease-in-out;
+  vertical-align:top;
+}
+.ayyara-root .add-to-calendar:hover {
+  background-color:rgba(var(--button-background-primary-rgb),.8);
+  color:var(--button-text-primary);
+}
+.ayyara-root .agenda-wrap {
+  border-radius:0 0 40px 40px;
+  overflow:hidden;
+  position:relative;
+}
+.ayyara-root .agenda-head {
+  align-items:center;
+  border-radius:30px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin:0 auto;
+  position:relative;
+  text-align:center;
+  width:100%;
+}
+.ayyara-root .agenda-head .agenda-title {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+}
+.ayyara-root .agenda-head .agenda-description {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  max-width:360px;
+  padding:10px;
+  width:100%;
+}
+.ayyara-root .agenda-body {
+  padding:0 24px;
+  position:relative;
+  z-index:1;
+}
+.ayyara-root .event-item {
+  margin:20px auto;
+  max-width:500px;
+}
+.ayyara-root .event-head, .ayyara-root .event-item {
+  position:relative;
+  text-align:center;
+}
+.ayyara-root .event-head {
+  display:inline-block;
+  margin-bottom:32px;
+  width:100%;
+}
+.ayyara-root .event-head .event-date-head {
+  align-items:center;
+  background-color:#aa090e;
+  border-radius:25px;
+  border-radius:20px 20px 0 0;
+  padding:12px 24px 16px;
+  text-align:center;
+  vertical-align:top;
+}
+.ayyara-root .event-head .event-date, .ayyara-root .event-head .event-day {
+  color:var(--text-secondary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+}
+.ayyara-root .event-head .event-date {
+  font-weight:var(--heading-weight);
+}
+.ayyara-root .event-head .event-description {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:calc(var(--body-text-size));
+  margin-top:5px;
+}
+.ayyara-root .activity-item, .ayyara-root .activity-wrap.same-location {
+  display:flex;
+  flex-direction:column;
+}
+.ayyara-root .activity-item {
+  gap:24px;
+  margin:40px 0;
+}
+.ayyara-root .activity-head {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  text-align:center;
+}
+.ayyara-root .activity-head .activity-icon {
+  display:block;
+  height:auto;
+  margin:0 auto;
+  object-fit:contain;
+  object-position:center;
+  width:70px;
+}
+.ayyara-root .activity-head .activity-icon path {
+  fill:var(--text-primary);
+}
+.ayyara-root .activity-head img.activity-icon-image {
+  width:70px;
+}
+.ayyara-root .activity-head>.hide {
+  display:none;
+}
+.ayyara-root .activity-head .activity-title {
+  color:var(--text-secondary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+}
+.ayyara-root .activity-head .activity-description, .ayyara-root .activity-head .activity-time {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+}
+.ayyara-root .activity-details, .ayyara-root .event-details {
+  margin:32px auto;
+  max-width:320px;
+  text-align:center;
+}
+.ayyara-root .activity-details .activity-time, .ayyara-root .event-details .event-hall {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  margin-bottom:12px;
+}
+.ayyara-root .activity-details .activity-hall, .ayyara-root .event-details .event-hall {
+  margin-bottom:4px;
+}
+.ayyara-root .activity-details .activity-address, .ayyara-root .activity-details .activity-hall, .ayyara-root .event-details .event-address, .ayyara-root .event-details .event-hall {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+}
+.ayyara-root .activity-details .activity-city, .ayyara-root .event-details .event-city {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:calc(var(--body-text-size));
+  padding:0 8px;
+}
+.ayyara-root .activity-link-wrap, .ayyara-root .event-link-wrap {
+  margin-top:32px;
+  text-align:center;
+}
+.ayyara-root .activity-link, .ayyara-root .event-link {
+  background-color:var(--button-background-secondary);
+  border:none;
+  border-radius:4px;
+  color:var(--button-text-secondary);
+  display:inline-block;
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  padding:12px 32px;
+  text-decoration:none;
+  transition:all .25s ease-in-out;
+  vertical-align:top;
+}
+.ayyara-root .activity-link>i, .ayyara-root .event-link>i {
+  font-size:1.1em;
+  margin-right:5px;
+}
+.ayyara-root .activity-link:hover, .ayyara-root .event-link:hover {
+  background-color:rgba(var(--button-background-secondary-rgb),.8);
+  color:var(--button-text-secondary);
+}
+@media only screen and (min-width:1440px) {
+  .ayyara-root .agenda-wrap {
+    border-radius:0 0 60px 60px;
+  }
+  .ayyara-root .event-head .event-date-head {
+    margin:0 24px;
+  }
+  .ayyara-root .agenda-wrap:before {
+    background-image:var(--bg-agenda);
+    background-position:top;
+    background-size:cover;
+    bottom:20px;
+    content:"";
+    height:100%;
+    left:0;
+    pointer-events:none;
+    position:absolute;
+    top:22.5%;
+    width:100%;
+  }
+}
+.ayyara-root .photo-wrap {
+  background-color:transparent;
+  background:linear-gradient(270deg,var(--background-tertiary) 60%,var(--background-secondary) 60%);
+  background-size:cover;
+  overflow:hidden;
+  position:relative;
+}
+.ayyara-root .photo-head {
+  padding:0 24px 60px;
+  position:relative;
+  text-align:left;
+}
+.ayyara-root .photo-head .photo-title {
+  color:var(--text-secondary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+}
+.ayyara-root .photo-head .photo-description {
+  color:var(--text-secondary);
+  font-size:calc(var(--body-text-size) + 0px);
+}
+.ayyara-root .photo-body {
+  display:flex;
+  justify-content:center;
+  padding:0 24px;
+  position:relative;
+}
+.ayyara-root .photo-box {
+  display:flex;
+  flex-direction:column;
+  gap:40px;
+}
+.ayyara-root .photo-box .photo-item {
+  background-color:var(--dark-clr);
+  box-shadow:0 2px 50px rgba(0,0,0,.4);
+  display:block;
+  flex-grow:1;
+  height:100%;
+  margin:0 auto;
+  width:100%;
+}
+.ayyara-root .photo-box .photo-img {
+  border:10px solid var(--dark-clr);
+  display:block;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root .photo-wrap+.video-wrap {
+  margin-top:120px;
+}
+@media only screen and (min-width:1440px) {
+  .ayyara-root .photo-inner .photo-head {
+    padding:0 80px 60px;
+  }
+}
+.ayyara-root section.video-gallery {
+  padding:40px 24px;
+}
+.ayyara-root .video-gallery .inner {
+  padding:0;
+}
+.ayyara-root .video-gallery .inner .title {
+  padding:10px 0;
+}
+.ayyara-root .video-gallery .inner .title .video-head {
+  color:var(--text-secondary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size)!important;
+  margin-bottom:0;
+  text-align:left;
+}
+.ayyara-root .video-gallery .inner .title .video-description {
+  font-family:var(--body-text-family)!important;
+  font-size:var(--body-text-size);
+  margin-bottom:10px;
+  text-align:left;
+}
+.ayyara-root .video-gallery .inner .video-outer .video-preview {
+  border:5px solid #000;
+  display:block;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root .video-gallery .inner .video-outer .video>.title .video-title {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  text-align:center;
+}
+.ayyara-root .live-streaming>.inner>.head>.live-head {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size)!important;
+  font-weight:var(--heading-weight);
+}
+.ayyara-root .live-streaming>.inner>.head>.live-description {
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  font-style:normal;
+  font-weight:var(--body-text-weight);
+  margin-top:.25em;
+}
+.ayyara-root .live-preview {
+  border-radius:20px;
+}
+.ayyara-root .play-button {
+  background-color:var(--button-background-secondary);
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  margin-top:20px;
+  padding:15px;
+  transition:all .4s ease-in-out;
+  width:37%;
+}
+.ayyara-root .play-button, .ayyara-root .play-button:hover {
+  color:var(--button-text-secondary);
+}
+.ayyara-root .play-button:hover {
+  background-color:rgba(var(--button-background-secondary-rgb),.8);
+}
+.ayyara-root .wedding-gift-wrap {
+  background-color:var(--background-primary);
+  overflow:hidden;
+  position:relative;
+}
+.ayyara-root .wedding-gift-inner {
+  padding:30px 0 40px;
+}
+.ayyara-root .wedding-gift-head {
+  padding:20px;
+  text-align:center;
+}
+.ayyara-root .wedding-gift-head .wedding-gift-title {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+  margin-bottom:.25em;
+}
+.ayyara-root .wedding-gift-head .wedding-gift-description {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  text-align:center;
+}
+.ayyara-root .wedding-gift-body {
+  padding:20px;
+  position:relative;
+  z-index:1;
+}
+.ayyara-root .wedding-gift-form {
+  background-color:var(--background-secondary);
+  border-radius:10px;
+  position:relative;
+}
+.ayyara-root .wedding-gift-form:before {
+  border-radius:10px;
+  bottom:0;
+  box-shadow:var(--shadow-01);
+  content:"";
+  height:75%;
+  left:0;
+  position:absolute;
+  width:100%;
+  z-index:-1;
+}
+.ayyara-root .wedding-gift-details {
+  padding:20px;
+}
+.ayyara-root .wedding-gift-select-bank-wrap {
+  padding:20px 0;
+}
+.ayyara-root .wedding-gift-bank-wrap {
+  background-color:var(--text-secondary);
+  border-radius:5px;
+  padding:10px 0;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-item {
+  align-items:flex-start;
+  display:none;
+  padding:10px;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-item.show {
+  display:flex;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-detail {
+  flex-grow:1;
+  padding:10px;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-name {
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-detail>div {
+  margin-top:.75em;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-account-name-label, .ayyara-root .wedding-gift-bank-wrap .bank-account-number-label {
+  color:var(--text-primary);
+  display:block;
+  font-family:var(--body-text-family);
+  font-size:calc(var(--body-text-size) - 2px);
+  margin-bottom:.25em;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-account-number {
+  color:var(--button-text-primary);
+  cursor:pointer;
+  display:inline-block;
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  word-break:break-all;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-account-number>i {
+  font-size:.7em;
+  margin-left:.4em;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-account-name {
+  color:var(--button-text-primary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  word-break:break-all;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-img-wrap {
+  display:flex;
+  padding:10px;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-img-link {
+  display:inline-block;
+  margin:auto;
+  vertical-align:top;
+}
+.ayyara-root .wedding-gift-bank-wrap .bank-img {
+  display:block;
+  height:110px;
+  object-fit:cover;
+  object-position:center;
+  width:110px;
+}
+.ayyara-root .wedding-gift-message {
+  padding:50px 20px;
+}
+.ayyara-root .wedding-wish-wrap {
+  background-color:var(--background-primary);
+  position:relative;
+}
+.ayyara-root .wedding-wish-wrap.hide {
+  display:none;
+}
+.ayyara-root .wedding-wish-wrap .wedding-wish-inner {
+  padding:30px 0 40px;
+}
+.ayyara-root .wedding-wish-inner .wedding-wish-head {
+  padding:20px;
+  text-align:center;
+}
+.ayyara-root .wedding-wish-head .wedding-wish-title {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:var(--heading-size);
+  margin-bottom:.25em;
+}
+.ayyara-root .wedding-wish-head .wedding-wish-description {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+}
+.ayyara-root .wedding-wish-form {
+  padding:0 20px 4px;
+}
+.ayyara-root .wedding-wish-form .hide {
+  display:none;
+}
+.ayyara-root .wedding-wish-form .form-control {
+  background-color:var(--text-secondary);
+  border:none;
+  border-radius:6px;
+  color:var(--text-primary);
+  font-family:var(--body-text-family);
+  font-size:calc(var(--body-text-size));
+  font-weight:400;
+  padding:12px 16px;
+}
+.ayyara-root .wedding-wish-form .form-control::placeholder {
+  color:rgba(var(--text-primary-rgb),.5);
+  opacity:1;
+}
+.ayyara-root .wedding-wish-form .form-control:-ms-input-placeholder {
+  color:rgba(var(--text-primary-rgb),.5);
+}
+.ayyara-root .wedding-wish-form .form-control::-ms-input-placeholder {
+  color:rgba(var(--text-primary-rgb),.5);
+}
+.ayyara-root .wedding-wish-form .form-control:focus {
+  border:none;
+  box-shadow:none;
+}
+.ayyara-root .wedding-wish-form textarea.form-control {
+  max-height:50px;
+}
+.ayyara-root .wedding-wish-form .submit-comment {
+  background-color:var(--button-background-secondary);
+  border:1px solid transparent;
+  border-radius:4px;
+  color:var(--button-text-secondary);
+  cursor:pointer;
+  font-family:var(--body-text-family);
+  font-size:calc(var(--body-text-size) + 0px);
+  outline:none;
+  padding:6px 25px;
+  transition:all .25s ease-in-out;
+}
+.ayyara-root .wedding-wish-form .submit-comment:hover {
+  background-color:rgba(var(--button-background-secondary-rgb),.8);
+  color:var(--button-text-secondary);
+}
+.ayyara-root .comment-wrap {
+  display:none;
+  padding:20px;
+}
+.ayyara-root .comment-wrap.show {
+  display:block;
+}
+.ayyara-root .comment-wrap .comment-item {
+  margin-bottom:30px;
+}
+.ayyara-root .comment-wrap .comment-item:last-of-type {
+  margin-bottom:0;
+}
+.ayyara-root .more-comment-wrap {
+  display:none;
+  padding:20px;
+}
+.ayyara-root .quote-wrap {
+  background-color:transparent;
+  padding:20px;
+  position:relative;
+  z-index:3;
+}
+.ayyara-root .quote-wrap .quote-caption {
+  text-align:center;
+}
+.ayyara-root .quote-wrap .quote-inner {
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  margin:0 auto;
+  padding:20px 32px;
+  position:relative;
+  text-align:center;
+  width:100%;
+}
+.ayyara-root .quote-inner .nama-ayat, .ayyara-root .quote-wrap .quote-caption {
+  color:var(--text-secondary);
+  font-size:calc(var(--body-text-size));
+}
+.ayyara-root .footnote-wrap {
+  background-color:var(--background-primary);
+  background-position:50%;
+  background-repeat:no-repeat;
+  background-size:cover;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+.ayyara-root .footnote-wrap .footnote {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:40px 20px 80px;
+  position:relative;
+  text-align:center;
+}
+.ayyara-root .footnote-wrap .footnote .title-footnote {
+  color:var(--text-primary);
+  font-family:var(--heading-family);
+  font-size:calc(var(--heading-size));
+  text-align:left;
+}
+.ayyara-root .footnote-wrap .footnote .bottom-text, .ayyara-root .footnote-wrap .footnote .top-text-footnote {
+  text-align:left;
+}
+.ayyara-root section.footer {
+  background:var(--background-secondary);
+  padding:0;
+}
+.ayyara-root section.footer .footer-inner {
+  padding:10px 0;
+}
+.ayyara-root section.footer .footer-inner p {
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:var(--body-text-size);
+  font-weight:400;
+}
+.ayyara-root .footer .footer-inner .footer-logo {
+  width:55px;
+}
+.ayyara-root section.footer .footer-inner .footer-logo path {
+  fill:var(--light-clr);
+}
+@media only screen and (max-width:960px) {
+  .ayyara-root section.footer .footer-inner.flex-column {
+    flex-direction:column;
+    padding-bottom:150px;
+    padding-top:80px;
+  }
+  .ayyara-root section.footer .footer-inner.flex-column p {
+    font-size:calc(var(--body-text-size) + 4px);
+    margin-right:0;
+  }
+  .ayyara-root section.footer .footer-inner.flex-column .footer-logo {
+    margin-top:10px;
+    width:150px;
+  }
+}
+.ayyara-root .inner-address-info, .ayyara-root .wedding-gift-address-label {
+  color:var(--white-clr)!important;
+  font-family:var(--body-text-family)!important;
+  font-size:var(--fs-content);
+  font-weight:500!important;
+}
+.ayyara-root .wedding-gifts-head {
+  position:relative;
+}
+.ayyara-root .wedding-gifts-title {
+  color:var(--primary-clr);
+  font-family:var(--sansnarrow);
+  font-size:var(--fs-title);
+  font-weight:700!important;
+  margin-bottom:.25em;
+  text-transform:uppercase;
+}
+.ayyara-root .wedding-gifts-description {
+  color:#fff;
+  font-family:Red Hat Display;
+  font-size:16px;
+  font-weight:500;
+  line-height:24px;
+  text-align:center;
+}
+.ayyara-root .video-gallery {
+  overflow:hidden;
+  padding:20px;
+}
+.ayyara-root .video-gallery .inner {
+  align-items:center;
+  display:flex;
+  flex-direction:column;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:20px;
+}
+.ayyara-root .video-gallery .inner>.title {
+  display:block;
+  margin:0 auto;
+  max-width:1200px;
+  padding:20px;
+  text-align:center;
+  width:100%;
+}
+.ayyara-root .video-gallery .inner>.title h1 {
+  font-size:32px;
+  margin-bottom:.5em;
+}
+.ayyara-root .video-gallery .inner>.title p {
+  font-size:16px;
+  line-height:20px;
+}
+.ayyara-root .video-gallery .inner .video-outer {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:20px;
+}
+.ayyara-root .video-gallery .inner .video-outer .video {
+  margin:15px 25px;
+  width:auto;
+}
+.ayyara-root .video-gallery>.inner>.video-outer .video:last-of-type {
+  margin-bottom:0;
+}
+.ayyara-root .video-gallery .inner .video-outer .video .preview {
+  display:block;
+  height:240px;
+  margin:0 auto;
+  overflow:hidden;
+  position:relative;
+  width:426px;
+}
+.ayyara-root .video-gallery .inner .video-outer .video .preview img {
+  display:block;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root .video-gallery .inner .video-outer .video .preview .play-btn {
+  align-items:center;
+  background:transparent;
+  border:none;
+  color:var(--text-primary);
+  cursor:pointer;
+  display:flex;
+  font-size:50px;
+  justify-content:center;
+  left:50%;
+  opacity:.7;
+  outline:none;
+  position:absolute;
+  top:50%;
+  transform:translate(-50%,-50%);
+  transition:all .25s ease-in-out;
+}
+.ayyara-root .video-gallery .inner .video-outer .video .preview .play-btn:hover {
+  opacity:1;
+}
+.ayyara-root .video-gallery .inner .video-outer .video>.title {
+  font-size:16px;
+  padding:15px;
+  text-align:center;
+}
+.ayyara-root .autoplay-video-box.is-playing .play-btn, .ayyara-root .autoplay-video-box.is-playing .play-youtube-video {
+  display:none!important;
+}
+.ayyara-root .autoplay-video {
+  height:100%;
+  left:0;
+  opacity:0;
+  position:absolute;
+  top:0;
+  transition:.3s ease-in-out;
+  width:100%;
+  z-index:-1;
+}
+.ayyara-root .autoplay-video.show {
+  opacity:1;
+  z-index:10;
+}
+.ayyara-root .live-streaming {
+  overflow:hidden;
+  padding:30px 0;
+}
+.ayyara-root .live-streaming>.inner {
+  margin:0 auto;
+  max-width:640px;
+  padding:10px;
+  width:100%;
+}
+.ayyara-root .live-streaming>.inner>.head {
+  padding:10px;
+  text-align:center;
+}
+.ayyara-root .live-streaming>.inner>.head>h1 {
+  font-size:32px;
+  font-weight:500;
+}
+.ayyara-root .live-streaming>.inner>.head>p {
+  font-size:16px;
+  font-style:italic;
+  margin-top:.25em;
+}
+.ayyara-root .live-streaming>.inner>.body {
+  padding:15px 10px;
+}
+.ayyara-root .live-streaming>.inner>.body>.streaming-info {
+  align-items:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.ayyara-root .live-streaming>.inner>.body>.streaming-info>div {
+  margin:0 auto;
+  padding:10px 0;
+  text-align:center;
+  width:100%;
+}
+.ayyara-root .live-streaming .inner .body p {
+  font-size:16px;
+}
+.ayyara-root .live-streaming .inner .body p.meeting-text {
+  font-size:18px;
+  font-weight:700;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div>.preview {
+  margin:0 auto;
+  max-width:none;
+  overflow:hidden;
+  position:relative;
+  width:100px;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div>.preview.wide {
+  height:260px;
+  width:100%;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div>.preview.wide.youtube {
+  height:260px;
+}
+@media only screen and (min-width:425px) {
+  .ayyara-root .live-streaming .inner .body>.streaming-info>div>.preview.wide.youtube {
+    height:360px;
+  }
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div>.preview>img {
+  display:block;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  width:100%;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div>.preview.wide.youtube>img {
+  object-fit:cover;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div>.preview>.play-btn {
+  align-items:center;
+  background-color:var(--light-clr);
+  border:none;
+  border-radius:50%;
+  color:var(--text-primary);
+  cursor:pointer;
+  display:flex;
+  font-size:40px;
+  height:100px;
+  justify-content:center;
+  left:50%;
+  opacity:.6;
+  outline:none;
+  position:absolute;
+  top:50%;
+  transform:translate(-50%,-50%);
+  transition:all .4s ease-in-out;
+  width:100px;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div>.preview>.play-btn:hover {
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1.1);
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div.zoom-details {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div.zoom-details>div {
+  margin:10px 20px;
+  text-align:center;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div.link {
+  margin-top:15px;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div.link>a {
+  background-color:var(--button-background-primary);
+  border:none;
+  border-radius:7px;
+  color:var(--button-text-primary);
+  display:inline-block;
+  font-size:16px;
+  outline:none;
+  padding:12px 24px;
+  text-decoration:none;
+  transition:all .25s ease-in-out;
+  width:100%;
+}
+.ayyara-root .live-streaming .inner .body>.streaming-info>div.link>a:hover {
+  background-color:rgba(var(--button-background-primary-rgb),.7);
+  color:var(--button-text-primary);
+}
+.ayyara-root .footer {
+  background:var(--background-primary);
+  padding:5px;
+  width:100%;
+}
+.ayyara-root .footer .footer-inner {
+  align-items:center;
+  display:flex;
+  justify-content:center;
+  padding:5px 12px;
+}
+.ayyara-root .footer .footer-inner p {
+  color:var(--text-secondary);
+  font-size:16px;
+  font-weight:600;
+  margin-right:10px;
+}
+.ayyara-root .footer .footer-inner a {
+  display:inline-block;
+  vertical-align:top;
+}
+.ayyara-root .footer .footer-inner img {
+  display:block;
+  height:auto;
+  object-fit:contain;
+  object-position:center;
+  width:80px;
+}
+.ayyara-root .footer .footer-inner .footer-logo {
+  display:inline-block;
+  height:auto;
+  vertical-align:top;
+  width:50px;
+}
+.ayyara-root .footer .footer-inner .footer-logo path {
+  fill:var(--text-secondary);
+}
+.ayyara-root .music-outer {
+  bottom:15px;
+  display:inline-block;
+  left:15px;
+  position:fixed;
+  vertical-align:top;
+  z-index:999;
+}
+.ayyara-root .music-outer .music-box {
+  background-image:url(/templates/ayyara/music.png);
+  background-position:50%;
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  cursor:pointer;
+  height:60px;
+  left:0;
+  position:relative;
+  top:0;
+  transform:rotate(0deg);
+  -webkit-transition:all .8s cubic-bezier(.23,.56,.38,.78);
+  -moz-transition:all .8s cubic-bezier(.23,.56,.38,.78);
+  -o-transition:all .8s cubic-bezier(.23,.56,.38,.78);
+  transition:all .8s cubic-bezier(.23,.56,.38,.78);
+  width:60px;
+}
+.ayyara-root .music-outer .music-box.hide {
+  left:-100px;
+}
+.ayyara-root .music-outer .music-box:active, .ayyara-root .music-outer .music-box:focus {
+  background-color:transparent;
+  box-shadow:none;
+  outline:none;
+}
+.ayyara-root .music-outer .music-box.playing {
+  animation-duration:20s;
+  animation-iteration-count:infinite;
+  animation-name:play-music;
+  animation-timing-function:linear;
+}
+@media only screen and (max-width:600px) {
+  .ayyara-root .music-outer .music-box {
+    height:45px;
+    width:45px;
+  }
+}
+@media only screen and (max-width:425px) {
+  .ayyara-root .music-outer {
+    bottom:12px;
+    left:12px;
+  }
+}
+@media only screen and (max-width:1240px) {
+  .ayyara-root .video-gallery {
+    padding:5px;
+  }
+  .ayyara-root .video-gallery .inner {
+    padding:10px;
+  }
+  .ayyara-root .video-gallery .inner>.title {
+    padding:10px 20px;
+    width:100%;
+  }
+  .ayyara-root .video-gallery .inner>.title h1 {
+    font-size:32px;
+    margin-bottom:.5em;
+  }
+  .ayyara-root .video-gallery .inner>.title p {
+    font-size:16px;
+    line-height:20px;
+  }
+  .ayyara-root .video-gallery .inner .video-outer {
+    padding:10px;
+  }
+  .ayyara-root .video-gallery .inner .video-outer .video {
+    margin:10px 15px;
+  }
+  .ayyara-root .video-gallery .inner .video-outer .video .preview {
+    height:240px;
+    width:420px;
+  }
+}
+@media only screen and (max-width:480px) {
+  .ayyara-root .video-gallery .inner .video-outer {
+    padding:0;
+  }
+  .ayyara-root .video-gallery .inner .video-outer .video {
+    margin:0 0 30px;
+  }
+  .ayyara-root .video-gallery .inner .video-outer .video .preview {
+    height:240px;
+    width:100%;
+  }
+}
+.ayyara-root .activity-head img.activity-icon-image {
+  display:block;
+  height:auto;
+  margin:0 auto 12px;
+  object-fit:cover;
+  object-position:center;
+  width:48px;
+}
+.ayyara-root .wedding-gifts-wrap {
+  padding:40px 24px;
+}
+.ayyara-root .wedding-gifts-head {
+  padding-bottom:24px;
+  text-align:center;
+}
+.ayyara-root .wedding-gift-address-wrap {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  width:100%;
+}
+.ayyara-root .wedding-gifts-body {
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  position:relative;
+}
+.ayyara-root .wedding-gifts-body .hadiah-wrap {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:space-between;
+  position:relative;
+}
+.ayyara-root .wedding-gifts-body .hadiah-wrap .hadiah-card {
+  position:relative;
+  width:calc(50% - 6px);
+}
+.ayyara-root .wedding-gifts-body .hadiah-wrap .hadiah-card-wrap {
+  position:relative;
+}
+.ayyara-root .wedding-gift-button-wrap {
+  text-align:center;
+  width:100%;
+}
+.ayyara-root button.wedding-gift-confirm-btn {
+  background-color:var(--secondary-clr);
+  border:unset;
+  border-radius:12px;
+  color:#fff;
+  font-size:16px;
+  padding:8px 12px;
+}
+.ayyara-root .template_1 .wedding-gifts-body-title {
+  text-align:center;
+}
+.ayyara-root .template_1 .wedding-gifts-body {
+  gap:18px;
+}
+.ayyara-root .rundown-container {
+  overflow:hidden;
+  position:relative;
+}
+.ayyara-root .rundown-container .rundown-inner {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:40px 24px;
+  position:relative;
+}
+.ayyara-root .rundown-inner .rundown-title {
+  text-align:center;
+}
+.ayyara-root .rundown-inner .rundown-event-list {
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  width:100%;
+}
+.ayyara-root .rundown-event-list .rundown-event {
+  align-items:center;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.ayyara-root .rundown-event-list.frame .rundown-event {
+  align-items:center;
+  border-radius:8px;
+  padding:12px;
+}
+.ayyara-root .rundown-event .rundown-event-title {
+  font-size:calc(var(--heading-size) / 1.6);
+}
+.ayyara-root .rundown-event .rundown-agenda-list {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  max-width:100%;
+  min-width:100%;
+  width:100%;
+}
+.ayyara-root .rundown-agenda-list .rundown-agenda {
+  display:flex;
+  gap:16px;
+  min-height:45px;
+  min-width:100%;
+}
+.ayyara-root .rundown-agenda .rundown-agenda-time {
+  align-self:center;
+  max-width:80px;
+  width:100%;
+}
+.ayyara-root .rundown-agenda .rundown-divider {
+  align-items:center;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+.ayyara-root .rundown-agenda .rundown-divider .rundown-line {
+  border-left:2px dashed var(--text-primary);
+  flex:1;
+  position:relative;
+}
+.ayyara-root .rundown-agenda .rundown-divider .rundown-circle {
+  background-color:var(--background-secondary);
+  border:1px solid var(--text-primary);
+  border-radius:50%;
+  height:12px;
+  left:50%;
+  position:absolute;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:12px;
+}
+.ayyara-root .rundown-agenda .rundown-agenda-content {
+  align-items:center;
+  display:flex;
+  flex-grow:1;
+  flex-wrap:wrap;
+  gap:8px;
+  max-width:100%;
+  overflow:hidden;
+}
+.ayyara-root .rundown-agenda .rundown-agenda-icon {
+  display:block;
+  flex-shrink:0;
+  height:auto;
+  width:40px;
+}
+.ayyara-root .rundown-agenda-content .rundown-agenda-text {
+  text-wrap:wrap;
+  width:100%;
+}
+.ayyara-root .rundown-agenda-icon .image-wrap {
+  display:block;
+  height:100%;
+  width:100%;
+}
+.ayyara-root .rundown-agenda-icon .image-wrap img {
+  display:block;
+  height:auto;
+  object-fit:cover;
+  object-position:center;
+  width:100%;
+}
+@media (min-width:640px) {
+  .ayyara-root .rundown-container .rundown-inner {
+    gap:16px;
+  }
+}
+@media (min-width:640px) and (max-width: 1280px) {
+  .ayyara-root .rundown-inner .rundown-event-list.frame {
+    margin:0 auto;
+    max-width:75%;
+  }
+}
+@media (min-width:1536px) {
+  .ayyara-root .rundown-inner .rundown-event-list.frame {
+    margin:0 auto;
+    max-width:75%;
+  }
+}
+.ayyara-root .rundown-inner .rundown-event-list.horizontal {
+  margin:0 auto;
+  max-width:750px;
+}
+.ayyara-root .rundown-event-list .rundown-event-horizontal {
+  align-items:center;
+  display:flex;
+  flex-direction:column;
+}
+.ayyara-root .rundown-event-horizontal .rundown-event-horizontal-title {
+  font-size:calc(var(--heading-size) / 1.6);
+}
+.ayyara-root .rundown-event-horizontal .rundown-agenda-horizontal-list {
+  display:flex;
+  flex-wrap:wrap;
+  gap:2px;
+  justify-content:space-between;
+  overflow:hidden;
+  width:100%;
+}
+.ayyara-root .rundown-agenda-horizontal-list .rundown-agenda-horizontal {
+  align-items:center;
+  display:flex;
+  flex-basis:calc(25% - 2px);
+  flex-direction:column;
+  flex-grow:1;
+  flex-shrink:0;
+  gap:12px;
+  position:relative;
+}
+.ayyara-root .rundown-agenda-horizontal .rundown-divider {
+  display:flex;
+  position:relative;
+  width:100%;
+}
+.ayyara-root .rundown-agenda-horizontal .rundown-divider .rundown-line {
+  border-top:2px dashed var(--text-primary);
+  flex:1;
+  position:relative;
+  width:100%;
+}
+.ayyara-root .rundown-agenda-horizontal .rundown-divider .rundown-circle {
+  background-color:var(--background-secondary);
+  border:1px solid var(--text-primary);
+  border-radius:50%;
+  height:12px;
+  left:50%;
+  position:absolute;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:12px;
+}
+.ayyara-root .rundown-agenda-horizontal .rundown-agenda-horizontal-content {
+  align-items:center;
+  display:flex;
+  gap:4px;
+  text-align:center;
+}
+@media (min-width:768px) {
+  .ayyara-root .rundown-inner .rundown-event-list.horizontal {
+    max-width:85%;
+  }
+  .ayyara-root .rundown-agenda-horizontal-list .rundown-agenda-horizontal {
+    flex-basis:calc(16.6% - 2px);
+  }
+}
+.ayyara-root .note, .ayyara-root section.notes-container {
+  position:relative;
+}
+.ayyara-root :where(:not(.kat-page__side-to-side, .ayyara-root .kat-page__solo-pane))::-webkit-scrollbar {
+  height:8px;
+  width:8px;
+}
+.ayyara-root :where(:not(.kat-page__side-to-side, .ayyara-root .kat-page__solo-pane))::-webkit-scrollbar-track {
+  background:#fafafa;
+}
+.ayyara-root :where(:not(.kat-page__side-to-side, .ayyara-root .kat-page__solo-pane))::-webkit-scrollbar-thumb {
+  background-color:var(--wood-clr);
+  border:1px solid #fafafa;
+  border-radius:20px;
+}
+.ayyara-root .footer {
+  background:#fff;
+  height:auto;
+  margin-top:auto;
+  padding:30px 10px;
+  width:100%;
+}
+.ayyara-root .footer .footer-inner {
+  margin:0 auto;
+  padding:10px;
+  text-align:center;
+  width:70%;
+}
+.ayyara-root .footer .footer-inner .ft-nav {
+  align-items:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  margin-bottom:30px;
+  padding:20px;
+  width:auto;
+}
+.ayyara-root .footer .footer-inner .ft-nav .ft-link {
+  display:inline-block;
+  margin-bottom:40px;
+  position:relative;
+  text-align:center;
+  text-decoration:none;
+  vertical-align:top;
+}
+.ayyara-root .footer .footer-inner .ft-nav .ft-link:before {
+  background:#1c1c1c;
+  content:"";
+  height:4px;
+  left:50%;
+  position:absolute;
+  top:calc(100% + 5px);
+  transform:translateX(-50%);
+  transition:all .4s ease-in-out;
+  width:0;
+}
+.ayyara-root .footer .footer-inner .ft-nav .ft-link:hover:before {
+  width:80%;
+}
+.ayyara-root .footer .footer-inner .ft-nav .ft-link:last-of-type {
+  margin-bottom:0;
+}
+.ayyara-root .footer .footer-inner .ft-nav .ft-link h1, .ayyara-root .footer .footer-inner .ft-nav .ft-link h2 {
+  color:#1c1c1c;
+  font-family:Butler Bold;
+  font-size:40px;
+  font-weight:500;
+  line-height:1;
+}
+.ayyara-root .footer .footer-inner .ft-socmed-outer .ft-socmed img {
+  height:25px;
+  width:25px;
+}
+@media screen and (max-width:850px) {
+  .ayyara-root .footer .footer-inner {
+    width:100%;
+  }
+}
+.ayyara-root .wedding-wish-form textarea.form-control {
+  max-height:250px;
+  min-height:unset;
+}
+
+/* The reference's gate button is an <a>; ours is a real <button>. */
+.ayyara-root section.top-cover .bottom-item .link {
+  background-color: var(--button-background-primary);
+  border: none;
+  border-radius: 4px;
+  color: var(--button-text-primary);
+  cursor: pointer;
+  display: inline-block;
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  font-style: normal;
+  margin: 0 auto;
+  padding: 8px 24px;
+  text-decoration: none;
+  transition: all .25s ease-in-out;
+  vertical-align: top;
+}
+
+.ayyara-root section.top-cover .bottom-item .link:hover {
+  background-color: rgba(var(--button-background-primary-rgb), .8);
+  color: var(--button-text-primary);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Four-band cover overlay (the reference's PNG, rebuilt as CSS)             */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .cover-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 2;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.ayyara-root .cover-bars i {
+  flex: 1 1 25%;
+  opacity: 0.9;
+}
+
+.ayyara-root .cover-bars i:nth-child(1) {
+  background: #38914f;
+}
+.ayyara-root .cover-bars i:nth-child(2) {
+  background: #ae3118;
+}
+.ayyara-root .cover-bars i:nth-child(3) {
+  background: #d79f0d;
+}
+.ayyara-root .cover-bars i:nth-child(4) {
+  background: #5082a4;
+}
+
+.ayyara-root .cover-inner .cover-details {
+  z-index: 4;
+}
+
+.ayyara-root .ayyara-bars {
+  display: flex;
+  width: 132px;
+  height: 6px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.ayyara-root .ayyara-bars i {
+  flex: 1 1 25%;
+}
+.ayyara-root .ayyara-bars i:nth-child(1) {
+  background: #38914f;
+}
+.ayyara-root .ayyara-bars i:nth-child(2) {
+  background: #ae3118;
+}
+.ayyara-root .ayyara-bars i:nth-child(3) {
+  background: #d79f0d;
+}
+.ayyara-root .ayyara-bars i:nth-child(4) {
+  background: #5082a4;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Welcome + opening words (minimum sections 3 and 4)                        */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .welcome-wrap {
+  position: relative;
+  padding: 90px 24px 84px;
+  background-color: var(--background-primary);
+  text-align: center;
+}
+
+.ayyara-root .welcome-inner {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.ayyara-root .welcome-kicker {
+  color: var(--text-tertiary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 2px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.ayyara-root .welcome-title {
+  margin-top: 14px;
+  color: var(--text-primary);
+  font-family: var(--heading-family);
+  font-size: var(--heading-size);
+  font-weight: 700;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+.ayyara-root .welcome-names {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-family: var(--heading-family);
+  font-size: calc(var(--heading-size) * 1.08);
+  font-weight: 700;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+.ayyara-root .welcome-bars {
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.ayyara-root .welcome-date {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  letter-spacing: 0.06em;
+}
+
+.ayyara-root .welcome-note {
+  margin-top: 18px;
+  color: var(--text-tertiary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 1px);
+  line-height: 1.55;
+}
+
+.ayyara-root .welcome-guest {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid rgba(236, 29, 35, 0.34);
+  border-radius: 6px;
+  background: rgba(151, 17, 19, 0.12);
+}
+
+.ayyara-root .welcome-guest span {
+  color: var(--text-tertiary);
+  font-size: calc(var(--body-text-size) - 3px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ayyara-root .welcome-guest strong {
+  color: var(--text-secondary);
+  font-family: var(--heading-family);
+  font-size: calc(var(--heading-size) * 0.52);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ayyara-root .welcome-opening {
+  margin-top: 46px;
+  padding-top: 34px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ayyara-root .welcome-opening__title {
+  color: var(--text-primary);
+  font-family: var(--heading-family);
+  font-size: calc(var(--heading-size) * 0.52);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ayyara-root .welcome-opening__text {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  line-height: 1.65;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Turut mengundang (minimum section 9)                                      */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .inviting-wrap {
+  position: relative;
+  padding: 72px 24px 80px;
+  background-color: var(--background-primary);
+  text-align: center;
+}
+
+.ayyara-root .inviting-inner {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.ayyara-root .inviting-title {
+  color: var(--text-primary);
+  font-family: var(--heading-family);
+  font-size: var(--heading-size);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ayyara-root .inviting-bars {
+  margin: 20px auto 22px;
+}
+
+.ayyara-root .inviting-intro {
+  color: var(--text-tertiary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 1px);
+  line-height: 1.6;
+}
+
+.ayyara-root .inviting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.ayyara-root .inviting-name {
+  padding: 14px 18px;
+  border: 1px solid rgba(236, 29, 35, 0.4);
+  border-radius: 4px;
+  background: rgba(151, 17, 19, 0.12);
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  letter-spacing: 0.02em;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Dress code (minimum section 14)                                           */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .dresscode-wrap {
+  position: relative;
+  padding: 72px 24px 80px;
+  background-color: var(--background-primary);
+  text-align: center;
+}
+
+.ayyara-root .dresscode-inner {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.ayyara-root .dresscode-title {
+  color: var(--text-primary);
+  font-family: var(--heading-family);
+  font-size: var(--heading-size);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ayyara-root .dresscode-bars {
+  margin: 20px auto 22px;
+}
+
+.ayyara-root .dresscode-intro {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  line-height: 1.6;
+}
+
+.ayyara-root .dresscode-colors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px 20px;
+  margin-top: 30px;
+}
+
+.ayyara-root .dresscode-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 84px;
+}
+
+.ayyara-root .dresscode-dot {
+  display: block;
+  width: 62px;
+  height: 62px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+}
+
+.ayyara-root .dresscode-name {
+  color: var(--text-tertiary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 4px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Gift: white account card + address inside the red panel                  */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .wedding-gift-select-bank-wrap {
+  position: relative;
+  padding: 20px 0;
+}
+
+.ayyara-root .ayyara-select {
+  width: 100%;
+  padding: 15px 42px 15px 16px;
+  border: none;
+  border-radius: 5px;
+  background-color: var(--text-secondary);
+  color: var(--text-primary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  font-weight: 500;
+  line-height: normal;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.ayyara-root .wedding-gift-select-bank-wrap::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  margin-top: 4px;
+  border: 6px solid transparent;
+  border-top-color: var(--text-primary);
+  pointer-events: none;
+}
+
+.ayyara-root .ayyara-select:focus-visible {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: 2px;
+}
+
+.ayyara-root .ayyara-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  padding: 2px;
+  color: var(--button-text-primary);
+  vertical-align: middle;
+}
+
+.ayyara-root .ayyara-copy svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ayyara-root .wedding-gift-address {
+  margin: 20px;
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: 5px;
+  background-color: var(--text-secondary);
+  color: var(--button-text-primary);
+  text-align: left;
+}
+
+.ayyara-root .wedding-gift-address__title {
+  color: var(--text-primary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 2px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ayyara-root .wedding-gift-address__name {
+  margin-top: 6px;
+  color: var(--button-text-primary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  font-weight: 700;
+}
+
+.ayyara-root .wedding-gift-address__text {
+  margin-top: 8px;
+  color: var(--button-text-primary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 2px);
+  line-height: 1.55;
+}
+
+.ayyara-root .wedding-gift-address .wedding-gift-page {
+  width: 100%;
+  margin-top: 16px;
+  background-color: var(--background-secondary);
+  color: var(--text-secondary);
+}
+
+.ayyara-root .wedding-gift-address .wedding-gift-page:hover {
+  background-color: rgba(var(--background-secondary-rgb), 0.88);
+  color: var(--text-secondary);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Wishes (minimum section 15)                                               */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .ayyara-wish-form {
+  padding: 0 20px 4px;
+}
+
+.ayyara-root .ayyara-wish-form .form-group {
+  margin: 0 0 12px;
+}
+
+.ayyara-root .ayyara-wish-form .form-control {
+  width: 100%;
+  display: block;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--text-secondary);
+  color: var(--text-primary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  font-weight: 400;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.ayyara-root .ayyara-wish-form .form-control::placeholder {
+  color: rgba(var(--text-primary-rgb), 0.5);
+  opacity: 1;
+}
+
+.ayyara-root .ayyara-wish-form .form-control:focus {
+  border: none;
+  box-shadow: none;
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+}
+
+.ayyara-root .ayyara-wish-form .guest-comment {
+  min-height: 52px;
+  max-height: 240px;
+}
+
+.ayyara-root .ayyara-wish-form .submit-comment {
+  background-color: var(--button-background-secondary);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--button-text-secondary);
+  cursor: pointer;
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  padding: 8px 28px;
+  transition: background-color 0.25s ease-in-out;
+}
+
+.ayyara-root .ayyara-wish-form .submit-comment:hover {
+  background-color: rgba(var(--background-secondary-rgb), 0.82);
+  color: var(--button-text-secondary);
+}
+
+.ayyara-root .ayyara-wish-form .submit-comment:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ayyara-root .ayyara-wish-feedback {
+  margin-top: 12px;
+  color: var(--text-tertiary);
+  font-size: calc(var(--body-text-size) - 2px);
+  line-height: 1.5;
+}
+
+.ayyara-root .ayyara-wish-feedback.is-error {
+  color: #ff8a8f;
+}
+
+.ayyara-root .ayyara-wish-empty {
+  color: var(--text-tertiary);
+  padding: 10px 0;
+}
+
+.ayyara-root .comment-wrap {
+  display: block;
+  padding: 20px;
+}
+
+.ayyara-root .comment-wrap .comment-item {
+  margin-bottom: 30px;
+}
+
+.ayyara-root .comment-wrap .comment-item:last-of-type {
+  margin-bottom: 0;
+}
+
+.ayyara-root .comment-head {
+  margin-bottom: 4px;
+}
+
+.ayyara-root .comment-head h4 {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ayyara-root .comment-head small {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 3px);
+  opacity: 0.75;
+}
+
+.ayyara-root .comment-item > p {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 1px);
+  line-height: 1.6;
+}
+
+.ayyara-root .more-comment-wrap {
+  display: block;
+  padding: 20px;
+}
+
+.ayyara-root .ayyara-wish-more {
+  display: block;
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 4px;
+  background: var(--button-background-primary);
+  color: var(--button-text-primary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  transition: background-color 0.25s ease-in-out;
+}
+
+.ayyara-root .ayyara-wish-more:hover {
+  background: rgba(var(--button-background-primary-rgb), 0.82);
+  color: var(--button-text-primary);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Video and live stream                                                     */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .video-poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: #000;
+  cursor: pointer;
+}
+
+.ayyara-root .video-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000;
+}
+
+.ayyara-root .video-player--embed {
+  position: relative;
+}
+
+.ayyara-root .video-gallery .video-outer .video .preview {
+  display: block;
+  height: auto;
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+}
+
+.ayyara-root .video-gallery .video-outer .video .preview .video-poster .video-preview {
+  border: 5px solid #000;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+
+.ayyara-root .video-gallery .video-outer .video .preview .play-btn {
+  align-items: center;
+  background: rgba(20, 20, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  font-size: 40px;
+  height: 74px;
+  justify-content: center;
+  left: 50%;
+  opacity: 0.9;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 74px;
+  transition: background-color 0.25s ease-in-out, opacity 0.25s ease-in-out;
+}
+
+.ayyara-root .video-gallery .video-outer .video .preview .play-btn svg {
+  width: 34px;
+  height: 34px;
+  fill: currentColor;
+}
+
+.ayyara-root .video-gallery .video-outer .video .preview .video-poster:hover .play-btn {
+  opacity: 1;
+  background: rgba(20, 20, 20, 0.75);
+}
+
+.ayyara-root .live-streaming {
+  background-color: var(--background-primary);
+}
+
+.ayyara-root .live-streaming .inner .body > .streaming-info > div > .live-preview-link {
+  display: block;
+  width: 100%;
+}
+
+.ayyara-root .live-streaming .live-preview {
+  border-radius: 20px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.ayyara-root .live-streaming .play-button {
+  display: inline-block;
+  width: auto;
+  min-width: 55%;
+  padding: 14px 28px;
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Closing + brand footer                                                    */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .notes-container {
+  background-color: var(--background-primary);
+}
+
+.ayyara-root .note-title {
+  color: var(--text-primary);
+  font-family: var(--heading-family);
+  font-size: var(--heading-size);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ayyara-root .note-description {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  line-height: 1.65;
+}
+
+.ayyara-root .footnote-hashtag {
+  color: var(--text-tertiary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 2px);
+  text-align: left;
+}
+
+.ayyara-root .footnote-brand {
+  margin-top: 10px;
+  color: var(--text-tertiary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 3px);
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.ayyara-root .footer .footer-inner {
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 16px;
+  background: var(--background-secondary);
+}
+
+.ayyara-root .footer .footer-inner p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 4px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+.ayyara-root .ayyara-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ayyara-root .ayyara-brand__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease;
+}
+
+.ayyara-root .ayyara-brand:hover .ayyara-brand__badge {
+  transform: scale(1.05);
+}
+
+.ayyara-root .ayyara-brand__badge img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.ayyara-root .ayyara-brand__cta {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 3px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Lightbox + toast                                                          */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root .ayyara-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.94);
+}
+
+.ayyara-root .ayyara-lightbox__img {
+  max-width: 100%;
+  max-height: 88vh;
+  object-fit: contain;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.ayyara-root .ayyara-lightbox__close,
+.ayyara-root .ayyara-lightbox__arrow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  transition: background-color 0.2s ease;
+}
+
+.ayyara-root .ayyara-lightbox__close:hover,
+.ayyara-root .ayyara-lightbox__arrow:hover {
+  background: rgba(236, 29, 35, 0.7);
+}
+
+.ayyara-root .ayyara-lightbox__close {
+  top: 18px;
+  right: 18px;
+}
+
+.ayyara-root .ayyara-lightbox__close svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ayyara-root .ayyara-lightbox__arrow {
+  top: 50%;
+  margin-top: -23px;
+}
+
+.ayyara-root .ayyara-lightbox__arrow--prev {
+  left: 14px;
+}
+
+.ayyara-root .ayyara-lightbox__arrow--next {
+  right: 14px;
+}
+
+.ayyara-root .ayyara-lightbox__arrow svg {
+  width: 14px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ayyara-root .ayyara-lightbox__count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--body-text-family);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-align: center;
+}
+
+.ayyara-root .ayyara-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 2147483001;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--background-secondary);
+  color: #fff;
+  font-family: var(--body-text-family);
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* ------------------------------------------------------------------------- */
+/* AOS-style reveal (same mechanism as the reference, one observer)          */
+/* ------------------------------------------------------------------------- */
+
+.ayyara-root [data-aos] {
+  opacity: 0;
+  translate: 0 26px;
+  scale: 1;
+  transition-property: opacity, translate, scale;
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.23, 0.56, 0.38, 0.78);
+  will-change: opacity, translate, scale;
+}
+
+.ayyara-root [data-aos="fade-down"] {
+  translate: 0 -22px;
+}
+.ayyara-root [data-aos="fade-left"] {
+  translate: -24px 0;
+}
+.ayyara-root [data-aos="fade-right"] {
+  translate: 24px 0;
+}
+.ayyara-root [data-aos="zoom-in"] {
+  translate: 0 0;
+  scale: 0.92;
+}
+.ayyara-root [data-aos="zoom-out"] {
+  translate: 0 0;
+  scale: 1.04;
+}
+
+.ayyara-root [data-aos].aos-animate {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ayyara-root [data-aos] {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: 1 !important;
+    transition: none !important;
+  }
+}
+
+@media (scripting: none) {
+  .ayyara-root [data-aos] {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Scroll behaviour (desktop page scroll, mobile inner scroll)               */
+/* ------------------------------------------------------------------------- */
+
+@media (max-width: 960px) {
+  .ayyara-root {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .ayyara-root .kat-page__side-to-side {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .ayyara-root.is-locked .kat-page__side-to-side {
+    overflow: hidden;
+  }
+  .ayyara-root.is-locked .music-outer {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+html:has(.ayyara-root.is-locked),
+body:has(.ayyara-root.is-locked) {
+  overflow: hidden;
+}
+
+/* The reference hides the music control until the invitation is open. */
+.ayyara-root.is-locked .music-outer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ayyara-root .music-outer {
+  transition: opacity 0.4s ease;
+}
+
+/* Reference buttons were anchors; ours are <button>. */
+.ayyara-root .btn-open .link {
+  border: none;
+  cursor: pointer;
+}
+
+.ayyara-root .photo-box .photo-item {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.ayyara-root .photo-head .photo-description {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  margin-top: 6px;
+  text-align: left;
+}
+
+.ayyara-root .video-gallery .inner .title .video-description {
+  color: var(--text-secondary);
+  font-family: var(--body-text-family);
+  font-size: var(--body-text-size);
+  margin-top: 4px;
+  text-align: left;
+}
+
+/* The reference's white wish select/card corners on small screens. */
+@media (max-width: 480px) {
+  .ayyara-root .photo-inner {
+    padding: 24px 0 40px;
+  }
+  .ayyara-root .photo-head {
+    padding: 0 24px 30px;
+  }
+  .ayyara-root .photo-body {
+    padding: 0 20px;
+  }
+  .ayyara-root .wedding-gift-address {
+    margin: 18px 0 0;
+  }
+}

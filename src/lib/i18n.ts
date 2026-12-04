@@ -73,6 +73,8 @@ export const I18N = {
   saveToCalendar: { id: "Simpan ke Kalender", en: "Save to Calendar" },
   sendGift: { id: "Kirim Hadiah", en: "Send Gift" },
   openEnvelope: { id: "Buka Amplop", en: "Open Envelope" },
+  accountNumber: { id: "Nomor Rekening", en: "Account Number" },
+  accountName: { id: "Nama Pemilik Rekening", en: "Account Name" },
   copy: { id: "Salin", en: "Copy" },
   copied: { id: "Tersalin", en: "Copied" },
   copiedToClipboard: { id: "Berhasil disalin", en: "Copied to clipboard" },
