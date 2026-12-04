@@ -636,14 +636,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "With the Blessing of",
       "id": "Turut Mengundang"
     },
-    "closing_title": {
-      "en": "Thank You",
-      "id": "Terima Kasih"
-    },
-    "closing_message": {
-      "en": "With love and gratitude",
-      "id": "Kami yang berbahagia"
-    },
     "closing_brand": {
       "en": "Digital Wedding Invitation",
       "id": "Undangan Pernikahan Digital"
