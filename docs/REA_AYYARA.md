@@ -1,9 +1,9 @@
-# REA — Ayyara (`exclusive-ayyara`, Katsudoto)
+# REA — AADC (internal code `ayyara`; reference `exclusive-ayyara`, Katsudoto)
 
 Reference: <https://jhonnyjanny.katsudoto.id/> (Katsudoto theme
 `exclusive-ayyara`, body class `ayyara original`).
 
-Ayyara is the two-pane "Netflix poster" invitation: a fixed black-and-white
+AADC is the two-pane "Netflix poster" invitation: a fixed black-and-white
 cover pane on the left (61% desktop) and a narrow black scroll column on the
 right (39%). The right column opens on a **four-band cover** (green / red /
 yellow / blue) multiplied over the couple's photo, then poster-size condensed

@@ -634,9 +634,6 @@ export default function Ayyara(profile: TemplateProps) {
                   <h1 className="save-date-title" data-aos="zoom-in" data-aos-duration="1000">
                     {countdownTitle}
                   </h1>
-                  <p className="save-date-description" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="300">
-                    {coverDateShort}
-                  </p>
                 </div>
                 <div className="save-body">
                   <div className="countdown-body">
@@ -713,15 +710,15 @@ export default function Ayyara(profile: TemplateProps) {
                       <h3 className="activity-title" data-aos="fade-up" data-aos-duration="1000">
                         {session.name || t("weddingEventFallback", lang)}
                       </h3>
-                      {session.time ? (
-                        <p className="activity-time" data-aos="fade-up" data-aos-duration="1000">
-                          {session.time}
-                        </p>
-                      ) : null}
                     </div>
                     {session.date ? (
                       <p className="event-date-line" data-aos="fade-up" data-aos-duration="1000">
                         {fullDate(session.date, lang)}
+                      </p>
+                    ) : null}
+                    {session.time ? (
+                      <p className="activity-time" data-aos="fade-up" data-aos-duration="1000">
+                        {session.time}
                       </p>
                     ) : null}
                     {session.venue ? (
