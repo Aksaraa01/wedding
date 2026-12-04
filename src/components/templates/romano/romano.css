@@ -37,11 +37,6 @@ body:has(.romano-root) {
   display: none;
 }
 
-/* Long names (and the full couple line) must never widen the 450px column. */
-.romano-root .main-col {
-  overflow-x: clip;
-}
-
 /* ---------------------------------------------------------------- preloader */
 
 .romano-intro {
