@@ -425,6 +425,9 @@ export default function Ayyara(profile: TemplateProps) {
               <p data-aos="fade-up" data-aos-duration="1000" data-aos-delay="100">
                 {guestPrefix}
               </p>
+              <p className="primary-guest" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="150">
+                {guestLabel}
+              </p>
             </div>
           </div>
         </section>
