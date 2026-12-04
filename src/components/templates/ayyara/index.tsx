@@ -206,6 +206,11 @@ export default function Ayyara(profile: TemplateProps) {
   const coverDate = fullDate(profile.estimated_wedding_date || ceremony?.date, lang)
   const coverDateShort = shortDate(profile.estimated_wedding_date || ceremony?.date, lang)
   const coverDay = dayName(profile.estimated_wedding_date || ceremony?.date, lang)
+  // The red Acara card takes the SAMPUL editor date only; each event block
+  // takes its own date from the Acara editor (session.date).
+  const sampulDate = (profile.estimated_wedding_date || "").trim()
+  const sampulDateShort = shortDate(sampulDate, lang)
+  const sampulDay = dayName(sampulDate, lang)
   const sessionDates = (profile.sessions || []).map((s) => (s?.date ? String(s.date) : "")).join("|")
   const targetMs = useMemo(
     () => countdownTarget(profile.sessions || [], profile.estimated_wedding_date)?.getTime() ?? null,
@@ -227,7 +232,7 @@ export default function Ayyara(profile: TemplateProps) {
   const agendaTitle = tc.agenda_title || t("secEvent", lang)
   const eventsIntro = tc.events_intro || ""
   const mapsLabel = tc.maps_label || t("viewLocation", lang)
-  const countdownTitle = tc.countdown_title || t("saveTheDate", lang)
+  const countdownTitle = tc.countdown_title || t("secCountdown", lang)
   const calendarLabel = tc.calendar_button || t("saveToCalendar", lang)
   const storyTitle = tc.love_story_title || t("secStory", lang)
   const rundownTitle = tc.rundown_title || t("secRundown", lang)
@@ -682,14 +687,14 @@ export default function Ayyara(profile: TemplateProps) {
                     </p>
                   ) : null}
                 </div>
-                {coverDateShort ? (
+                {sampulDateShort ? (
                   <div className="event-head" data-aos="zoom-out" data-aos-duration="1000">
                     <div className="event-date-head">
                       <h2 className="event-day" data-aos="fade-right" data-aos-duration="1000" data-aos-delay="250">
-                        {coverDay}
+                        {sampulDay}
                       </h2>
                       <p className="event-date" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="250">
-                        {coverDateShort}
+                        {sampulDateShort}
                       </p>
                     </div>
                   </div>
@@ -714,6 +719,11 @@ export default function Ayyara(profile: TemplateProps) {
                         </p>
                       ) : null}
                     </div>
+                    {session.date ? (
+                      <p className="event-date-line" data-aos="fade-up" data-aos-duration="1000">
+                        {fullDate(session.date, lang)}
+                      </p>
+                    ) : null}
                     {session.venue ? (
                       <p className="event-hall" data-aos="fade-up" data-aos-duration="1000">
                         {session.venue}

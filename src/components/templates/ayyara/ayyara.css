@@ -3411,3 +3411,12 @@ body:has(.ayyara-root.is-locked) {
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
+
+/* Per-event date from the Acara editor (the red card is the sampul date). */
+.ayyara-root .event-item .event-date-line {
+  margin-top: 10px;
+  color: var(--text-tertiary);
+  font-family: var(--body-text-family);
+  font-size: calc(var(--body-text-size) - 2px);
+  letter-spacing: 0.04em;
+}
