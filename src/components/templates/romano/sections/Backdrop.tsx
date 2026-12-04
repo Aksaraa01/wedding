@@ -18,7 +18,7 @@ export default function Backdrop({ photo, texture }: BackdropProps) {
     ? { backgroundImage: `url("${texture}")`, backgroundSize: "cover", backgroundPosition: "center center" }
     : {}
   return (
-    <section className="elementor-section elementor-top-section elementor-element elementor-element-323bbb81 elementor-section-full_width elementor-section-height-min-height elementor-section-items-stretch aside elementor-section-height-default">
+    <section className="elementor-section elementor-top-section elementor-element elementor-element-323bbb81 elementor-section-full_width elementor-section-height-min-height elementor-section-items-stretch aside wdp-sticky-section-positon--top elementor-section-height-default">
       <div className="elementor-container elementor-column-gap-default">
         <div
           className="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-471a6f0d side-col"
