@@ -325,50 +325,57 @@ export default function Romano(profile: TemplateProps) {
   }, [targetMs])
 
   /* ------------------------------------------------------------- reveals */
+  // Elementor reveals an element when it arrives in the viewport by adding
+  // `.animated <animation-name>` and dropping `.elementor-invisible`. A scroll
+  // pass (rAF-coalesced) is used instead of a single IntersectionObserver: the
+  // page is one long column whose height changes as images load, and a missed
+  // intersection would leave a section permanently hidden.
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
     const els = Array.from(root.querySelectorAll<HTMLElement>("[data-anim]"))
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const instant = reduce || typeof IntersectionObserver === "undefined"
+    const instant = reduce
     const cap = profile.preview_mode || profile.template_demo ? 500 : Number.POSITIVE_INFINITY
     for (const el of els) {
       const delay = Number(el.dataset.delay || 0)
       el.style.animationDelay = `${Math.min(delay, cap)}ms`
     }
+    const reveal = (el: HTMLElement) => {
+      if (el.dataset.revealed === "1") return
+      el.dataset.revealed = "1"
+      const name = el.dataset.anim
+      if (name) el.classList.add("animated", name)
+      el.classList.remove("elementor-invisible")
+    }
     if (instant) {
-      for (const el of els) {
-        const name = el.dataset.anim
-        if (name) el.classList.add("animated", name)
-        el.classList.remove("elementor-invisible")
-      }
+      els.forEach(reveal)
       return
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          const el = entry.target as HTMLElement
-          const name = el.dataset.anim
-          if (name) el.classList.add("animated", name)
-          el.classList.remove("elementor-invisible")
-          io.unobserve(el)
-        }
-      },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0.01 }
-    )
-    for (const el of els) {
-      if (el.classList.contains("animated")) continue
-      // The gate's own copy animates as soon as it exists.
-      if (el.closest("#cvr")) {
-        const name = el.dataset.anim
-        if (name) el.classList.add("animated", name)
-        el.classList.remove("elementor-invisible")
-        continue
+    let frame = 0
+    const pass = () => {
+      frame = 0
+      const vh = window.innerHeight || document.documentElement.clientHeight
+      for (const el of els) {
+        if (el.dataset.revealed === "1") continue
+        const rect = el.getBoundingClientRect()
+        if (rect.top < vh * 0.97 && rect.bottom > -40) reveal(el)
       }
-      io.observe(el)
     }
-    return () => io.disconnect()
+    const schedule = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(pass)
+    }
+    pass()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    const timer = window.setInterval(schedule, 1500)
+    return () => {
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      window.clearInterval(timer)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
   }, [profile.preview_mode, profile.template_demo])
 
   /* ------------------------------------------------------------ lightbox */
@@ -569,7 +576,7 @@ export default function Romano(profile: TemplateProps) {
                 }}
               />
 
-              <Closing title={copy.closingTitle} message={copy.closingMessage} couple={coupleShort} />
+              <Closing title={copy.closingTitle} message={copy.closingMessage} couple={coupleShort} photo={coverSlots[2] || gallery[0] || cover} />
 
               <DividerF />
 
