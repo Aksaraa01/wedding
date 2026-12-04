@@ -184,10 +184,8 @@ export default function Noir(profile: TemplateProps) {
   const kicker = tc.cover_kicker || t("weddingInvitation", lang)
   const greeting = tc.cover_guest_label || t("toGuest", lang)
   const openLabel = tc.open_button || t("openInvitation", lang)
-  // The welcome band prints the editor's "Kalimat Pembuka": the greeting as the
-  // heading and its description as the subtext.
-  const welcomeTitle = (profile.opening_title || "").trim() || t("welcomeGreeting", lang)
-  const welcomeNote = (profile.opening_description || "").trim() || t("welcomeInvite", lang)
+  // The band above the couple photos is the mempelai heading, not a greeting.
+  const mempelaiTitle = tc.mempelai_title || t("secCouple", lang)
   const quoteText = (profile.quote_text || "").trim()
   const quoteSource = (profile.quote_source || "").trim()
   const agendaTitle = tc.agenda_title || t("secEvent", lang)
@@ -313,7 +311,7 @@ export default function Noir(profile: TemplateProps) {
         el.style.fontSize = ""
         const max = parseFloat(getComputedStyle(el).fontSize) || 32
         let size = max
-        while (size > 14 && el.scrollWidth > el.clientWidth + 1) {
+        while (size > 9 && el.scrollWidth > el.clientWidth + 1) {
           size -= 1
           el.style.fontSize = `${size}px`
         }
@@ -323,7 +321,7 @@ export default function Noir(profile: TemplateProps) {
     document.fonts?.ready.then(fit).catch(() => {})
     window.addEventListener("resize", fit)
     return () => window.removeEventListener("resize", fit)
-  }, [groomName, brideName, welcomeTitle])
+  }, [groomName, brideName, mempelaiTitle])
 
   // ── reveal: one observer, the reference's AOS attributes ─────────────────
   useEffect(() => {
@@ -779,11 +777,8 @@ export default function Noir(profile: TemplateProps) {
             <div className="couple">
               <div className="couple-head">
                 <h1 className="couple-title" data-aos="zoom-in" data-aos-duration="1000">
-                  {welcomeTitle}
+                  {mempelaiTitle}
                 </h1>
-                <p className="couple-description" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
-                  {welcomeNote}
-                </p>
                 {coverDate ? (
                   <p className="date" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="350">
                     {coverDate}
@@ -985,16 +980,6 @@ export default function Noir(profile: TemplateProps) {
                     </div>
                     {stories.length > 1 ? (
                       <div className="story-chitra__slider-nav">
-                        <button
-                          type="button"
-                          className="story-chitra__arrow-btn prev"
-                          onClick={() => scrollStory(-1)}
-                          aria-label={t("previousPhoto", lang)}
-                        >
-                          <svg viewBox="0 0 12 22" aria-hidden>
-                            <path d="M10 1 2 11l8 10" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                          </svg>
-                        </button>
                         {stories.map((story, index) => (
                           <button
                             type="button"
@@ -1007,16 +992,6 @@ export default function Noir(profile: TemplateProps) {
                             aria-label={t("storyPart", lang).replace("{n}", pad2(index + 1))}
                           />
                         ))}
-                        <button
-                          type="button"
-                          className="story-chitra__arrow-btn next"
-                          onClick={() => scrollStory(1)}
-                          aria-label={t("nextPhoto", lang)}
-                        >
-                          <svg viewBox="0 0 12 22" aria-hidden>
-                            <path d="M2 1l8 10-8 10" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                          </svg>
-                        </button>
                       </div>
                     ) : null}
                   </div>

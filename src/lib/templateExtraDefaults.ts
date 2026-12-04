@@ -2430,6 +2430,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Open Invitation",
       "id": "Buka Undangan"
     },
+    "mempelai_title": {
+      "en": "The Couple",
+      "id": "Kedua Mempelai"
+    },
     "agenda_title": {
       "en": "The Celebration",
       "id": "Rangkaian Acara"

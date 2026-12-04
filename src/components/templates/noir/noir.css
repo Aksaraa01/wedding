@@ -984,3 +984,18 @@
   max-width: 34rem;
   text-align: center;
 }
+
+/* couple names keep a margin from the screen edges on the cover and gate */
+.noir-root section.cover .inner .head,
+.noir-root section.top-cover .inner .head {
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+/* the story bars are the carousel control: keep the 3px rule, give it a
+   finger-sized hit area */
+.noir-root .story-chitra__slider-nav__item__manual {
+  background-clip: content-box;
+  height: 3px;
+  padding: 12px 0;
+}
