@@ -1606,6 +1606,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Small pieces of the journey that brought us here.",
       "id": "Potongan kecil perjalanan cinta kami."
     },
+    "gallery_quote": {
+      "en": "Small pieces of the journey that brought us here.",
+      "id": "Potongan kecil perjalanan cinta kami."
+    },
     "video_title": {
       "en": "Video",
       "id": "Video"

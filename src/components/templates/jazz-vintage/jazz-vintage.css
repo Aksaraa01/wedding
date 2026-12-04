@@ -1491,47 +1491,85 @@ html:has(body.jv-locked) {
   opacity: 0.55;
 }
 
-/* ---------- gallery (346 px grid, reference mosaic) ---------- */
+/* ---------- gallery: two marquee rows, Sandhya format ---------- */
 .jv-gallery {
   padding-top: 11.8cqw;
 }
 
-.jv-gallery__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  gap: 3.1cqw;
-  width: 88.7cqw;
-  margin: 0 auto;
+.jv-gallery__rows {
+  margin: 2cqw 0 3cqw;
 }
 
-.jv-gallery__item {
-  display: block;
-  width: 100%;
+.jv-gallery__row {
+  overflow: hidden;
+  margin: 0 -8.2cqw;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.jv-gallery__row + .jv-gallery__row {
+  margin-top: 3.1cqw;
+}
+
+.jv-gallery__track {
+  display: flex;
+  width: max-content;
+  animation: jv-marquee var(--dur, 48s) linear infinite;
+}
+
+.jv-gallery__row--rev .jv-gallery__track {
+  animation-direction: reverse;
+}
+
+.jv-gallery__tile {
+  position: relative;
+  flex: 0 0 auto;
+  width: 32.8cqw;
+  height: 43.6cqw;
+  margin: 0 1.3cqw;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: none;
   cursor: zoom-in;
 }
 
-.jv-gallery__item img {
+.jv-gallery__tile img {
   width: 100%;
-  height: auto;
-  aspect-ratio: auto;
-  object-fit: contain;
-  border: 1.54cqw solid rgba(255, 251, 243, 0.96);
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: 1.3cqw solid rgba(255, 251, 243, 0.96);
   border-radius: 2px;
   box-shadow: 0 8px 18px rgba(50, 20, 15, 0.22);
-  transition: scale 0.35s var(--jv-ease);
+  filter: sepia(0.12) saturate(0.98);
+  transition: filter 0.4s var(--jv-ease);
 }
 
-/* a landscape photo takes the whole row, like the reference */
-.jv-gallery__item[data-orientation="landscape"] {
-  grid-column: 1 / -1;
+.jv-gallery__tile:hover img {
+  filter: sepia(0.04) saturate(1.05);
 }
 
-.jv-gallery__item:hover img {
-  scale: 1.015;
+@keyframes jv-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.jv-gallery__quote {
+  max-width: 38ch;
+  margin: 5cqw auto 0;
+  font-family: var(--jv-serif);
+  font-style: italic;
+  font-size: clamp(14px, 4cqw, 18px);
+  line-height: 1.8;
+  color: rgba(59, 42, 34, 0.85);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-gallery__track {
+    animation: none;
+  }
 }
 
 /* ---------- video ---------- */

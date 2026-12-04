@@ -4035,6 +4035,7 @@ DEMO_PROPS_BY_CODE["jazz-vintage"] = {
     rundown_intro: "Susunan acara di hari pernikahan kami.",
     gallery_title: "Galeri kenangan",
     gallery_intro: "Potongan kecil perjalanan cinta kami.",
+    gallery_quote: "Setiap momen adalah kenangan yang kami simpan.",
     video_title: "Film kami",
     video_intro: "Hari itu, dalam gambar bergerak.",
     video_caption: "Momen yang kami simpan untuk Anda",

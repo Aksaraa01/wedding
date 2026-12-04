@@ -316,6 +316,7 @@ export default function JazzVintage(profile: TemplateProps) {
   const hashtagLabel = displayName.startsWith("#")
     ? displayName
     : `#${`${groom}${bride}`.replace(/[^A-Za-z]/g, "")}`.trim()
+  const galleryLoop = gallery.length > 1 ? [...gallery, ...gallery] : gallery
   const storyPrints = (() => {
     const out = [coverPhotos[3], coverPhotos[4], ...gallery].filter(Boolean) as string[]
     return out.filter((photo, index) => out.indexOf(photo) === index).slice(0, 2)
@@ -779,32 +780,31 @@ export default function JazzVintage(profile: TemplateProps) {
                 </p>
               )}
             </div>
-            <div className="jv-gallery__grid" data-jv-reveal>
-              {gallery.map((photo, index) => (
-                <button
-                  type="button"
-                  className="jv-gallery__item"
-                  key={`${photo}-${index}`}
-                  onClick={() => setViewer({ photos: gallery, index })}
-                  aria-label={`${t("viewPhoto", lang).replace("{n}", String(index + 1))}`}
-                >
-                  <img
-                    src={photo}
-                    alt=""
-                    loading="lazy"
-                    onLoad={(event) => {
-                      const img = event.currentTarget
-                      const item = img.closest(".jv-gallery__item")
-                      if (item) item.setAttribute("data-orientation", img.naturalWidth > img.naturalHeight ? "landscape" : "portrait")
-                    }}
-                    onError={(event) => {
-                      const button = event.currentTarget.closest("button")
-                      if (button) button.style.display = "none"
-                    }}
-                  />
-                </button>
+            <div className="jv-gallery__rows" data-jv-reveal>
+              {[false, true].map((reverse) => (
+                <div className={`jv-gallery__row${reverse ? " jv-gallery__row--rev" : ""}`} key={reverse ? "rev" : "fwd"}>
+                  <div
+                    className="jv-gallery__track"
+                    style={{ "--dur": `${Math.max(36, gallery.length * 8)}s` } as CSSProperties}
+                  >
+                    {galleryLoop.map((photo, index) => (
+                      <button
+                        type="button"
+                        className="jv-gallery__tile"
+                        key={`${reverse ? "r" : "f"}-${photo}-${index}`}
+                        onClick={() => setViewer({ photos: gallery, index: index % gallery.length })}
+                        aria-label={t("viewPhoto", lang).replace("{n}", String((index % gallery.length) + 1))}
+                      >
+                        <img src={photo} alt="" loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
+            {(tc.gallery_quote || t("galleryIntro", lang)) && (
+              <p className="jv-gallery__quote">{tc.gallery_quote || t("galleryIntro", lang)}</p>
+            )}
           </section>
         )}
 
