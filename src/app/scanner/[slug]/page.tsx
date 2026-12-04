@@ -258,7 +258,13 @@ export default function ScannerPage({ params }: { params: Promise<{ slug: string
     setScanSuccess(guest)
     successTimerRef.current = setTimeout(() => {
       setScanSuccess(null)
-      openSelfieCheckin(guest)
+      // A guest who already has a check-in photo should not be sent back
+      // through the camera step after a later check-in.
+      if (!selfieGuestIds.has(guest.id) && !selfieSkippedRef.current.has(guest.id)) {
+        openSelfieCheckin(guest)
+      } else {
+        setScanResult({ type: "success", guest, message: `Selamat datang, ${guest.name}!` })
+      }
     }, 1800)
   }
 
@@ -686,7 +692,14 @@ export default function ScannerPage({ params }: { params: Promise<{ slug: string
     setManualResults([])
     updatePending()
     trySync()
-    openSelfieCheckin(g)
+    // Only ask for the check-in photo when this guest has not already
+    // provided one (or explicitly skipped it). Otherwise check-in is done
+    // and the operator should land on the welcome state, not the camera.
+    if (selfieGuestIds.has(guest.id) || selfieSkippedRef.current.has(guest.id)) {
+      setScanResult({ type: "success", guest: g, message: `Selamat datang, ${g.name}!` })
+    } else {
+      openSelfieCheckin(g)
+    }
   }
 
   const formatWIB = (iso: string | null | undefined) => {
