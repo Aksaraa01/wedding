@@ -1358,7 +1358,9 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       bride_photo: "single",
       story_photo: true,
       sections: {
-        opening_description: true,
+        // No "Kalimat Pembuka": the welcome card is the verse, and the editor
+        // hides the accordion for this template (see templateSections.ts).
+        opening_description: false,
         quote: false,
         countdown: true,
         video: true,
@@ -2200,7 +2202,9 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       story_photo: false,
       initials: false,
       sections: {
-        opening_description: true,
+        // No "Kalimat Pembuka": the welcome card is the verse, and the editor
+        // hides the accordion for this template (see templateSections.ts).
+        opening_description: false,
         quote: false,
         countdown: true,
         inviting: true,

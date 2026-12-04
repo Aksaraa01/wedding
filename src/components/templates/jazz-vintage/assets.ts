@@ -11,6 +11,7 @@ export const JV = {
   coverChandelier: A("cover-chandelier.webp"),
   coverTable: A("cover-table.webp"),
   garland: A("garland-band.webp"),
+  coupleSwag: A("couple-swag.webp"),
   sheetMusic: A("sheet-music.webp"),
   frameOval: A("frame-oval.webp"),
   gramophone: A("gramophone.webp"),

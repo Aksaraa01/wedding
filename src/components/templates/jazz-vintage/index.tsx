@@ -120,9 +120,6 @@ export default function JazzVintage(profile: TemplateProps) {
   const video = useMemo(() => videoSource(profile.video_url), [profile.video_url])
   const hasVideo = !!video && gates.video !== false && profile.video_section_visible !== false
 
-  const openingTitle = (profile.opening_title || "").trim()
-  const openingBody = (profile.opening_description || "").trim()
-  const hasOpening = !!(openingTitle || openingBody)
 
   const coverDate = formatDotDate(profile.estimated_wedding_date || sessions[0]?.date)
   const closingDate = formatDotDate(profile.estimated_wedding_date || sessions[0]?.date)
@@ -144,7 +141,6 @@ export default function JazzVintage(profile: TemplateProps) {
     }
     return out.slice(0, 2)
   })()
-  const closingPhoto = coverPhotos[2] || groomPortrait || bridePortrait || heroPhoto
 
   const [opened, setOpened] = useState(false)
   const [gateMounted, setGateMounted] = useState(true)
@@ -318,7 +314,7 @@ export default function JazzVintage(profile: TemplateProps) {
     : `#${`${groom}${bride}`.replace(/[^A-Za-z]/g, "")}`.trim()
   const galleryLoop = gallery.length > 1 ? [...gallery, ...gallery] : gallery
   const storyPrints = (() => {
-    const out = [coverPhotos[3], coverPhotos[4], ...gallery].filter(Boolean) as string[]
+    const out = [coverPhotos[2], coverPhotos[3], ...gallery].filter(Boolean) as string[]
     return out.filter((photo, index) => out.indexOf(photo) === index).slice(0, 2)
   })()
 
@@ -490,7 +486,7 @@ export default function JazzVintage(profile: TemplateProps) {
           </div>
 
           <div className="jv-couple__stage" data-jv-reveal>
-            <img className="jv-couple__swag" src={JV.garland} alt="" aria-hidden="true" loading="lazy" />
+            <img className="jv-couple__swag" src={JV.coupleSwag} alt="" aria-hidden="true" loading="lazy" />
             <div className="jv-portrait jv-portrait--groom">
               <img className="jv-portrait__photo" src={groomPortrait} alt={groomFull} loading="lazy" />
               <img className="jv-portrait__frame" src={JV.frameOval} alt="" aria-hidden="true" loading="lazy" />
@@ -537,21 +533,6 @@ export default function JazzVintage(profile: TemplateProps) {
           </div>
           </div>
         </section>
-
-        {/* 5 — KALIMAT PEMBUKA (setelah mempelai) */}
-        {hasOpening && (
-          <section className="jv-sec jv-opening" id="pembuka" aria-label={t("welcomeKicker", lang)}>
-            <div className="jv-opening__stage" data-jv-reveal>
-              <img className="jv-opening__box" src={JV.jewelBox} alt="" aria-hidden="true" loading="lazy" />
-              <img className="jv-opening__card" src={JV.cardCream} alt="" aria-hidden="true" loading="lazy" />
-              <img className="jv-opening__bow" src={JV.velvetBow} alt="" aria-hidden="true" loading="lazy" />
-              <div className="jv-opening__copy">
-                <h2 className="jv-opening__title">{openingTitle || t("saveTheDate", lang)}</h2>
-                {openingBody && <p className="jv-opening__body">{openingBody}</p>}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* 6 — EVENT */}
         {sessions.length > 0 && (
@@ -753,13 +734,19 @@ export default function JazzVintage(profile: TemplateProps) {
               {stories.map((story, index) => (
                 <article className="jv-chapter" key={`${story.title || "chapter"}-${index}`} data-jv-reveal>
                   <div className="jv-chapter__copy">
-                    <span className="jv-chapter__index" aria-hidden="true">
-                      {pad2(index + 1)}
+                    <span className="jv-chapter__meta" aria-hidden="true">
+                      <i />
+                      <span className="jv-chapter__index">{pad2(index + 1)}</span>
+                      <i />
                     </span>
                     <h3 className="jv-chapter__title">{story.title || `${t("storyPart", lang)} ${index + 1}`}</h3>
                     {story.description && <p className="jv-chapter__body">{story.description}</p>}
                   </div>
-                  <img className="jv-chapter__lace" src={JV.lace} alt="" aria-hidden="true" loading="lazy" />
+                  {index < stories.length - 1 && (
+                    <span className="jv-chapter__rule" aria-hidden="true">
+                      <i />
+                    </span>
+                  )}
                 </article>
               ))}
             </div>
@@ -1015,53 +1002,9 @@ export default function JazzVintage(profile: TemplateProps) {
 
         {/* 16 — CLOSING */}
         <section className="jv-closing" id="closing" aria-label={t("secClosing", lang)}>
-          <svg className="jv-wave-defs" width="0" height="0" aria-hidden="true" focusable="false">
-            <filter id="jv-curtain-wave" x="-6%" y="-6%" width="112%" height="112%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="2" seed="11" result="noise">
-                <animate
-                  attributeName="baseFrequency"
-                  dur="10s"
-                  values="0.007 0.02;0.012 0.03;0.007 0.02"
-                  repeatCount="indefinite"
-                />
-              </feTurbulence>
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="13" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-            <filter id="jv-lace-wave" x="-12%" y="-30%" width="124%" height="160%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.02 0.05" numOctaves="2" seed="4" result="laceNoise">
-                <animate
-                  attributeName="baseFrequency"
-                  dur="8s"
-                  values="0.02 0.05;0.03 0.066;0.02 0.05"
-                  repeatCount="indefinite"
-                />
-              </feTurbulence>
-              <feDisplacementMap in="SourceGraphic" in2="laceNoise" scale="7" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-          </svg>
           <div className="jv-closing__stage">
             <img className="jv-closing__bg" src={JV.coverCurtain} alt="" aria-hidden="true" loading="lazy" />
-            <div className="jv-closing__portrait" data-jv-reveal>
-              <img
-                className="jv-closing__photo"
-                src={closingPhoto}
-                alt=""
-                loading="lazy"
-                onError={(event) => {
-                  const img = event.currentTarget
-                  const step = Number(img.dataset.fb || 0)
-                  const chain = [groomPortrait, bridePortrait, heroPhoto]
-                  const next = chain[step]
-                  if (next && img.src !== next) {
-                    img.dataset.fb = String(step + 1)
-                    img.src = next
-                  } else {
-                    img.style.visibility = "hidden"
-                  }
-                }}
-              />
-              <img className="jv-closing__frame" src={JV.frameOval} alt="" aria-hidden="true" loading="lazy" />
-            </div>
+            <img className="jv-closing__chandelier" src={JV.coverChandelier} alt="" aria-hidden="true" loading="lazy" />
             <div className="jv-closing__copy" data-jv-reveal>
               <p className="jv-closing__kicker">{tc.closing_kicker || t("thankYou", lang)}</p>
               <p className="jv-closing__message">{closingMessage}</p>
