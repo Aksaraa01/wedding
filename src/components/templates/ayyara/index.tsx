@@ -65,11 +65,6 @@ function shortDate(value: string | null | undefined, lang: "id" | "en"): string 
   return `${d.getDate()} ${ID_MONTHS[d.getMonth()]} ${d.getFullYear()}`
 }
 
-function dayName(value: string | null | undefined, lang: "id" | "en"): string {
-  const d = parseDate(value)
-  if (!d) return ""
-  return lang === "en" ? `${EN_DAYS[d.getDay()]},` : `${ID_DAYS[d.getDay()]},`
-}
 
 function youtubeId(url?: string | null): string {
   const raw = (url || "").trim()
@@ -170,7 +165,6 @@ export default function Ayyara(profile: TemplateProps) {
   const ceremony = sessions[0]
   const coverDate = fullDate(profile.estimated_wedding_date || ceremony?.date, lang)
   const coverDateShort = shortDate(profile.estimated_wedding_date || ceremony?.date, lang)
-  const coverDay = dayName(profile.estimated_wedding_date || ceremony?.date, lang)
   const sessionDates = (profile.sessions || []).map((s) => (s?.date ? String(s.date) : "")).join("|")
   const targetMs = useMemo(
     () => countdownTarget(profile.sessions || [], profile.estimated_wedding_date)?.getTime() ?? null,
@@ -188,6 +182,7 @@ export default function Ayyara(profile: TemplateProps) {
   const openingTitle = (profile.opening_title || "").trim()
   const openingDescription = (profile.opening_description || "").trim()
   const quoteText = (profile.quote_text || "").trim()
+  const quoteBody = quoteText ? (/^[“"'«]/.test(quoteText) ? quoteText : `“${quoteText}”`) : ""
   const quoteSource = (profile.quote_source || "").trim()
   const mempelaiTitle = tc.mempelai_title || t("theWeddingOf", lang)
   const mempelaiIntro = tc.mempelai_intro || ""
@@ -213,8 +208,6 @@ export default function Ayyara(profile: TemplateProps) {
   const wishesIntro = tc.wishes_intro || ""
   const invitingTitle = tc.inviting_title || t("secInviting", lang)
   const invitingIntro = tc.inviting_intro || ""
-  const closingTitle = tc.closing_title || t("thankYou", lang)
-  const closingMessage = tc.closing_message || t("withLoveAndGratitude", lang)
   const closingBrand = tc.closing_brand || t("digitalWeddingInvitation", lang)
   const liveTitle = livestream.title || t("secLivestream", lang)
   const liveDescription = livestream.description || ""
@@ -226,17 +219,6 @@ export default function Ayyara(profile: TemplateProps) {
     { key: "minutes", label: tc.countdown_minutes || t("minutes", lang) },
     { key: "seconds", label: tc.countdown_seconds || t("seconds", lang) },
   ]
-
-  // The reference groups the day's sessions under ONE date card + one venue
-  // block (akad and resepsi on the same day). Sessions with a different venue
-  // keep their own detail block, so nothing is lost when the venues differ.
-  const eventDays: { key: string; sessions: typeof sessions }[] = []
-  for (const session of sessions) {
-    const key = String(session.date || "")
-    const existing = eventDays.find((day) => day.key === key)
-    if (existing) existing.sessions.push(session)
-    else eventDays.push({ key, sessions: [session] })
-  }
 
   const showToast = useCallback((message: string) => {
     setToast(message)
@@ -647,84 +629,35 @@ export default function Ayyara(profile: TemplateProps) {
                     </p>
                   ) : null}
                 </div>
-                {eventDays.map((day, dayIndex) => {
-                  const places: typeof sessions = []
-                  for (const session of day.sessions) {
-                    const place = places.find(
-                      (entry) => entry.venue === session.venue && entry.address === session.address
-                    )
-                    if (place) {
-                      if (!place.maps_url && session.maps_url) place.maps_url = session.maps_url
-                    } else {
-                      places.push({ ...session })
-                    }
-                  }
-                  return (
-                    <div className="event-item" key={`${day.key || "day"}-${dayIndex}`}>
-                      {day.key ? (
-                        <div className="event-head" data-aos="zoom-out" data-aos-duration="1000">
-                          <div className="event-date-head">
-                            <h2 className="event-day" data-aos="fade-right" data-aos-duration="1000" data-aos-delay="250">
-                              {dayName(day.key, lang)}
-                            </h2>
-                            <p className="event-date" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="250">
-                              {shortDate(day.key, lang)}
-                            </p>
-                          </div>
-                        </div>
-                      ) : null}
-                      <div className={`activity-wrap${places.length === 1 ? " same-location" : ""}`}>
-                        {day.sessions.map((session, index) => (
-                          <div className="activity-item" key={`${session.name || "event"}-${index}`}>
-                            <div className="activity-head">
-                              <img
-                                className="activity-icon activity-icon-image"
-                                src={
-                                  (dayIndex + index) % 2 === 0
-                                    ? "/templates/ayyara/event-rings.svg"
-                                    : "/templates/ayyara/event-wine.svg"
-                                }
-                                alt=""
-                                loading="lazy"
-                                data-aos="fade-up"
-                                data-aos-duration="1000"
-                              />
-                              <h3 className="activity-title" data-aos="fade-up" data-aos-duration="1000">
-                                {session.name || t("weddingEventFallback", lang)}
-                              </h3>
-                              {session.time ? (
-                                <p className="activity-time" data-aos="fade-up" data-aos-duration="1000">
-                                  {session.time}
-                                </p>
-                              ) : null}
-                            </div>
-                          </div>
-                        ))}
+                {sessions.map((session, index) => (
+                  <div className="event-item ayyara-event" key={`${session.name || "event"}-${index}`}>
+                    <h3 className="activity-title" data-aos="fade-up" data-aos-duration="1000">
+                      {session.name || t("weddingEventFallback", lang)}
+                    </h3>
+                    {session.time ? (
+                      <p className="activity-time" data-aos="fade-up" data-aos-duration="1000">
+                        {session.time}
+                      </p>
+                    ) : null}
+                    {session.venue ? (
+                      <p className="event-hall" data-aos="fade-up" data-aos-duration="1000">
+                        {session.venue}
+                      </p>
+                    ) : null}
+                    {session.address ? (
+                      <p className="event-address" data-aos="fade-up" data-aos-duration="1000">
+                        {session.address}
+                      </p>
+                    ) : null}
+                    {session.maps_url ? (
+                      <div className="event-link-wrap" data-aos="fade-up" data-aos-duration="1000">
+                        <a href={session.maps_url} className="event-link" target="_blank" rel="noreferrer noopener">
+                          {mapsLabel}
+                        </a>
                       </div>
-                      {places.map((place, index) => (
-                        <div className="event-details" key={`${place.venue || "place"}-${index}`}>
-                          {place.venue ? (
-                            <p className="event-hall" data-aos="fade-up" data-aos-duration="1000">
-                              {place.venue}
-                            </p>
-                          ) : null}
-                          {place.address ? (
-                            <p className="event-address" data-aos="fade-up" data-aos-duration="1000">
-                              {place.address}
-                            </p>
-                          ) : null}
-                          {place.maps_url ? (
-                            <div className="event-link-wrap" data-aos="fade-up" data-aos-duration="1000">
-                              <a href={place.maps_url} className="event-link" target="_blank" rel="noreferrer noopener">
-                                {mapsLabel}
-                              </a>
-                            </div>
-                          ) : null}
-                        </div>
-                      ))}
-                    </div>
-                  )
-                })}
+                    ) : null}
+                  </div>
+                ))}
               </div>
             </section>
           ) : null}
@@ -878,7 +811,21 @@ export default function Ayyara(profile: TemplateProps) {
                       ) : (
                         <button type="button" className="video-poster" onClick={() => setVideoOn(true)} aria-label={videoTitle}>
                           {videoPoster ? (
-                            <img className="video-preview" src={`https://i.ytimg.com/vi/${videoPoster}/hqdefault.jpg`} alt="" loading="lazy" />
+                            <img
+                              className="video-preview"
+                              src={`https://i.ytimg.com/vi/${videoPoster}/maxresdefault.jpg`}
+                              alt=""
+                              loading="lazy"
+                              onError={(event) => {
+                                const img = event.currentTarget
+                                if (img.dataset.fallback) {
+                                  img.style.display = "none"
+                                  return
+                                }
+                                img.dataset.fallback = "1"
+                                img.src = `https://i.ytimg.com/vi/${videoPoster}/hqdefault.jpg`
+                              }}
+                            />
                           ) : null}
                           <span className="play-btn" aria-hidden>
                             <svg viewBox="0 0 24 24">
@@ -913,7 +860,21 @@ export default function Ayyara(profile: TemplateProps) {
                     <div>
                       {liveId ? (
                         <a href={liveUrl} target="_blank" rel="noreferrer noopener" className="live-preview-link">
-                          <img className="live-preview" src={`https://i.ytimg.com/vi/${liveId}/hqdefault.jpg`} alt="" loading="lazy" />
+                          <img
+                            className="live-preview"
+                            src={`https://i.ytimg.com/vi/${liveId}/maxresdefault.jpg`}
+                            alt=""
+                            loading="lazy"
+                            onError={(event) => {
+                              const img = event.currentTarget
+                              if (img.dataset.fallback) {
+                                img.style.display = "none"
+                                return
+                              }
+                              img.dataset.fallback = "1"
+                              img.src = `https://i.ytimg.com/vi/${liveId}/hqdefault.jpg`
+                            }}
+                          />
                         </a>
                       ) : null}
                       <a href={liveUrl} target="_blank" rel="noreferrer noopener" className="play-button">
@@ -1072,7 +1033,7 @@ export default function Ayyara(profile: TemplateProps) {
           {quoteText ? (
             <div className="quote-wrap">
               <p className="quote-caption" data-aos="fade-up" data-aos-duration="1200">
-                {quoteText}
+                {quoteBody}
                 {quoteSource ? (
                   <>
                     <br />
@@ -1083,18 +1044,7 @@ export default function Ayyara(profile: TemplateProps) {
             </div>
           ) : null}
 
-          {/* 16 — Closing */}
-          <section className="notes-container">
-            <div className="note">
-              <h4 className="note-title" data-aos="fade-up" data-aos-duration="1000">
-                {closingTitle}
-              </h4>
-              <p className="note-description" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="100">
-                {closingMessage}
-              </p>
-            </div>
-          </section>
-
+          {/* 16 — Closing: the reference footnote carries the names + hashtag. */}
           <section className="footnote-wrap">
             <div className="footnote">
               <p className="top-text-footnote" data-aos="fade-up" data-aos-duration="1200">
@@ -1103,11 +1053,6 @@ export default function Ayyara(profile: TemplateProps) {
               <h1 className="title-footnote" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="200">
                 {coupleShort}
               </h1>
-              {coverDate ? (
-                <p className="bottom-text" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="300">
-                  {coverDate}
-                </p>
-              ) : null}
               {hashtag ? <p className="footnote-hashtag">{hashtag}</p> : null}
               <p className="footnote-brand">{closingBrand}</p>
             </div>
@@ -1133,10 +1078,22 @@ export default function Ayyara(profile: TemplateProps) {
         <div className="music-outer" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="300">
           <button
             type="button"
-            className={`music-box${playing ? " playing" : ""}`}
+            className={`music-box${playing ? "" : " paused"}`}
             onClick={toggleMusic}
             aria-label={playing ? t("pauseMusic", lang) : t("playMusic", lang)}
-          />
+          >
+            <span className="tpl-vinyl">
+              <span className="tpl-vinyl-groove tpl-vinyl-groove-1" />
+              <span className="tpl-vinyl-groove tpl-vinyl-groove-2" />
+              <span className="tpl-vinyl-label" />
+              <span className="tpl-vinyl-hole" />
+            </span>
+            <span className="tpl-tonearm">
+              <span className="tpl-tonearm-pivot" />
+              <span className="tpl-tonearm-arm" />
+              <span className="tpl-tonearm-head" />
+            </span>
+          </button>
         </div>
       ) : null}
 

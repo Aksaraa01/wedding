@@ -72,11 +72,6 @@ export const HINTS: HintMap = {
       id: "Kami turut menghadirkan keluarga yang menyertai undangan ini.",
       en: "We also present the families who extend this invitation alongside us.",
     },
-    closing_title: { id: "Terima Kasih", en: "Thank You" },
-    closing_message: {
-      id: "Dari lubuk hati kami, terima kasih telah menjadi bagian dari hari bahagia kami. Kami sangat bersyukur memiliki Anda dalam hidup kami dan merasa terhormat Anda dapat hadir bersama kami.",
-      en: "From the bottom of our hearts we thank you for being part of our big day. We are extremely lucky to have each of you in our lives, and honoured that you could be here with us.",
-    },
     closing_brand: { id: "Undangan Pernikahan Digital", en: "Digital Wedding Invitation" },
   },
 }

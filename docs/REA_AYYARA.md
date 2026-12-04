@@ -25,7 +25,7 @@ On mobile the panes collapse into one full-screen gate → cover → long scroll
 | 4 | Opening words | same `.welcome-wrap` | `opening_title` + `opening_description` share the welcome surface (§0.5 allows 3+4 on one surface). |
 | 5 | Mempelai | `couple-wrap` | Two portraits, names, parents, Instagram; the `&` separator is the reference's huge ghost glyph. |
 | 6 | Love story | `love-story-wrap` | Numbered chapters with photo + title + caption, stacked (no carousel in the reference). |
-| 7 | Event | `agenda-wrap` | Date card + activity icons + venue/address/maps. Sessions on the same day share one date card; a different venue gets its own detail block. |
+| 7 | Event | `agenda-wrap` | One block per session: name, time, venue, address, maps. The reference date card and activity icons are intentionally not used (owner brief 2026-12-04). |
 | 8 | Countdown | `save-date-wrap` | 2×2 red cards with alternating shades + Add to Calendar. |
 | 9 | Turut mengundang | new `.inviting-wrap` | Same rules as the reference's quote/rundown blocks: red heading, four-band rule, outlined name cards. |
 | 10 | Rundown | `rundown-container` | Dashed line + red dots, exactly the reference's timeline. |
@@ -35,7 +35,7 @@ On mobile the panes collapse into one full-screen gate → cover → long scroll
 | 13 | Wedding gift | `wedding-gift-wrap` | Red panel, white account card (dropdown for multiple accounts), address card, copy buttons. The reference's transfer-upload form is not ported (no API/schema). |
 | 14 | Dress code | new `.dresscode-wrap` | Reference palette: red heading, four-band rule, circular colour swatches. |
 | 15 | Wishes | `wedding-wish-wrap` + shared dock | White inputs, red Send, bare name/date/message feed, Show More Comments. |
-| 16 | Closing | `quote-wrap` + `notes-container` + `footnote-wrap` + `footer` | Quote, Thank You note, invitation line + names + date + hashtag, then the Aksaraa brand band. |
+| 16 | Closing | `quote-wrap` + `footnote-wrap` + `footer` | Quote, invitation line + names + hashtag, then the Aksaraa brand band. The reference has no Thank You note and no date here (owner brief 2026-12-04). |
 
 The reference order is cover → couple → love story → save the date → event →
 rundown → gallery → video → live → gift → wishes → quote → notes → footnote.
@@ -73,9 +73,6 @@ dress code.
 
 | Asset | Use |
 |---|---|
-| `public/templates/ayyara/event-rings.svg` | Akad/ceremony icon (reference path data, recoloured `#ec1d23`) |
-| `public/templates/ayyara/event-wine.svg` | Reception icon (reference path data, recoloured) |
-| `public/templates/ayyara/music.png` | Record-player music button (decorative, not licensed media) |
 | `public/templates/ayyara/aksaraa-logo.jpg` | Aksaraa brand badge (same local copy used by other templates) |
 
 No reference couple photo, bank logo, platform logo or track is shipped. Demo
@@ -94,7 +91,7 @@ middle.
 | 4 | Opening | `opening_title`, `opening_description` | always | either can be empty | profile fields | fade-up |
 | 5 | Mempelai | names, parents, Instagram, portraits | `person_photos !== false` (spec true) | 1 portrait → default image for the other | `tc.mempelai_title`, `tc.mempelai_intro`, `sonOf`/`daughterOf` | zoom-in portraits, fade-up copy |
 | 6 | Love story | `stories[]` | `gates.story` **and** `story_visible !== false` | 1 story → single chapter, no nav | `tc.love_story_title`; story fields | fade-right number, fade-up card |
-| 7 | Event | `sessions[]` | always | 0 → hidden; 1 → one activity; many same-day → one date card, many activities; different venue → extra detail block | `tc.agenda_title`, `tc.events_intro`, `tc.maps_label` | zoom-out date card, fade-up rows |
+| 7 | Event | `sessions[]` | always | 0 → hidden; n sessions → n blocks, each name/time/venue/address/maps | `tc.agenda_title`, `tc.events_intro`, `tc.maps_label` | fade-up blocks, no date card/icons |
 | 8 | Countdown | `estimated_wedding_date` / first session | always when a date exists | always 4 cells, 2×2 | `tc.countdown_title`, `tc.countdown_*`, `tc.calendar_button` | fade-up |
 | 9 | Inviting | `inviting_families[]` | `gates.inviting_families` **and** `inviting_families_visible !== false` | 0 → hidden | `tc.inviting_title`, `tc.inviting_intro` | zoom-in heading, fade-up list |
 | 10 | Rundown | `rundown[]` | `rundown_visible !== false` | 0 → hidden; n rows | `tc.rundown_title`, row fields | none (reference has none) |
@@ -104,7 +101,7 @@ middle.
 | 13 | Gift | `gift_accounts[]`, `gift_address*` | `gift_section_visible !== false`; address also `gates.gift_address` | accounts only → account card; address only → address card; none → hidden; >1 account → select | `tc.gift_section_title`, `tc.gift_intro_*`, copy labels/toasts | zoom-in heading |
 | 14 | Dress code | `dresscode` | `dresscode_visible !== false` | colours and/or text; empty → hidden | `tc.dresscode_title`, `tc.dresscode_intro` | zoom-in heading, fade-up intro |
 | 15 | Wishes | wishes API | always | 0 → empty message; 10/page | `tc.wishes_*`, `t()` dictionary | fade-up heading |
-| 16 | Closing | `tc.closing_title/message/brand`, quote | always | quote hides when empty | `tc.closing_*`, `quote_text/source` | fade-up |
+| 16 | Closing | `tc.closing_brand`, quote | always | quote hides when empty | `tc.closing_brand`, `quote_text/source` | fade-up |
 | — | Brand footer | fixed | always | — | `t("weddingInvitationByAksaraa")` + brand badge | none |
 
 ### Bilingual (`id` / `en`)
@@ -114,7 +111,7 @@ Every guest-facing heading and label resolves through
 four copy keys the reference names itself (`welcome_note`, `mempelai_intro`,
 `countdown_title`, `closing_brand`) are registered for `ayyara`, and
 `src/lib/extraHints/group10.ts` carries **both** Indonesian and English editor
-hints for all 46 fields, so the EKSTRA accordion never shows an English hint in
+hints for every registered field, so the EKSTRA accordion never shows an English hint in
 the Indonesian editor (or the reverse). `accountNumber` / `accountName` were
 added to the shared dictionary for the gift card labels.
 
@@ -136,8 +133,9 @@ with **one IntersectionObserver** that adds `.aos-animate` once. It animates
 overwritten. `prefers-reduced-motion: reduce` and `@media (scripting: none)`
 leave every target at `opacity: 1; translate: none; scale: 1`.
 
-The record button rotates with the ported `play-music` keyframes and stops when
-paused. Music is `preload="metadata"` + `data-warm-audio` (the root
+The music control uses the Sandhya in-house vinyl + tonearm treatment (the
+vinyl spins while playing, the tonearm swings in) instead of the reference's
+PNG record. Music is `preload="metadata"` + `data-warm-audio` (the root
 `AudioWarmup` upgrades it on first interaction), and starts on the Open click
 (mobile) or the first pointer/key event (desktop, where there is no gate).
 
@@ -164,7 +162,10 @@ paused. Music is `preload="metadata"` + `data-warm-audio` (the root
    under one date card + one venue; the port groups by date, and adds a second
    detail block only when the venue/address actually differs (so an akad at a
    church and a reception at a hall both keep their address).
-7. **Demo cover is `cover-3.webp`.** The brief asked for a demo image with the
+7. **Closing note and date removed.** The reference footnote is only
+   “Wedding Invitation”, the couple names and the hashtag; the port follows it.
+   The quote now prints with the reference’s curly quotation marks.
+8. **Demo cover is `cover-3.webp`.** The brief asked for a demo image with the
    couple centred; `cover.webp` put one partner at each edge and cropped badly
    in the 39% pane. `cover-3.webp` is the same Aksaraa sample couple under a
    centred spotlight.
@@ -181,8 +182,8 @@ paused. Music is `preload="metadata"` + `data-warm-audio` (the root
 | `stories = []` / `story_visible = false` | story block unmounted, no heading left behind |
 | `gallery_photos.length === 1` | one black frame, no marquee/NaN |
 | `sessions.length === 1` | one activity row, one date card |
-| 2 sessions, same day/venue | one date card, two activities, one detail block |
-| 2 sessions, different venues | one date card, two activities, one detail block per venue |
+| 2 sessions | two cards, each with name/time/venue/address/maps |
+| 1 session | one card, no stretched blank half |
 | gift: accounts only | account card, no address card |
 | gift: address only | address card, no select |
 | no gifts | gift section unmounted |

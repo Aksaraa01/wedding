@@ -4146,7 +4146,7 @@ DEMO_PROPS_BY_CODE.ayyara = {
     title: "Live Streaming",
     description: "Please join and watch us become husband & wife.",
     buttonLabel: "Watch",
-    url: "https://www.youtube.com/live/jfKfPfyJRdk",
+    url: "https://youtu.be/06-XXOTP3Gc",
   },
   livestream_visible: true,
 }
