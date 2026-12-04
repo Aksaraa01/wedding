@@ -16,6 +16,7 @@
 
 import { MAX_COUPLE_SLUG_LENGTH } from "@/lib/slug"
 import { WEDDING_SITE, eventSite } from "@/lib/eventType"
+import { coupleUrlMode, siteOrigin } from "@/lib/site"
 
 export const MAIN_SITE = WEDDING_SITE
 /** Invitations live one level under the apex; marketing sites are separate. */
@@ -48,28 +49,33 @@ export function coupleUrl(slug: string, path = "", eventType: unknown = "wedding
 
   if (!clean) return `${base}${p}`
 
-  if (clean.length <= MAX_DNS_LABEL_LENGTH) {
+  // Staging (B1) serves every couple on the app host with path URLs, and a
+  // slug longer than a DNS label can only live on the path. Both skip the
+  // subdomain form; prod keeps it.
+  const pathOnly = coupleUrlMode() === "path"
+  if (!pathOnly && clean.length <= MAX_DNS_LABEL_LENGTH) {
     return `https://${clean}.${COUPLE_DOMAIN}${p}`
   }
+  const origin = pathOnly ? siteOrigin() : base
 
   // Long slug: the invitation only exists at /w/{slug}. Keep any query string.
   if (p === "" || p === "/" || p.startsWith("/?")) {
-    return `${base}/w/${encodeURIComponent(clean)}${p === "" || p === "/" ? "" : p.slice(1)}`
+    return `${origin}/w/${encodeURIComponent(clean)}${p === "" || p === "/" ? "" : p.slice(1)}`
   }
   // Already the path form (guest links that use /w/{slug}?to=…).
-  if (p.startsWith("/w/")) return `${base}${p}`
+  if (p.startsWith("/w/")) return `${origin}${p}`
   // Feature routes that take the couple as a segment on the main host.
   if (p === "/led" || p.startsWith("/led/") || p.startsWith("/led?")) {
-    return `${base}/led/${encodeURIComponent(clean)}${p.slice(4)}`
+    return `${origin}/led/${encodeURIComponent(clean)}${p.slice(4)}`
   }
   if (p === "/scanner" || p.startsWith("/scanner/") || p.startsWith("/scanner?")) {
-    return `${base}/scanner/${encodeURIComponent(clean)}${p.slice(8)}`
+    return `${origin}/scanner/${encodeURIComponent(clean)}${p.slice(8)}`
   }
   // Token-resolved routes and static assets are host-independent.
   if (/^\/(qr|welcome|defaults|images|templates|fonts)(\/|$|\?)/.test(p)) {
-    return `${base}${p}`
+    return `${origin}${p}`
   }
   // Anything else is a couple-scoped page: keep it under the invitation.
-  return `${base}/w/${encodeURIComponent(clean)}${p}`
+  return `${origin}/w/${encodeURIComponent(clean)}${p}`
 }
 
