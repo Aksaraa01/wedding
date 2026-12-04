@@ -747,3 +747,22 @@ body:has(.romano-lightbox) {
 .romano-root .elementor-element-756a5342 + .elementor-element-756a5342 {
   margin-top: 18px;
 }
+
+/* The reference types these two headings in full caps (its h2 text is already
+   uppercase); keep the same optical weight for whichever language is active. */
+.romano-root .elementor-element-36e9e241 .elementor-heading-title,
+.romano-root .elementor-element-6c6d5aaf .elementor-heading-title {
+  text-transform: uppercase;
+}
+
+/* The reference pins the photographic backdrop with the WeddingPress
+   `wdp-sticky-section-positon--top` utility (shipped in wdp.css, which is not
+   part of the template's compiled CSS). Without it the backdrop scrolls away. */
+.romano-root .aside.wdp-sticky-section-positon--top,
+.romano-root .wdp-sticky-section-positon--top {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+}
