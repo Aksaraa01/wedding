@@ -766,3 +766,10 @@ body:has(.romano-lightbox) {
   width: 100%;
   z-index: 0;
 }
+
+/* Elementor's base `width:100%` for widgets is not in the extracted sheet (it
+   lives in a reset the theme supplies). `:where()` keeps it at zero specificity
+   so every per-element width (auto/initial, absolute plates) still wins. */
+.romano-root :where(.elementor-element) {
+  width: 100%;
+}
