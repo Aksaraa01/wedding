@@ -2243,15 +2243,15 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       motion: { enabled: true, duration: 0.9, stagger: 0.08 },
     },
     content: {
-      cover_slots: 1,
-      cover_slot_labels: ["Sampul"],
+      cover_slots: 2,
+      cover_slot_labels: ["Sampul", "Gerbang (mobile)"],
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,
       story_photo: true,
       initials: false,
       sections: {
-        opening_description: true,
+        opening_description: false,
         quote: true,
         countdown: true,
         inviting: true,

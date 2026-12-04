@@ -3496,7 +3496,6 @@ for (const field of TEMPLATE_EXTRA_FIELDS) {
 // Ayyara keeps its own welcome / couple-intro / countdown / closing-brand
 // copy — the reference's section names are part of the design.
 TEMPLATE_EXTRA_FIELDS.push(
-  { key: "welcome_note", label: "Kalimat Sambutan", labelEn: "Welcome Note", section: "pembuka", order: 10, multiline: true, rows: 3, templates: ["ayyara"], placeholders: { ayyara: "It would be our honour to have you with us as we begin this new chapter." }, placeholdersEn: { ayyara: "It would be our honour to have you with us as we begin this new chapter." } },
   { key: "mempelai_intro", label: "Pengantar Mempelai", labelEn: "Couple Intro", section: "mempelai", order: 20, multiline: true, rows: 2, templates: ["ayyara"], placeholders: { ayyara: "Two families, one celebration — with love, we introduce ourselves." }, placeholdersEn: { ayyara: "Two families, one celebration — with love, we introduce ourselves." } },
   { key: "countdown_title", label: "Judul Hitung Mundur", labelEn: "Countdown Heading", section: "acara", order: 10, templates: ["ayyara"], placeholders: { ayyara: "Save The Date" }, placeholdersEn: { ayyara: "Save The Date" } },
   { key: "closing_brand", label: "Baris Merek di Penutup", labelEn: "Closing Brand Line", section: "closing", order: 30, templates: ["ayyara"], placeholders: { ayyara: "Aksaraa — Digital Wedding Invitation" }, placeholdersEn: { ayyara: "Aksaraa — Digital Wedding Invitation" } },

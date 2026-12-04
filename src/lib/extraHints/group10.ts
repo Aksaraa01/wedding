@@ -8,10 +8,6 @@ export const HINTS: HintMap = {
     cover_kicker: { id: "Undangan Pernikahan", en: "Wedding Invitation" },
     cover_guest_label: { id: "Kepada Bapak/Ibu/Saudara/i", en: "To Mr./Mrs./Family" },
     open_button: { id: "Buka Undangan", en: "Open Invitation" },
-    welcome_note: {
-      id: "Merupakan kehormatan bagi kami apabila Anda berkenan hadir di awal babak baru kami.",
-      en: "It would be our honour to have you with us as we begin this new chapter.",
-    },
     mempelai_title: { id: "Pernikahan", en: "The Wedding of" },
     mempelai_intro: {
       id: "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:",

@@ -21,12 +21,11 @@ On mobile the panes collapse into one full-screen gate → cover → long scroll
 |---|---|---|---|
 | 1 | Cover | `top-cover` (mobile gate) + `cover cover-wrapper` (right pane cover) | The reference has both; the gate is hidden on desktop. |
 | 2 | Opening film | — | The reference opens on a still cover, so the couple's film lives in section 12 only (same deviation as Noir). |
-| 3 | Welcome | new `.welcome-wrap` | Built in the reference's language: red condensed heading, white names, four-band rule, date, guest card. |
-| 4 | Opening words | same `.welcome-wrap` | `opening_title` + `opening_description` share the welcome surface (§0.5 allows 3+4 on one surface). |
+| 3 | Welcome / opening | — | Removed at the owner's request (2026-12-04). The cover and the mempelai band carry the greeting; `hidesOpeningSection("ayyara")` hides the editor/ops accordion. |
 | 5 | Mempelai | `couple-wrap` | Two portraits, names, parents, Instagram; the `&` separator is the reference's huge ghost glyph. |
 | 6 | Love story | `love-story-wrap` | Numbered chapters with photo + title + caption, stacked (no carousel in the reference). |
-| 7 | Event | `agenda-wrap` | One block per session: name, time, venue, address, maps. The reference date card and activity icons are intentionally not used (owner brief 2026-12-04). |
-| 8 | Countdown | `save-date-wrap` | 2×2 red cards with alternating shades + Add to Calendar. |
+| 7 | Event | `agenda-wrap` | Red date card from the cover date, then one block per session: ring/glass ornament, name, time, venue, address, maps. |
+| 8 | Save the Date | `save-date-wrap` | 2×2 red cards with alternating shades + Add to Calendar. Rendered **before** the event, as in the reference. |
 | 9 | Turut mengundang | new `.inviting-wrap` | Same rules as the reference's quote/rundown blocks: red heading, four-band rule, outlined name cards. |
 | 10 | Rundown | `rundown-container` | Dashed line + red dots, exactly the reference's timeline. |
 | 11 | Gallery | `photo-wrap` | Split red band (60/40 gradient) and black-framed photos; tap opens an in-template lightbox. |
@@ -37,12 +36,11 @@ On mobile the panes collapse into one full-screen gate → cover → long scroll
 | 15 | Wishes | `wedding-wish-wrap` + shared dock | White inputs, red Send, bare name/date/message feed, Show More Comments. |
 | 16 | Closing | `quote-wrap` + `footnote-wrap` + `footer` | Quote, invitation line + names + hashtag, then the Aksaraa brand band. The reference has no Thank You note and no date here (owner brief 2026-12-04). |
 
-The reference order is cover → couple → love story → save the date → event →
-rundown → gallery → video → live → gift → wishes → quote → notes → footnote.
-The contract requires Turut Mengundang and Dress Code, so they are inserted
-after the countdown and after the gift respectively. The countdown → event
-pairing is kept from the reference (contract lists Event then Countdown; the
-reference's pair is deliberate and preserved).
+The final order is cover → mempelai → love story → **save the date → event** →
+turut mengundang → rundown → gallery → video → live → gift → dress code →
+wishes → quote → footnote → footer. This is the reference's own save-date →
+event pairing (the contract lists Event before Countdown; the owner asked for
+the reference order). Welcome/opening is removed at the owner's request.
 
 ### Palette and type
 
@@ -74,11 +72,14 @@ dress code.
 | Asset | Use |
 |---|---|
 | `public/templates/ayyara/aksaraa-logo.jpg` | Aksaraa brand badge (same local copy used by other templates) |
+| `public/templates/ayyara/event-rings.svg` | Acara ring ornament (first session) |
+| `public/templates/ayyara/event-wine.svg` | Acara glass ornament (second session) |
 
 No reference couple photo, bank logo, platform logo or track is shipped. Demo
-content is the Sandhya/`DE` sample couple; the cover uses `cover-3.webp`
-(couple centred under the spotlight) so the 39% crop keeps both faces in the
-middle.
+content is the Sandhya/`DE` sample couple: `cover-3.webp` is the colour cover
+(couple centred under the spotlight); `cover-2.webp` is the mobile gate /
+left-pane photo, rendered grayscale like the reference. The identically
+treated `cover.webp` from Sandhya is not used.
 
 ---
 
@@ -86,18 +87,16 @@ middle.
 
 | # | Section | Renders from | Gate + toggle | Count / variant branch | Copy source | Motion |
 |---|---|---|---|---|---|---|
-| 1 | Cover | `cover_photos[0]` | always | 0 → shared default; 1 → cover | `tc.cover_kicker`, `tc.cover_guest_label`, `tc.open_button` | AOS fade/zoom on gate + cover; bars are static |
-| 3 | Welcome | names, date, guest | always | opening title/description optional | `tc.mempelai_title`, `tc.welcome_note` | fade-up, 0-120ms |
-| 4 | Opening | `opening_title`, `opening_description` | always | either can be empty | profile fields | fade-up |
+| 1 | Cover | `cover_photos[0]` (cover), `cover_photos[1]` (gate/left pane, grayscale) | always | 0 → shared default; 1 → same photo for both, grayscale gate | `tc.cover_kicker`, `tc.cover_guest_label`, `tc.open_button` | AOS fade/zoom on gate + cover; bars are static |
 | 5 | Mempelai | names, parents, Instagram, portraits | `person_photos !== false` (spec true) | 1 portrait → default image for the other | `tc.mempelai_title`, `tc.mempelai_intro`, `sonOf`/`daughterOf` | zoom-in portraits, fade-up copy |
 | 6 | Love story | `stories[]` | `gates.story` **and** `story_visible !== false` | 1 story → single chapter, no nav | `tc.love_story_title`; story fields | fade-right number, fade-up card |
-| 7 | Event | `sessions[]` | always | 0 → hidden; n sessions → n blocks, each name/time/venue/address/maps | `tc.agenda_title`, `tc.events_intro`, `tc.maps_label` | fade-up blocks, no date card/icons |
-| 8 | Countdown | `estimated_wedding_date` / first session | always when a date exists | always 4 cells, 2×2 | `tc.countdown_title`, `tc.countdown_*`, `tc.calendar_button` | fade-up |
+| 7 | Event | `sessions[]` + cover date | always | 0 → hidden; n sessions → n blocks, each with ring/glass ornament + name/time/venue/address/maps | `tc.agenda_title`, `tc.events_intro`, `tc.maps_label` | zoom-out red date card, zoom-in ornament, fade-up copy |
+| 8 | Save the Date | `estimated_wedding_date` / first session | always when a date exists | always 4 cells, 2×2 | `tc.countdown_title`, `tc.countdown_*`, `tc.calendar_button` | fade-up |
 | 9 | Inviting | `inviting_families[]` | `gates.inviting_families` **and** `inviting_families_visible !== false` | 0 → hidden | `tc.inviting_title`, `tc.inviting_intro` | zoom-in heading, fade-up list |
 | 10 | Rundown | `rundown[]` | `rundown_visible !== false` | 0 → hidden; n rows | `tc.rundown_title`, row fields | none (reference has none) |
 | 11 | Gallery | `gallery_photos[]` | data only | 0 → hidden; 1 → one frame; n → stacked frames + lightbox | `tc.gallery_title`, `tc.gallery_intro` | zoom-in frames |
 | 12 | Video | `video_url` | `gates.video` **and** `video_section_visible !== false` | direct file → `<video>`; YouTube → `AutoplayYouTube`; no URL → hidden | `tc.video_title`, `tc.video_caption` | zoom-in poster |
-| — | Live | `livestream.url` | `livestream_visible !== false` | no URL → hidden; YouTube → thumbnail; otherwise button only | `livestream.title/description/buttonLabel` | zoom-in heading |
+| — | Live | `livestream.url` | `livestream_visible !== false` | no URL → hidden; YouTube → maxres thumbnail with hq/cover fallback; non-YouTube → the couple cover as poster | `livestream.title/description/buttonLabel` | zoom-in heading |
 | 13 | Gift | `gift_accounts[]`, `gift_address*` | `gift_section_visible !== false`; address also `gates.gift_address` | accounts only → account card; address only → address card; none → hidden; >1 account → select | `tc.gift_section_title`, `tc.gift_intro_*`, copy labels/toasts | zoom-in heading |
 | 14 | Dress code | `dresscode` | `dresscode_visible !== false` | colours and/or text; empty → hidden | `tc.dresscode_title`, `tc.dresscode_intro` | zoom-in heading, fade-up intro |
 | 15 | Wishes | wishes API | always | 0 → empty message; 10/page | `tc.wishes_*`, `t()` dictionary | fade-up heading |
@@ -108,7 +107,7 @@ middle.
 
 Every guest-facing heading and label resolves through
 `tc.<key> || t(<key>, lang)`; couple-typed content is never translated. The
-four copy keys the reference names itself (`welcome_note`, `mempelai_intro`,
+three copy keys the reference names itself (`mempelai_intro`,
 `countdown_title`, `closing_brand`) are registered for `ayyara`, and
 `src/lib/extraHints/group10.ts` carries **both** Indonesian and English editor
 hints for every registered field, so the EKSTRA accordion never shows an English hint in
@@ -158,17 +157,25 @@ PNG record. Music is `preload="metadata"` + `data-warm-audio` (the root
    (`livestream_visible` + URL) and does not affect couples who leave it empty.
 5. **No opening film.** The reference opens on a still cover; the couple's film
    is section 12. This is the same documented deviation as Noir.
-6. **Same-day events share one date card.** The reference puts both activities
-   under one date card + one venue; the port groups by date, and adds a second
-   detail block only when the venue/address actually differs (so an akad at a
-   church and a reception at a hall both keep their address).
+6. **One red date card, one block per session.** The card uses the cover date
+   (`estimated_wedding_date`, falling back to the first session). Each session
+   then gets its own ornament, name, time, venue, address and maps, so an akad
+   at a church and a reception at a hall both stay tidy.
 7. **Closing note and date removed.** The reference footnote is only
    “Wedding Invitation”, the couple names and the hashtag; the port follows it.
    The quote now prints with the reference’s curly quotation marks.
-8. **Demo cover is `cover-3.webp`.** The brief asked for a demo image with the
-   couple centred; `cover.webp` put one partner at each edge and cropped badly
-   in the 39% pane. `cover-3.webp` is the same Aksaraa sample couple under a
-   centred spotlight.
+8. **Welcome / kalimat pembuka removed.** The owner asked for the separate
+   welcome band to be removed; `hidesOpeningSection("ayyara")` and the
+   `opening_description: false` spec hide the editor/ops accordion. The cover
+   and mempelai band carry the greeting.
+9. **Long names auto-fit.** `nameScale()` reduces the portrait name from 1× to
+   0.5× of the heading size as it grows; `overflow-wrap:anywhere` and
+   `text-wrap:balance` keep a 40-character name to two tidy lines. The parents
+   line no longer prepends “Son of/Daughter of” when the couple already typed
+   “Putra dari/Putri dari …”.
+10. **Demo cover pair.** `cover-3.webp` is the colour cover (couple centred);
+    `cover-2.webp` is the grayscale gate / left pane, matching the reference’s
+    two-image treatment.
 
 ---
 
@@ -182,7 +189,7 @@ PNG record. Music is `preload="metadata"` + `data-warm-audio` (the root
 | `stories = []` / `story_visible = false` | story block unmounted, no heading left behind |
 | `gallery_photos.length === 1` | one black frame, no marquee/NaN |
 | `sessions.length === 1` | one activity row, one date card |
-| 2 sessions | two cards, each with name/time/venue/address/maps |
+| 2 sessions | red cover-date card, then two ornamented cards with name/time/venue/address/maps |
 | 1 session | one card, no stretched blank half |
 | gift: accounts only | account card, no address card |
 | gift: address only | address card, no select |

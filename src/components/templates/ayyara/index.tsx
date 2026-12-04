@@ -66,6 +66,30 @@ function shortDate(value: string | null | undefined, lang: "id" | "en"): string 
 }
 
 
+function nameScale(name: string): number {
+  const length = name.replace(/\s+/g, " ").trim().length
+  if (length <= 16) return 1
+  if (length <= 24) return 0.86
+  if (length <= 32) return 0.72
+  if (length <= 42) return 0.6
+  return 0.5
+}
+
+function parentsLine(parents: string | undefined, relationKey: "sonOf" | "daughterOf", lang: "id" | "en"): string {
+  const raw = (parents || "").trim()
+  if (!raw) return ""
+  // Couples sometimes type the whole sentence ("Putri dari Bapak …"). Do not
+  // prepend a second relationship prefix in that case.
+  if (/^(putra|putri|anak|son|daughter|child|first|second|third|ke-?\d+)\b/i.test(raw)) return raw
+  return `${t(relationKey, lang)} ${raw}`
+}
+
+function dayName(value: string | null | undefined, lang: "id" | "en"): string {
+  const d = parseDate(value)
+  if (!d) return ""
+  return lang === "en" ? `${EN_DAYS[d.getDay()]},` : `${ID_DAYS[d.getDay()]},`
+}
+
 function youtubeId(url?: string | null): string {
   const raw = (url || "").trim()
   if (!raw) return ""
@@ -121,6 +145,7 @@ export default function Ayyara(profile: TemplateProps) {
 
   const cover = coverPhoto(profile)
   const coverSlides = flattenPhotos(profile.cover_photos)
+  const gateCover = coverSlides[1] || cover
   const groomPhoto = groomPhotoOf(profile.groom_photo_url)
   const bridePhoto = bridePhotoOf(profile.bride_photo_url)
   const gallery = flattenPhotos(profile.gallery_photos)
@@ -160,11 +185,13 @@ export default function Ayyara(profile: TemplateProps) {
   const livestream = profile.livestream || {}
   const liveUrl = (livestream.url || "").trim()
   const liveId = youtubeId(liveUrl)
+  const livePoster = liveId ? `https://i.ytimg.com/vi/${liveId}/maxresdefault.jpg` : cover
   const hasLivestream = profile.livestream_visible !== false && !!liveUrl
 
   const ceremony = sessions[0]
   const coverDate = fullDate(profile.estimated_wedding_date || ceremony?.date, lang)
   const coverDateShort = shortDate(profile.estimated_wedding_date || ceremony?.date, lang)
+  const coverDay = dayName(profile.estimated_wedding_date || ceremony?.date, lang)
   const sessionDates = (profile.sessions || []).map((s) => (s?.date ? String(s.date) : "")).join("|")
   const targetMs = useMemo(
     () => countdownTarget(profile.sessions || [], profile.estimated_wedding_date)?.getTime() ?? null,
@@ -178,9 +205,6 @@ export default function Ayyara(profile: TemplateProps) {
   const kicker = tc.cover_kicker || t("weddingInvitation", lang)
   const guestPrefix = tc.cover_guest_label || t("toGuest", lang)
   const openLabel = tc.open_button || t("openInvitation", lang)
-  const welcomeNote = tc.welcome_note || ""
-  const openingTitle = (profile.opening_title || "").trim()
-  const openingDescription = (profile.opening_description || "").trim()
   const quoteText = (profile.quote_text || "").trim()
   const quoteBody = quoteText ? (/^[“"'«]/.test(quoteText) ? quoteText : `“${quoteText}”`) : ""
   const quoteSource = (profile.quote_source || "").trim()
@@ -371,7 +395,7 @@ export default function Ayyara(profile: TemplateProps) {
             <div className="highlight">
               <div className="preview-container cover-show" id="cover-pane">
                 <div className="picture">
-                  <img src={cover} alt="" fetchPriority="high" />
+                  <img src={gateCover} alt="" fetchPriority="high" />
                 </div>
               </div>
             </div>
@@ -401,7 +425,7 @@ export default function Ayyara(profile: TemplateProps) {
                 <div className="highlight" data-aos="zoom-out" data-aos-duration="1000">
                   <div className="preview-container cover-show" id="cover-opening">
                     <div className="picture">
-                      <img src={cover} alt="" />
+                      <img src={gateCover} alt="" />
                     </div>
                   </div>
                 </div>
@@ -449,38 +473,6 @@ export default function Ayyara(profile: TemplateProps) {
             </div>
           </section>
 
-          {/* 3 + 4 — Welcome and the couple's opening words */}
-          <section className="welcome-wrap">
-            <div className="welcome-inner">
-              <p className="welcome-kicker" data-aos="fade-down" data-aos-duration="900">
-                {kicker}
-              </p>
-              <h2 className="welcome-title" data-aos="fade-up" data-aos-duration="1100">
-                {mempelaiTitle}
-              </h2>
-              <p className="welcome-names" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="120">
-                {coupleShort}
-              </p>
-              <Bars className="welcome-bars" />
-              {coverDate ? (
-                <p className="welcome-date" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
-                  {coverDate}
-                </p>
-              ) : null}
-              {welcomeNote ? <p className="welcome-note">{welcomeNote}</p> : null}
-              <p className="welcome-guest">
-                <span>{guestPrefix}</span>
-                <strong>{guestLabel}</strong>
-              </p>
-              {openingTitle || openingDescription ? (
-                <div className="welcome-opening" data-aos="fade-up" data-aos-duration="1100">
-                  {openingTitle ? <p className="welcome-opening__title">{openingTitle}</p> : null}
-                  {openingDescription ? <p className="welcome-opening__text">{openingDescription}</p> : null}
-                </div>
-              ) : null}
-            </div>
-          </section>
-
           {/* 5 — Mempelai */}
           <section className="couple-wrap">
             <div className="couple">
@@ -506,12 +498,12 @@ export default function Ayyara(profile: TemplateProps) {
                     </div>
                   </div>
                   <div className="couple-details previewed">
-                    <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000">
+                    <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000" style={{ fontSize: `calc(var(--heading-size) * ${nameScale(groomName || groomShort)})` }}>
                       {groomName || groomShort}
                     </h2>
                     {profile.groom_parents ? (
                       <p className="couple-parents" data-aos="fade-up" data-aos-duration="1000">
-                        {t("sonOf", lang)} {profile.groom_parents}
+                        {parentsLine(profile.groom_parents, "sonOf", lang)}
                       </p>
                     ) : null}
                     {profile.groom_instagram ? (
@@ -544,12 +536,12 @@ export default function Ayyara(profile: TemplateProps) {
                     </div>
                   </div>
                   <div className="couple-details previewed">
-                    <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000">
+                    <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000" style={{ fontSize: `calc(var(--heading-size) * ${nameScale(brideName || brideShort)})` }}>
                       {brideName || brideShort}
                     </h2>
                     {profile.bride_parents ? (
                       <p className="couple-parents" data-aos="fade-up" data-aos-duration="1000">
-                        {t("daughterOf", lang)} {profile.bride_parents}
+                        {parentsLine(profile.bride_parents, "daughterOf", lang)}
                       </p>
                     ) : null}
                     {profile.bride_instagram ? (
@@ -615,54 +607,7 @@ export default function Ayyara(profile: TemplateProps) {
             </section>
           ) : null}
 
-          {/* 7 — Event */}
-          {sessions.length > 0 ? (
-            <section className="agenda-wrap">
-              <div className="agenda-body">
-                <div className="agenda-head">
-                  <h2 className="agenda-title" data-aos="zoom-in" data-aos-duration="1200">
-                    {agendaTitle}
-                  </h2>
-                  {eventsIntro ? (
-                    <p className="agenda-description" data-aos="fade-up" data-aos-duration="1200">
-                      {eventsIntro}
-                    </p>
-                  ) : null}
-                </div>
-                {sessions.map((session, index) => (
-                  <div className="event-item ayyara-event" key={`${session.name || "event"}-${index}`}>
-                    <h3 className="activity-title" data-aos="fade-up" data-aos-duration="1000">
-                      {session.name || t("weddingEventFallback", lang)}
-                    </h3>
-                    {session.time ? (
-                      <p className="activity-time" data-aos="fade-up" data-aos-duration="1000">
-                        {session.time}
-                      </p>
-                    ) : null}
-                    {session.venue ? (
-                      <p className="event-hall" data-aos="fade-up" data-aos-duration="1000">
-                        {session.venue}
-                      </p>
-                    ) : null}
-                    {session.address ? (
-                      <p className="event-address" data-aos="fade-up" data-aos-duration="1000">
-                        {session.address}
-                      </p>
-                    ) : null}
-                    {session.maps_url ? (
-                      <div className="event-link-wrap" data-aos="fade-up" data-aos-duration="1000">
-                        <a href={session.maps_url} className="event-link" target="_blank" rel="noreferrer noopener">
-                          {mapsLabel}
-                        </a>
-                      </div>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {/* 8 — Countdown */}
+          {/* 7 — Save the Date */}
           {countdown && coverDateShort ? (
             <section className="save-date-wrap">
               <div className="save-date">
@@ -705,6 +650,75 @@ export default function Ayyara(profile: TemplateProps) {
                     ) : null}
                   </div>
                 </div>
+              </div>
+            </section>
+          ) : null}
+
+          {/* 8 — Event */}
+          {sessions.length > 0 ? (
+            <section className="agenda-wrap">
+              <div className="agenda-body">
+                <div className="agenda-head">
+                  <h2 className="agenda-title" data-aos="zoom-in" data-aos-duration="1200">
+                    {agendaTitle}
+                  </h2>
+                  {eventsIntro ? (
+                    <p className="agenda-description" data-aos="fade-up" data-aos-duration="1200">
+                      {eventsIntro}
+                    </p>
+                  ) : null}
+                </div>
+                {coverDateShort ? (
+                  <div className="event-head" data-aos="zoom-out" data-aos-duration="1000">
+                    <div className="event-date-head">
+                      <h2 className="event-day" data-aos="fade-right" data-aos-duration="1000" data-aos-delay="250">
+                        {coverDay}
+                      </h2>
+                      <p className="event-date" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="250">
+                        {coverDateShort}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+                {sessions.map((session, index) => (
+                  <div className="event-item ayyara-event" key={`${session.name || "event"}-${index}`}>
+                    <div className="activity-head">
+                      <img
+                        className="activity-icon activity-icon-image"
+                        src={index % 2 === 0 ? "/templates/ayyara/event-rings.svg" : "/templates/ayyara/event-wine.svg"}
+                        alt=""
+                        loading="lazy"
+                        data-aos="fade-up"
+                        data-aos-duration="1000"
+                      />
+                      <h3 className="activity-title" data-aos="fade-up" data-aos-duration="1000">
+                        {session.name || t("weddingEventFallback", lang)}
+                      </h3>
+                      {session.time ? (
+                        <p className="activity-time" data-aos="fade-up" data-aos-duration="1000">
+                          {session.time}
+                        </p>
+                      ) : null}
+                    </div>
+                    {session.venue ? (
+                      <p className="event-hall" data-aos="fade-up" data-aos-duration="1000">
+                        {session.venue}
+                      </p>
+                    ) : null}
+                    {session.address ? (
+                      <p className="event-address" data-aos="fade-up" data-aos-duration="1000">
+                        {session.address}
+                      </p>
+                    ) : null}
+                    {session.maps_url ? (
+                      <div className="event-link-wrap" data-aos="fade-up" data-aos-duration="1000">
+                        <a href={session.maps_url} className="event-link" target="_blank" rel="noreferrer noopener">
+                          {mapsLabel}
+                        </a>
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
               </div>
             </section>
           ) : null}
@@ -858,21 +872,26 @@ export default function Ayyara(profile: TemplateProps) {
                 <div className="body">
                   <div className="streaming-info">
                     <div>
-                      {liveId ? (
+                      {livePoster ? (
                         <a href={liveUrl} target="_blank" rel="noreferrer noopener" className="live-preview-link">
                           <img
                             className="live-preview"
-                            src={`https://i.ytimg.com/vi/${liveId}/maxresdefault.jpg`}
+                            src={livePoster}
                             alt=""
                             loading="lazy"
                             onError={(event) => {
                               const img = event.currentTarget
-                              if (img.dataset.fallback) {
-                                img.style.display = "none"
+                              if (liveId && !img.dataset.fallback) {
+                                img.dataset.fallback = "1"
+                                img.src = `https://i.ytimg.com/vi/${liveId}/hqdefault.jpg`
                                 return
                               }
-                              img.dataset.fallback = "1"
-                              img.src = `https://i.ytimg.com/vi/${liveId}/hqdefault.jpg`
+                              if (liveId && img.dataset.fallback === "1") {
+                                img.dataset.fallback = "2"
+                                img.src = cover
+                                return
+                              }
+                              img.style.display = "none"
                             }}
                           />
                         </a>

@@ -4076,7 +4076,7 @@ DEMO_PROPS_BY_CODE.ayyara = {
   display_name: "#AlbarnFaye2027",
   estimated_wedding_date: "2027-06-12",
   sessions: (DEMO_PROPS_BY_CODE["sandhya"].sessions || []).map((session) => ({ ...session, date: "2027-06-12" })),
-  cover_photos: [`${DE}/cover-3.webp`],
+  cover_photos: [`${DE}/cover-3.webp`, `${DE}/cover-2.webp`],
   groom_photo_url: [`${DE}/groom.webp`],
   bride_photo_url: [`${DE}/bride.webp`],
   opening_title: "A Warm Welcome",
@@ -4147,7 +4147,7 @@ DEMO_PROPS_BY_CODE.ayyara = {
     title: "Live Streaming",
     description: "Please join and watch us become husband & wife.",
     buttonLabel: "Watch",
-    url: "https://youtu.be/06-XXOTP3Gc",
+    url: "https://youtu.be/-ARVwU58l7A",
   },
   livestream_visible: true,
 }
