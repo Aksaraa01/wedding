@@ -13,7 +13,7 @@ export default function GiftTeaser({ title, intro, buttonLabel, onOpen }: GiftTe
           <div className="elementor-widget-wrap elementor-element-populated">
             <div className="elementor-background-overlay"></div>
 
-            <div className="elementor-element elementor-element-42ff1e2d elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image">
+            <div className="elementor-element elementor-element-42ff1e2d elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
               <div className="elementor-widget-container">
                 <img className="attachment-large size-large wp-image-144206" width="713" height="213" src="/templates/romano/rome-60.webp" alt="" />
 
@@ -25,7 +25,7 @@ export default function GiftTeaser({ title, intro, buttonLabel, onOpen }: GiftTe
               <div className="elementor-container elementor-column-gap-default">
                 <div className="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-4512c57a">
                   <div className="elementor-widget-wrap elementor-element-populated">
-                    <div className="elementor-element elementor-element-1da1d683 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-1da1d683 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="600">
                       <div className="elementor-widget-container">
                         <img className="attachment-large size-large wp-image-144205" width="752" height="664" src="/templates/romano/rome-59.webp" alt="" />
 
@@ -33,7 +33,7 @@ export default function GiftTeaser({ title, intro, buttonLabel, onOpen }: GiftTe
 
                     </div>
 
-                    <div className="elementor-element elementor-element-11023a00 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-11023a00 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInRight" data-delay="600">
                       <div className="elementor-widget-container">
                         <img className="attachment-large size-large wp-image-144204" width="371" height="1024" src="/templates/romano/rome-42-rev.webp" alt="" />
 
@@ -41,7 +41,7 @@ export default function GiftTeaser({ title, intro, buttonLabel, onOpen }: GiftTe
 
                     </div>
 
-                    <div className="elementor-element elementor-element-6c0deef9 elementor-absolute animated-slow e-transform swing-slow-left elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-6c0deef9 elementor-absolute animated-slow e-transform swing-slow-left elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInRight" data-delay="300">
                       <div className="elementor-widget-container">
                         <img className="attachment-large size-large wp-image-138169" width="237" height="239" src="/templates/romano/rome-10.webp" alt="" />
 
@@ -49,7 +49,7 @@ export default function GiftTeaser({ title, intro, buttonLabel, onOpen }: GiftTe
 
                     </div>
 
-                    <div className="elementor-element elementor-element-339bf3e1 elementor-absolute animated-slow e-transform swing-slow-left elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-339bf3e1 elementor-absolute animated-slow e-transform swing-slow-left elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInRight">
                       <div className="elementor-widget-container">
                         <img className="attachment-large size-large wp-image-138164" width="184" height="222" src="/templates/romano/rome-5.webp" alt="" />
 
@@ -61,7 +61,7 @@ export default function GiftTeaser({ title, intro, buttonLabel, onOpen }: GiftTe
                       <div className="elementor-container elementor-column-gap-default">
                         <div className="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-1530582d">
                           <div className="elementor-widget-wrap elementor-element-populated">
-                            <div className="elementor-element elementor-element-36e9e241 animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                            <div className="elementor-element elementor-element-36e9e241 animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="fadeInLeft">
                               <div className="elementor-widget-container">
                                 <h2 className="elementor-heading-title elementor-size-default">{title}</h2>
 
@@ -69,7 +69,7 @@ export default function GiftTeaser({ title, intro, buttonLabel, onOpen }: GiftTe
 
                             </div>
 
-                            <div className="elementor-element elementor-element-3d33c0c5 animated-slow elementor-invisible elementor-widget elementor-widget-text-editor">
+                            <div className="elementor-element elementor-element-3d33c0c5 animated-slow elementor-invisible elementor-widget elementor-widget-text-editor" data-anim="fadeInLeft">
                               <div className="elementor-widget-container">
                                 <p>{intro}</p>
 
@@ -77,7 +77,7 @@ export default function GiftTeaser({ title, intro, buttonLabel, onOpen }: GiftTe
 
                             </div>
 
-                            <div className="elementor-element elementor-element-1bdfb344 elementor-align-left animated-slow gift-open elementor-invisible elementor-widget elementor-widget-button">
+                            <div className="elementor-element elementor-element-1bdfb344 elementor-align-left animated-slow gift-open elementor-invisible elementor-widget elementor-widget-button" data-anim="fadeInLeft">
                               <div className="elementor-widget-container">
                                 <div className="elementor-button-wrapper">
                                   <button type="button" className="elementor-button elementor-size-sm elementor-animation-grow" onClick={onOpen}>

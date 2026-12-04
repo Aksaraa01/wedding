@@ -36,7 +36,7 @@ export default function VideoGallery({
           <div className="elementor-widget-wrap elementor-element-populated">
             <div className="elementor-background-overlay"></div>
 
-            <div className="elementor-element elementor-element-9c9dc89 elementor-absolute animated-slow e-transform elementor-invisible elementor-widget elementor-widget-image">
+            <div className="elementor-element elementor-element-9c9dc89 elementor-absolute animated-slow e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
               <div className="elementor-widget-container">
                 <img className="attachment-large size-large wp-image-145991" width="800" height="236" src="/templates/romano/rome-68.webp" alt="" />
 
@@ -44,7 +44,7 @@ export default function VideoGallery({
 
             </div>
 
-            <div className="elementor-element elementor-element-2feb4fa2 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image">
+            <div className="elementor-element elementor-element-2feb4fa2 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
               <div className="elementor-widget-container">
                 <img className="attachment-large size-large wp-image-145221" width="594" height="226" src="/templates/romano/rome-65.webp" alt="" />
 
@@ -60,7 +60,7 @@ export default function VideoGallery({
 
                     {showVideo ? (
                       <>
-                      <div className="elementor-element elementor-element-259f4e41 animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                      <div className="elementor-element elementor-element-259f4e41 animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="zoomIn">
                         <div className="elementor-widget-container">
                           <h2 className="elementor-heading-title elementor-size-default">{videoTitle}</h2>
   
@@ -68,7 +68,7 @@ export default function VideoGallery({
   
                       </div>
   
-                      <div className="elementor-element elementor-element-1d8c2b8 animated-slow elementor-invisible elementor-widget elementor-widget-video">
+                      <div className="elementor-element elementor-element-1d8c2b8 animated-slow elementor-invisible elementor-widget elementor-widget-video" data-anim="zoomIn" data-delay="500">
                         <div className="elementor-widget-container">
                           <div className="elementor-wrapper elementor-open-inline">
                             {videoUrl ? (
@@ -94,7 +94,7 @@ export default function VideoGallery({
   
                       </div>
   
-                      <div className="elementor-element elementor-element-6e4ae66e animated-slow elementor-invisible elementor-widget elementor-widget-text-editor">
+                      <div className="elementor-element elementor-element-6e4ae66e animated-slow elementor-invisible elementor-widget elementor-widget-text-editor" data-anim="zoomIn">
                         <div className="elementor-widget-container">
                           <p>{videoIntro}</p>
   
@@ -102,7 +102,7 @@ export default function VideoGallery({
   
                       </div>
   
-                      <div className="elementor-element elementor-element-13d9ac6b elementor-align-center animated-slow elementor-invisible elementor-widget elementor-widget-button">
+                      <div className="elementor-element elementor-element-13d9ac6b elementor-align-center animated-slow elementor-invisible elementor-widget elementor-widget-button" data-anim="zoomIn">
                         <div className="elementor-widget-container">
                           <div className="elementor-button-wrapper">
                             <a className="elementor-button elementor-button-link elementor-size-sm elementor-animation-grow" href={videoHref || videoUrl} target="_blank" rel="noopener noreferrer">
@@ -140,7 +140,7 @@ export default function VideoGallery({
 
                     </div>
 
-                    <div className="elementor-element elementor-element-4da01db9 animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                    <div className="elementor-element elementor-element-4da01db9 animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="zoomIn">
                       <div className="elementor-widget-container">
                         <h2 className="elementor-heading-title elementor-size-default">{galleryTitle}</h2>
 
@@ -148,7 +148,7 @@ export default function VideoGallery({
 
                     </div>
 
-                    <div className="elementor-element elementor-element-54250fb7 animated-slow elementor-invisible elementor-widget elementor-widget-text-editor">
+                    <div className="elementor-element elementor-element-54250fb7 animated-slow elementor-invisible elementor-widget elementor-widget-text-editor" data-anim="zoomIn">
                       <div className="elementor-widget-container">
                         <div className="elementor-element elementor-element-1a799641 elementor-widget elementor-widget-text-editor">
                           <div className="elementor-widget-container">

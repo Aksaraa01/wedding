@@ -24,7 +24,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
           <div className="elementor-widget-wrap elementor-element-populated">
             <div className="elementor-background-overlay"></div>
 
-            <div className="elementor-element elementor-element-79ae4a96 animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+            <div className="elementor-element elementor-element-79ae4a96 animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="zoomIn">
               <div className="elementor-widget-container">
                 <h2 className="elementor-heading-title elementor-size-default">{title}</h2>
 
@@ -32,7 +32,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
             </div>
 
-            <div className="elementor-element elementor-element-2f8edcec animated-slow elementor-invisible elementor-widget elementor-widget-text-editor">
+            <div className="elementor-element elementor-element-2f8edcec animated-slow elementor-invisible elementor-widget elementor-widget-text-editor" data-anim="zoomIn">
               <div className="elementor-widget-container">
                 <p>{intro}</p>
               </div>
@@ -58,7 +58,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
                       <div className="elementor-container elementor-column-gap-default">
                         <div className="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-38d7a797">
                           <div className="elementor-widget-wrap elementor-element-populated">
-                            <div className="elementor-element elementor-element-5f3f2056 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-5f3f2056 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp" data-delay="1600">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138333" width="229" height="302" src="/templates/romano/rome-17.webp" alt="" />
 
@@ -66,7 +66,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-4d786daf animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-4d786daf animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1300">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138332" width="265" height="1024" src="/templates/romano/rome-16.webp" alt="" />
 
@@ -90,7 +90,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-56d6c855 animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-56d6c855 animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1600">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138332" width="265" height="1024" src="/templates/romano/rome-16.webp" alt="" />
 
@@ -98,7 +98,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-e01f414 animated-slow elementor-absolute hdr-png-1 swing-slow e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-e01f414 animated-slow elementor-absolute hdr-png-1 swing-slow e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1300">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138338" width="237" height="418" src="/templates/romano/rome-22.webp" alt="" />
 
@@ -106,7 +106,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-5cec65a3 animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-5cec65a3 animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1200">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138335" width="348" height="251" src="/templates/romano/rome-19.webp" alt="" />
 
@@ -114,7 +114,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-e8ab2bc animated-slow elementor-absolute hdr-png-1 swing-slow elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-e8ab2bc animated-slow elementor-absolute hdr-png-1 swing-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1500">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138336" width="146" height="199" src="/templates/romano/rome-20.webp" alt="" />
 
@@ -122,7 +122,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-604b7d70 animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-604b7d70 animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1400">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138337" width="342" height="199" src="/templates/romano/rome-21.webp" alt="" />
 
@@ -130,7 +130,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-2547271b animated-slow elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-2547271b animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
                               <div className="elementor-widget-container">
                                 <img src={groom.photo} alt="" />
 
@@ -138,7 +138,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-5854d733 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-5854d733 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138339" width="783" height="1024" src="/templates/romano/rome-23.webp" alt="" />
 
@@ -146,7 +146,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-7eefba20 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-7eefba20 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1600">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138160" width="378" height="533" src="/templates/romano/rome-1.webp" alt="" />
 
@@ -170,7 +170,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                     </div>
 
-                    <div className="elementor-element elementor-element-7bf25ae animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                    <div className="elementor-element elementor-element-7bf25ae animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="fadeInLeft">
                       <div className="elementor-widget-container">
                         <h2 className="elementor-heading-title elementor-size-default">{groom.name}</h2>
 
@@ -178,7 +178,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                     </div>
 
-                    <div className="elementor-element elementor-element-c1e6089 animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                    <div className="elementor-element elementor-element-c1e6089 animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="fadeInLeft">
                       <div className="elementor-widget-container">
                         <h2 className="elementor-heading-title elementor-size-default">{groom.fullName}</h2>
 
@@ -186,14 +186,14 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                     </div>
 
-                    <div className="elementor-element elementor-element-2d32ddb animated-slow elementor-invisible elementor-widget elementor-widget-text-editor">
+                    <div className="elementor-element elementor-element-2d32ddb animated-slow elementor-invisible elementor-widget elementor-widget-text-editor" data-anim="fadeInLeft">
                       <div className="elementor-widget-container">
                         {groom.parents}
                       </div>
 
                     </div>
 
-                    <div className={`elementor-element elementor-element-5421917e elementor-align-left animated-slow elementor-invisible elementor-widget elementor-widget-button${groom.instagram ? "" : " romano-empty"}`}>
+                    <div className={`elementor-element elementor-element-5421917e elementor-align-left animated-slow elementor-invisible elementor-widget elementor-widget-button${groom.instagram ? "" : " romano-empty"}`} data-anim="fadeInLeft">
                       <div className="elementor-widget-container">
                         <div className="elementor-button-wrapper">
                           <a className="elementor-button elementor-button-link elementor-size-sm elementor-animation-grow" href={groom.instagram || undefined} target="_blank" rel="noopener noreferrer">
@@ -245,7 +245,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
                       <div className="elementor-container elementor-column-gap-default">
                         <div className="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-36576957">
                           <div className="elementor-widget-wrap elementor-element-populated">
-                            <div className="elementor-element elementor-element-43c766fc animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-43c766fc animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp" data-delay="1600">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138333" width="229" height="302" src="/templates/romano/rome-17.webp" alt="" />
 
@@ -253,7 +253,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-23be5abc animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-23be5abc animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1300">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138332" width="265" height="1024" src="/templates/romano/rome-16.webp" alt="" />
 
@@ -277,7 +277,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-d4bff8 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-d4bff8 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1600">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138332" width="265" height="1024" src="/templates/romano/rome-16.webp" alt="" />
 
@@ -285,7 +285,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-6f2e21ab animated-slow elementor-absolute hdr-png-1 swing-slow e-transform e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-6f2e21ab animated-slow elementor-absolute hdr-png-1 swing-slow e-transform e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1300">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138338" width="237" height="418" src="/templates/romano/rome-22.webp" alt="" />
 
@@ -293,7 +293,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-a832c6f animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-a832c6f animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1200">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138335" width="348" height="251" src="/templates/romano/rome-19.webp" alt="" />
 
@@ -301,7 +301,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-2eb3e51f animated-slow elementor-absolute hdr-png-1 swing-slow e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-2eb3e51f animated-slow elementor-absolute hdr-png-1 swing-slow e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1500">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138336" width="146" height="199" src="/templates/romano/rome-20.webp" alt="" />
 
@@ -309,7 +309,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-78d1505 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-78d1505 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1400">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138337" width="342" height="199" src="/templates/romano/rome-21.webp" alt="" />
 
@@ -317,7 +317,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-788d7ec8 animated-slow elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-788d7ec8 animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
                               <div className="elementor-widget-container">
                                 <img src={bride.photo} alt="" />
 
@@ -325,7 +325,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-e1837f7 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-e1837f7 animated-slow elementor-absolute e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138339" width="783" height="1024" src="/templates/romano/rome-23.webp" alt="" />
 
@@ -333,7 +333,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             </div>
 
-                            <div className="elementor-element elementor-element-1a7588d2 animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image">
+                            <div className="elementor-element elementor-element-1a7588d2 animated-slow elementor-absolute elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="1600">
                               <div className="elementor-widget-container">
                                 <img className="attachment-large size-large wp-image-138160" width="378" height="533" src="/templates/romano/rome-1.webp" alt="" />
 
@@ -357,7 +357,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                     </div>
 
-                    <div className="elementor-element elementor-element-18e8a2ab animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                    <div className="elementor-element elementor-element-18e8a2ab animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="fadeInRight">
                       <div className="elementor-widget-container">
                         <h2 className="elementor-heading-title elementor-size-default">{bride.name}</h2>
 
@@ -365,7 +365,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                     </div>
 
-                    <div className="elementor-element elementor-element-3409d40e animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                    <div className="elementor-element elementor-element-3409d40e animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="fadeInRight">
                       <div className="elementor-widget-container">
                         <h2 className="elementor-heading-title elementor-size-default">{bride.fullName}</h2>
 
@@ -373,14 +373,14 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                     </div>
 
-                    <div className="elementor-element elementor-element-5ab5bcf0 animated-slow elementor-invisible elementor-widget elementor-widget-text-editor">
+                    <div className="elementor-element elementor-element-5ab5bcf0 animated-slow elementor-invisible elementor-widget elementor-widget-text-editor" data-anim="fadeInRight">
                       <div className="elementor-widget-container">
                         {bride.parents}
                       </div>
 
                     </div>
 
-                    <div className={`elementor-element elementor-element-39f1d1f6 elementor-align-right animated-slow elementor-invisible elementor-widget elementor-widget-button${bride.instagram ? "" : " romano-empty"}`}>
+                    <div className={`elementor-element elementor-element-39f1d1f6 elementor-align-right animated-slow elementor-invisible elementor-widget elementor-widget-button${bride.instagram ? "" : " romano-empty"}`} data-anim="fadeInRight">
                       <div className="elementor-widget-container">
                         <div className="elementor-button-wrapper">
                           <a className="elementor-button elementor-button-link elementor-size-sm elementor-animation-grow" href={bride.instagram || undefined} target="_blank" rel="noopener noreferrer">

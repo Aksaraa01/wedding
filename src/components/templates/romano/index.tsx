@@ -333,7 +333,7 @@ export default function Romano(profile: TemplateProps) {
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const els = Array.from(root.querySelectorAll<HTMLElement>("[data-anim]"))
+    const els = Array.from(root.querySelectorAll<HTMLElement>("[data-anim], .elementor-invisible"))
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const instant = reduce
     const cap = profile.preview_mode || profile.template_demo ? 500 : Number.POSITIVE_INFINITY
