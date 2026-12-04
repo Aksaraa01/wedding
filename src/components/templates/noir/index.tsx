@@ -17,6 +17,7 @@ import { normalizeLanguage, t } from "@/lib/i18n"
 import { resolvePhotoTone } from "@/lib/photoTone"
 import InvitationOverlay from "@/components/InvitationOverlay"
 import AutoplayYouTube from "../shared/AutoplayYouTube"
+import AmbientFilm from "../shared/AmbientFilm"
 import {
   bridePhoto as bridePhotoOf,
   countdownTarget,
@@ -629,7 +630,7 @@ export default function Noir(profile: TemplateProps) {
                 video.kind === "file" ? (
                   <video className="pane-media" src={video.src} autoPlay muted loop playsInline />
                 ) : videoPoster ? (
-                  <AutoplayYouTube videoId={videoPoster} title={videoTitle} autoplay />
+                  <AmbientFilm videoId={videoPoster} poster={cover} title={videoTitle} clean className="h-full w-full" />
                 ) : (
                   <div className="preview-container cover-show">
                     <div className="picture" style={{ backgroundImage: `url("${cover}")` }} />
@@ -810,7 +811,7 @@ export default function Noir(profile: TemplateProps) {
                   video.kind === "file" ? (
                     <video className="section-media__video" src={video.src} autoPlay muted loop playsInline />
                   ) : videoPoster ? (
-                    <AutoplayYouTube videoId={videoPoster} title={videoTitle} autoplay />
+                    <AmbientFilm videoId={videoPoster} poster={cover} title={videoTitle} clean className="h-full w-full" />
                   ) : (
                     <div className="section-media__photo" style={{ backgroundImage: `url("${cover}")` }} />
                   )
