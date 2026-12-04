@@ -155,21 +155,20 @@ export default function SelfieModal({
     const ctx = canvas.getContext("2d")
     if (!ctx) return
     ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
-    void drawSelfieFrame(ctx, canvas.width, canvas.height, coupleName, endDate).then(() => {
-      canvas.toBlob(async (b) => {
-        if (!b) return
-        // 1080x1440 is already within the dimension cap; re-encode at q0.95
-        // and fall back to the raw capture if compression cannot improve it.
-        const raw = new File([b], `selfie-${Date.now()}.jpg`, { type: "image/jpeg" })
-        const compressed = await compressImage(raw, {
-          maxDimension: 3000,
-          maxBytes: 1.75 * 1024 * 1024,
-          initialQuality: 0.95,
-        })
-        setCapturedBlob(compressed)
-        setCapturedSrc(URL.createObjectURL(compressed))
-      }, "image/jpeg", 0.9)
-    })
+    drawSelfieFrame(ctx, canvas.width, canvas.height, coupleName, endDate)
+    canvas.toBlob(async (b) => {
+      if (!b) return
+      // 1080x1440 is already within the dimension cap; re-encode at q0.95
+      // and fall back to the raw capture if compression cannot improve it.
+      const raw = new File([b], `selfie-${Date.now()}.jpg`, { type: "image/jpeg" })
+      const compressed = await compressImage(raw, {
+        maxDimension: 3000,
+        maxBytes: 1.75 * 1024 * 1024,
+        initialQuality: 0.95,
+      })
+      setCapturedBlob(compressed)
+      setCapturedSrc(URL.createObjectURL(compressed))
+    }, "image/jpeg", 0.9)
   }
 
   const beginCountdown = () => {
