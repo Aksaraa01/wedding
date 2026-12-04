@@ -3037,6 +3037,156 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Ucapan & Doa"
     }
   },
+  "romano": {
+    "cover_kicker": {
+      "en": "The Wedding of",
+      "id": "Pernikahan"
+    },
+    "open_button": {
+      "en": "Open Invitation",
+      "id": "Buka Undangan"
+    },
+    "mempelai_title": {
+      "en": "Groom & Bride",
+      "id": "Kedua Mempelai"
+    },
+    "profiles_intro": {
+      "en": "The pleasure of your company is requested at the marriage of",
+      "id": "Dengan penuh rasa hormat, kami mengundang Anda untuk menghadiri pernikahan"
+    },
+    "countdown_title": {
+      "en": "Count the Date",
+      "id": "Menuju Hari Bahagia"
+    },
+    "save_date_label": {
+      "en": "Save the Date",
+      "id": "Simpan Tanggal"
+    },
+    "inviting_title": {
+      "en": "With the Blessing of",
+      "id": "Turut Mengundang"
+    },
+    "inviting_intro": {
+      "en": "With deepest gratitude, we also invite our beloved family and friends:",
+      "id": "Dengan penuh rasa syukur, kami turut mengundang keluarga dan sahabat tercinta:"
+    },
+    "rundown_title": {
+      "en": "Order of Events",
+      "id": "Susunan Acara"
+    },
+    "rundown_intro": {
+      "en": "We would be delighted to have you join us for the following programme.",
+      "id": "Kami akan senang bila Anda berkenan hadir mengikuti rangkaian acara kami."
+    },
+    "dresscode_title": {
+      "en": "Dress Code",
+      "id": "Tema Busana"
+    },
+    "dresscode_intro": {
+      "en": "We kindly request our favourite people to dress in our colour palette on our special day.",
+      "id": "Dengan senang hati, kami mengundang Anda untuk memakai palet warna berikut pada hari istimewa kami."
+    },
+    "gift_intro_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "gift_intro_description": {
+      "en": "Your presence is a present in itself. But if you do wish to give us something else, please tap the button below for further information.",
+      "id": "Kehadiran Anda adalah hadiah terindah bagi kami. Namun apabila Anda ingin memberikan tanda kasih, silakan ketuk tombol di bawah ini."
+    },
+    "gift_button": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "gift_popup_intro": {
+      "en": "Please send a gift via the following account number, digital wallet or shipping address:",
+      "id": "Anda dapat mengirimkan tanda kasih melalui rekening, dompet digital, atau alamat pengiriman berikut:"
+    },
+    "gift_address_note": {
+      "en": "Send a Gift",
+      "id": "Kirim Hadiah"
+    },
+    "love_story_title": {
+      "en": "Our Love Story",
+      "id": "Perjalanan Cinta"
+    },
+    "livestream_title": {
+      "en": "Live Streaming",
+      "id": "Siaran Langsung"
+    },
+    "livestream_intro": {
+      "en": "We invite those of you who cannot attend in person to join our special moment through a virtual live stream by clicking the following:",
+      "id": "Bagi Anda yang tidak dapat hadir secara langsung, kami mengundang Anda untuk turut menyaksikan momen istimewa kami melalui siaran langsung berikut:"
+    },
+    "livestream_cta": {
+      "en": "Live Streaming",
+      "id": "Siaran Langsung"
+    },
+    "video_title": {
+      "en": "Prewedding Video",
+      "id": "Video Prewedding"
+    },
+    "video_intro": {
+      "en": "If there are any problems when playing the video above, please press the button below.",
+      "id": "Jika video di atas tidak dapat diputar, silakan gunakan tombol di bawah ini."
+    },
+    "video_caption": {
+      "en": "Play Video",
+      "id": "Putar Video"
+    },
+    "gallery_title": {
+      "en": "Our Moments",
+      "id": "Momen Kami"
+    },
+    "gallery_quote": {
+      "en": "Happy marriages begin when we marry the ones we love, and they blossom when we love the ones we marry.",
+      "id": "Pernikahan yang bahagia dimulai ketika kita menikah dengan orang yang kita cintai, dan akan terus berbunga ketika kita merawat cinta itu setiap hari."
+    },
+    "wishes_title": {
+      "en": "Best Wishes",
+      "id": "Doa & Ucapan"
+    },
+    "wishes_intro": {
+      "en": "Leave us your beautiful wishes and most sincere prayers here as we are so excited to embark on this new journey together:",
+      "id": "Tinggalkan doa dan ucapan terbaik Anda untuk kami, karena kami sangat bahagia menyambut awal perjalanan baru ini bersama:"
+    },
+    "wishes_name_label": {
+      "en": "Name",
+      "id": "Nama"
+    },
+    "wishes_name_placeholder": {
+      "en": "Your name",
+      "id": "Nama Anda"
+    },
+    "wishes_message_label": {
+      "en": "Your Best Wishes",
+      "id": "Ucapan Terbaik Anda"
+    },
+    "wishes_message_placeholder": {
+      "en": "Write your wishes and prayers…",
+      "id": "Tuliskan doa dan ucapan Anda…"
+    },
+    "wishes_submit": {
+      "en": "Send Wishes",
+      "id": "Kirim Ucapan"
+    },
+    "wishes_empty": {
+      "en": "No wishes yet. Be the first.",
+      "id": "Belum ada ucapan. Jadilah yang pertama."
+    },
+    "closing_title": {
+      "en": "Thank You",
+      "id": "Terima Kasih"
+    },
+    "closing_message": {
+      "en": "It is a pleasure and honour for us if you are willing to attend and give us your blessing.",
+      "id": "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa restu kepada kami."
+    },
+    "maps_label": {
+      "en": "View Location",
+      "id": "Lihat Lokasi"
+    }
+  },
   "sandhya": {
     "cover_apology": {
       "en": "We apologize for any error in the writing of names & titles",

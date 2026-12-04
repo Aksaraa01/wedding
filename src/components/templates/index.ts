@@ -51,6 +51,7 @@ import EmeraldHeirloom from "./emerald-heirloom"
 import SwanGarden from "./swan-garden"
 import Noir from "./noir"
 import Ayyara from "./ayyara"
+import Romano from "./romano"
 import JazzVintage from "./jazz-vintage"
 export type { TemplateProps } from "@/types/template"
 
@@ -107,6 +108,7 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   noir: Noir,
   "jazz-vintage": JazzVintage,
   ayyara: Ayyara,
+  romano: Romano,
 }
 
 export const TEMPLATE_CONFIGS: TemplateConfig[] = [
@@ -2268,6 +2270,49 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
     },
   },
 
+  {
+    code: "romano",
+    name: "Romano",
+    description:
+      "Undangan dua panel bergaya Roma: foto pasangan memenuhi layar kiri, kolom 450px di kanan berisi tirai beludru, lampu gantung, bingkai emas, Colosseum, hitung mundur bertahta, dan galeri bingkai emas — lengkap dengan film pembuka.",
+    theme: {
+      fonts: { display: "Newsreader", script: "Luxurious Script", body: "Newsreader" },
+      colors: {
+        surface: "#4a080f",
+        text: "#ffffff",
+        accent: "#bf8c45",
+        accentMuted: "#865412",
+        overlay: "#2a0408",
+        dark: "#2a0408",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "arch" },
+      motion: { enabled: true, duration: 2, stagger: 0.08 },
+    },
+    content: {
+      cover_slots: 3,
+      cover_slot_labels: ["Sampul", "Foto Latar (desktop)", "Foto Bab"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: false,
+      sections: {
+        opening_description: true,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: true,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
 ]
 export function getTemplateConfig(code: string): TemplateConfig | undefined {
   return TEMPLATE_CONFIGS.find((t) => t.code === code)

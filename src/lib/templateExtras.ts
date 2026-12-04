@@ -326,6 +326,27 @@ export const TEMPLATE_EXTRA_ORDER_OF: Record<string, number> = {
 }
 
 export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
+  {
+    key: "gift_popup_intro",
+    label: "Pengantar Panel Hadiah",
+    section: "gift",
+    order: 62.5,
+    multiline: true,
+    rows: 3,
+    placeholder: "Anda dapat mengirimkan tanda kasih melalui rekening, dompet digital, atau alamat pengiriman berikut:",
+    templates: ["romano"],
+  },
+  {
+    key: "livestream_intro",
+    label: "Pengantar Siaran Langsung",
+    section: "video",
+    order: 79.4,
+    multiline: true,
+    rows: 3,
+    placeholder: "Bagi Anda yang tidak dapat hadir secara langsung, kami mengundang Anda untuk turut menyaksikan momen istimewa kami melalui siaran langsung berikut:",
+    templates: ["romano"],
+  },
+
 
   {
     key: "gate_hint",
@@ -341,7 +362,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     section: "closing",
     order: 63,
     placeholder: "Terima Kasih",
-    templates: ["majestic"],
+    templates: ["majestic", "romano"],
   },
   {
     key: "countdown_days",
@@ -426,7 +447,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Dear",
       teatro: "The Wedding of",
       "cinnabar-seal": "The Wedding Of", "ivory-lace": "The Wedding Of", lace: "The Wedding Of", "n-film": "#AlbarnFayeForever" , "boarding-pass": "#AlbarnFayeForever" },
-    templates: ["silver-gelatin", "evermore", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "evermore", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "cover_title",
@@ -442,7 +463,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Open Invitation",
       teatro: "Tap to continue",
       "cinnabar-seal": "Open Invitation", "n-film": "Start the Film" },
-    templates: ["silver-gelatin", "n-film", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "n-film", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "hero_badge",
@@ -519,7 +540,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "adat-jawa": "Dengan memohon rahmat dan ridho Allah SWT, kami dipertemukan untuk melangkah bersama dalam kasih dan keharmonisan.",
       "adat-bali": "Dengan memohon rahmat dan ridho Allah SWT, kami dipertemukan untuk melangkah bersama dalam kasih dan keharmonisan.",
     },
-    templates: ["evermore", "lace", "ivory-lace", "iris", "teatro", "adat-melayu", "adat-batak", "adat-bugis", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali"],
+    templates: ["evermore", "lace", "ivory-lace", "iris", "teatro", "adat-melayu", "adat-batak", "adat-bugis", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "romano"],
   },
   {
     key: "story_intro",
@@ -602,7 +623,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "manjari": "A lifetime with you is the most beautiful story I could ever choose.",
       "still-ever": "A lifetime with you is the story I would choose again and again.",
     },
-    templates: ["sandhya", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "ivory-lace", "teatro", "film-roll"],
+    templates: ["sandhya", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "ivory-lace", "teatro", "film-roll", "romano"],
   },
   {
     key: "video_title",
@@ -612,7 +633,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Our Film",
       teatro: "The Film",
       "cinnabar-seal": "The Wedding Film", "ivory-lace": "Our Film", "embroidered-garden": "Our Wedding Film", lace: "Our Film" },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll"],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "romano"],
   },
   {
     key: "video_intro",
@@ -628,7 +649,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "embroidered-garden": "The day as it happened, kept in motion.",
       lace: "The day as it happened, kept in motion.",
     },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll"],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "romano"],
   },
   {
     key: "video_caption",
@@ -640,7 +661,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "embroidered-garden": "Press play to hear it again",
       lace: "Filmed on the day, from the first look to the last dance.",
     },
-    templates: ["embroidered-garden", "lace", "ivory-lace"],
+    templates: ["embroidered-garden", "lace", "ivory-lace", "romano"],
   },
   {
     key: "gift_intro_title",
@@ -677,7 +698,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Tanda Kasih",
     },
-    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "embroidered-garden", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "embroidered-garden", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "hero_tagline",
@@ -719,7 +740,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "boarding-pass":
         "Kami akan senang bila Anda hadir dengan nuansa warna berikut, agar setiap bingkai dari hari itu terasa satu cerita.",
     },
-    templates: ["silver-gelatin", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line"],
+    templates: ["silver-gelatin", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "romano"],
   },
   {
     key: "gift_intro_description",
@@ -762,7 +783,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "boarding-pass": "Doa restu Anda adalah bekal terbaik untuk perjalanan kami. Bila ingin memberi lebih, kami menerimanya dengan penuh syukur.",
     },
     placeholdersEn: { "film-roll": "Your blessings are the most beautiful gift to us. Should you wish to give a token of love, you may do so here." },
-    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "lunar-blossom", "adat-jawa-2", "adat-jawa", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "lunar-blossom", "adat-jawa-2", "adat-jawa", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "wishes_intro",
@@ -799,7 +820,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Titipkan pesan dan doa terbaik untuk perjalanan baru kami.",
     },
-    templates: ["silver-gelatin", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "sandhya", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "sandhya", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "contacts_title",
@@ -848,7 +869,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Terima kasih telah menjadi bagian dari perjalanan kami.",
     },
-    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "lunar-blossom", "adat-jawa-2", "adat-jawa", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "lunar-blossom", "adat-jawa-2", "adat-jawa", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "couple_description",
@@ -893,7 +914,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Dengan penuh rasa syukur, kami mengundang Anda untuk ikut dalam perjalanan ini bersama keluarga kami.",
     },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line"],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "romano"],
   },
   {
     key: "rundown_title",
@@ -903,7 +924,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Order of the Day",
       teatro: "Order of the Day",
       "cinnabar-seal": "Rangkaian Acara", "ivory-lace": "Wedding Time Line", "embroidered-garden": "Order of the Day", lace: "The Day", "adat-melayu": "Rundown Acara", "adat-batak": "Rundown Acara", "adat-bugis": "Rundown Acara", "traditional-bugis-pinishi": "Rundown Acara", },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-bali", "manjari", "minang-royal",],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-bali", "manjari", "minang-royal", "romano"],
   },
   {
     key: "rundown_intro",
@@ -919,7 +940,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "embroidered-garden": "Our ceremony will be followed by an apéritif, dinner and dancing.",
       lace: "Our ceremony will be followed by an apéritif, dinner and dancing.",
     },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line"],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "romano"],
   },
   {
     key: "love_story_title",
@@ -929,7 +950,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Our Story",
       teatro: "Our Story",
       "cinnabar-seal": "Love Story", "ivory-lace": "Our Love Story", lace: "How Our Story Began", manjari: "A Love Written in Time", "still-ever": "How Our Story Began", imagine: "Our Love Story", "embroidered-garden": "Our Story", "adat-melayu": "Love Story", "adat-batak": "Love Story", "adat-bugis": "Love Story", sandhya: "Love Story", evermore: "Love Story", },
-    templates: ["silver-gelatin", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "adat-melayu", "adat-batak", "adat-bugis", "sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "adat-melayu", "adat-batak", "adat-bugis", "sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "gallery_title",
@@ -946,7 +967,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "embroidered-garden": "Our Moments",
       lace: "Our Moments", "adat-melayu": "Our Gallery", "adat-batak": "Our Gallery", "adat-bugis": "Our Gallery", evermore: "Captured Moments",
     },
-    templates: ["silver-gelatin", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "evermore", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "evermore", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "opening_kicker",
@@ -995,7 +1016,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Teks Tombol Lokasi",
     placeholders: { "ubin-ottoman": "Lihat Lokasi", "love-line": "Open Map", "film-roll": "Open Map", teatro: "View location" , "silver-gelatin": "View Location" },
     placeholder: "Lihat Lokasi",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "inviting_kicker",
@@ -1009,7 +1030,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Judul Turut Mengundang",
     placeholders: { "ubin-ottoman": "Keluarga & Kerabat", "love-line": "Turut Mengundang", teatro: "Our Families" , "silver-gelatin": "Our Families", "adat-melayu": "Turut Mengundang", "adat-batak": "Turut Mengundang", "adat-bugis": "Turut Mengundang", sandhya: "With Honour", },
     placeholder: "Keluarga & Sahabat",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "sandhya", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "sandhya", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "rundown_kicker",
@@ -1058,7 +1079,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Judul Ucapan",
     placeholders: { "ubin-ottoman": "Titip doa untuk ananda", "love-line": "Prayers & Wishes", "film-roll": "Wishes", teatro: "Curtain Call" , "silver-gelatin": "Wishes", "adat-melayu": "Wishes", "adat-batak": "Wishes", "adat-bugis": "Wishes", evermore: "Wishes & Prayers", },
     placeholder: "Wishes",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "evermore", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "adat-bali", "manjari", "embroidered-garden", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "evermore", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "adat-bali", "manjari", "embroidered-garden", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "closing_kicker",
@@ -1072,42 +1093,42 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Label Kolom Nama",
     placeholders: { "ubin-ottoman": "Nama Anda", "love-line": "Your name", "film-roll": "Name", teatro: "Name" , "silver-gelatin": "Name" },
     placeholder: "Nama",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_name_placeholder",
     label: "Placeholder Nama",
     placeholders: { "ubin-ottoman": "Tulis nama Anda", "love-line": "Your full name", "film-roll": "Your full name", teatro: "Your full name" , "silver-gelatin": "Your full name" },
     placeholder: "Nama lengkap",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_message_label",
     label: "Label Kolom Ucapan",
     placeholders: { "ubin-ottoman": "Doa dan ucapan", "love-line": "Your wish", "film-roll": "Message", teatro: "Message" , "silver-gelatin": "Message" },
     placeholder: "Ucapan & Doa",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_message_placeholder",
     label: "Placeholder Ucapan",
     placeholders: { "ubin-ottoman": "Tulis doa dan ucapan", "love-line": "ex. congrats for this event", "film-roll": "Leave a wish for the couple", teatro: "Leave a wish for the couple" , "silver-gelatin": "Leave a wish for the couple" },
     placeholder: "Titipkan pesan dan doa terbaik",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_submit",
     label: "Teks Tombol Kirim Ucapan",
     placeholders: { "ubin-ottoman": "Kirim Ucapan", "love-line": "Submit now", "film-roll": "Send wishes", teatro: "Send wishes" , "silver-gelatin": "Submit now" },
     placeholder: "Kirim Ucapan",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_empty",
     label: "Teks Saat Belum Ada Ucapan",
     placeholders: { "ubin-ottoman": "Belum ada ucapan. Jadilah yang pertama.", "love-line": "No wishes yet. Be the first.", "film-roll": "No wishes yet. Be the first.", teatro: "No wishes yet. Be the first." , "silver-gelatin": "No wishes yet. Be the first." },
     placeholder: "Belum ada ucapan. Jadilah yang pertama.",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "copy_account_toast",
@@ -1135,7 +1156,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Teks Save the Date",
     placeholders: { "film-roll": "Save the Date", teatro: "Save the Date", "adat-melayu": "Save The Date", "adat-batak": "Save The Date", "adat-bugis": "Save The Date", },
     placeholder: "Save the Date",
-    templates: ["cinnabar-seal", "iris", "teatro", "film-roll", "adat-melayu", "adat-batak", "adat-bugis", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "evermore", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["cinnabar-seal", "iris", "teatro", "film-roll", "adat-melayu", "adat-batak", "adat-bugis", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "evermore", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "copy_address_button",
@@ -1150,7 +1171,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Teks Tombol Hadiah",
     placeholders: { "love-line": "Direct Transfer", teatro: "Open the registry" , "silver-gelatin": "Direct Transfer" },
     placeholder: "Make a Gift Now",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "romano"],
   },
 
   {
@@ -1174,7 +1195,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Keterangan Tab Kirim Hadiah",
     placeholders: { "love-line": "Send your gift to the address below:", "silver-gelatin": "Send your gift to the address below:" },
     placeholder: "Kirim hadiah Anda ke alamat di bawah ini:",
-    templates: ["silver-gelatin", "love-line"],
+    templates: ["silver-gelatin", "love-line", "romano"],
   },
 
   {
@@ -1247,7 +1268,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     order: 2,
     placeholder: "The Couple",
     placeholders: { "emerald-heirloom": "Bride & Groom" },
-    templates: ["love-line", "emerald-heirloom"],
+    templates: ["love-line", "emerald-heirloom", "romano"],
   },
   {
     key: "person_one_label",
@@ -1316,7 +1337,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
   {
     key: "countdown_title",
     label: "Judul Hitung Mundur",
-    templates: ["sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "manjari",],
+    templates: ["sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "manjari", "romano"],
     placeholders: { sandhya: "Counting the Days", evermore: "Counting Down To Forever", },
   },
   {
@@ -1496,7 +1517,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
   {
     key: "dresscode_title",
     label: "Label Dress Code",
-    templates: ["adat-melayu", "adat-batak", "adat-bugis", "sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "manjari", "embroidered-garden", "lace", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["adat-melayu", "adat-batak", "adat-bugis", "sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "manjari", "embroidered-garden", "lace", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
     placeholders: { "adat-melayu": "Dress Code", "adat-batak": "Dress Code", "adat-bugis": "Dress Code", sandhya: "Dress Code", evermore: "Dress Code",},
   },
   {
@@ -1969,13 +1990,13 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
   {
     key: "livestream_title",
     label: "Judul Live Streaming",
-    templates: ["evermore", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["evermore", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
     placeholders: { evermore: "Join Us Online" },
   },
   {
     key: "livestream_cta",
     label: "Teks Tombol Live Streaming",
-    templates: ["emerald-heirloom"],
+    templates: ["emerald-heirloom", "romano"],
     placeholders: { "emerald-heirloom": "Join Live" },
   },
 ]
