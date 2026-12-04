@@ -359,7 +359,8 @@ export const DEMO_PROPS_BY_CODE: Record<string, TemplateProps> = {
     livestream: { url: "https://www.youtube.com/live/dummy-livestream-link" },
     template_content: {
       couple_description: "With the blessing of our families, we cordially invite you to the wedding of",
-      gift_intro_title: "Wedding Gift",
+      gift_section_title: "Wedding Gift",
+    gift_intro_title: "Wedding Gift",
       gift_intro_description:
         "Your presence is the greatest gift to us. If you would like to send another token of love, please use the details below:",
       love_story_title: "Our Love Story",
