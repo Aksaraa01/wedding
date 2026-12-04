@@ -26,12 +26,34 @@
   box-sizing: border-box;
 }
 
-/* Elementor's own reset lives on `.elementor img`; our root is not that class,
-   so restore the same intrinsic-ratio behaviour (a bare width/height attribute
-   otherwise stretches every ornament to the attribute box). */
+/* Elementor's own reset lives on `.elementor img`; keep it even if the root
+   class is ever changed (a bare width/height attribute otherwise stretches
+   every ornament to the attribute box). */
 .romano-root img {
   height: auto;
   max-width: 100%;
+}
+
+/* The opening film is a background layer: Elementor positions it absolutely and
+   crops it to the panel. Without these it sits in flow and doubles the panel. */
+.romano-root .elementor-background-video-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.romano-root .elementor-background-video-hosted,
+.romano-root .elementor-background-video-embed {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  border: 0;
 }
 
 /* The reference clips the page horizontally (off-screen ornaments sit at

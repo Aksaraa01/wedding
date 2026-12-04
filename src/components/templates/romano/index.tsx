@@ -410,7 +410,7 @@ export default function Romano(profile: TemplateProps) {
     t("openPhoto", lang).replace("{n}", String(n)).replace("{total}", String(total))
 
   return (
-    <div ref={rootRef} className={`romano-root${opened ? " is-open" : " is-locked"}`}>
+    <div ref={rootRef} className={`elementor romano-root${opened ? " is-open" : " is-locked"}`}>
       {!introDone ? (
         <div className="romano-intro" aria-hidden>
           <div className="romano-intro__inner">
