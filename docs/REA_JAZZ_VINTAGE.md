@@ -201,3 +201,18 @@ families card rebuilt on the cream frame without overlapping ornaments.
   and the portraits are clipped with `ellipse(50% 50%)` like the reference.
 - **Editor** — the story no longer asks for a per-chapter photo (`story_photo:
   false`); the two story prints come from the SAMPUL slots "Foto Cerita 1/2".
+
+### Iteration 2
+
+- **Acara** — the cream double-border cards are gone. The door plate is now the
+  section opener; the heading + intro sit under it, then each session is set as
+  editorial type on the paper (name, date · time in olive caps, venue, address)
+  with a solid burgundy `OPEN MAP` pill. Sessions are separated by the same
+  hairline-and-diamond rule as the love story.
+- **Love story** — the numeral row ("01" flanked by rules) was removed; each
+  chapter is just the serif title + body, with one rule between chapters.
+- **Gallery** — the quote now sits between the two marquee rows (Sandhya order:
+  row → quote → reverse row) instead of below both.
+- **Cover greeting** — `guestGreetingDear` ("Dear" in both languages) is the
+  fallback, and the `cover_guest_label` default is "Dear" instead of
+  "Tamu Terhormat".
