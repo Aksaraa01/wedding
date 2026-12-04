@@ -406,6 +406,18 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
   const [fontsReady, setFontsReady] = useState(false)
   const [error, setError] = useState("")
 
+  // The book is a fixed desktop layout (820px) printed page-per-page. Phones
+  // must not reflow it into a mobile column, so force a desktop viewport for
+  // this route only; the root viewport is restored when the tab is left.
+  useEffect(() => {
+    if (typeof document === "undefined") return
+    const meta = document.querySelector('meta[name="viewport"]')
+    if (!meta) return
+    const previous = meta.getAttribute("content") || ""
+    meta.setAttribute("content", "width=900")
+    return () => { meta.setAttribute("content", previous) }
+  }, [])
+
   useEffect(() => {
     let dead = false
     try {
