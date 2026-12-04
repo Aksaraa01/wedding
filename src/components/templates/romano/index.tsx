@@ -204,7 +204,14 @@ export default function Romano(profile: TemplateProps) {
   const photoBandA = gallery[0] || coverSlots[2] || cover
   const photoBandB = gallery[1] || coverSlots[2] || cover
 
-  const video = videoSource(profile.video_url)
+  const rawVideoUrl = (profile.video_url || "").trim()
+  // Local assets (demo/template preview) are root-relative; the shared helper
+  // only accepts absolute URLs, so allow a local mp4/webm here as well.
+  const video =
+    videoSource(rawVideoUrl) ||
+    (rawVideoUrl.startsWith("/") && /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(rawVideoUrl)
+      ? { kind: "file" as const, src: rawVideoUrl }
+      : null)
   const videoEnabled = !!video && gates.video !== false && profile.video_section_visible !== false
   const videoUrl = videoEnabled ? video!.src : ""
   const videoKind = videoEnabled ? video!.kind : ""
