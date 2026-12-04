@@ -3420,3 +3420,28 @@ body:has(.ayyara-root.is-locked) {
   font-size: calc(var(--body-text-size) - 2px);
   letter-spacing: 0.04em;
 }
+
+/* Desktop guest name (the reference left pane only prints the greeting). */
+.ayyara-root .kat-page__side-to-side .primary-pane .inner .details p.primary-guest {
+  max-width: 82%;
+  color: var(--text-secondary);
+  font-family: var(--heading-family);
+  font-size: calc(var(--heading-size) * 0.46);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Long parent lines must stay inside the portrait card. */
+.ayyara-root .couple-details .couple-parents {
+  max-width: 100%;
+  padding: 0 14px;
+  font-size: calc(var(--body-text-size) - 3px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
