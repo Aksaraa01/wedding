@@ -307,6 +307,9 @@ function EntryPage({
   photos: Photo[]
   cols: 3 | 4
 }) {
+  const layoutCols = photos.length === 1 ? 1 : photos.length === 2 ? 2 : cols
+  const singleMax = photos.length === 1 ? (photos[0].orientation === "landscape" ? 640 : 440) : undefined
+  const pad = photos.length <= 2 ? 10 : cols === 4 ? 7 : 8
   return (
     <div className="kb-page relative overflow-hidden flex flex-col text-center" style={{ backgroundColor: PAPER, border: "1px solid #e8dfd5", padding: "40px 40px", minHeight: 1020 }}>
       <PageFrame />
@@ -352,14 +355,19 @@ function EntryPage({
       <section className="relative mt-1" style={{ zIndex: 10 }}>
         <div
           className="grid items-start w-full"
-          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: cols === 4 ? 14 : 16 }}
+          style={{
+            gridTemplateColumns: `repeat(${layoutCols}, minmax(0, 1fr))`,
+            gap: layoutCols === 4 ? 14 : layoutCols === 2 ? 20 : layoutCols === 1 ? 0 : 16,
+            maxWidth: singleMax,
+            margin: singleMax ? "0 auto" : undefined,
+          }}
         >
           {photos.map((photo, i) => {
-            const span = photo.orientation === "landscape" ? 2 : 1
+            const span = layoutCols <= 2 ? 1 : photo.orientation === "landscape" ? 2 : 1
             const ratio = photo.orientation === "landscape" ? "3 / 2" : photo.orientation === "square" ? "1 / 1" : "3 / 4"
             return (
               <figure key={`${photo.url}-${i}`} className="m-0 min-w-0" style={{ gridColumn: `span ${span}` }}>
-                <div className="bg-white border border-[#e4d7cb]" style={{ padding: cols === 4 ? 7 : 8, borderRadius: 2 }}>
+                <div className="bg-white border border-[#e4d7cb]" style={{ padding: pad, borderRadius: 2 }}>
                   <div
                     className="relative w-full overflow-hidden bg-[#f2efe9] border border-[#ece2d4]"
                     style={{ aspectRatio: ratio, borderRadius: 1 }}
