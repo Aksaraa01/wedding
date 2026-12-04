@@ -528,32 +528,32 @@ export default function Ayyara(profile: TemplateProps) {
                       <div className="lightgallery">
                         <div className="img-wrap">
                           {groomPhoto ? <img className="img" src={groomPhoto} alt="" loading="lazy" /> : null}
+                          <div className="couple-details previewed">
+                            <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000" style={{ fontSize: `calc(var(--heading-size) * ${nameScale(groomName || groomShort)})` }}>
+                              {groomName || groomShort}
+                            </h2>
+                            {profile.groom_parents ? (
+                              <p className="couple-parents" data-aos="fade-up" data-aos-duration="1000">
+                                {parentsLine(profile.groom_parents, "sonOf", lang)}
+                              </p>
+                            ) : null}
+                            {profile.groom_instagram ? (
+                              <div className="couple-link-wrap" data-aos="fade-up" data-aos-duration="1000">
+                                <a
+                                  href={`https://www.instagram.com/${profile.groom_instagram.replace(/^@/, "")}`}
+                                  target="_blank"
+                                  rel="noreferrer noopener"
+                                  className="couple-link"
+                                >
+                                  <InstagramIcon />
+                                  {profile.groom_instagram}
+                                </a>
+                              </div>
+                            ) : null}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="couple-details previewed">
-                    <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000" style={{ fontSize: `calc(var(--heading-size) * ${nameScale(groomName || groomShort)})` }}>
-                      {groomName || groomShort}
-                    </h2>
-                    {profile.groom_parents ? (
-                      <p className="couple-parents" data-aos="fade-up" data-aos-duration="1000">
-                        {parentsLine(profile.groom_parents, "sonOf", lang)}
-                      </p>
-                    ) : null}
-                    {profile.groom_instagram ? (
-                      <div className="couple-link-wrap" data-aos="fade-up" data-aos-duration="1000">
-                        <a
-                          href={`https://www.instagram.com/${profile.groom_instagram.replace(/^@/, "")}`}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="couple-link"
-                        >
-                          <InstagramIcon />
-                          {profile.groom_instagram}
-                        </a>
-                      </div>
-                    ) : null}
                   </div>
                 </div>
                 <div className="separator-wrap">
@@ -567,32 +567,32 @@ export default function Ayyara(profile: TemplateProps) {
                       <div className="lightgallery">
                         <div className="img-wrap">
                           {bridePhoto ? <img className="img" src={bridePhoto} alt="" loading="lazy" /> : null}
+                          <div className="couple-details previewed">
+                            <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000" style={{ fontSize: `calc(var(--heading-size) * ${nameScale(brideName || brideShort)})` }}>
+                              {brideName || brideShort}
+                            </h2>
+                            {profile.bride_parents ? (
+                              <p className="couple-parents" data-aos="fade-up" data-aos-duration="1000">
+                                {parentsLine(profile.bride_parents, "daughterOf", lang)}
+                              </p>
+                            ) : null}
+                            {profile.bride_instagram ? (
+                              <div className="couple-link-wrap" data-aos="fade-up" data-aos-duration="1000">
+                                <a
+                                  href={`https://www.instagram.com/${profile.bride_instagram.replace(/^@/, "")}`}
+                                  target="_blank"
+                                  rel="noreferrer noopener"
+                                  className="couple-link"
+                                >
+                                  <InstagramIcon />
+                                  {profile.bride_instagram}
+                                </a>
+                              </div>
+                            ) : null}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="couple-details previewed">
-                    <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000" style={{ fontSize: `calc(var(--heading-size) * ${nameScale(brideName || brideShort)})` }}>
-                      {brideName || brideShort}
-                    </h2>
-                    {profile.bride_parents ? (
-                      <p className="couple-parents" data-aos="fade-up" data-aos-duration="1000">
-                        {parentsLine(profile.bride_parents, "daughterOf", lang)}
-                      </p>
-                    ) : null}
-                    {profile.bride_instagram ? (
-                      <div className="couple-link-wrap" data-aos="fade-up" data-aos-duration="1000">
-                        <a
-                          href={`https://www.instagram.com/${profile.bride_instagram.replace(/^@/, "")}`}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="couple-link"
-                        >
-                          <InstagramIcon />
-                          {profile.bride_instagram}
-                        </a>
-                      </div>
-                    ) : null}
                   </div>
                 </div>
               </div>
