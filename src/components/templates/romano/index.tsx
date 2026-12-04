@@ -143,7 +143,7 @@ export default function Romano(profile: TemplateProps) {
       (lang === "en"
         ? "Please send a gift via the following account number, digital wallet or shipping address:"
         : "Anda dapat mengirimkan tanda kasih melalui rekening, dompet digital, atau alamat pengiriman berikut:"),
-    addressTitle: tc.gift_address_note || (lang === "en" ? "Send a Gift" : "Kirim Hadiah"),
+    addressTitle: tc.gift_address_note || (lang === "en" ? "Gift Delivery Address" : "Alamat Pengiriman Hadiah"),
     storyTitle: tc.love_story_title || (lang === "en" ? "Our Love Story" : "Perjalanan Cinta"),
     livestreamTitle: tc.livestream_title || (lang === "en" ? "Live Streaming" : "Siaran Langsung"),
     livestreamIntro:
