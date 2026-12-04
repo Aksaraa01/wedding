@@ -1,4 +1,4 @@
-// Shared selfie frame: a bottom name/date band drawn onto a captured frame.
+// Shared selfie frame: an ivory name plate drawn onto a captured frame.
 // Used by the guest camera (welcome) and the concierge scanner selfie
 // ("Foto Check-in") so the visual language stays identical.
 
@@ -38,17 +38,61 @@ export function drawSelfieFrame(
   coupleName: string,
   endDate: string
 ) {
-  const frameH = Math.round(height * 0.12)
-  const scrim = ctx.createLinearGradient(0, height - frameH, 0, height)
-  scrim.addColorStop(0, "rgba(0,0,0,0)")
-  scrim.addColorStop(1, "rgba(0,0,0,0.58)")
-  ctx.fillStyle = scrim
-  ctx.fillRect(0, height - frameH, width, frameH)
-  ctx.fillStyle = "rgba(248,245,240,0.96)"
+  const bandH = Math.round(height * 0.155)
+  const top = height - bandH
+  const font = (px: number) => `${px}px 'Playfair Display', Georgia, serif`
+
+  // Ivory plate: readable on any photo colour, gold hairline on top.
+  ctx.fillStyle = "rgba(252,248,241,0.97)"
+  ctx.fillRect(0, top, width, bandH)
+  ctx.fillStyle = "rgba(184,149,105,0.9)"
+  ctx.fillRect(0, top, width, Math.max(1, Math.round(height * 0.0015)))
+  ctx.fillStyle = "rgba(184,149,105,0.28)"
+  ctx.fillRect(0, top + Math.round(height * 0.012), width, 1)
+
+  // Small gold ornament: short rules flanking a diamond.
+  const dia = Math.max(5, Math.round(width * 0.008))
+  const ornY = top + Math.round(bandH * 0.2)
+  const lineW = Math.round(width * 0.028)
+  const gap = Math.round(width * 0.012) + dia / 2
+  ctx.fillStyle = "rgba(184,149,105,0.55)"
+  ctx.fillRect(width / 2 - gap - lineW, ornY, lineW, 1)
+  ctx.fillRect(width / 2 + gap, ornY, lineW, 1)
+  ctx.save()
+  ctx.translate(width / 2, ornY)
+  ctx.rotate(Math.PI / 4)
+  ctx.fillStyle = "#b89569"
+  ctx.fillRect(-dia / 2, -dia / 2, dia, dia)
+  ctx.restore()
+
+  // Couple name: shrink to fit one row inside the plate, then compress
+  // horizontally if a very long name still exceeds the frame.
   ctx.textAlign = "center"
-  ctx.font = `${Math.round(width * 0.045)}px 'Playfair Display', serif`
-  ctx.fillText(coupleName, width / 2, height - frameH * 0.55)
-  ctx.fillStyle = "rgba(248,245,240,0.78)"
-  ctx.font = `${Math.round(width * 0.022)}px 'Playfair Display', serif`
-  ctx.fillText(endDate, width / 2, height - frameH * 0.22)
+  ctx.textBaseline = "alphabetic"
+  const maxW = width * 0.86
+  let size = Math.round(width * 0.048)
+  const minSize = Math.round(width * 0.026)
+  ctx.font = font(size)
+  while (size > minSize && ctx.measureText(coupleName).width > maxW) {
+    size -= 1
+    ctx.font = font(size)
+  }
+  ctx.fillStyle = "#4f1519"
+  const nameY = top + Math.round(bandH * 0.62)
+  const nameW = ctx.measureText(coupleName).width
+  if (nameW > maxW) {
+    ctx.save()
+    ctx.translate(width / 2, nameY)
+    ctx.scale(maxW / nameW, 1)
+    ctx.fillText(coupleName, 0, 0)
+    ctx.restore()
+  } else {
+    ctx.fillText(coupleName, width / 2, nameY)
+  }
+
+  if (endDate) {
+    ctx.fillStyle = "#6b2b2d"
+    ctx.font = font(Math.round(width * 0.021))
+    ctx.fillText(endDate, width / 2, top + Math.round(bandH * 0.88))
+  }
 }
