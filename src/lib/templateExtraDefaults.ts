@@ -577,8 +577,8 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Lihat Lokasi"
     },
     "countdown_title": {
-      "en": "Save the Date",
-      "id": "Simpan Tanggal"
+      "en": "Counting Down",
+      "id": "Menuju Hari Bahagia"
     },
     "calendar_button": {
       "en": "Save to Calendar",

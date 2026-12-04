@@ -3497,7 +3497,7 @@ for (const field of TEMPLATE_EXTRA_FIELDS) {
 // copy — the reference's section names are part of the design.
 TEMPLATE_EXTRA_FIELDS.push(
   { key: "mempelai_intro", label: "Pengantar Mempelai", labelEn: "Couple Intro", section: "mempelai", order: 20, multiline: true, rows: 2, templates: ["ayyara"], placeholders: { ayyara: "Two families, one celebration — with love, we introduce ourselves." }, placeholdersEn: { ayyara: "Two families, one celebration — with love, we introduce ourselves." } },
-  { key: "countdown_title", label: "Judul Hitung Mundur", labelEn: "Countdown Heading", section: "acara", order: 10, templates: ["ayyara"], placeholders: { ayyara: "Save The Date" }, placeholdersEn: { ayyara: "Save The Date" } },
+  { key: "countdown_title", label: "Judul Hitung Mundur", labelEn: "Countdown Heading", section: "acara", order: 10, templates: ["ayyara"], placeholders: { ayyara: "Menuju Hari Bahagia" }, placeholdersEn: { ayyara: "Counting Down" } },
   { key: "closing_brand", label: "Baris Merek di Penutup", labelEn: "Closing Brand Line", section: "closing", order: 30, templates: ["ayyara"], placeholders: { ayyara: "Aksaraa — Digital Wedding Invitation" }, placeholdersEn: { ayyara: "Aksaraa — Digital Wedding Invitation" } },
 )
 

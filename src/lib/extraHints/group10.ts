@@ -19,7 +19,7 @@ export const HINTS: HintMap = {
       en: "We would be delighted to have you join us on the day we say our vows.",
     },
     maps_label: { id: "Lihat Lokasi", en: "View Maps" },
-    countdown_title: { id: "Simpan Tanggal", en: "Save the Date" },
+    countdown_title: { id: "Menuju Hari Bahagia", en: "Counting Down" },
     countdown_days: { id: "Hari", en: "Days" },
     countdown_hours: { id: "Jam", en: "Hours" },
     countdown_minutes: { id: "Menit", en: "Minutes" },
