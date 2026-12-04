@@ -231,7 +231,7 @@ function BottomBar({ couple, right }: { couple: string; right?: string }) {
 function CoverPage({ couple }: { couple: Couple }) {
   const [n1, n2] = couple.coupleName.split("&").map((s) => s.trim())
   return (
-    <div className="kb-page relative overflow-hidden" style={{ backgroundColor: "#1a100c", padding: 0, minHeight: 1020 }}>
+    <div className="kb-page relative overflow-hidden" style={{ backgroundColor: "#1a100c", padding: 0, minHeight: 1122 }}>
       {couple.coverUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img alt="" src={couple.coverUrl} className="absolute inset-0 w-full h-full object-cover" />
@@ -311,7 +311,7 @@ function EntryPage({
   const singleMax = photos.length === 1 ? (photos[0].orientation === "landscape" ? 640 : 440) : undefined
   const pad = photos.length <= 2 ? 10 : cols === 4 ? 7 : 8
   return (
-    <div className="kb-page relative overflow-hidden flex flex-col text-center" style={{ backgroundColor: PAPER, border: "1px solid #e8dfd5", padding: "40px 40px", minHeight: 1020 }}>
+    <div className="kb-page relative overflow-hidden flex flex-col text-center" style={{ backgroundColor: PAPER, border: "1px solid #e8dfd5", padding: "40px 40px", minHeight: 1122 }}>
       <PageFrame />
 
       <div className="relative" style={{ zIndex: 10 }}>
@@ -551,13 +551,13 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
           .kb-outer { overflow: visible !important; padding: 0 !important; background: #fff !important; min-height: 0 !important; }
           .kb-book { width: 100% !important; min-width: 0 !important; max-width: 100% !important; padding: 0 !important; gap: 0 !important; }
           .kb-book > div { break-after: auto !important; break-inside: avoid !important; }
-          .kb-page { box-shadow: none !important; margin: 0 auto !important; width: 820px !important; max-width: 820px !important; min-width: 820px !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; page-break-after: always; zoom: 0.875; }
+          .kb-page { box-shadow: none !important; margin: 0 auto !important; width: 793px !important; max-width: 793px !important; min-width: 793px !important; min-height: 1122px !important; overflow: hidden !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; page-break-after: always; zoom: 1; }
           .kb-book > div:last-child .kb-page { page-break-after: auto !important; break-after: auto !important; }
         }
-        @page { size: A4 portrait; margin: 6mm; }
+        @page { size: A4 portrait; margin: 0; }
       `}</style>
 
-      <div className="no-print w-[820px] min-w-[820px] max-w-[820px] mx-auto px-6 mb-6 flex items-center justify-between gap-3">
+      <div className="no-print w-[793px] min-w-[793px] max-w-[793px] mx-auto px-6 mb-6 flex items-center justify-between gap-3">
         <button
           onClick={() => window.history.back()}
           className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-widest text-[#6b2b2d]"
@@ -567,8 +567,11 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
         </button>
         <div className="flex items-center gap-2">
           {couple && (
-            <span className="text-[12px] text-[#444841]">
-              {couple.coupleName} • {chunks.reduce((s, c) => s + c.photos.length, 0)} foto • {pageTotal} halaman
+            <span className="flex flex-col items-end">
+              <span className="text-[12px] text-[#444841]">
+                {couple.coupleName} • {chunks.reduce((s, c) => s + c.photos.length, 0)} foto • {pageTotal} halaman
+              </span>
+              <span className="text-[9px] text-[#85706c]">Di dialog cetak: Margin None · Header/footer off</span>
             </span>
           )}
           <button
@@ -587,7 +590,7 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
         <p className="text-center text-sm text-[#444841] px-6">{error || "Belum ada foto untuk dibukukan"}</p>
       ) : (
         couple && (
-          <div className="kb-book mx-auto flex flex-col gap-10 items-center px-6 pb-10" style={{ width: 820, minWidth: 820, maxWidth: 820 }}>
+          <div className="kb-book mx-auto flex flex-col gap-10 items-center pb-10" style={{ width: 793, minWidth: 793, maxWidth: 793 }}>
             <div className="w-full" style={{ breakInside: "avoid", breakAfter: "page" }}>
               <CoverPage couple={couple} />
             </div>
