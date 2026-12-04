@@ -132,7 +132,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             <div className="elementor-element elementor-element-2547271b animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
                               <div className="elementor-widget-container">
-                                <img src={groom.photo} alt="" />
+                                <img src={groom.photo} alt="" style={{ aspectRatio: "1080 / 1450", objectFit: "cover" }} />
 
                               </div>
 
@@ -319,7 +319,7 @@ export default function Couple({ title, intro, groom, bride, instagramLabel }: C
 
                             <div className="elementor-element elementor-element-788d7ec8 animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
                               <div className="elementor-widget-container">
-                                <img src={bride.photo} alt="" />
+                                <img src={bride.photo} alt="" style={{ aspectRatio: "1080 / 1450", objectFit: "cover" }} />
 
                               </div>
 
