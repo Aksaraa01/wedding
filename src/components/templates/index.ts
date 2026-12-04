@@ -2154,6 +2154,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       person_photos: true,
       story_photo: true,
       initials: false,
+      photo_tone: true,
       sections: {
         opening_description: true,
         quote: true,

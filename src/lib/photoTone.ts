@@ -7,7 +7,7 @@ export type PhotoTone = "mono" | "color"
 
 // Templates whose identity is monochrome photography. Absent an explicit
 // `photo_tone`, these render grayscale.
-export const MONO_DEFAULT_TEMPLATES = new Set(["silver-gelatin"])
+export const MONO_DEFAULT_TEMPLATES = new Set(["silver-gelatin", "noir"])
 
 export function templateDefaultsToMono(templateCode?: string | null): boolean {
   return !!templateCode && MONO_DEFAULT_TEMPLATES.has(templateCode)

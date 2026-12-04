@@ -163,25 +163,6 @@
   object-fit: cover;
 }
 
-/* love story: reference markup, slick replaced by stacked slides */
-.noir-root .story-chitra__slider-for {
-  position: relative;
-}
-
-.noir-root .story-chitra__slider-for__item {
-  display: none;
-}
-
-.noir-root .story-chitra__slider-for__item.is-active {
-  display: flex;
-}
-
-.noir-root .story-chitra__slider-nav__item__manual {
-  border: 0;
-  cursor: pointer;
-  padding: 0;
-}
-
 /* ── video: click-to-mount player keeps the reference poster + play button ── */
 .noir-root .video-gallery .preview .autoplay-video,
 .noir-root .video-gallery .preview iframe,
@@ -597,8 +578,9 @@
 /* story: a horizontal swipe track (the theme expects slick's transform) */
 .noir-root .story-chitra__slider-for {
   display: flex;
-  gap: 10px;
+  gap: 0;
   overflow-x: auto;
+  padding: 0 15px;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -609,8 +591,8 @@
 }
 
 .noir-root .story-chitra__slider-for__item {
-  flex: 0 0 100%;
-  margin: 0;
+  flex: 0 0 320px;
+  margin: 5px;
   scroll-snap-align: center;
 }
 
@@ -775,14 +757,6 @@
 
 /* one photo per surface: the cover slot drives the gate, the quote and the
    closing, so the page is not the same picture five times over */
-.noir-root .quote-wrap,
-.noir-root .footnote-wrap {
-  background-image: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)), var(--section-photo);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
 /* the film player has to fill the 16:9 frame the theme reserves; without this
    the YouTube iframe inherits a zero-height content box and never shows */
 .noir-root .video-gallery .preview > div,
@@ -933,22 +907,6 @@
   overflow: hidden;
 }
 
-.noir-root .story-chitra__arrow-btn {
-  align-items: center;
-  display: flex;
-  height: 40px;
-  justify-content: center;
-  width: 40px;
-}
-
-.noir-root .story-chitra__arrow-btn.prev {
-  left: 4px;
-}
-
-.noir-root .story-chitra__arrow-btn.next {
-  right: 4px;
-}
-
 /* the film block sits in a 39% column that is wider than its 640px cap on a
    large monitor; without auto margins it hugged the left edge there */
 .noir-root section.video-gallery .inner .video-outer .video,
@@ -992,10 +950,72 @@
   padding-right: 40px;
 }
 
-/* the story bars are the carousel control: keep the 3px rule, give it a
-   finger-sized hit area */
-.noir-root .story-chitra__slider-nav__item__manual {
-  background-clip: content-box;
-  height: 3px;
-  padding: 12px 0;
+/* the previewed card wrap is absolutely positioned; with only right:0 it
+   shrink-wraps its content and a long, nowrap name pushes the card off-screen */
+.noir-root .couple-info.groom .couple-details-wrap.previewed,
+.noir-root .couple-info.bride .couple-details-wrap.previewed {
+  left: 0;
+  right: 0;
+}
+
+.noir-root .couple-info.bride .couple-details {
+  margin-left: auto;
+}
+
+/* inviting: tighter, more deliberate rhythm than the wish section it reuses */
+.noir-root .inviting-wrap .wedding-wish-inner {
+  padding: 4px 0 0;
+}
+
+.noir-root .inviting-wrap .wedding-wish-head {
+  padding: 8px 20px 12px;
+}
+
+.noir-root .inviting-wrap .inviting-list {
+  padding: 0 24px 28px;
+}
+
+.noir-root .inviting-wrap .inviting-name {
+  padding: 10px 0;
+}
+
+/* photo layers: the quote and closing keep their own image, so the mono tone
+   can filter the photo without touching the copy or the Aksaraa mark */
+.noir-root .quote-wrap,
+.noir-root .footnote-wrap {
+  position: relative;
+}
+
+.noir-root .quote-wrap .quote,
+.noir-root .footnote-wrap .footnote {
+  position: relative;
+  z-index: 1;
+}
+
+.noir-root .section-photo {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  inset: 0;
+  position: absolute;
+  z-index: 0;
+}
+
+.noir-root .section-photo::after {
+  background: rgba(0, 0, 0, 0.58);
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+/* monochrome photography (the reference's tone), switchable in the editor */
+.noir-root.is-mono .preview-container .picture,
+.noir-root.is-mono .couple-picture .img,
+.noir-root.is-mono .gallery .slider-item .img,
+.noir-root.is-mono .story-chitra__slider-for__item,
+.noir-root.is-mono .section-photo,
+.noir-root.is-mono .agenda-wrap .section-media,
+.noir-root.is-mono .primary-pane .highlight,
+.noir-root.is-mono .video-gallery .preview {
+  filter: grayscale(1);
 }

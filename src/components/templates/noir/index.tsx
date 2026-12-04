@@ -14,6 +14,7 @@ import { ASSETS } from "@/lib/assets"
 import { copyPlainText } from "@/lib/clipboard"
 import { resolveCoupleName } from "@/lib/coupleName"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { resolvePhotoTone } from "@/lib/photoTone"
 import InvitationOverlay from "@/components/InvitationOverlay"
 import AutoplayYouTube from "../shared/AutoplayYouTube"
 import {
@@ -94,6 +95,7 @@ export default function Noir(profile: TemplateProps) {
   const lang = normalizeLanguage(profile.language)
   const gates = profile.feature_gates || {}
   const tc = profile.template_content || {}
+  const monoPhotos = resolvePhotoTone(tc, profile.grayscale, true) === "mono"
 
   const groomShort = (profile.groom_name || "").trim()
   const brideShort = (profile.bride_name || "").trim()
@@ -451,8 +453,9 @@ export default function Noir(profile: TemplateProps) {
   // so stepping by clientWidth used to jump two or three milestones at once.
   const storyStep = () => {
     const el = storyRef.current
-    const item = el?.querySelector<HTMLElement>(".story-chitra__slider-for__item")
-    return item ? item.getBoundingClientRect().width + 10 : (el?.clientWidth ?? 0)
+    const items = el?.querySelectorAll<HTMLElement>(".story-chitra__slider-for__item")
+    if (items && items.length > 1) return items[1].offsetLeft - items[0].offsetLeft
+    return items?.[0]?.getBoundingClientRect().width ?? el?.clientWidth ?? 0
   }
 
   const scrollStory = (dir: number) => {
@@ -598,7 +601,7 @@ export default function Noir(profile: TemplateProps) {
   }
 
   return (
-    <div className="noir-root" ref={rootRef} style={rootStyle}>
+    <div className={`noir-root${monoPhotos ? " is-mono" : ""}`} ref={rootRef} style={rootStyle}>
       <section className="kat-page__side-to-side" ref={paneRef}>
         {/* ───── fixed poster pane (desktop) ───── */}
         <section className="primary-pane">
@@ -754,7 +757,8 @@ export default function Noir(profile: TemplateProps) {
 
           {/* 3 — Quote (the design has no separate "kalimat pembuka" block) */}
           {quoteText ? (
-            <section className="quote-wrap" style={{ "--section-photo": `url("${quotePhoto}")` } as CSSProperties}>
+            <section className="quote-wrap">
+              <div className="section-photo" style={{ backgroundImage: `url("${quotePhoto}")` }} aria-hidden />
               <div className="quote">
                 {quoteText ? (
                   <p className="quote-caption" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="250">
@@ -978,22 +982,6 @@ export default function Noir(profile: TemplateProps) {
                         </div>
                       ))}
                     </div>
-                    {stories.length > 1 ? (
-                      <div className="story-chitra__slider-nav">
-                        {stories.map((story, index) => (
-                          <button
-                            type="button"
-                            key={`${story.title || "bar"}-${index}`}
-                            className={`story-chitra__slider-nav__item__manual${index === storyIndex ? " is-active" : ""}`}
-                            onClick={() => {
-                              const el = storyRef.current
-                              if (el) el.scrollTo({ left: index * storyStep(), behavior: "smooth" })
-                            }}
-                            aria-label={t("storyPart", lang).replace("{n}", pad2(index + 1))}
-                          />
-                        ))}
-                      </div>
-                    ) : null}
                   </div>
                 </div>
               </div>
@@ -1291,7 +1279,8 @@ export default function Noir(profile: TemplateProps) {
             </div>
           </section>
 
-          <section className="footnote-wrap" style={{ "--section-photo": `url("${closingPhoto}")` } as CSSProperties}>
+          <section className="footnote-wrap">
+            <div className="section-photo" style={{ backgroundImage: `url("${closingPhoto}")` }} aria-hidden />
             <div className="footnote">
               <p className="top-text" data-aos="zoom-out" data-aos-duration="1200" data-aos-delay="100">
                 {kicker}
