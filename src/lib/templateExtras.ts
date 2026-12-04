@@ -3696,7 +3696,7 @@ export function templateContentWithDefaults(
 // copy the component ships in each language, so an empty field never surprises
 // the editor.
 TEMPLATE_EXTRA_FIELDS.push(
-  { key: "cover_guest_label", label: "Sapaan Tamu", labelEn: "Guest Greeting", section: "sampul", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Kepada Bapak/Ibu/Saudara/i" }, placeholdersEn: { "jazz-vintage": "Dear" } },
+  { key: "cover_guest_label", label: "Sapaan Tamu", labelEn: "Guest Greeting", section: "sampul", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Dear" }, placeholdersEn: { "jazz-vintage": "Dear" } },
   { key: "open_button", label: "Teks Tombol Buka", labelEn: "Open Button", section: "sampul", order: 20, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Buka Undangan" }, placeholdersEn: { "jazz-vintage": "Open Invitation" } },
   { key: "music_label", label: "Teks Kartu Musik", labelEn: "Music Card Label", section: "pembuka", order: 5, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Putar Musik" }, placeholdersEn: { "jazz-vintage": "Play Music" } },
   { key: "wedding_of_label", label: "Teks “The Wedding Of”", labelEn: "Wedding Of Label", section: "pembuka", order: 8, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Pernikahan" }, placeholdersEn: { "jazz-vintage": "The Wedding Of" } },

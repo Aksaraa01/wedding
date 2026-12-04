@@ -1551,8 +1551,8 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Merupakan kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir dan memberikan doa restu."
     },
     "cover_guest_label": {
-      "en": "Dear Guest",
-      "id": "Tamu Terhormat"
+      "en": "Dear",
+      "id": "Dear"
     },
     "open_button": {
       "en": "Open Invitation",

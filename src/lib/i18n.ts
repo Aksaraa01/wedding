@@ -173,6 +173,7 @@ export const I18N = {
   prevPhoto: { id: "Foto sebelumnya", en: "Previous photo" },
   viewPhoto: { id: "Lihat foto {n}", en: "View photo {n}" },
   dearGuest: { id: "Tamu Terhormat", en: "Dear Guest" },
+  guestGreetingDear: { id: "Dear", en: "Dear" },
   weddingEventFallback: { id: "Acara Pernikahan", en: "Wedding Event" },
   weddingInvitationByAksaraa: { id: "Undangan Pernikahan oleh Aksaraa", en: "Wedding Invitation by Aksaraa" },
   digitalWeddingInvitation: { id: "Undangan Pernikahan Digital", en: "Digital Wedding Invitation" },

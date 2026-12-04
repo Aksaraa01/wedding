@@ -344,7 +344,7 @@ export default function JazzVintage(profile: TemplateProps) {
               <span>{bride}</span>
             </h1>
             <p className="jv-gate__date">{coverDate}</p>
-            <p className="jv-gate__dear">{tc.cover_guest_label || t("dearGuest", lang)}</p>
+            <p className="jv-gate__dear">{tc.cover_guest_label || t("guestGreetingDear", lang)}</p>
             <p className="jv-gate__guest">{guestName}</p>
             <img className="jv-gate__table" src={JV.coverTable} alt="" aria-hidden="true" />
             <img className="jv-gate__garland" src={JV.garland} alt="" aria-hidden="true" />
@@ -537,17 +537,6 @@ export default function JazzVintage(profile: TemplateProps) {
         {/* 6 — EVENT */}
         {sessions.length > 0 && (
           <section className="jv-sec jv-events" id="acara" aria-label={t("secEvent", lang)}>
-            <div className="jv-pad">
-              <h2 className="jv-title" data-jv-reveal>
-                {tc.events_title || t("secEvent", lang)}
-              </h2>
-              {tc.events_intro && (
-                <p className="jv-lead" data-jv-reveal>
-                  {tc.events_intro}
-                </p>
-              )}
-            </div>
-
             <div className="jv-event__plate" data-jv-reveal aria-hidden="true">
               <img className="jv-event__door-img" src={JV.door} alt="" loading="lazy" />
               <img className="jv-event__orchid jv-event__orchid--left" src={JV.orchid} alt="" loading="lazy" />
@@ -558,27 +547,46 @@ export default function JazzVintage(profile: TemplateProps) {
               </div>
             </div>
 
-            <div className="jv-pad">
+            <div className="jv-events__head" data-jv-reveal>
+              <h2 className="jv-title">{tc.events_title || t("secEvent", lang)}</h2>
+              {tc.events_intro && <p className="jv-lead">{tc.events_intro}</p>}
+            </div>
+
+            <div className="jv-events__list">
               {sessions.map((session, index) => (
                 <article className="jv-event" key={`${session.name || "event"}-${index}`} data-jv-reveal>
+                  {index > 0 && (
+                    <span className="jv-event__sep" aria-hidden="true">
+                      <i />
+                    </span>
+                  )}
                   <h3 className="jv-event__name">{session.name || t("weddingEventFallback", lang)}</h3>
-                  <p className="jv-event__date">
-                    {formatDate(session.date || profile.estimated_wedding_date, lang)}
+                  <p className="jv-event__when">
+                    <span className="jv-event__date">
+                      {formatDate(session.date || profile.estimated_wedding_date, lang)}
+                    </span>
+                    {session.time && (
+                      <>
+                        <span className="jv-event__dot" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="jv-event__time">{session.time}</span>
+                      </>
+                    )}
                   </p>
-                  {session.time && <p className="jv-event__time">{session.time}</p>}
                   {session.venue && <p className="jv-event__venue">{session.venue}</p>}
                   {session.address && <p className="jv-event__address">{session.address}</p>}
-                  <div className="jv-event__actions">
-                    {session.maps_url && (
-                      <a className="jv-btn jv-btn--outline" href={session.maps_url} target="_blank" rel="noopener noreferrer">
+                  {session.maps_url && (
+                    <div className="jv-event__actions">
+                      <a className="jv-btn jv-btn--solid" href={session.maps_url} target="_blank" rel="noopener noreferrer">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                           <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" />
                           <circle cx="12" cy="10" r="2.6" />
                         </svg>
                         {tc.maps_label || t("viewLocation", lang)}
                       </a>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -734,11 +742,6 @@ export default function JazzVintage(profile: TemplateProps) {
               {stories.map((story, index) => (
                 <article className="jv-chapter" key={`${story.title || "chapter"}-${index}`} data-jv-reveal>
                   <div className="jv-chapter__copy">
-                    <span className="jv-chapter__meta" aria-hidden="true">
-                      <i />
-                      <span className="jv-chapter__index">{pad2(index + 1)}</span>
-                      <i />
-                    </span>
                     <h3 className="jv-chapter__title">{story.title || `${t("storyPart", lang)} ${index + 1}`}</h3>
                     {story.description && <p className="jv-chapter__body">{story.description}</p>}
                   </div>
@@ -768,30 +771,32 @@ export default function JazzVintage(profile: TemplateProps) {
               )}
             </div>
             <div className="jv-gallery__rows" data-jv-reveal>
-              {[false, true].map((reverse) => (
-                <div className={`jv-gallery__row${reverse ? " jv-gallery__row--rev" : ""}`} key={reverse ? "rev" : "fwd"}>
-                  <div
-                    className="jv-gallery__track"
-                    style={{ "--dur": `${Math.max(36, gallery.length * 8)}s` } as CSSProperties}
-                  >
-                    {galleryLoop.map((photo, index) => (
-                      <button
-                        type="button"
-                        className="jv-gallery__tile"
-                        key={`${reverse ? "r" : "f"}-${photo}-${index}`}
-                        onClick={() => setViewer({ photos: gallery, index: index % gallery.length })}
-                        aria-label={t("viewPhoto", lang).replace("{n}", String((index % gallery.length) + 1))}
-                      >
-                        <img src={photo} alt="" loading="lazy" />
-                      </button>
-                    ))}
+              {[false, true].map((reverse, rowIndex) => (
+                <div className="jv-gallery__rowwrap" key={reverse ? "rev" : "fwd"}>
+                  {rowIndex === 1 && (tc.gallery_quote || t("galleryIntro", lang)) && (
+                    <p className="jv-gallery__quote">{tc.gallery_quote || t("galleryIntro", lang)}</p>
+                  )}
+                  <div className={`jv-gallery__row${reverse ? " jv-gallery__row--rev" : ""}`}>
+                    <div
+                      className="jv-gallery__track"
+                      style={{ "--dur": `${Math.max(36, gallery.length * 8)}s` } as CSSProperties}
+                    >
+                      {galleryLoop.map((photo, index) => (
+                        <button
+                          type="button"
+                          className="jv-gallery__tile"
+                          key={`${reverse ? "r" : "f"}-${photo}-${index}`}
+                          onClick={() => setViewer({ photos: gallery, index: index % gallery.length })}
+                          aria-label={t("viewPhoto", lang).replace("{n}", String((index % gallery.length) + 1))}
+                        >
+                          <img src={photo} alt="" loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
-            {(tc.gallery_quote || t("galleryIntro", lang)) && (
-              <p className="jv-gallery__quote">{tc.gallery_quote || t("galleryIntro", lang)}</p>
-            )}
           </section>
         )}
 
