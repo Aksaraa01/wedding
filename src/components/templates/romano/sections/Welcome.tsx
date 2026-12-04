@@ -2,6 +2,8 @@
 // behind a dimmed overlay, then reveals the names near the end of the clip
 // (Elementor's 16 s `_animation_delay`). Everything else is the reference's own
 // Elementor scaffolding so the vendored CSS applies unchanged.
+import { useEffect, useRef } from "react"
+
 interface WelcomeProps {
   kicker: string
   groom: string
@@ -11,28 +13,55 @@ interface WelcomeProps {
   videoUrl: string
   videoKind?: "file" | "embed" | string
   poster?: string
+  /** The film is the invitation's opening; it must start on the Open tap, not on load. */
+  started: boolean
 }
 
-export default function Welcome({ kicker, groom, and, bride, date, videoUrl, videoKind, poster }: WelcomeProps) {
+export default function Welcome({
+  kicker,
+  groom,
+  and,
+  bride,
+  date,
+  videoUrl,
+  videoKind,
+  poster,
+  started,
+}: WelcomeProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+
+  useEffect(() => {
+    const el = videoRef.current
+    if (!el) return
+    if (started) {
+      try {
+        el.currentTime = 0
+      } catch {}
+      void el.play().catch(() => {})
+    } else {
+      el.pause()
+    }
+  }, [started, videoUrl])
+
   return (
     <section className="elementor-section elementor-inner-section elementor-element elementor-element-369495d8 elementor-section-height-min-height elementor-section-content-middle elementor-section-boxed elementor-section-height-default">
       {videoUrl ? (
         <div className="elementor-background-video-container">
           {videoKind === "embed" ? (
-            <iframe
+            started ? <iframe
               className="elementor-background-video-embed"
               src={videoUrl}
               title={kicker}
               allow="autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
               tabIndex={-1}
-            />
+            /> : null
           ) : (
             <video
+              ref={videoRef}
               className="elementor-background-video-hosted"
               src={videoUrl}
               poster={poster}
-              autoPlay
               muted
               playsInline
               preload="metadata"
