@@ -1055,12 +1055,16 @@ html:has(body.jv-locked) {
 
 .jv-event {
   position: relative;
-  padding-top: 8.5cqw;
+  padding: 8.5cqw 0 7cqw;
   text-align: center;
 }
 
 .jv-event:first-child {
   padding-top: 0;
+}
+
+.jv-event:last-child {
+  padding-bottom: 0;
 }
 
 .jv-event__sep {

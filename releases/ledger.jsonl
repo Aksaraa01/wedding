@@ -170,3 +170,4 @@
 {"at":"2026-12-04T08:04:17.483Z","sha":"4ebf21eec5d86e9dddf9e7becf6df62bb93038f8","short":"4ebf21e","env":"staging","state":"staged","purpose":"deploy","by":"delanataliamalau","buildId":"vzKOl80OKF7kZVq0sdV_l","branch":"main"}
 {"at":"2026-12-04T09:48:48.047Z","sha":"62606311090fb1842df5a9ecf4252cee7a12d653","short":"6260631","env":"staging","state":"verified","by":"delanataliamalau","branch":"main"}
 {"at":"2026-12-04T09:49:38.067Z","sha":"8f06aebe1699fd89edb0f05d369be38b10bae555","short":"8f06aeb","env":"staging","state":"verified","by":"delanataliamalau","note":"staging deploy+smoke green (BUILD_ID wQiDHuDtTWyuoLpxqKS8i); noir: B&W tone, ambient background film, story/couples/inviting verified on /templates/noir/preview","branch":"main"}
+{"at":"2026-12-04T10:21:02.985Z","sha":"71d85dba93f08d11bd56a7434265a6775dc24c21","short":"71d85db","env":"staging","state":"staged","purpose":"deploy","by":"delanataliamalau","buildId":"LQGrD9mVXe0vuwTbe4x0y","branch":"main"}
