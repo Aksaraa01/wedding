@@ -365,7 +365,14 @@ export default function EmbroideredGarden(profile: TemplateProps) {
     (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Dengan penuh rasa syukur kami mengundang Anda untuk berbagi hari dimulainya selamanya kami.")
   const openingTitle = (profile.opening_title || "").trim() || (lang === "en" ? "Together with their families" : "Bersama keluarga kami")
   const closingMessage = tc.closing_message || (lang === "en" ? DEFAULT_CLOSING : DEFAULT_CLOSING_ID)
-  const calendarUrl = gcalLink(events[0], profile.groom_name || "", profile.bride_name || "")
+  // The countdown targets `estimated_wedding_date`, so the calendar button must
+  // exist whenever that date does: a couple who has not filled their event
+  // sessions yet still has a wedding date to save. Prefer an event that
+  // actually carries a date, then fall back to the wedding date itself.
+  const calendarSession =
+    events.find((event) => (event.date || "").trim()) ||
+    (profile.estimated_wedding_date ? { date: profile.estimated_wedding_date } : undefined)
+  const calendarUrl = gcalLink(calendarSession, profile.groom_name || "", profile.bride_name || "")
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
   const hasTrack = !!trackUrl
