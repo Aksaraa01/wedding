@@ -68,8 +68,30 @@ function measurePhoto(url: string): Promise<Orientation> {
 }
 
 // All-portrait entries get large 3-column pages, balanced evenly (10 photos
-// become 5 + 5, never 6 + 4). Mixed entries use a 4-column grid where a
-// landscape spans two columns, capped at two rows per page.
+// become 5 + 5, never 6 + 4). Entries with landscape photos pack each page
+// separately: a page with at most one landscape stays 3 columns (large
+// portraits), while pages with two or more landscapes use 4 columns so two
+// landscapes fit side by side. No group photo is cropped and two rows/page max.
+function packPage(photos: Photo[], start: number, cols: 3 | 4): { photos: Photo[]; next: number } {
+  const page: Photo[] = []
+  let used = 0
+  let rows = 1
+  let i = start
+  while (i < photos.length) {
+    const photo = photos[i]
+    const span = photo.orientation === "landscape" ? 2 : 1
+    if (used + span > cols) {
+      if (rows === 2) break
+      rows += 1
+      used = 0
+    }
+    page.push(photo)
+    used += span
+    i += 1
+  }
+  return { photos: page, next: i }
+}
+
 function paginateEntry(entry: Entry): { photos: Photo[]; cols: 3 | 4 }[] {
   if (entry.photos.length === 0) return []
   const hasLandscape = entry.photos.some((p) => p.orientation === "landscape")
@@ -88,26 +110,31 @@ function paginateEntry(entry: Entry): { photos: Photo[]; cols: 3 | 4 }[] {
   const pages: { photos: Photo[]; cols: 3 | 4 }[] = []
   let i = 0
   while (i < entry.photos.length) {
-    const page: Photo[] = []
-    let used = 0
-    let rows = 1
-    while (i < entry.photos.length) {
-      const photo = entry.photos[i]
-      const span = photo.orientation === "landscape" ? 2 : 1
-      if (used + span > 4) {
-        if (rows === 2) break
-        rows += 1
-        used = 0
+    const four = packPage(entry.photos, i, 4)
+    const fourLand = four.photos.filter((p) => p.orientation === "landscape").length
+    if (fourLand > 1) {
+      pages.push({ photos: four.photos, cols: 4 })
+      i = four.next
+    } else {
+      const three = packPage(entry.photos, i, 3)
+      const threeLand = three.photos.filter((p) => p.orientation === "landscape").length
+      const leavesOnePortrait =
+        three.next === entry.photos.length - 1 &&
+        threeLand === 1 &&
+        entry.photos[three.next]?.orientation !== "landscape" &&
+        four.next === entry.photos.length
+      if (threeLand > 1 || leavesOnePortrait) {
+        pages.push({ photos: four.photos, cols: 4 })
+        i = four.next
+      } else {
+        pages.push({ photos: three.photos, cols: 3 })
+        i = three.next
       }
-      page.push(photo)
-      used += span
+    }
+    if (pages[pages.length - 1].photos.length === 0) {
+      pages.push({ photos: [entry.photos[i]], cols: 4 })
       i += 1
     }
-    if (page.length === 0) {
-      page.push(entry.photos[i])
-      i += 1
-    }
-    pages.push({ photos: page, cols: 4 })
   }
   return pages
 }
