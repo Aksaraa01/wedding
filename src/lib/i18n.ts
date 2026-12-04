@@ -146,6 +146,7 @@ export const I18N = {
     en: "With great joy we invite you to share the day we begin our forever.",
   },
   welcomeGreeting: { id: "Salam sejahtera", en: "Warm greetings" },
+  mempelaiHeading: { id: "The Couple", en: "The Couple" },
   videoCaptionDefault: {
     id: "Momen menjelang hari bahagia kami.",
     en: "The days before our big day.",

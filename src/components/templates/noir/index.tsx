@@ -185,7 +185,7 @@ export default function Noir(profile: TemplateProps) {
   const greeting = tc.cover_guest_label || t("toGuest", lang)
   const openLabel = tc.open_button || t("openInvitation", lang)
   // The band above the couple photos is the mempelai heading, not a greeting.
-  const mempelaiTitle = tc.mempelai_title || t("secCouple", lang)
+  const mempelaiTitle = tc.mempelai_title || t("mempelaiHeading", lang)
   const quoteText = (profile.quote_text || "").trim()
   const quoteSource = (profile.quote_source || "").trim()
   const agendaTitle = tc.agenda_title || t("secEvent", lang)

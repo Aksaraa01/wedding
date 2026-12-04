@@ -2432,7 +2432,7 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     },
     "mempelai_title": {
       "en": "The Couple",
-      "id": "Kedua Mempelai"
+      "id": "The Couple"
     },
     "agenda_title": {
       "en": "The Celebration",
