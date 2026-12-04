@@ -3508,3 +3508,14 @@ body:has(.ayyara-root.is-locked) {
   display: block;
   width: 100%;
 }
+
+/* Footer brand badge: logo above the label, both centred in the red band. */
+.ayyara-root .footer .footer-inner .ayyara-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  text-align: center;
+}
