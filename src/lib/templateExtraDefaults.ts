@@ -547,6 +547,156 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Ucapan & Doa"
     }
   },
+  "ayyara": {
+    "dresscode_title": {
+      "en": "Dress Code",
+      "id": "Tema Busana"
+    },
+    "cover_kicker": {
+      "en": "Wedding Invitation",
+      "id": "Undangan Pernikahan"
+    },
+    "cover_guest_label": {
+      "en": "To Mr./Mrs./Family",
+      "id": "Kepada Bapak/Ibu/Saudara/i"
+    },
+    "open_button": {
+      "en": "Open Invitation",
+      "id": "Buka Undangan"
+    },
+    "mempelai_title": {
+      "en": "The Wedding of",
+      "id": "Pernikahan"
+    },
+    "agenda_title": {
+      "en": "The Celebration",
+      "id": "Rangkaian Acara"
+    },
+    "maps_label": {
+      "en": "View Location",
+      "id": "Lihat Lokasi"
+    },
+    "countdown_title": {
+      "en": "Save the Date",
+      "id": "Simpan Tanggal"
+    },
+    "calendar_button": {
+      "en": "Save to Calendar",
+      "id": "Simpan ke Kalender"
+    },
+    "love_story_title": {
+      "en": "Our Love Story",
+      "id": "Perjalanan Cinta"
+    },
+    "rundown_title": {
+      "en": "Order of Events",
+      "id": "Susunan Acara"
+    },
+    "gallery_title": {
+      "en": "Gallery",
+      "id": "Galeri"
+    },
+    "video_title": {
+      "en": "Video",
+      "id": "Video"
+    },
+    "gift_section_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "gift_intro_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "copy_account_button": {
+      "en": "Copy Number",
+      "id": "Salin Nomor"
+    },
+    "gift_address_title": {
+      "en": "Send Gift",
+      "id": "Kirim Hadiah"
+    },
+    "copy_address_button": {
+      "en": "Copy Address",
+      "id": "Salin Alamat"
+    },
+    "copy_account_toast": {
+      "en": "Copied",
+      "id": "Tersalin"
+    },
+    "copy_address_toast": {
+      "en": "Copied",
+      "id": "Tersalin"
+    },
+    "wishes_title": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "inviting_title": {
+      "en": "With the Blessing of",
+      "id": "Turut Mengundang"
+    },
+    "closing_title": {
+      "en": "Thank You",
+      "id": "Terima Kasih"
+    },
+    "closing_message": {
+      "en": "With love and gratitude",
+      "id": "Kami yang berbahagia"
+    },
+    "closing_brand": {
+      "en": "Digital Wedding Invitation",
+      "id": "Undangan Pernikahan Digital"
+    },
+    "countdown_days": {
+      "en": "Days",
+      "id": "Hari"
+    },
+    "countdown_hours": {
+      "en": "Hours",
+      "id": "Jam"
+    },
+    "countdown_minutes": {
+      "en": "Minutes",
+      "id": "Menit"
+    },
+    "countdown_seconds": {
+      "en": "Seconds",
+      "id": "Detik"
+    },
+    "wishes_name_label": {
+      "en": "Dear Guest",
+      "id": "Tamu Terhormat"
+    },
+    "wishes_name_placeholder": {
+      "en": "Dear Guest",
+      "id": "Tamu Terhormat"
+    },
+    "wishes_message_label": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_message_placeholder": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_submit": {
+      "en": "Send Wishes",
+      "id": "Kirim Ucapan"
+    },
+    "wishes_empty": {
+      "en": "No wishes yet. Be the first.",
+      "id": "Belum ada ucapan. Jadilah yang pertama."
+    },
+    "wishes_more": {
+      "en": "Loading wishes…",
+      "id": "Memuat ucapan…"
+    },
+    "wishes_loading": {
+      "en": "Loading...",
+      "id": "Memuat..."
+    }
+  },
   "boarding-pass": {
     "gallery_intro": {
       "en": "souvenirs from our journey",
