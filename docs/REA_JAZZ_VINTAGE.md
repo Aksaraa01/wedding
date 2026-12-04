@@ -176,3 +176,28 @@ ornament wider than the stage (table/garland/swag) — the cause of the “shift
 desk and flowers; content-driven welcome/opening cards; event-card padding and
 word wrapping; lace moved into flow; RSVP dock moved to the bottom; invited
 families card rebuilt on the cream frame without overlapping ornaments.
+
+---
+
+## 8. Iteration log (post-launch feedback)
+
+- **Closing** — the oval couple portrait was replaced by the reference's
+  chandelier (`cover-chandelier`, 28.7% wide, top 2.6%); the closing copy moved up
+  to `47cqw` and the SVG displacement wave / lace filters were removed, so the
+  curtain is now a still backdrop. The chandelier fades in once, no loop.
+- **Kalimat Pembuka removed** — the section is no longer rendered and
+  `jazz-vintage` is in `TEMPLATES_WITHOUT_OPENING`, so the editor/ops hide the
+  accordion and completeness ignores it.
+- **Love story** — the heavy lace band between chapters is gone. Each chapter
+  now opens with a small serif numeral flanked by gold hairlines; the body is
+  narrower (`86%`), and chapters are separated by a 1px gold rule with a diamond
+  in the middle.
+- **Rundown** — the velvet bow is now 22% wide at the card's top-left corner
+  (was 32% and overlapping the first row); the list top padding went from 13% to
+  16% so no icon sits under it.
+- **Mempelai** — the reference's ornaments are now exact: the olive-satin swag
+  (`couple-swag.webp`, the reference `c40fafc0`) instead of the hanging rose
+  garland, the stage is `390 / 452` with the frames at `-16.81%` / `-12.37%`,
+  and the portraits are clipped with `ellipse(50% 50%)` like the reference.
+- **Editor** — the story no longer asks for a per-chapter photo (`story_photo:
+  false`); the two story prints come from the SAMPUL slots "Foto Cerita 1/2".
