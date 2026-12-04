@@ -50,6 +50,7 @@ import Majestic from "./majestic"
 import EmeraldHeirloom from "./emerald-heirloom"
 import SwanGarden from "./swan-garden"
 import Noir from "./noir"
+import JazzVintage from "./jazz-vintage"
 export type { TemplateProps } from "@/types/template"
 
 const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
@@ -103,6 +104,7 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   "emerald-heirloom": EmeraldHeirloom,
   "swan-garden": SwanGarden,
   noir: Noir,
+  "jazz-vintage": JazzVintage,
 }
 
 export const TEMPLATE_CONFIGS: TemplateConfig[] = [
@@ -1356,7 +1358,9 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       bride_photo: "single",
       story_photo: true,
       sections: {
-        opening_description: true,
+        // No "Kalimat Pembuka": the welcome card is the verse, and the editor
+        // hides the accordion for this template (see templateSections.ts).
+        opening_description: false,
         quote: false,
         countdown: true,
         video: true,
@@ -2143,16 +2147,66 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       motion: { enabled: true, duration: 0.9, stagger: 0.08 },
     },
     content: {
-      cover_slots: 2,
-      cover_slot_labels: ["Sampul", "Foto Penutup"],
+      cover_slots: 4,
+      cover_slot_labels: ["Sampul", "Foto Pembuka", "Foto Kutipan", "Foto Penutup"],
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,
       story_photo: true,
       initials: false,
+      photo_tone: true,
       sections: {
         opening_description: true,
         quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: false,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "jazz-vintage",
+    name: "Jazz Vintage",
+    description:
+      "Undangan jazz-era burgundy dan zaitun: tirai beludru dengan lampu gantung, kertas krem bertekstur, kartu musik gramofon, bingkai oval emas, renda, dan pita beludru.",
+    theme: {
+      fonts: { display: "Playfair Display", script: "Cormorant Garamond", body: "Montserrat" },
+      colors: {
+        surface: "#f2e6d2",
+        text: "#3b2a22",
+        accent: "#6a1424",
+        accentMuted: "#5d6838",
+        overlay: "#f2e6d2",
+        dark: "#4a0e19",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "arch" },
+      motion: { enabled: true, duration: 0.9, stagger: 0.08 },
+    },
+    content: {
+      // Three semantic cover slots: two vintage prints under the music player
+      // and the closing portrait that sits in the oval frame on the curtain.
+      cover_slots: 5,
+      cover_slot_labels: ["Foto Kenangan 1", "Foto Kenangan 2", "Foto Penutup", "Foto Cerita 1", "Foto Cerita 2"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      // Story photos live in the COVER slots (Foto Cerita 1/2); the story
+      // editor no longer asks for a per-chapter image.
+      story_photo: false,
+      initials: false,
+      sections: {
+        // No "Kalimat Pembuka": the welcome card is the verse, and the editor
+        // hides the accordion for this template (see templateSections.ts).
+        opening_description: false,
+        quote: false,
         countdown: true,
         inviting: true,
         video: true,
