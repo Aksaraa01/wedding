@@ -339,7 +339,7 @@ export default function Romano(profile: TemplateProps) {
   // intersection would leave a section permanently hidden.
   useEffect(() => {
     const root = rootRef.current
-    if (!root) return
+    if (!root || !opened) return
     const els = Array.from(root.querySelectorAll<HTMLElement>("[data-anim], .elementor-invisible"))
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const instant = reduce
@@ -352,7 +352,10 @@ export default function Romano(profile: TemplateProps) {
       if (el.dataset.revealed === "1") return
       el.dataset.revealed = "1"
       const name = el.dataset.anim
-      if (name) el.classList.add("animated", name)
+      // `animated` also drives the theme's own compound motions
+      // (`.bg-house.zoom-out.animated img`, `.ftr-img-1.scale-up.animated img`).
+      el.classList.add("animated")
+      if (name) el.classList.add(name)
       el.classList.remove("elementor-invisible")
     }
     if (instant) {
@@ -383,7 +386,7 @@ export default function Romano(profile: TemplateProps) {
       window.clearInterval(timer)
       if (frame) window.cancelAnimationFrame(frame)
     }
-  }, [profile.preview_mode, profile.template_demo])
+  }, [opened, profile.preview_mode, profile.template_demo])
 
   /* ------------------------------------------------------------ lightbox */
   useEffect(() => {
@@ -449,6 +452,7 @@ export default function Romano(profile: TemplateProps) {
                 videoUrl={welcomeVideo}
                 videoKind={videoKind}
                 poster={welcomePoster}
+                started={opened}
               />
 
               <DividerA />
