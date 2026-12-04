@@ -84,13 +84,6 @@ body:has(.eg-root.is-locked) {
   color: var(--eg-ink);
 }
 
-.eg-note {
-  margin: 22px 0 0;
-  font-size: 13px;
-  font-style: italic;
-  color: var(--eg-muted);
-}
-
 .eg-link {
   display: inline-flex;
   align-items: center;

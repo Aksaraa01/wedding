@@ -843,7 +843,6 @@ export default function EmbroideredGarden(profile: TemplateProps) {
                 )}
               </article>
             </div>
-            {tc.cover_apology && <p className="eg-note">{tc.cover_apology}</p>}
           </div>
         </section>
 

@@ -12,7 +12,6 @@ export const HINTS: HintMap = {
     events_intro: { en: "We would be honoured to have you with us as we exchange our vows." },
   },
   "embroidered-garden": {
-    cover_apology: { en: "Should any name or title be miswritten, please forgive the oversight." },
     story_intro: { en: "Each season we shared became a thread, and this is the pattern we finish together." },
     welcome_message: { en: "It fills us with joy to have you here, among the people we love most." },
     video_intro: { en: "The hours of our wedding, kept in motion for you." },
