@@ -2,9 +2,10 @@ interface ClosingProps {
   title: string
   message: string
   couple: string
+  photo: string
 }
 
-export default function Closing({ title, message, couple }: ClosingProps) {
+export default function Closing({ title, message, couple, photo }: ClosingProps) {
   return (
     <section className="elementor-section elementor-inner-section elementor-element elementor-element-a5d57e8 elementor-section-boxed elementor-section-height-default elementor-section-height-default">
       <div className="elementor-container elementor-column-gap-default">
@@ -236,7 +237,7 @@ export default function Closing({ title, message, couple }: ClosingProps) {
 
                     <div className="elementor-element elementor-element-1a30caae elementor-widget elementor-widget-image">
                       <div className="elementor-widget-container">
-                        <img src="/templates/romano/bg-ss-13-rvujjcct6tyzyxcc3nvs69p09s2zwnnjdlu0169kzk.webp" alt="" />
+                        <img src={photo} alt="" />
 
                       </div>
 
