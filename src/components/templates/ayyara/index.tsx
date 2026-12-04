@@ -118,6 +118,16 @@ function youtubeId(url?: string | null): string {
   return ""
 }
 
+function InstagramIcon() {
+  return (
+    <svg className="couple-link__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" />
+    </svg>
+  )
+}
+
 function Bars({ className = "" }: { className?: string }) {
   return (
     <span className={`ayyara-bars${className ? ` ${className}` : ""}`} aria-hidden>
@@ -452,8 +462,11 @@ export default function Ayyara(profile: TemplateProps) {
                   </div>
                 </div>
                 <div className="bottom-item">
-                  <p data-aos="fade-up" data-aos-duration="1200" data-aos-delay="1000">
-                    {guestPrefix} <strong>{guestLabel}</strong>
+                  <p className="gate-guest-prefix" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="1000">
+                    {guestPrefix}
+                  </p>
+                  <p className="gate-guest-name" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="1100">
+                    {guestLabel}
                   </p>
                   <div className="btn-open" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="1200">
                     <button type="button" className="link" onClick={openInvitation}>
@@ -536,6 +549,7 @@ export default function Ayyara(profile: TemplateProps) {
                           rel="noreferrer noopener"
                           className="couple-link"
                         >
+                          <InstagramIcon />
                           {profile.groom_instagram}
                         </a>
                       </div>
@@ -574,6 +588,7 @@ export default function Ayyara(profile: TemplateProps) {
                           rel="noreferrer noopener"
                           className="couple-link"
                         >
+                          <InstagramIcon />
                           {profile.bride_instagram}
                         </a>
                       </div>

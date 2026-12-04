@@ -3445,3 +3445,34 @@ body:has(.ayyara-root.is-locked) {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+/* Mobile gate: the guest name sits on its own row under the greeting. */
+.ayyara-root section.top-cover .bottom-item .gate-guest-prefix,
+.ayyara-root section.top-cover .bottom-item .gate-guest-name {
+  margin: 0;
+}
+
+.ayyara-root section.top-cover .bottom-item .gate-guest-name {
+  color: var(--text-secondary);
+  font-family: var(--heading-family);
+  font-size: calc(var(--heading-size) * 0.52);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+/* White IG chip: icon + username. */
+.ayyara-root .couple-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ayyara-root .couple-link__icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
