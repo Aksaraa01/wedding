@@ -2,10 +2,6 @@ export type HintMap = Record<string, Record<string, { id?: string; en?: string }
 
 export const HINTS: HintMap = {
   "embroidered-garden": {
-    cover_apology: {
-      id: "Kami memohon maaf atas segala kekeliruan penulisan nama dan gelar.",
-      en: "We apologize for any misspelling of your name or title.",
-    },
     welcome_message: {
       id: "Dengan penuh rasa syukur kami mengundang Anda untuk berbagi hari dimulainya selamanya kami.",
       en: "We are so happy to celebrate this day with you, surrounded by the people we love most.",

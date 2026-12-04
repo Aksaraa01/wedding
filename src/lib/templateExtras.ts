@@ -481,14 +481,13 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "adat-bali": "Kami mohon maaf apabila terdapat kesalahan dalam penulisan nama dan gelar.",
       "manjari": "We apologize for any misspelling of your name.",
       "still-ever": "We apologize for any misspelling of your name or title.",
-      "embroidered-garden": "We apologize for any misspelling of your name or title.",
       imagine: "We apologize for any misspelling of your name.",
     
       "n-film": "We apologize for any misspelling of your name or title.",
     
       "boarding-pass": "Tunjukkan tiket ini dengan senyuman.",
     },
-    templates: ["silver-gelatin", "sandhya", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "nihara-mist"],
+    templates: ["silver-gelatin", "sandhya", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "nihara-mist"],
   },
   {
     key: "quote_title",
