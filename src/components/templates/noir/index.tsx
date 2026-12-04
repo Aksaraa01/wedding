@@ -1,12 +1,23 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react"
 import type { TemplateProps } from "@/types/template"
+import { ASSETS } from "@/lib/assets"
 import { copyPlainText } from "@/lib/clipboard"
 import { resolveCoupleName } from "@/lib/coupleName"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { resolvePhotoTone } from "@/lib/photoTone"
 import InvitationOverlay from "@/components/InvitationOverlay"
 import AutoplayYouTube from "../shared/AutoplayYouTube"
+import AmbientFilm from "../shared/AmbientFilm"
 import {
   bridePhoto as bridePhotoOf,
   countdownTarget,
@@ -81,19 +92,11 @@ function youtubeId(url?: string | null): string {
   return ""
 }
 
-// The cover prints the bride under the groom: "Groom &" then a line break.
-function splitCoupleName(name: string): [string, string] | null {
-  const i = name.lastIndexOf(" & ")
-  if (i < 0) return null
-  const left = name.slice(0, i).trim()
-  const right = name.slice(i + 3).trim()
-  return left && right ? [left, right] : null
-}
-
 export default function Noir(profile: TemplateProps) {
   const lang = normalizeLanguage(profile.language)
   const gates = profile.feature_gates || {}
   const tc = profile.template_content || {}
+  const monoPhotos = resolvePhotoTone(tc, profile.grayscale, true) === "mono"
 
   const groomShort = (profile.groom_name || "").trim()
   const brideShort = (profile.bride_name || "").trim()
@@ -111,6 +114,9 @@ export default function Noir(profile: TemplateProps) {
   const paneRef = useRef<HTMLElement | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const galleryRef = useRef<HTMLDivElement | null>(null)
+  const storyRef = useRef<HTMLDivElement | null>(null)
+  // Mouse drag: touch already scrolls natively, a desktop guest expects to drag.
+  const dragRef = useRef({ active: false, startX: 0, startLeft: 0, moved: false })
   const toastTimer = useRef<number | null>(null)
 
   const [opened, setOpened] = useState(false)
@@ -125,6 +131,12 @@ export default function Noir(profile: TemplateProps) {
 
   const cover = coverPhoto(profile)
   const coverSlides = flattenPhotos(profile.cover_photos)
+  // Each surface takes its own cover slot so the invitation is not one photo
+  // repeated down the page. Missing slots fall back to the cover photo.
+  const coverAt = (index: number) => coverSlides[index] || ""
+  const gatePhoto = coverAt(1) || cover
+  const quotePhoto = coverAt(2) || coverAt(1) || cover
+  const closingPhoto = coverAt(3) || coverAt(1) || cover
   const groomPhoto = groomPhotoOf(profile.groom_photo_url)
   const bridePhoto = bridePhotoOf(profile.bride_photo_url)
   const gallery = flattenPhotos(profile.gallery_photos)
@@ -175,25 +187,22 @@ export default function Noir(profile: TemplateProps) {
   const kicker = tc.cover_kicker || t("weddingInvitation", lang)
   const greeting = tc.cover_guest_label || t("toGuest", lang)
   const openLabel = tc.open_button || t("openInvitation", lang)
-  const welcomeTitle = tc.welcome_title || coupleShort
-  const welcomeNote = tc.welcome_note || t("withLoveAndGratitude", lang)
-  const openingTitle = (profile.opening_title || "").trim()
-  const openingDescription = (profile.opening_description || "").trim()
+  // The band above the couple photos is the mempelai heading, not a greeting.
+  const mempelaiTitle = tc.mempelai_title || t("mempelaiHeading", lang)
   const quoteText = (profile.quote_text || "").trim()
   const quoteSource = (profile.quote_source || "").trim()
-  const groomLabel = tc.groom_label || t("groomLabel", lang)
-  const brideLabel = tc.bride_label || t("brideLabel", lang)
   const agendaTitle = tc.agenda_title || t("secEvent", lang)
   const eventsIntro = tc.events_intro || ""
   const mapsLabel = tc.maps_label || t("viewLocation", lang)
-  const countdownTitle = tc.countdown_title || t("countdown", lang)
   const calendarLabel = tc.calendar_button || t("saveToCalendar", lang)
   const storyTitle = tc.love_story_title || t("secStory", lang)
-  const rundownTitle = tc.rundown_title || t("secRundown", lang)
+  const rundownTitle = tc.rundown_title || t("rundownHeading", lang)
   const galleryTitle = tc.gallery_title || t("secGallery", lang)
-  const galleryIntro = tc.gallery_intro || ""
+  const galleryIntro = tc.gallery_intro || t("galleryIntroDefault", lang)
   const videoTitle = tc.video_title || t("secVideo", lang)
-  const videoCaption = tc.video_caption || ""
+  const videoCaption = tc.video_caption || t("videoCaptionDefault", lang)
+  // The section heading is its own field; giftTitle labels the account tab.
+  const giftSectionTitle = tc.gift_section_title || t("secGift", lang)
   const giftTitle = tc.gift_intro_title || t("secGift", lang)
   const giftIntro = tc.gift_intro_description || ""
   const copyAccountLabel = tc.copy_account_button || t("copyNumber", lang)
@@ -206,8 +215,7 @@ export default function Noir(profile: TemplateProps) {
   const invitingTitle = tc.inviting_title || t("secInviting", lang)
   const invitingIntro = tc.inviting_intro || ""
   const closingTitle = tc.closing_title || t("thankYou", lang)
-  const closingMessage = tc.closing_message || t("withLoveAndGratitude", lang)
-  const closingBrand = tc.closing_brand || t("digitalWeddingInvitation", lang)
+  const closingMessage = tc.closing_message || t("closingBlessingDefault", lang)
 
   const countdownLabels = [
     { key: "days", label: tc.countdown_days || t("days", lang) },
@@ -257,18 +265,6 @@ export default function Noir(profile: TemplateProps) {
     if (pane) pane.scrollTop = 0
   }, [playMusic])
 
-  // Desktop has no gate (the reference hides .top-cover above 960px).
-  useEffect(() => {
-    if (typeof window === "undefined") return
-    const mq = window.matchMedia("(min-width: 961px)")
-    const sync = () => {
-      if (mq.matches) setOpened(true)
-    }
-    sync()
-    mq.addEventListener("change", sync)
-    return () => mq.removeEventListener("change", sync)
-  }, [])
-
   useEffect(() => {
     if (!opened || typeof window === "undefined") return
     const audio = audioRef.current
@@ -305,6 +301,31 @@ export default function Noir(profile: TemplateProps) {
     }
   }, [targetMs, now])
 
+  // A couple name never wraps: shrink the type until it fits one line.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const fit = () => {
+      root
+        .querySelectorAll<HTMLElement>(
+          ".couple-name, .welcome-wrap .couple-title, .cover .head h1, .top-cover .head h1, .primary-pane .details h1, .footnote-title"
+        )
+        .forEach((el) => {
+        el.style.fontSize = ""
+        const max = parseFloat(getComputedStyle(el).fontSize) || 32
+        let size = max
+        while (size > 9 && el.scrollWidth > el.clientWidth + 1) {
+          size -= 1
+          el.style.fontSize = `${size}px`
+        }
+      })
+    }
+    fit()
+    document.fonts?.ready.then(fit).catch(() => {})
+    window.addEventListener("resize", fit)
+    return () => window.removeEventListener("resize", fit)
+  }, [groomName, brideName, mempelaiTitle])
+
   // ── reveal: one observer, the reference's AOS attributes ─────────────────
   useEffect(() => {
     const root = rootRef.current
@@ -321,7 +342,9 @@ export default function Noir(profile: TemplateProps) {
       for (const el of els) el.classList.add("aos-animate")
       return
     }
-    const observe = els.filter((el) => !el.classList.contains("aos-animate") && !el.closest(".top-cover"))
+    const observe = els.filter(
+      (el) => !el.classList.contains("aos-animate") && !el.closest(".top-cover") && !el.closest(".cover")
+    )
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -355,6 +378,30 @@ export default function Noir(profile: TemplateProps) {
     return () => window.clearTimeout(id)
   }, [opened])
 
+  // The cover is the first screen after the gate. Its photo zooms out over 2 s and
+  // the countdown items stagger in — replayed on every open, like the reference.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const cover = root.querySelector(".cover")
+    if (!cover) return
+    const els = Array.from(cover.querySelectorAll<HTMLElement>("[data-aos]"))
+    for (const el of els) {
+      const dur = el.dataset.aosDuration
+      const delay = el.dataset.aosDelay
+      if (dur) el.style.transitionDuration = `${dur}ms`
+      if (delay) el.style.transitionDelay = `${delay}ms`
+    }
+    if (!opened) {
+      for (const el of els) el.classList.remove("aos-animate")
+      return
+    }
+    const id = window.setTimeout(() => {
+      for (const el of els) el.classList.add("aos-animate")
+    }, 260)
+    return () => window.clearTimeout(id)
+  }, [opened])
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (lightbox !== null) {
@@ -378,24 +425,128 @@ export default function Noir(profile: TemplateProps) {
     (!!profile.guest_id || (profile.guest_link_strict === false && !!profile.guest_slug)) &&
     !!profile.wedding_profile_id
 
+  const dragHandlers = (ref: React.RefObject<HTMLDivElement | null>) => ({
+    onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (event.pointerType !== "mouse") return
+      const el = ref.current
+      if (!el) return
+      dragRef.current = { active: true, startX: event.clientX, startLeft: el.scrollLeft, moved: false }
+    },
+    onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current
+      const el = ref.current
+      if (!drag.active || !el) return
+      const dx = event.clientX - drag.startX
+      if (Math.abs(dx) > 6) {
+        drag.moved = true
+        el.scrollLeft = drag.startLeft - dx
+      }
+    },
+    onPointerUp: () => {
+      dragRef.current.active = false
+    },
+    onPointerLeave: () => {
+      dragRef.current.active = false
+    },
+  })
+
+  // A slide is one card wide; on desktop the track is much wider than a card,
+  // so stepping by clientWidth used to jump two or three milestones at once.
+  const storyStep = () => {
+    const el = storyRef.current
+    const items = el?.querySelectorAll<HTMLElement>(".story-chitra__slider-for__item")
+    if (items && items.length > 1) return items[1].offsetLeft - items[0].offsetLeft
+    return items?.[0]?.getBoundingClientRect().width ?? el?.clientWidth ?? 0
+  }
+
+  const scrollStory = (dir: number) => {
+    const el = storyRef.current
+    if (!el) return
+    el.scrollBy({ left: dir * storyStep(), behavior: "smooth" })
+  }
+
+  // The reference's gallery advances on its own (slick autoplay, ~4 s). One
+  // card per tick, no hover pause, and a cooldown after the guest intervenes.
+  // The first move lands ~1.5 s after the strip appears, so it is visibly
+  // automatic the moment a guest reaches it.
+  useEffect(() => {
+    const el = galleryRef.current
+    if (!el || gallery.length < 2 || lightbox !== null) return
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let holding = false
+    let holdUntil = 0
+    let inView = false
+    let kick = 0
+
+    const advance = () => {
+      const step = galleryStep()
+      if (!step) return
+      const current = Math.round(el.scrollLeft / step)
+      const next = current + 1 >= gallery.length ? 0 : current + 1
+      el.scrollTo({ left: next * step, behavior: reduceMotion ? "auto" : "smooth" })
+    }
+
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting)
+        if (visible && !inView) {
+          window.clearTimeout(kick)
+          kick = window.setTimeout(() => {
+            if (!holding && !document.hidden && Date.now() >= holdUntil) advance()
+          }, 1500)
+        }
+        inView = visible
+      },
+      { threshold: 0.1 }
+    )
+    visibility.observe(el)
+
+    const hold = () => {
+      holding = true
+    }
+    const release = () => {
+      holding = false
+      holdUntil = Date.now() + 3000
+    }
+    el.addEventListener("pointerdown", hold)
+    el.addEventListener("pointerup", release)
+    el.addEventListener("pointercancel", release)
+    el.addEventListener("touchstart", hold, { passive: true })
+    el.addEventListener("touchend", release)
+    el.addEventListener("touchcancel", release)
+
+    const id = window.setInterval(() => {
+      if (!inView || holding || document.hidden || Date.now() < holdUntil) return
+      advance()
+    }, 4200)
+
+    return () => {
+      window.clearInterval(id)
+      window.clearTimeout(kick)
+      visibility.disconnect()
+      el.removeEventListener("pointerdown", hold)
+      el.removeEventListener("pointerup", release)
+      el.removeEventListener("pointercancel", release)
+      el.removeEventListener("touchstart", hold)
+      el.removeEventListener("touchend", release)
+      el.removeEventListener("touchcancel", release)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gallery.length, lightbox])
+
+  const galleryStep = () => {
+    const el = galleryRef.current
+    const item = el?.querySelector<HTMLElement>(".slider-item")
+    return item ? item.getBoundingClientRect().width + 12 : (el?.clientWidth ?? 0)
+  }
+
   const scrollGallery = (dir: number) => {
     const el = galleryRef.current
     if (!el) return
-    el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" })
+    el.scrollBy({ left: dir * galleryStep(), behavior: "smooth" })
   }
 
   const rootStyle = { "--bg-cover": `url("${cover}")` } as CSSProperties
-  const brideFirst = tc.couple_order === "bride-first"
-  const nameParts = splitCoupleName(coupleShort)
-  const coupleNameNode = nameParts ? (
-    <>
-      {nameParts[0]} &amp;
-      <br />
-      {nameParts[1]}
-    </>
-  ) : (
-    coupleShort
-  )
 
   const person = (kind: "groom" | "bride") => {
     const isGroom = kind === "groom"
@@ -415,9 +566,6 @@ export default function Noir(profile: TemplateProps) {
           </div>
         </div>
         <div className="couple-details-wrap previewed">
-          <h1 className="details-title" data-aos="zoom-in" data-aos-duration="1000">
-            {isGroom ? groomLabel : brideLabel}
-          </h1>
           <div className="couple-details">
             <h2 className="couple-name" data-aos="fade-up" data-aos-duration="1000">
               {name || short}
@@ -434,7 +582,15 @@ export default function Noir(profile: TemplateProps) {
                   target="_blank"
                   rel="noreferrer noopener"
                   className="couple-link"
+                  aria-label={`Instagram ${instagram.replace(/^@/, "")}`}
                 >
+                  <i className="noir-instagram" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+                    </svg>
+                  </i>{" "}
                   {instagram}
                 </a>
               </div>
@@ -446,7 +602,7 @@ export default function Noir(profile: TemplateProps) {
   }
 
   return (
-    <div className="noir-root" ref={rootRef} style={rootStyle}>
+    <div className={`noir-root${monoPhotos ? " is-mono" : ""}`} ref={rootRef} style={rootStyle}>
       <section className="kat-page__side-to-side" ref={paneRef}>
         {/* ───── fixed poster pane (desktop) ───── */}
         <section className="primary-pane">
@@ -456,7 +612,7 @@ export default function Noir(profile: TemplateProps) {
                 {kicker}
               </p>
               <h1 data-aos="zoom-in" data-aos-duration="1200" data-aos-delay="700">
-                {coupleNameNode}
+                {coupleShort}
               </h1>
               {hashtag ? (
                 <p className="bottom-text" data-aos="fade-up" data-aos-duration="1200">
@@ -470,9 +626,21 @@ export default function Noir(profile: TemplateProps) {
               </p>
             </div>
             <div className="highlight" data-aos="zoom-out" data-aos-duration="1000">
-              <div className="preview-container cover-show">
-                <div className="picture" style={{ backgroundImage: `url("${cover}")` }} />
-              </div>
+              {hasVideo && video ? (
+                video.kind === "file" ? (
+                  <video className="pane-media" src={video.src} autoPlay muted loop playsInline />
+                ) : videoPoster ? (
+                  <AmbientFilm videoId={videoPoster} poster={cover} title={videoTitle} clean className="h-full w-full" />
+                ) : (
+                  <div className="preview-container cover-show">
+                    <div className="picture" style={{ backgroundImage: `url("${cover}")` }} />
+                  </div>
+                )
+              ) : (
+                <div className="preview-container cover-show">
+                  <div className="picture" style={{ backgroundImage: `url("${cover}")` }} />
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -496,7 +664,7 @@ export default function Noir(profile: TemplateProps) {
                   {kicker}
                 </p>
                 <h1 data-aos="zoom-in" data-aos-duration="1200" data-aos-delay="700">
-                  {coupleNameNode}
+                  {coupleShort}
                 </h1>
                 {hashtag ? (
                   <p className="bottom-text" data-aos="fade-up" data-aos-duration="1200">
@@ -511,14 +679,25 @@ export default function Noir(profile: TemplateProps) {
                   {guestLabel}
                 </p>
                 <div className="link-wrap" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="850">
-                  <button type="button" className="link" onClick={openInvitation}>
+                  <a
+                    className="link"
+                    role="button"
+                    tabIndex={0}
+                    onClick={openInvitation}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault()
+                        openInvitation()
+                      }
+                    }}
+                  >
                     {openLabel}
-                  </button>
+                  </a>
                 </div>
               </div>
               <div className="highlight">
                 <div className="preview-container cover-show">
-                  <div className="picture" style={{ backgroundImage: `url("${cover}")` }} />
+                  <div className="picture" style={{ backgroundImage: `url("${gatePhoto}")` }} />
                 </div>
               </div>
             </div>
@@ -532,7 +711,7 @@ export default function Noir(profile: TemplateProps) {
                   {kicker}
                 </p>
                 <h1 data-aos="fade-up" data-aos-duration="1000" data-aos-delay="100">
-                  {coupleNameNode}
+                  {coupleShort}
                 </h1>
                 {coverDate ? (
                   <p className="date" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="300">
@@ -577,39 +756,11 @@ export default function Noir(profile: TemplateProps) {
 
           {/* 2 — Opening video: the design opens on a still cover (REA_NOIR §3). */}
 
-          {/* 3 — Welcome (the reference's couple-head block) */}
-          <section className="couple-wrap welcome-wrap">
-            <div className="couple">
-              <div className="couple-head">
-                <h1 className="couple-title" data-aos="zoom-in" data-aos-duration="1000">
-                  {welcomeTitle}
-                </h1>
-                <p className="couple-description" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
-                  {welcomeNote}
-                </p>
-                {coverDate ? (
-                  <p className="date" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="350">
-                    {coverDate}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          </section>
-
-          {/* 4 — Kalimat pembuka + the reference's quote card */}
-          {openingTitle || openingDescription || quoteText ? (
+          {/* 3 — Quote (the design has no separate "kalimat pembuka" block) */}
+          {quoteText ? (
             <section className="quote-wrap">
+              <div className="section-photo" style={{ backgroundImage: `url("${quotePhoto}")` }} aria-hidden />
               <div className="quote">
-                {openingTitle ? (
-                  <h1 className="couple-title" data-aos="zoom-in" data-aos-duration="1000">
-                    {openingTitle}
-                  </h1>
-                ) : null}
-                {openingDescription ? (
-                  <p className="quote-caption" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="150">
-                    {openingDescription}
-                  </p>
-                ) : null}
                 {quoteText ? (
                   <p className="quote-caption" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="250">
                     &ldquo;{quoteText}&rdquo;
@@ -626,21 +777,28 @@ export default function Noir(profile: TemplateProps) {
             </section>
           ) : null}
 
+          {/* 4 — Welcome (the reference's couple-head block) */}
+          <section className="couple-wrap welcome-wrap">
+            <div className="couple">
+              <div className="couple-head">
+                <h1 className="couple-title" data-aos="zoom-in" data-aos-duration="1000">
+                  {mempelaiTitle}
+                </h1>
+                {coverDate ? (
+                  <p className="date" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="350">
+                    {coverDate}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </section>
+
           {/* 5 — Mempelai */}
           <section className="couple-wrap">
             <div className="couple">
-              <div className={`couple-body${brideFirst ? " bride-first" : ""} show-picture`}>
-                {brideFirst ? (
-                  <>
-                    {person("bride")}
-                    {person("groom")}
-                  </>
-                ) : (
-                  <>
-                    {person("groom")}
-                    {person("bride")}
-                  </>
-                )}
+              <div className="couple-body show-picture">
+                {person("groom")}
+                {person("bride")}
               </div>
             </div>
           </section>
@@ -648,6 +806,19 @@ export default function Noir(profile: TemplateProps) {
           {/* 6 — Event */}
           {sessions.length > 0 ? (
             <section className="agenda-wrap">
+              <div className="section-media" aria-hidden>
+                {hasVideo && video ? (
+                  video.kind === "file" ? (
+                    <video className="section-media__video" src={video.src} autoPlay muted loop playsInline />
+                  ) : videoPoster ? (
+                    <AmbientFilm videoId={videoPoster} poster={cover} title={videoTitle} clean className="h-full w-full" />
+                  ) : (
+                    <div className="section-media__photo" style={{ backgroundImage: `url("${cover}")` }} />
+                  )
+                ) : (
+                  <div className="section-media__photo" style={{ backgroundImage: `url("${cover}")` }} />
+                )}
+              </div>
               <div className="agenda-inner">
                 <div className="agenda-head">
                   <h1 className="agenda-title" data-aos="zoom-in" data-aos-duration="1500">
@@ -685,7 +856,8 @@ export default function Noir(profile: TemplateProps) {
                                     </>
                                   ) : (
                                     <>
-                                      {p.weekday}, {p.day} {p.month} {p.year}
+                                      {p.weekday},{" "}
+                                      <span>{p.day}</span> {p.month} {p.year}
                                     </>
                                   )}
                                 </p>
@@ -729,88 +901,7 @@ export default function Noir(profile: TemplateProps) {
 
           {/* 7 — Countdown lives on the cover foot, exactly like the reference. */}
 
-          {/* 8 — Love story */}
-          {stories.length > 0 ? (
-            <section className="love-story-wrap">
-              <div className="love-story-inner">
-                <div className="love-story-head">
-                  <h1 className="love-story-title">{storyTitle}</h1>
-                </div>
-                <div className="love-story-body">
-                  <div className="story-chitra__slider-wrap">
-                    <div className="story-chitra__slider-for">
-                      {stories.map((story, index) => (
-                        <div
-                          className={`story-chitra__slider-for__item${index === storyIndex ? " is-active" : ""}`}
-                          key={`${story.title || "story"}-${index}`}
-                          style={
-                            {
-                              // A milestone typed without a photo still gets a full-bleed
-                              // frame (the second cover slot, else the cover) instead of a
-                              // flat black card.
-                              "--story-background": `url("${story.image_url || coverSlides[1] || cover}")`,
-                            } as CSSProperties
-                          }
-                        >
-                          <div className="story-chitra__content">
-                            {story.title ? (
-                              <h2
-                                className="story-chitra__title"
-                                data-aos="fade-up"
-                                data-aos-duration="1000"
-                              >
-                                {story.title}
-                              </h2>
-                            ) : null}
-                            {story.description ? (
-                              <p className="story-chitra__caption" data-aos="fade-up" data-aos-duration="1000">
-                                {story.description}
-                              </p>
-                            ) : null}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    {stories.length > 1 ? (
-                      <div className="story-chitra__slider-nav">
-                        <button
-                          type="button"
-                          className="story-chitra__arrow-btn prev"
-                          onClick={() => setStoryIndex((i) => (i - 1 + stories.length) % stories.length)}
-                          aria-label={t("previousPhoto", lang)}
-                        >
-                          <svg viewBox="0 0 12 22" aria-hidden>
-                            <path d="M10 1 2 11l8 10" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                          </svg>
-                        </button>
-                        {stories.map((story, index) => (
-                          <button
-                            type="button"
-                            key={`${story.title || "bar"}-${index}`}
-                            className={`story-chitra__slider-nav__item__manual${index === storyIndex ? " is-active" : ""}`}
-                            onClick={() => setStoryIndex(index)}
-                            aria-label={t("storyPart", lang).replace("{n}", pad2(index + 1))}
-                          />
-                        ))}
-                        <button
-                          type="button"
-                          className="story-chitra__arrow-btn next"
-                          onClick={() => setStoryIndex((i) => (i + 1) % stories.length)}
-                          aria-label={t("nextPhoto", lang)}
-                        >
-                          <svg viewBox="0 0 12 22" aria-hidden>
-                            <path d="M2 1l8 10-8 10" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                          </svg>
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-            </section>
-          ) : null}
-
-          {/* 9 — Rundown */}
+          {/* 6 — Rundown (right after the events, like the reference) */}
           {rundown.length > 0 ? (
             <section className="rundown-container">
               <div className="rundown-inner">
@@ -837,6 +928,67 @@ export default function Noir(profile: TemplateProps) {
             </section>
           ) : null}
 
+          {/* 8 — Love story */}
+          {stories.length > 0 ? (
+            <section className="love-story-wrap">
+              <div className="love-story-inner">
+                <div className="love-story-head">
+                  <h1 className="love-story-title">{storyTitle}</h1>
+                </div>
+                <div className="love-story-body">
+                  <div className="story-chitra__slider-wrap">
+                    <div
+                      className="story-chitra__slider-for"
+                      ref={storyRef}
+                      onScroll={(event) => {
+                        const el = event.currentTarget
+                        if (!el.clientWidth) return
+                        setStoryIndex(Math.min(stories.length - 1, Math.round(el.scrollLeft / storyStep())))
+                      }}
+                      {...dragHandlers(storyRef)}
+                    >
+                      {stories.map((story, index) => (
+                        <div
+                          className="story-chitra__slider-for__item"
+                          key={`${story.title || "story"}-${index}`}
+                          style={
+                            {
+                              // A milestone typed without a photo still gets a full-bleed
+                              // frame (the second cover slot, else the cover) instead of a
+                              // flat black card.
+                              "--story-background": `url("${story.image_url || coverSlides[1] || cover}")`,
+                            } as CSSProperties
+                          }
+                        >
+                          <div className="story-chitra__content">
+                            {story.title ? (
+                              <h2
+                                className={`story-chitra__title${index === storyIndex ? " aos-animate" : ""}`}
+                                data-aos="fade-up"
+                                data-aos-duration="1000"
+                              >
+                                {story.title}
+                              </h2>
+                            ) : null}
+                            {story.description ? (
+                              <p
+                                className={`story-chitra__caption${index === storyIndex ? " aos-animate" : ""}`}
+                                data-aos="fade-up"
+                                data-aos-duration="1000"
+                              >
+                                {story.description}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
           {/* 10 — Gallery */}
           {gallery.length > 0 ? (
             <section className="gallery">
@@ -852,10 +1004,12 @@ export default function Noir(profile: TemplateProps) {
                     <div
                       className="slider-container"
                       ref={galleryRef}
+                      {...dragHandlers(galleryRef)}
                       onScroll={(event) => {
                         const el = event.currentTarget
                         if (!el.clientWidth) return
-                        setGalleryIndex(Math.round(el.scrollLeft / el.clientWidth))
+                        const step = galleryStep()
+                        if (step) setGalleryIndex(Math.round(el.scrollLeft / step))
                       }}
                     >
                       {gallery.map((src, index) => (
@@ -864,7 +1018,13 @@ export default function Noir(profile: TemplateProps) {
                             <button
                               type="button"
                               className="anchor"
-                              onClick={() => setLightbox(index)}
+                              onClick={() => {
+                                if (dragRef.current.moved) {
+                                  dragRef.current.moved = false
+                                  return
+                                }
+                                setLightbox(index)
+                              }}
                               aria-label={t("photoGallery", lang)}
                             >
                               <img src={src} alt="" className="img" loading="lazy" />
@@ -874,34 +1034,6 @@ export default function Noir(profile: TemplateProps) {
                       ))}
                     </div>
                   </div>
-                  {gallery.length > 1 ? (
-                    <div className="gallery__nav">
-                      <button type="button" className="gallery__arrow" onClick={() => scrollGallery(-1)} aria-label={t("previousPhoto", lang)}>
-                        <svg viewBox="0 0 12 22" aria-hidden>
-                          <path d="M10 1 2 11l8 10" />
-                        </svg>
-                      </button>
-                      <div className="gallery__dots">
-                        {gallery.map((src, index) => (
-                          <button
-                            type="button"
-                            key={`dot-${src}-${index}`}
-                            className={`gallery__dot${index === galleryIndex ? " is-active" : ""}`}
-                            onClick={() => {
-                              const el = galleryRef.current
-                              if (el) el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" })
-                            }}
-                            aria-label={t("storyPart", lang).replace("{n}", pad2(index + 1))}
-                          />
-                        ))}
-                      </div>
-                      <button type="button" className="gallery__arrow" onClick={() => scrollGallery(1)} aria-label={t("nextPhoto", lang)}>
-                        <svg viewBox="0 0 12 22" aria-hidden>
-                          <path d="M2 1l8 10-8 10" />
-                        </svg>
-                      </button>
-                    </div>
-                  ) : null}
                 </div>
               </div>
             </section>
@@ -915,6 +1047,11 @@ export default function Noir(profile: TemplateProps) {
                   <h1 data-aos="zoom-out-up" data-aos-duration="1000">
                     {videoTitle}
                   </h1>
+                  {videoCaption ? (
+                    <p className="video-caption" data-aos="fade-up" data-aos-duration="1000">
+                      {videoCaption}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="video-outer">
                   <div className="video">
@@ -933,8 +1070,12 @@ export default function Noir(profile: TemplateProps) {
                         )
                       ) : (
                         <>
-                          {videoPoster ? (
-                            <img src={`https://i.ytimg.com/vi/${videoPoster}/maxresdefault.jpg`} alt="" loading="lazy" />
+                          {/* the film runs muted as the preview; the button opens
+                              the same film with controls */}
+                          {video.kind === "file" ? (
+                            <video src={video.src} autoPlay muted loop playsInline />
+                          ) : videoPoster ? (
+                            <AutoplayYouTube videoId={videoPoster} title={videoTitle} autoplay />
                           ) : null}
                           <button type="button" className="play-btn" onClick={() => setVideoOn(true)} aria-label={videoTitle}>
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
@@ -944,11 +1085,6 @@ export default function Noir(profile: TemplateProps) {
                         </>
                       )}
                     </div>
-                    {videoCaption ? (
-                      <div className="title">
-                        <h2 data-aos="fade-up" data-aos-duration="1000">{videoCaption}</h2>
-                      </div>
-                    ) : null}
                   </div>
                 </div>
               </div>
@@ -961,7 +1097,7 @@ export default function Noir(profile: TemplateProps) {
               <div className="wedding-gift-inner">
                 <div className="wedding-gift-head">
                   <h1 className="wedding-gift-title" data-aos="zoom-in" data-aos-duration="1500">
-                    {giftTitle}
+                    {giftSectionTitle}
                   </h1>
                   {giftIntro ? (
                     <p className="wedding-gift-description" data-aos="fade-up" data-aos-duration="1000">
@@ -993,7 +1129,7 @@ export default function Noir(profile: TemplateProps) {
                     {accounts.length > 0 && (giftTab === "account" || !giftAddress) ? (
                       <div className="wedding-gift-bank-wrap">
                         {accounts.map((account, index) => (
-                          <div className="bank-item" key={`${account.account_number || "acc"}-${index}`}>
+                          <div className="bank-item show" key={`${account.account_number || "acc"}-${index}`}>
                             <div className="bank-detail">
                               <div>
                                 {account.provider_name ? (
@@ -1023,7 +1159,7 @@ export default function Noir(profile: TemplateProps) {
 
                     {giftAddress && (giftTab === "address" || accounts.length === 0) ? (
                       <div className="wedding-gift-bank-wrap">
-                        <div className="bank-item">
+                        <div className="bank-item show">
                           <div className="bank-detail">
                             <div>
                               <span className="bank-account-number-label">{addressTitle}</span>
@@ -1145,6 +1281,7 @@ export default function Noir(profile: TemplateProps) {
           </section>
 
           <section className="footnote-wrap">
+            <div className="section-photo" style={{ backgroundImage: `url("${closingPhoto}")` }} aria-hidden />
             <div className="footnote">
               <p className="top-text" data-aos="zoom-out" data-aos-duration="1200" data-aos-delay="100">
                 {kicker}
@@ -1164,7 +1301,20 @@ export default function Noir(profile: TemplateProps) {
               ) : null}
               <div className="footer" data-aos="zoom-out" data-aos-duration="1200" data-aos-delay="500">
                 <div className="footer-inner flex-column">
-                  <p>{closingBrand}</p>
+                  <a
+                    className="footer-brand"
+                    href="https://aksaraa.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Aksaraa Wedding"
+                  >
+                    <img
+                      className="footer-logo"
+                      src={ASSETS.galeriEnvelope.aksaraaLogo}
+                      alt="Aksaraa Wedding"
+                      loading="lazy"
+                    />
+                  </a>
                 </div>
               </div>
             </div>

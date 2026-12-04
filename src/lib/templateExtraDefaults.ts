@@ -547,6 +547,148 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Ucapan & Doa"
     }
   },
+  "ayyara": {
+    "dresscode_title": {
+      "en": "Dress Code",
+      "id": "Tema Busana"
+    },
+    "cover_kicker": {
+      "en": "Wedding Invitation",
+      "id": "Undangan Pernikahan"
+    },
+    "cover_guest_label": {
+      "en": "To Mr./Mrs./Family",
+      "id": "Kepada Bapak/Ibu/Saudara/i"
+    },
+    "open_button": {
+      "en": "Open Invitation",
+      "id": "Buka Undangan"
+    },
+    "mempelai_title": {
+      "en": "The Wedding of",
+      "id": "Pernikahan"
+    },
+    "agenda_title": {
+      "en": "The Celebration",
+      "id": "Rangkaian Acara"
+    },
+    "maps_label": {
+      "en": "View Location",
+      "id": "Lihat Lokasi"
+    },
+    "countdown_title": {
+      "en": "Save the Date",
+      "id": "Simpan Tanggal"
+    },
+    "calendar_button": {
+      "en": "Save to Calendar",
+      "id": "Simpan ke Kalender"
+    },
+    "love_story_title": {
+      "en": "Our Love Story",
+      "id": "Perjalanan Cinta"
+    },
+    "rundown_title": {
+      "en": "Order of Events",
+      "id": "Susunan Acara"
+    },
+    "gallery_title": {
+      "en": "Gallery",
+      "id": "Galeri"
+    },
+    "video_title": {
+      "en": "Video",
+      "id": "Video"
+    },
+    "gift_section_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "gift_intro_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "copy_account_button": {
+      "en": "Copy Number",
+      "id": "Salin Nomor"
+    },
+    "gift_address_title": {
+      "en": "Send Gift",
+      "id": "Kirim Hadiah"
+    },
+    "copy_address_button": {
+      "en": "Copy Address",
+      "id": "Salin Alamat"
+    },
+    "copy_account_toast": {
+      "en": "Copied",
+      "id": "Tersalin"
+    },
+    "copy_address_toast": {
+      "en": "Copied",
+      "id": "Tersalin"
+    },
+    "wishes_title": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "inviting_title": {
+      "en": "With the Blessing of",
+      "id": "Turut Mengundang"
+    },
+    "closing_brand": {
+      "en": "Digital Wedding Invitation",
+      "id": "Undangan Pernikahan Digital"
+    },
+    "countdown_days": {
+      "en": "Days",
+      "id": "Hari"
+    },
+    "countdown_hours": {
+      "en": "Hours",
+      "id": "Jam"
+    },
+    "countdown_minutes": {
+      "en": "Minutes",
+      "id": "Menit"
+    },
+    "countdown_seconds": {
+      "en": "Seconds",
+      "id": "Detik"
+    },
+    "wishes_name_label": {
+      "en": "Dear Guest",
+      "id": "Tamu Terhormat"
+    },
+    "wishes_name_placeholder": {
+      "en": "Dear Guest",
+      "id": "Tamu Terhormat"
+    },
+    "wishes_message_label": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_message_placeholder": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_submit": {
+      "en": "Send Wishes",
+      "id": "Kirim Ucapan"
+    },
+    "wishes_empty": {
+      "en": "No wishes yet. Be the first.",
+      "id": "Belum ada ucapan. Jadilah yang pertama."
+    },
+    "wishes_more": {
+      "en": "Loading wishes…",
+      "id": "Memuat ucapan…"
+    },
+    "wishes_loading": {
+      "en": "Loading...",
+      "id": "Memuat..."
+    }
+  },
   "boarding-pass": {
     "gallery_intro": {
       "en": "souvenirs from our journey",
@@ -1545,6 +1687,156 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Kami tidak sabar merayakan hari bahagia ini bersama Anda."
     }
   },
+  "jazz-vintage": {
+    "closing_message": {
+      "en": "It is an honour and a joy for us that you would come and give us your blessing.",
+      "id": "Merupakan kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir dan memberikan doa restu."
+    },
+    "cover_guest_label": {
+      "en": "Dear",
+      "id": "Dear"
+    },
+    "open_button": {
+      "en": "Open Invitation",
+      "id": "Buka Undangan"
+    },
+    "music_label": {
+      "en": "Play music",
+      "id": "Putar musik"
+    },
+    "wedding_of_label": {
+      "en": "The Wedding of",
+      "id": "Pernikahan"
+    },
+    "mempelai_title": {
+      "en": "The Couple",
+      "id": "Kedua Mempelai"
+    },
+    "events_title": {
+      "en": "The Celebration",
+      "id": "Rangkaian Acara"
+    },
+    "maps_label": {
+      "en": "View Location",
+      "id": "Lihat Lokasi"
+    },
+    "rundown_title": {
+      "en": "Order of Events",
+      "id": "Susunan Acara"
+    },
+    "countdown_title": {
+      "en": "Save the Date",
+      "id": "Simpan Tanggal"
+    },
+    "calendar_button": {
+      "en": "Save to Calendar",
+      "id": "Simpan ke Kalender"
+    },
+    "love_story_title": {
+      "en": "Our Love Story",
+      "id": "Perjalanan Cinta"
+    },
+    "love_story_intro": {
+      "en": "A few chapters from the story that brought us here.",
+      "id": "Potongan kecil perjalanan cinta kami."
+    },
+    "gallery_title": {
+      "en": "Gallery",
+      "id": "Galeri"
+    },
+    "gallery_intro": {
+      "en": "Small pieces of the journey that brought us here.",
+      "id": "Potongan kecil perjalanan cinta kami."
+    },
+    "gallery_quote": {
+      "en": "Small pieces of the journey that brought us here.",
+      "id": "Potongan kecil perjalanan cinta kami."
+    },
+    "video_title": {
+      "en": "Video",
+      "id": "Video"
+    },
+    "video_caption": {
+      "en": "Watch",
+      "id": "Tonton"
+    },
+    "gift_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "gift_intro": {
+      "en": "Your prayers and presence are the greatest gift to us.",
+      "id": "Doa dan kehadiran Anda adalah hadiah terindah bagi kami."
+    },
+    "gift_transfer_tab": {
+      "en": "Bank Transfer",
+      "id": "Transfer Bank"
+    },
+    "gift_address_tab": {
+      "en": "Send a Gift",
+      "id": "Kirim Hadiah"
+    },
+    "gift_transfer_lead": {
+      "en": "Please transfer to the account below:",
+      "id": "Silakan transfer ke rekening berikut:"
+    },
+    "gift_address_lead": {
+      "en": "You may also send a gift to this address:",
+      "id": "Anda juga dapat mengirim hadiah ke alamat berikut:"
+    },
+    "copy_address_button": {
+      "en": "Copy Address",
+      "id": "Salin Alamat"
+    },
+    "dresscode_title": {
+      "en": "Dress Code",
+      "id": "Tema Busana"
+    },
+    "wishes_title": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_intro": {
+      "en": "Leave your best prayers and wishes for us.",
+      "id": "Tuliskan doa dan ucapan terbaik Anda untuk kami."
+    },
+    "wishes_name_label": {
+      "en": "Your name",
+      "id": "Nama Anda"
+    },
+    "wishes_name_placeholder": {
+      "en": "Full name",
+      "id": "Nama lengkap"
+    },
+    "wishes_message_label": {
+      "en": "Your message",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_message_placeholder": {
+      "en": "Write your prayer or wish",
+      "id": "Tulis doa atau ucapan Anda"
+    },
+    "wishes_submit": {
+      "en": "Send Wishes",
+      "id": "Kirim Ucapan"
+    },
+    "wishes_empty": {
+      "en": "No wishes yet. Be the first.",
+      "id": "Belum ada ucapan. Jadilah yang pertama."
+    },
+    "inviting_title": {
+      "en": "With the Blessing of",
+      "id": "Turut Mengundang"
+    },
+    "inviting_intro": {
+      "en": "We also present the families who extend this invitation with us:",
+      "id": "Kami juga menghadirkan keluarga yang turut mengundang:"
+    },
+    "closing_kicker": {
+      "en": "Thank You",
+      "id": "Terima Kasih"
+    }
+  },
   "lace": {
     "welcome_invite": {
       "en": "Together with their families",
@@ -2280,17 +2572,9 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Open Invitation",
       "id": "Buka Undangan"
     },
-    "welcome_note": {
-      "en": "With love and gratitude",
-      "id": "Kami yang berbahagia"
-    },
-    "groom_label": {
-      "en": "The Groom",
-      "id": "Mempelai Pria"
-    },
-    "bride_label": {
-      "en": "The Bride",
-      "id": "Mempelai Wanita"
+    "mempelai_title": {
+      "en": "The Couple",
+      "id": "The Couple"
     },
     "agenda_title": {
       "en": "The Celebration",
@@ -2299,10 +2583,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     "maps_label": {
       "en": "View Location",
       "id": "Lihat Lokasi"
-    },
-    "countdown_title": {
-      "en": "Countdown",
-      "id": "Hitung Mundur"
     },
     "calendar_button": {
       "en": "Save to Calendar",
@@ -2313,16 +2593,28 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Perjalanan Cinta"
     },
     "rundown_title": {
-      "en": "Order of Events",
-      "id": "Susunan Acara"
+      "en": "Rundown",
+      "id": "Rundown"
     },
     "gallery_title": {
       "en": "Gallery",
       "id": "Galeri"
     },
+    "gallery_intro": {
+      "en": "A glimpse of our moments together.",
+      "id": "Sekilas momen kebersamaan kami."
+    },
     "video_title": {
       "en": "Video",
       "id": "Video"
+    },
+    "video_caption": {
+      "en": "The days before our big day.",
+      "id": "Momen menjelang hari bahagia kami."
+    },
+    "gift_section_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
     },
     "gift_intro_title": {
       "en": "Wedding Gift",
@@ -2361,12 +2653,8 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Terima Kasih"
     },
     "closing_message": {
-      "en": "With love and gratitude",
-      "id": "Kami yang berbahagia"
-    },
-    "closing_brand": {
-      "en": "Digital Wedding Invitation",
-      "id": "Undangan Pernikahan Digital"
+      "en": "It is a joy and an honour for us if you would join us to offer your blessings.",
+      "id": "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami."
     },
     "countdown_days": {
       "en": "Days",

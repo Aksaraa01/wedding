@@ -32,6 +32,11 @@ async function runDuplicate(jobId: string, profileId: string, templateId: string
   if (!tpl?.wp_master_slug) {
     throw new Error("Template tidak memiliki wp_master_slug")
   }
+  // Hand-typed slugs can carry a stray space; WP routes 404 on `%20slug`.
+  const masterSlug = tpl.wp_master_slug.trim()
+  if (!masterSlug) {
+    throw new Error("Template tidak memiliki wp_master_slug")
+  }
 
   const built = await buildProfileFields(profileId, templateId)
   if (!built) {
@@ -41,7 +46,7 @@ async function runDuplicate(jobId: string, profileId: string, templateId: string
 
   let masterPostId: number | null = null
   try {
-    const masterRes = await wpFetch(`${WP_ORIGIN}/wp-json/aksaraa/v1/post/${encodeURIComponent(tpl.wp_master_slug)}`)
+    const masterRes = await wpFetch(`${WP_ORIGIN}/wp-json/aksaraa/v1/post/${encodeURIComponent(masterSlug)}`)
     if (masterRes.ok) {
       const md = await masterRes.json()
       masterPostId = typeof md.id === "number" ? md.id : null
@@ -74,7 +79,7 @@ async function runDuplicate(jobId: string, profileId: string, templateId: string
   if (oldPostId) wpBody.exclude_post_id = oldPostId
 
   const res = await wpFetch(
-    `${WP_ORIGIN}/wp-json/aksaraa/v1/templates/${encodeURIComponent(tpl.wp_master_slug)}/duplicate`,
+    `${WP_ORIGIN}/wp-json/aksaraa/v1/templates/${encodeURIComponent(masterSlug)}/duplicate`,
     { method: "POST", body: JSON.stringify(wpBody) }
   )
 

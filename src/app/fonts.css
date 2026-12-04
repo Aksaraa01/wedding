@@ -41,6 +41,8 @@
   --font-abhaya: 'Abhaya Libre', serif;
   --font-unicase: 'Cormorant Unicase', serif;
   --font-newsreader: 'Newsreader', serif;
+  --font-ptsansnarrow: 'PT Sans Narrow', sans-serif;
+  --font-redhatdisplay: 'Red Hat Display', sans-serif;
 }
 @font-face {
   font-family: 'Inter';
@@ -1147,4 +1149,53 @@
   font-weight: 400;
   font-display: swap;
   src: url('/fonts/newsreader-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PT Sans Narrow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ptsansnarrow-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PT Sans Narrow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/ptsansnarrow-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Red Hat Display';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/redhatdisplay-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Red Hat Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/redhatdisplay-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Red Hat Display';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/redhatdisplay-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Red Hat Display';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/redhatdisplay-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Red Hat Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/redhatdisplay-700.woff2') format('woff2');
 }
