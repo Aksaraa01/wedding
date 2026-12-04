@@ -29,7 +29,7 @@ export default function WishesSection({ title, intro, copy, profile }: WishesSec
           <div className="elementor-widget-wrap elementor-element-populated">
             <div className="elementor-background-overlay"></div>
 
-            <div className="elementor-element elementor-element-6adf5f61 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-html">
+            <div className="elementor-element elementor-element-6adf5f61 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-html" data-anim="fadeInDown" data-delay="1100">
               <div className="elementor-widget-container">
                 <img src="/templates/romano/rome-67-gif-revisi.webp" alt="" />
 
@@ -37,7 +37,7 @@ export default function WishesSection({ title, intro, copy, profile }: WishesSec
 
             </div>
 
-            <div className="elementor-element elementor-element-46e24153 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image">
+            <div className="elementor-element elementor-element-46e24153 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="700">
               <div className="elementor-widget-container">
                 <img className="attachment-large size-large wp-image-139524" width="354" height="190" src="/templates/romano/rome-27.webp" alt="" />
 
@@ -45,7 +45,7 @@ export default function WishesSection({ title, intro, copy, profile }: WishesSec
 
             </div>
 
-            <div className="elementor-element elementor-element-cb1d571 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image">
+            <div className="elementor-element elementor-element-cb1d571 elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInRight">
               <div className="elementor-widget-container">
                 <img className="attachment-large size-large wp-image-139523" width="493" height="535" src="/templates/romano/rome-26.webp" alt="" />
 
@@ -53,7 +53,7 @@ export default function WishesSection({ title, intro, copy, profile }: WishesSec
 
             </div>
 
-            <div className="elementor-element elementor-element-cd2a494 elementor-absolute animated-slow e-transform elementor-invisible elementor-widget elementor-widget-image">
+            <div className="elementor-element elementor-element-cd2a494 elementor-absolute animated-slow e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInLeft">
               <div className="elementor-widget-container">
                 <img className="attachment-large size-large wp-image-139523" width="493" height="535" src="/templates/romano/rome-26.webp" alt="" />
 

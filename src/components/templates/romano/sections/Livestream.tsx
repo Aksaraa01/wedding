@@ -13,7 +13,7 @@ export default function Livestream({ title, intro, buttonLabel, url }: Livestrea
           <div className="elementor-widget-wrap elementor-element-populated">
             <div className="elementor-background-overlay"></div>
 
-            <div className="elementor-element elementor-element-9102cc elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image">
+            <div className="elementor-element elementor-element-9102cc elementor-absolute animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInUp">
               <div className="elementor-widget-container">
                 <img className="attachment-large size-large wp-image-144206" width="713" height="213" src="/templates/romano/rome-60.webp" alt="" />
 
@@ -25,7 +25,7 @@ export default function Livestream({ title, intro, buttonLabel, url }: Livestrea
               <div className="elementor-container elementor-column-gap-default">
                 <div className="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-142a9cf2">
                   <div className="elementor-widget-wrap elementor-element-populated">
-                    <div className="elementor-element elementor-element-6d590712 elementor-absolute animated-slow e-transform elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-6d590712 elementor-absolute animated-slow e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn" data-delay="600">
                       <div className="elementor-widget-container">
                         <img className="attachment-large size-large wp-image-144205" width="752" height="664" src="/templates/romano/rome-59.webp" alt="" />
 
@@ -33,7 +33,7 @@ export default function Livestream({ title, intro, buttonLabel, url }: Livestrea
 
                     </div>
 
-                    <div className="elementor-element elementor-element-278d6239 elementor-absolute animated-slow e-transform elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-278d6239 elementor-absolute animated-slow e-transform elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInLeft" data-delay="600">
                       <div className="elementor-widget-container">
                         <img className="attachment-large size-large wp-image-144204" width="371" height="1024" src="/templates/romano/rome-42-rev.webp" alt="" />
 
@@ -41,7 +41,7 @@ export default function Livestream({ title, intro, buttonLabel, url }: Livestrea
 
                     </div>
 
-                    <div className="elementor-element elementor-element-30b0b5f7 elementor-absolute animated-slow swing-slow-left elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-30b0b5f7 elementor-absolute animated-slow swing-slow-left elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInLeft" data-delay="300">
                       <div className="elementor-widget-container">
                         <img className="attachment-large size-large wp-image-138169" width="237" height="239" src="/templates/romano/rome-10.webp" alt="" />
 
@@ -49,7 +49,7 @@ export default function Livestream({ title, intro, buttonLabel, url }: Livestrea
 
                     </div>
 
-                    <div className="elementor-element elementor-element-4704048d elementor-absolute animated-slow swing-slow-left elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-4704048d elementor-absolute animated-slow swing-slow-left elementor-invisible elementor-widget elementor-widget-image" data-anim="fadeInLeft">
                       <div className="elementor-widget-container">
                         <img className="attachment-large size-large wp-image-138164" width="184" height="222" src="/templates/romano/rome-5.webp" alt="" />
 
@@ -61,7 +61,7 @@ export default function Livestream({ title, intro, buttonLabel, url }: Livestrea
                       <div className="elementor-container elementor-column-gap-default">
                         <div className="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-370ed8fd">
                           <div className="elementor-widget-wrap elementor-element-populated">
-                            <div className="elementor-element elementor-element-6c6d5aaf animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                            <div className="elementor-element elementor-element-6c6d5aaf animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="fadeInRight">
                               <div className="elementor-widget-container">
                                 <h2 className="elementor-heading-title elementor-size-default">{title}</h2>
 
@@ -69,7 +69,7 @@ export default function Livestream({ title, intro, buttonLabel, url }: Livestrea
 
                             </div>
 
-                            <div className="elementor-element elementor-element-68398e82 animated-slow elementor-invisible elementor-widget elementor-widget-text-editor">
+                            <div className="elementor-element elementor-element-68398e82 animated-slow elementor-invisible elementor-widget elementor-widget-text-editor" data-anim="fadeInRight">
                               <div className="elementor-widget-container">
                                 <p>{intro}</p>
 
@@ -77,7 +77,7 @@ export default function Livestream({ title, intro, buttonLabel, url }: Livestrea
 
                             </div>
 
-                            <div className="elementor-element elementor-element-5b84d5ce elementor-align-right animated-slow elementor-invisible elementor-widget elementor-widget-button">
+                            <div className="elementor-element elementor-element-5b84d5ce elementor-align-right animated-slow elementor-invisible elementor-widget elementor-widget-button" data-anim="fadeInRight">
                               <div className="elementor-widget-container">
                                 <div className="elementor-button-wrapper">
                                   <a className="elementor-button elementor-button-link elementor-size-sm elementor-animation-grow" href={url} target="_blank" rel="noopener noreferrer">

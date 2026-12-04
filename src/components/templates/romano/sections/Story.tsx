@@ -68,7 +68,7 @@ export default function Story({ title, photos, items }: StoryProps) {
               <div className="elementor-container elementor-column-gap-default">
                 <div className="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-2d40caa4">
                   <div className="elementor-widget-wrap elementor-element-populated">
-                    <div className="elementor-element elementor-element-1ecd2262 animated-slow elementor-invisible elementor-widget elementor-widget-heading">
+                    <div className="elementor-element elementor-element-1ecd2262 animated-slow elementor-invisible elementor-widget elementor-widget-heading" data-anim="fadeInUp">
                       <div className="elementor-widget-container">
                         <h2 className="elementor-heading-title elementor-size-default">{title}</h2>
 
@@ -76,7 +76,7 @@ export default function Story({ title, photos, items }: StoryProps) {
 
                     </div>
 
-                    <div className="elementor-element elementor-element-5ab3b652 animated-slow elementor-invisible elementor-widget elementor-widget-image">
+                    <div className="elementor-element elementor-element-5ab3b652 animated-slow elementor-invisible elementor-widget elementor-widget-image" data-anim="zoomIn">
                       <div className="elementor-widget-container">
                         <StoryPhotos photos={photos} />
 
