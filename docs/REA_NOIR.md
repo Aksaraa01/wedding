@@ -59,30 +59,27 @@ gallery_photo → gallery_video → event → rundown → rsvp → live_streamin
 love_story → filter_instagram → wedding_gift → wedding_wish → greet_thanks →
 footnote`. The minimum-section contract reorders it; the shipped order is:
 
-1. Cover — with the countdown + "add to calendar" in its `.foot` (reference position)
+1. Cover
 2. ~~Opening video~~ — **omitted by design** (see §3)
-3. Kalimat pembuka — the reference's quote block, first after the cover (no heading)
-4. Welcome — the reference's `.couple-head` band
+3. Welcome
+4. Kalimat pembuka (+ the reference's quote card)
 5. Mempelai
 6. Event
-7. Rundown — directly after the events, like the reference
+7. Countdown
 8. Love story
-9. Gallery
-10. Video
-11. Wedding gift
-12. Dress code
-13. Wishes
-14. Turut mengundang
-15. Closing (greet_thanks + footnote, no background of its own)
+9. Rundown
+10. Gallery
+11. Video
+12. Wedding gift
+13. Dress code
+14. Wishes
+15. Turut mengundang
+16. Closing
 
-Deliberate moves vs the reference: the countdown stays on the cover foot (as
-in the reference) and the quote is the first block after it; Rundown follows
-the events; Turut mengundang lands after Wishes (brief); the inline RSVP form
-is replaced by the shared `InvitationOverlay` dock (playbook §6). Both sliders
-(love story, gallery) are swipe/drag tracks — the reference's slick behaviour —
-with a lightbox that ignores the click that ends a drag. On desktop the gate
-is not hidden: it sits in the right column (music starts on the click) while
-the left pane plays the couple's film muted, falling back to the cover photo.
+Deliberate moves vs the reference: the countdown leaves the cover and becomes
+its own poster block after Event (contract #7); love story moves above Rundown
+(contract #8); Turut mengundang lands after Wishes (brief); the inline RSVP
+form is replaced by the shared `InvitationOverlay` dock (playbook §6).
 
 ---
 
@@ -90,12 +87,12 @@ the left pane plays the couple's film muted, falling back to the cover photo.
 
 | Deviation | Reason |
 |---|---|
-| **Markup is the reference's** | `kat-page__side-to-side` shell, `top-cover` gate, `.cover` head/photo/foot, `.quote`, `.couple-info` + cream details card, `.agenda-wrap`, `.rundown-*` timeline, `.story-chitra__*`, `.gallery__single-slider`, `.video-gallery`, `.wedding-gift-*`, `.wedding-wish-*`, `.footnote`. The countdown stays in the cover's own `.cover-countdown` block (the reference position) and the rundown heading uses the reference's word, "Rundown", not the shared section label. |
+| **Markup is the reference's** | `kat-page__side-to-side` shell, `top-cover` gate, `.cover` head/photo/foot, `.quote`, `.couple-info` + cream details card, `.agenda-wrap`, `.rundown-*` timeline, `.story-chitra__*`, `.gallery__single-slider`, `.video-gallery`, `.wedding-gift-*`, `.wedding-wish-*`, `.footnote`. Only the countdown is moved out of the cover (SOP #7 orders it after Event) and it reuses the cover's own `.cover-countdown` block. |
 | **No opening video** | The design opens on a still cover, not a film. Section 2 is conditional ("only when the design opens with a film"); the couple's `video_url` still renders in section 11 under `feature_gates.video` + `video_section_visible`. |
 | **No inline RSVP** | Playbook rule: RSVP/QR is the floating dock, never a section. |
 | **Instagram filter dropped** | Outside the 16-section contract and no `wedding_profiles` column feeds it. Reported here instead of shipping a dead block. |
 | **Quote merged into Kalimat pembuka** | The reference's `.quote-wrap` is the couple's words surface; `opening_title` + `opening_description` sit above it on the same surface, so the editor's `quote_text` / `quote_source` stay reachable without inventing a 17th section. |
-| **No "Mempelai Pria/Wanita" labels** | The role label would disagree with the editor's couple order. The card keeps the theme's hairline, names, parents and Instagram; `.bride-first` alone reverses the column, so the editor's order always wins. |
+| **No "The Groom"/"The Bride" labels** | Playbook §0.5(3): two portraits with their own names, parents and Instagram. |
 | **No live streaming** | The reference has none and the contract does not require it; `livestream` is `false` in the content spec. |
 
 ---
@@ -107,18 +104,18 @@ the left pane plays the couple's film muted, falling back to the cover photo.
 | 1 | Cover | `cover_photos[0]`, names, `estimated_wedding_date`, `guest_name` | always | no photo ⇒ black poster + type; photo ⇒ full-bleed with gradient veil | `tc.cover_kicker`, `tc.cover_guest_label`; date from profile | `fade-up` 1.2 s (names), 1.1 s (date/guest) |
 | 3 | Welcome | names, date, guest | always; hidden only when the couple has no names | single date; range comes from `sessions` | `t("theWeddingOf")`, `tc.welcome_note` | `zoom-in` 1 s |
 | 4 | Kalimat pembuka | `opening_title`, `opening_description`, `quote_text`, `quote_source` | `!hidesOpeningSection("noir")` (active) | no title/description/quote ⇒ whole section absent; quote alone ⇒ quote card only | profile columns | `fade-up` 1 s on the card |
-| 5 | Mempelai | names, full names, portraits, parents, Instagram | `person_photos !== false` | one portrait ⇒ one card with monogram-free fallback photo; missing IG ⇒ link absent; DOM stays groom→bride and `.bride-first` reverses it once, so `tc.couple_order` is honoured | `tc.mempelai_title`, `tc.mempelai_intro`, `t("sonOf"/"daughterOf")` | `fade-up` 1 s, 120 ms step |
-| 6 | Event | `sessions[]` | always (publish blocked without it) | 1 event ⇒ one card; N ⇒ stacked cards; no `maps_url` ⇒ button absent. The couple's film loops muted behind the section (cover photo when there is no film) | `tc.agenda_title`, `tc.events_intro`, `tc.maps_label` | `fade-up` 900 ms, 90 ms step |
+| 5 | Mempelai | names, full names, portraits, parents, Instagram | `person_photos !== false` | one portrait ⇒ one card with monogram-free fallback photo; missing IG ⇒ link absent | `tc.mempelai_title`, `tc.mempelai_intro`, `t("sonOf"/"daughterOf")` | `fade-up` 1 s, 120 ms step |
+| 6 | Event | `sessions[]` | always (publish blocked without it) | 1 event ⇒ one card; N ⇒ stacked cards; no `maps_url` ⇒ button absent | `tc.agenda_title`, `tc.events_intro`, `tc.maps_label` | `fade-up` 900 ms, 90 ms step |
 | 7 | Countdown | `estimated_wedding_date` (falls back to first session date) | always when a date exists | past date ⇒ zeros; 3-digit days fit | `tc.countdown_*`, `tc.calendar_button` | 1 s tick, no entrance animation |
-| 8 | Love story | `stories[]` | `feature_gates.story !== false` **and** `story_visible !== false` | 0 ⇒ section absent; 1 ⇒ slide without nav; a milestone without `image_url` becomes a typographic slide with its ordinal; photo per `story_photo`. Arrows/bars step exactly one card (the track is wider than a card on desktop); the active card's title/caption reveal themselves | `tc.love_story_title`, `t("storyPart")` | cross-fade 900 ms + bars |
-| 9 | Rundown | `rundown[]` | `rundown_visible !== false` | 0 ⇒ absent; 1 ⇒ single row | `tc.rundown_title` (default `t("rundownHeading")` = "Rundown") | none (list must stay scannable) |
-| 10 | Gallery | `gallery_photos[]` | `no_photo === false` + data | 1 photo ⇒ track; N ⇒ reference proportions (one plate ≈62vw capped at 400px, next plate peeking, no dots/arrows) + lightbox. Advances one plate every 4.2 s, only while the strip is on screen; pauses on drag (6 s cooldown), with the lightbox open, and for `prefers-reduced-motion` | `tc.gallery_title`, `tc.gallery_intro` | hover scale 0.9 s |
-| 11 | Video | `video_url` | `feature_gates.video !== false` **and** `video_section_visible !== false` | YouTube ⇒ poster + click-to-mount; file ⇒ `<video>`; no poster ⇒ black frame. The player fills the theme's 16:9 frame (the iframe previously inherited a zero-height content box) | `tc.video_title`, `tc.video_caption` | poster fades on hover; player mounts on click |
-| 12 | Wedding gift | `gift_accounts[]`, `gift_address_name`, `gift_address` | `gift_section_visible !== false`; address also needs `feature_gates.gift_address !== false` | accounts only ⇒ no tabs; address only ⇒ no tabs; both ⇒ tabs; none ⇒ absent. Cards carry the reference's `.bank-item.show` markup + copy pill | `tc.gift_*`, `tc.copy_*` | none |
+| 8 | Love story | `stories[]` | `feature_gates.story !== false` **and** `story_visible !== false` | 0 ⇒ section absent; 1 ⇒ slide without nav; a milestone without `image_url` becomes a typographic slide with its ordinal; photo per `story_photo` | `tc.love_story_title`, `t("storyPart")` | cross-fade 900 ms + bars |
+| 9 | Rundown | `rundown[]` | `rundown_visible !== false` | 0 ⇒ absent; 1 ⇒ single row | `tc.rundown_title` | none (list must stay scannable) |
+| 10 | Gallery | `gallery_photos[]` | `no_photo === false` + data | 1 photo ⇒ track without arrows; N ⇒ snap track + lightbox (keyboard + arrows) | `tc.gallery_title`, `tc.gallery_intro` | hover scale 0.9 s |
+| 11 | Video | `video_url` | `feature_gates.video !== false` **and** `video_section_visible !== false` | YouTube ⇒ poster + click-to-mount; file ⇒ `<video>`; no poster ⇒ black frame | `tc.video_title`, `tc.video_caption` | poster fades on hover; player mounts on click |
+| 12 | Wedding gift | `gift_accounts[]`, `gift_address_name`, `gift_address` | `gift_section_visible !== false`; address also needs `feature_gates.gift_address !== false` | accounts only ⇒ no tabs; address only ⇒ no tabs; both ⇒ tabs; none ⇒ absent | `tc.gift_*`, `tc.copy_*` | none |
 | 13 | Dress code | `dresscode{title, description, colors[]}` | `dresscode_visible !== false` | colours only ⇒ swatches; text only ⇒ paragraph; neither ⇒ absent | `tc.dresscode_title`, `tc.dresscode_intro` | none |
-| 14 | Wishes | `/api/wishes` + form | always | 0 approved ⇒ empty state; >10 ⇒ "load more"; preview ⇒ demo feed. Feed uses the reference's `.comment-item/.comment-head/.comment-caption` card and `.comment-wrap.show` | `tc.wishes_*` | none |
+| 14 | Wishes | `/api/wishes` + form | always | 0 approved ⇒ empty state; >10 ⇒ "load more"; preview ⇒ demo feed | `tc.wishes_*` | none |
 | 15 | Turut mengundang | `inviting_families[]` | `feature_gates.inviting_families !== false` **and** `inviting_families_visible !== false` | 0 ⇒ absent; N ⇒ wrapped list with hairlines | `tc.inviting_title`, `tc.inviting_intro` | none |
-| 16 | Closing | `closing_message`, names, second cover slot | always | no closing message ⇒ `t("withLoveAndGratitude")`; no second cover slot ⇒ text-only closing | `tc.closing_title`, `tc.closing_message`, `tc.closing_brand`; the Aksaraa mark closes the block (allowlisted vendor label) | none |
+| 16 | Closing | `closing_message`, names, second cover slot | always | no closing message ⇒ `t("withLoveAndGratitude")`; no second cover slot ⇒ text-only closing | `tc.closing_title`, `tc.closing_message`, `tc.closing_brand` | none |
 
 Chrome: music toggle (`track_url` only), `InvitationOverlay` dock
 (`anchor="bottom"`), toast for copied account/address.
@@ -155,17 +152,11 @@ agreed staging couple `fikri-dinda` (real data: 2 events, 3 text-only stories,
   desktop), `scrollWidth === innerWidth` at 390×844 and 1440×900
 - gate opens and starts the track; gallery lightbox opens, pages and closes;
   story bars switch slides; video poster mounts the YouTube player; gift tabs
-  switch between accounts and address with visible bank cards + copy pills;
-  "Salin Alamat" raises the toast; the RSVP dock sits bottom-right; wish form
-  and the reference's comment cards render (an empty feed shows the empty
-  line, never a blank block); the Instagram mark sits on both couple cards;
-  the Aksaraa seal closes the footnote
+  switch between accounts and address; "Salin Alamat" raises the toast; the
+  RSVP dock sits bottom-right; wish form + empty state render
 - desktop keeps the fixed 61 % photo pane with the 39 % column exactly as the
   reference does, including the cover photograph continuing behind the scroll
   pane (`.hero`, painted under the sections)
-- cover photography is spread across four slots (`Sampul`, `Foto Pembuka`, `Foto Kutipan`, `Foto Penutup`) so the gate, cover, quote and closing each show a different photo; missing slots fall back to the cover
-- desktop opens on the gate in the right column (the click starts the music); the left pane loops the couple's film (muted), cover photo when absent
-- the event band and the film section both use the film; the film has a visible play control and fills the 16:9 frame
 - motion is the reference's AOS build: `fade-up = translate3d(0,100px,0)`,
   `zoom-in = scale(0.6)`, `zoom-out = scale(1.2)`, `ease`, 1000–1600 ms with the
   reference's delays; the gate runs its own entrance on load and the cover
@@ -186,7 +177,7 @@ agreed staging couple `fikri-dinda` (real data: 2 events, 3 text-only stories,
 ## 8. Checks
 
 ```bash
-npm run audit:copy -- noir        # 0 findings, one allowlisted vendor-logo label
+npm run audit:copy -- noir        # 0 findings, no ledger entry
 npx node --experimental-strip-types scripts/template-extras-check.mjs noir
 node scripts/check-material-icons.mjs
 npx tsc --noEmit

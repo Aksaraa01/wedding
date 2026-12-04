@@ -15,9 +15,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const { data: tpl } = await supabaseAdmin.from("web_templates").select("wp_master_slug").eq("id", id).maybeSingle()
   if (!tpl) return NextResponse.json({ error: "Template tidak ditemukan" }, { status: 404 })
 
-  // Stored slugs are typed by hand, so a stray leading/trailing space must not
-  // turn a valid master into a 404 (`/post/%20template-37/elements`).
-  const slug = (tpl.wp_master_slug || "").trim()
+  const slug = tpl.wp_master_slug
   if (!slug) {
     return NextResponse.json({ error: "Template ini belum memiliki WP master slug. Simpan terlebih dahulu." }, { status: 400 })
   }
@@ -29,24 +27,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     const res = await fetch(`${WP_ORIGIN}/wp-json/aksaraa/v1/post/${encodeURIComponent(slug)}/elements`, {
       headers: { "X-Aksaraa-Secret": WP_SECRET },
       cache: "no-store",
-      signal: AbortSignal.timeout(20_000),
     })
-    if (res.status === 404) {
-      return NextResponse.json(
-        { error: `Master WP "/${slug}/" tidak ditemukan di WordPress. Periksa WP Master Slug template ini.` },
-        { status: 404 },
-      )
-    }
     if (!res.ok) {
       return NextResponse.json({ error: "Gagal memuat elemen dari WordPress (" + res.status + ")" }, { status: 502 })
     }
     const data = await res.json()
     return NextResponse.json(data)
-  } catch (e) {
-    const timedOut = e instanceof Error && e.name === "TimeoutError"
-    return NextResponse.json(
-      { error: timedOut ? "WordPress tidak merespons (timeout). Coba lagi." : "WordPress tidak dapat dijangkau. Pastikan server WP aktif." },
-      { status: 502 },
-    )
+  } catch {
+    return NextResponse.json({ error: "WordPress tidak dapat dijangkau. Pastikan server WP aktif." }, { status: 502 })
   }
 }

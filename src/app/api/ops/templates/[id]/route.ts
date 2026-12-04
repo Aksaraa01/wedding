@@ -98,9 +98,7 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
       patch.wp_manifest = null
     }
   }
-  if ("wp_master_slug" in body && patch.source_type !== "inhouse") {
-    patch.wp_master_slug = String(body.wp_master_slug || "").trim() || null
-  }
+  if ("wp_master_slug" in body && patch.source_type !== "inhouse") patch.wp_master_slug = body.wp_master_slug || null
   if ("wp_manifest" in body && patch.source_type !== "inhouse") {
     patch.wp_manifest = body.wp_manifest && typeof body.wp_manifest === "object" ? body.wp_manifest : null
   }

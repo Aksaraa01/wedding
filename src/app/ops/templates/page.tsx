@@ -408,19 +408,9 @@ export default function OpsTemplatesPage() {
       return
     }
     setWpCheck({ checking: true })
-    try {
-      const res = await fetch(`/api/ops/templates/check-wp-slug?slug=${encodeURIComponent(form.wp_master_slug.trim())}`, { headers: opsHeaders(employee) })
-      const raw = await res.text()
-      let data: any = {}
-      try {
-        data = raw ? JSON.parse(raw) : {}
-      } catch {
-        data = {}
-      }
-      setWpCheck({ checking: false, ok: false, ...data, ...(data.msg ? {} : { msg: `Gagal memeriksa WordPress (HTTP ${res.status}).` }) })
-    } catch {
-      setWpCheck({ checking: false, ok: false, msg: "Gagal menghubungi server. Coba lagi." })
-    }
+    const res = await fetch(`/api/ops/templates/check-wp-slug?slug=${encodeURIComponent(form.wp_master_slug)}`, { headers: opsHeaders(employee) })
+    const data = await res.json()
+    setWpCheck({ checking: false, ...data })
   }
 
   const handleSave = async () => {
@@ -447,7 +437,7 @@ export default function OpsTemplatesPage() {
       preview_image_url: form.preview_image_url || null,
       demo_url: form.demo_url || null,
       category: form.category || null,
-      wp_master_slug: isInhouse ? null : (form.wp_master_slug.trim() || null),
+      wp_master_slug: isInhouse ? null : (form.wp_master_slug || null),
       wp_manifest: isInhouse ? null : undefined,
     }
     const url = isNew ? "/api/ops/templates" : `/api/ops/templates/${editing!.id}`
@@ -513,39 +503,27 @@ export default function OpsTemplatesPage() {
     if (!employee || !editing?.id) return
     setWpLoading(true)
     setWpError("")
-    try {
-      const res = await fetch(`/api/ops/templates/${editing.id}/wp-data`, { headers: opsHeaders(employee) })
-      // A proxy answers 502/504 with an HTML page, so never assume JSON.
-      const raw = await res.text()
-      let data: any = {}
-      try {
-        data = raw ? JSON.parse(raw) : {}
-      } catch {
-        data = {}
-      }
-      if (!res.ok) {
-        setWpError(data.error || `Gagal memuat elemen (HTTP ${res.status}). Coba lagi sebentar.`)
-        return
-      }
-      const allEls = [...(data.elements || [])]
-      for (const p of data.popups || []) allEls.push(...(p.elements || []))
-      setElements(data.elements || [])
-      setPopups(data.popups || [])
-      // Auto-expand all containers
-      const expandAll = new Set<string>()
-      const markExpand = (elms: ElementNode[]) => {
-        for (const el of elms) {
-          if (el.children?.length) { expandAll.add(el.id); markExpand(el.children) }
-        }
-      }
-      markExpand(allEls)
-      setExpanded(expandAll)
-      setShowMapping(true)
-    } catch {
-      setWpError("Gagal menghubungi server. Periksa koneksi lalu coba lagi.")
-    } finally {
-      setWpLoading(false)
+    const res = await fetch(`/api/ops/templates/${editing.id}/wp-data`, { headers: opsHeaders(employee) })
+    const data = await res.json()
+    setWpLoading(false)
+    if (!res.ok) {
+      setWpError(data.error || "Gagal memuat elemen")
+      return
     }
+    const allEls = [...(data.elements || [])]
+    for (const p of data.popups || []) allEls.push(...(p.elements || []))
+    setElements(data.elements || [])
+    setPopups(data.popups || [])
+    // Auto-expand all containers
+    const expandAll = new Set<string>()
+    const markExpand = (elms: ElementNode[]) => {
+      for (const el of elms) {
+        if (el.children?.length) { expandAll.add(el.id); markExpand(el.children) }
+      }
+    }
+    markExpand(allEls)
+    setExpanded(expandAll)
+    setShowMapping(true)
   }
 
   const saveManifest = async () => {
