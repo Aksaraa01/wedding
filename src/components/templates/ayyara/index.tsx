@@ -90,6 +90,20 @@ function dayName(value: string | null | undefined, lang: "id" | "en"): string {
   return lang === "en" ? `${EN_DAYS[d.getDay()]},` : `${ID_DAYS[d.getDay()]},`
 }
 
+function eventOrnament(name: string | undefined, index: number): string {
+  const label = (name || "").toLowerCase()
+  // The reference only has two ornaments. A ceremony keeps the rings; every
+  // reception/other event keeps the glass. With more than two sessions the
+  // extra events reuse the glass rather than inventing a third icon.
+  if (/(akad|matrimony|ceremony|pemberkatan|ijab|sakramen|holy|nikah)/i.test(label)) {
+    return "/templates/ayyara/event-rings.svg"
+  }
+  if (/(resepsi|reception|syukuran|ramah tamah|makan|rehearsal)/i.test(label)) {
+    return "/templates/ayyara/event-wine.svg"
+  }
+  return index === 0 ? "/templates/ayyara/event-rings.svg" : "/templates/ayyara/event-wine.svg"
+}
+
 function youtubeId(url?: string | null): string {
   const raw = (url || "").trim()
   if (!raw) return ""
@@ -685,7 +699,7 @@ export default function Ayyara(profile: TemplateProps) {
                     <div className="activity-head">
                       <img
                         className="activity-icon activity-icon-image"
-                        src={index % 2 === 0 ? "/templates/ayyara/event-rings.svg" : "/templates/ayyara/event-wine.svg"}
+                        src={eventOrnament(session.name, index)}
                         alt=""
                         loading="lazy"
                         data-aos="fade-up"
