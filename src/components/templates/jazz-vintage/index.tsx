@@ -85,18 +85,6 @@ export default function JazzVintage(profile: TemplateProps) {
     if (!allowed) return []
     return (profile.stories || []).filter((story) => story && (story.title || story.description))
   }, [gates.story, profile.story_visible, profile.stories])
-  // Two vintage prints sit under the intro. Story photos come first; when a
-  // couple has not uploaded any, the gallery supplies the rest so the pair is
-  // never empty (the section still disappears when there is no photo at all).
-  const storyPhotos = useMemo(() => {
-    const merged = stories.map((story) => (story.image_url || "").trim()).filter(Boolean)
-    for (const photo of gallery) {
-      if (merged.length >= 2) break
-      if (!merged.includes(photo)) merged.push(photo)
-    }
-    return merged
-  }, [stories, gallery])
-
   const rundown = profile.rundown_visible !== false ? (profile.rundown || []).filter((row) => row && (row.time || row.description)) : []
 
   const accounts = useMemo(
@@ -133,14 +121,6 @@ export default function JazzVintage(profile: TemplateProps) {
   // Slot 1 & 2: two vintage prints under the music player. Slot 3: the closing
   // portrait that replaces the old chandelier. Both fall back to the couple's
   // own photos when a slot is still empty.
-  const welcomePrints = (() => {
-    const out = [...coverPhotos]
-    for (const photo of [...gallery, ...storyPhotos]) {
-      if (out.length >= 2) break
-      if (!out.includes(photo)) out.push(photo)
-    }
-    return out.slice(0, 2)
-  })()
 
   const [opened, setOpened] = useState(false)
   const [gateMounted, setGateMounted] = useState(true)
@@ -314,7 +294,7 @@ export default function JazzVintage(profile: TemplateProps) {
     : `#${`${groom}${bride}`.replace(/[^A-Za-z]/g, "")}`.trim()
   const galleryLoop = gallery.length > 1 ? [...gallery, ...gallery] : gallery
   const storyPrints = (() => {
-    const out = [coverPhotos[2], coverPhotos[3], ...gallery].filter(Boolean) as string[]
+    const out = [coverPhotos[0], coverPhotos[1], ...gallery].filter(Boolean) as string[]
     return out.filter((photo, index) => out.indexOf(photo) === index).slice(0, 2)
   })()
 
@@ -434,35 +414,6 @@ export default function JazzVintage(profile: TemplateProps) {
             <p className="jv-welcome__hashtag">{hashtagLabel}</p>
             <span className="jv-welcome__flourish" aria-hidden="true" />
           </div>
-
-          {welcomePrints.length > 0 && (
-            <div className="jv-welcome__photos" data-jv-reveal>
-              {welcomePrints.map((photo, index) => (
-                <button
-                  type="button"
-                  className={`jv-welcome__photo jv-welcome__photo--${index === 0 ? "left" : "right"}`}
-                  key={`${photo}-${index}`}
-                  onClick={() => setViewer({ photos: welcomePrints, index })}
-                  aria-label={t("photoViewer", lang)}
-                >
-                  <img
-                    src={photo}
-                    alt=""
-                    loading="lazy"
-                    onLoad={(event) => {
-                      const img = event.currentTarget
-                      const item = img.closest(".jv-gallery__item")
-                      if (item) item.setAttribute("data-orientation", img.naturalWidth > img.naturalHeight ? "landscape" : "portrait")
-                    }}
-                    onError={(event) => {
-                      const button = event.currentTarget.closest("button")
-                      if (button) button.style.display = "none"
-                    }}
-                  />
-                </button>
-              ))}
-            </div>
-          )}
 
           <div className="jv-welcome__stage" data-jv-reveal>
             <img className="jv-welcome__box" src={JV.jewelBox} alt="" aria-hidden="true" loading="lazy" />

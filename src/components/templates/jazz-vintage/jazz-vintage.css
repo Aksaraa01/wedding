@@ -739,62 +739,6 @@ html:has(body.jv-locked) {
   animation: jv-vintage-text 0.9s 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
-/* ---------- welcome: two vintage prints under the player ---------- */
-.jv-welcome__photos {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 4.5cqw;
-  margin: 2cqw auto 6cqw;
-}
-
-.jv-welcome__photo {
-  position: relative;
-  width: 39%;
-  padding: 1.3cqw 1.3cqw 4.6cqw;
-  border: 1px solid rgba(201, 161, 90, 0.55);
-  background: #fffaf0;
-  box-shadow: 0 12px 24px rgba(50, 20, 15, 0.22);
-  cursor: zoom-in;
-}
-
-.jv-welcome__photo::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -2.4cqw;
-  width: 36%;
-  height: 5.2cqw;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(226, 205, 168, 0.78);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  pointer-events: none;
-}
-
-.jv-welcome__photo img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  filter: sepia(0.42) saturate(0.85) contrast(0.98) brightness(1.02);
-}
-
-.jv-welcome__photo--left {
-  transform: rotate(-2deg);
-}
-
-.jv-welcome__photo--right {
-  transform: rotate(1.8deg);
-  margin-top: 5cqw;
-}
-
-.jv-welcome__photos.is-in .jv-welcome__photo--left {
-  animation: jv-vintage-in 1.1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-.jv-welcome__photos.is-in .jv-welcome__photo--right {
-  animation: jv-vintage-in 1.1s 0.15s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
 /* ---------- kalimat pembuka ---------- */
 .jv-opening {
   padding-top: 4cqw;

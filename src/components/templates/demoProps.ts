@@ -3993,6 +3993,7 @@ DEMO_PROPS_BY_CODE["jazz-vintage"] = {
       { hex: "#f2e6d2", name: "Cream" },
     ],
   },
+  cover_photos: [`${DE}/cover-2.webp`, `${DE}/cover-3.webp`],
   gallery_photos: [...DE_GALLERY],
   video_url: "https://youtu.be/-ARVwU58l7A",
   gift_accounts: [
