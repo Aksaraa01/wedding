@@ -26,6 +26,14 @@
   box-sizing: border-box;
 }
 
+/* Elementor's own reset lives on `.elementor img`; our root is not that class,
+   so restore the same intrinsic-ratio behaviour (a bare width/height attribute
+   otherwise stretches every ornament to the attribute box). */
+.romano-root img {
+  height: auto;
+  max-width: 100%;
+}
+
 /* The reference clips the page horizontally (off-screen ornaments sit at
    left:-51%). Scoping that to the template keeps other routes untouched. */
 body:has(.romano-root) {
