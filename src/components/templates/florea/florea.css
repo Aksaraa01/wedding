@@ -1095,6 +1095,17 @@ body.fl-locked {
   transform: scaleX(-1);
 }
 
+.fl-save__center {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  width: 210px;
+  max-width: 56%;
+  height: auto;
+  transform: translateX(-50%);
+}
+
 .fl-count {
   position: relative;
   z-index: 2;
