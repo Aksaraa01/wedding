@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 interface GalleryProps {
   photos: string[]
@@ -15,13 +15,33 @@ interface GalleryProps {
 const TARGET_ASPECT_SUM = 1.32
 
 export default function Gallery({ photos, onOpen, openLabel }: GalleryProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null)
   const [aspects, setAspects] = useState<Record<string, number>>({})
+  const [timedOut, setTimedOut] = useState(false)
 
   const remember = useCallback((src: string, el: HTMLImageElement) => {
     if (!el.naturalWidth || !el.naturalHeight) return
     const value = el.naturalWidth / el.naturalHeight
     setAspects((prev) => (prev[src] === value ? prev : { ...prev, [src]: value }))
   }, [])
+
+  // A row's height depends on its photos' aspect ratios. Until they are known
+  // the skeleton would use a 3:2 guess and visibly jump (very obvious when the
+  // editor hides the sections above and the gallery remounts). Read every
+  // already-cached image and keep the plates hidden until the ratios settle.
+  useEffect(() => {
+    const root = rootRef.current
+    if (root) {
+      root.querySelectorAll<HTMLImageElement>("img").forEach((img) => {
+        const key = img.getAttribute("src") || img.src
+        if (img.complete) remember(key, img)
+      })
+    }
+    const id = window.setTimeout(() => setTimedOut(true), 2500)
+    return () => window.clearTimeout(id)
+  }, [photos, remember])
+
+  const measured = photos.every((src) => !!aspects[src])
 
   const rows = useMemo(() => {
     const out: { items: string[]; start: number }[] = []
@@ -55,7 +75,10 @@ export default function Gallery({ photos, onOpen, openLabel }: GalleryProps) {
   if (photos.length === 0) return null
 
   return (
-    <div className="romano-gallery">
+    <div
+      className={`romano-gallery${measured || timedOut ? " is-ready" : ""}`}
+      ref={rootRef}
+    >
       {rows.map((row, r) => {
         const sum = row.items.reduce((total, src) => total + (aspects[src] || 1.5), 0)
         return (
