@@ -870,6 +870,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     }
   },
   "embroidered-garden": {
+    "cover_kicker": {
+      "en": "The Wedding Of",
+      "id": "Pernikahan"
+    },
     "welcome_invite": {
       "en": "Welcome to our wedding",
       "id": "Selamat datang di pernikahan kami"
