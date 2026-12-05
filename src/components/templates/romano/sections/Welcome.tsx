@@ -2,7 +2,7 @@
 // behind a dimmed overlay, then reveals the names near the end of the clip
 // (Elementor's 16 s `_animation_delay`). Everything else is the reference's own
 // Elementor scaffolding so the vendored CSS applies unchanged.
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 interface WelcomeProps {
   kicker: string
@@ -29,12 +29,14 @@ export default function Welcome({
   started,
 }: WelcomeProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
+  const [playing, setPlaying] = useState(false)
 
   useEffect(() => {
     const el = videoRef.current
     if (!el) return
     if (!started) {
       el.pause()
+      setPlaying(false)
       return
     }
     try {
@@ -70,6 +72,8 @@ export default function Welcome({
               muted
               playsInline
               preload="metadata"
+              onPlaying={() => setPlaying(true)}
+              style={{ opacity: playing ? 1 : 0, transition: "opacity 0.8s ease" }}
             />
           )}
         </div>
