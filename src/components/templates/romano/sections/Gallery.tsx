@@ -6,6 +6,8 @@ interface GalleryProps {
   photos: string[]
   onOpen: (index: number) => void
   openLabel: (n: number, total: number) => string
+  /** Editor/preview loads the plates eagerly so the layout settles instantly. */
+  eager?: boolean
 }
 
 // Photos are grouped into justified rows: keep adding a photo while the row is
@@ -14,16 +16,22 @@ interface GalleryProps {
 // never cropped into a landscape tile.
 const TARGET_ASPECT_SUM = 1.32
 
-export default function Gallery({ photos, onOpen, openLabel }: GalleryProps) {
+export default function Gallery({ photos, onOpen, openLabel, eager }: GalleryProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const [aspects, setAspects] = useState<Record<string, number>>({})
   const [timedOut, setTimedOut] = useState(false)
 
-  const remember = useCallback((src: string, el: HTMLImageElement) => {
-    if (!el.naturalWidth || !el.naturalHeight) return
-    const value = el.naturalWidth / el.naturalHeight
+  const mark = useCallback((src: string, value: number) => {
     setAspects((prev) => (prev[src] === value ? prev : { ...prev, [src]: value }))
   }, [])
+
+  const remember = useCallback(
+    (src: string, el: HTMLImageElement) => {
+      if (!el.naturalWidth || !el.naturalHeight) return
+      mark(src, el.naturalWidth / el.naturalHeight)
+    },
+    [mark]
+  )
 
   // A row's height depends on its photos' aspect ratios. Until they are known
   // the skeleton would use a 3:2 guess and visibly jump (very obvious when the
@@ -37,7 +45,7 @@ export default function Gallery({ photos, onOpen, openLabel }: GalleryProps) {
         if (img.complete) remember(key, img)
       })
     }
-    const id = window.setTimeout(() => setTimedOut(true), 2500)
+    const id = window.setTimeout(() => setTimedOut(true), 8000)
     return () => window.clearTimeout(id)
   }, [photos, remember])
 
@@ -98,9 +106,10 @@ export default function Gallery({ photos, onOpen, openLabel }: GalleryProps) {
                   <img
                     src={src}
                     alt=""
-                    loading="lazy"
+                    loading={eager ? "eager" : "lazy"}
                     decoding="async"
                     onLoad={(event) => remember(src, event.currentTarget)}
+                    onError={() => mark(src, 1.5)}
                   />
                 </button>
               )
