@@ -357,6 +357,11 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const monogram = (profile.couple_initials || "").trim() || initialsOf(profile.groom_name, profile.bride_name) || "A&E"
   const guestName = profile.guest_name || t("honoredGuest", lang)
   const dateLong = longDate(profile.estimated_wedding_date)
+  // Editable cover kicker. The field lives in the editor's EKSTRA accordion;
+  // the template is English-designed, but the Indonesian default matches the
+  // rest of the invitation copy for id-language couples.
+  const coverKicker =
+    (tc.cover_kicker || "").trim() || (lang === "en" ? "The Wedding Of" : "Pernikahan")
   // The couple's "kalimat pembuka" — the greeting / doa they write once for
   // every template. It belongs to the mempelai block (the cover carries only
   // names and date), with `welcome_message` as the fallback for invitations
@@ -1258,7 +1263,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
             <div className="eg-gate__names">
               {/* The veil clip only opens the 30%–43% band, so the kicker has
                   to stay inside it — above the pair, not above the band. */}
-              <p className="eg-gate__kicker">The Wedding Of</p>
+              <p className="eg-gate__kicker">{coverKicker}</p>
               <p className="eg-gate__pair">{coupleLabel}</p>
               {dateLong && <p className="eg-gate__date">{dateLong}</p>}
             </div>

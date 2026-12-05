@@ -1664,6 +1664,7 @@ DEMO_PROPS_BY_CODE["embroidered-garden"] = {
   ],
   track_url: ASSETS.defaultMusic,
   template_content: {
+    cover_kicker: "The Wedding Of",
     welcome_invite: "You are invited to the wedding of",
     welcome_message:
       "We are so happy to celebrate this day with you, surrounded by the people we love most.",
