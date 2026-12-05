@@ -368,7 +368,6 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   // authored before this mapping existed.
   const welcomeMessage =
     (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Dengan penuh rasa syukur kami mengundang Anda untuk berbagi hari dimulainya selamanya kami.")
-  const openingTitle = (profile.opening_title || "").trim() || (lang === "en" ? "Together with their families" : "Bersama keluarga kami")
   const closingMessage = tc.closing_message || (lang === "en" ? DEFAULT_CLOSING : DEFAULT_CLOSING_ID)
   // The countdown targets `estimated_wedding_date`, so the calendar button must
   // exist whenever that date does: a couple who has not filled their event
@@ -798,8 +797,8 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         {/* ── Couple ───────────────────────────────────────────── */}
         <section className="eg-section eg-couple" data-section="couple">
           <div className="eg-wrap" data-eg-reveal>
-            <p className="eg-kicker eg-opening-title">{openingTitle}</p>
             <p className="eg-body eg-couple__intro">{welcomeMessage}</p>
+            <p className="eg-kicker eg-couple__title">Bride &amp; Groom</p>
             <div className="eg-couple__grid">
               <article className="eg-person">
                 <figure className="eg-gilded">

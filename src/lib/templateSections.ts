@@ -10,3 +10,12 @@ const TEMPLATES_WITHOUT_OPENING = new Set(["majestic", "nihara-mist", "dark-spli
 export function hidesOpeningSection(code: string | null | undefined): boolean {
   return !!code && TEMPLATES_WITHOUT_OPENING.has(code)
 }
+
+// Templates that print only the opening description: the greeting title
+// (`opening_title`) is not rendered, so the editor offers the description
+// alone and keeps it editable without a preset.
+const TEMPLATES_WITHOUT_OPENING_TITLE = new Set(["embroidered-garden"])
+
+export function hidesOpeningTitle(code: string | null | undefined): boolean {
+  return !!code && TEMPLATES_WITHOUT_OPENING_TITLE.has(code)
+}

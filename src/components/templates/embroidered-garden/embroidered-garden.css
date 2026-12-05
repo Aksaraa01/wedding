@@ -77,9 +77,10 @@ body:has(.eg-root.is-locked) {
   color: var(--eg-muted);
 }
 
-/* The couple's "judul pembuka" (opening_title, picked from the editor's
-   greeting presets) reads as a proper section title, not a caption. */
-.eg-opening-title {
+/* "Bride & Groom" sits between the opening description and the couple
+   portraits — a section title, not a caption. */
+.eg-couple__title {
+  margin: 30px 0 6px;
   font-size: 16px;
   letter-spacing: 0.28em;
   text-indent: 0.28em;
