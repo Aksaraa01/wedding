@@ -225,6 +225,32 @@ body:has(.romano-root) {
   display: none;
 }
 
+/* The opening names sit over the film's curtain scene at 16 s; lift them off
+   the busy fabric with a soft scrim and a tight shadow, and use a brighter
+   gold for the script names so they stay sharp on a handset. */
+.romano-welcome-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 46% at 50% 58%,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.28) 48%,
+    rgba(0, 0, 0, 0) 78%
+  );
+}
+
+.romano-root .elementor-element-369495d8 .elementor-heading-title {
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.82), 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.romano-root .elementor-element-2e434fe2 .elementor-heading-title,
+.romano-root .elementor-element-24a7da82 .elementor-heading-title,
+.romano-root .elementor-element-7a6e60a3 .elementor-heading-title {
+  color: #ecc48a;
+}
+
 /* ------------------------------------------------------------------ wishes */
 
 .romano-root .spread-wishes-list .spread-wish-item {
