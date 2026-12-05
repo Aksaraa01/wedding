@@ -204,10 +204,14 @@ export default function Romano(profile: TemplateProps) {
     () => photoList(profile.gallery_photos).slice(0, MAX_GALLERY),
     [profile.gallery_photos]
   )
+  // Cover slots are semantic: 0 cover, 1 desktop backdrop, 2 quote portrait,
+  // 3 full-bleed band after the countdown, 4 band after the gallery,
+  // 5 closing portrait. Empty slots fall back to the gallery.
   const backdropPhoto = coverSlots[1] || gallery[0] || cover
-  const heroPhoto = coverSlots[1] || gallery[0] || cover
-  const photoBandA = gallery[0] || coverSlots[2] || cover
-  const photoBandB = gallery[1] || coverSlots[2] || cover
+  const heroPhoto = coverSlots[2] || gallery[0] || cover
+  const photoBandA = coverSlots[3] || gallery[0] || cover
+  const photoBandB = coverSlots[4] || gallery[1] || photoBandA
+  const closingPhoto = coverSlots[5] || gallery[0] || cover
 
   const rawVideoUrl = (profile.video_url || "").trim()
   // Local assets (demo/template preview) are root-relative; the shared helper
@@ -550,9 +554,9 @@ export default function Romano(profile: TemplateProps) {
 
               {livestreamUrl ? (
                 <Livestream
-                  title={(livestream?.title || "").trim() || copy.livestreamTitle}
-                  intro={(livestream?.description || "").trim() || copy.livestreamIntro}
-                  buttonLabel={(livestream?.buttonLabel || "").trim() || copy.livestreamCta}
+                  title={copy.livestreamTitle}
+                  intro={copy.livestreamIntro}
+                  buttonLabel={copy.livestreamCta}
                   url={livestreamUrl}
                 />
               ) : null}
@@ -596,7 +600,7 @@ export default function Romano(profile: TemplateProps) {
                 }}
               />
 
-              <Closing title={copy.closingTitle} message={copy.closingMessage} couple={coupleShort} photo={coverSlots[2] || gallery[0] || cover} />
+              <Closing title={copy.closingTitle} message={copy.closingMessage} couple={coupleShort} photo={closingPhoto} />
 
               <DividerF />
 

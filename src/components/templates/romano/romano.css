@@ -588,6 +588,22 @@ body:has(.romano-root) {
   transform: scale(1.03);
 }
 
+/* Full-bleed photo bands after the countdown and after the gallery: the
+   reference prints them edge-to-edge at a 2:3 plate (390×585 on a handset). */
+.romano-root .elementor-element-75013437 .elementor-widget-image,
+.romano-root .elementor-element-33797937 .elementor-widget-image {
+  width: 100%;
+}
+
+.romano-root .elementor-element-75013437 img,
+.romano-root .elementor-element-33797937 img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 1320 / 1980;
+  object-fit: cover;
+}
+
 /* ------------------------------------------------------------------ helpers */
 
 .romano-root .romano-hide {
@@ -651,15 +667,18 @@ body:has(.romano-lightbox) {
 
 /* ------------------------------------------------------- romano-only blocks */
 
-/* Gallery: every row has the same 3:2 plate, so a portrait and a landscape photo
-   cannot produce a ragged 110 px row next to a 248 px one. Images crop to fill. */
+/* Gallery: justified rows. The row keeps width ÷ Σaspect as its own aspect and
+   each plate grows in proportion, so a portrait stays portrait (no truncation)
+   while every row lands near the same height. */
 .romano-root .romano-gallery {
   width: 100%;
   margin-inline: auto;
 }
 
 .romano-root .romano-gallery__row {
-  aspect-ratio: 3 / 2;
+  display: flex;
+  gap: 4px;
+  width: 100%;
   overflow: hidden;
 }
 

@@ -16,8 +16,8 @@ export default function PhotoBand({ photo, variant }: PhotoBandProps) {
         }
       : {
           section: "33797937",
-          column: "68156be2",
-          image: "76fc07cb",
+          column: "76fc07cb",
+          image: "68156be2",
         }
   if (!photo) return null
   return (
