@@ -979,9 +979,20 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
   {
     key: "mempelai_kicker",
     label: "Label Mempelai",
-    placeholders: { "love-line": "two people, one story", teatro: "The Cast" , "silver-gelatin": "The Couple", evermore: "Bride & Groom", "embroidered-garden": "Bride & Groom" },
+    placeholders: { "love-line": "two people, one story", teatro: "The Cast" , "silver-gelatin": "The Couple", evermore: "Bride & Groom", },
     placeholder: "Mempelai",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "evermore", "embroidered-garden"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "evermore"],
+  },
+  {
+    // Embroidered Garden prints this as a section heading above the portraits,
+    // so it is labelled as a title rather than a kicker.
+    key: "mempelai_kicker",
+    label: "Judul Mempelai",
+    labelEn: "Couple Heading",
+    placeholders: { "embroidered-garden": "Bride & Groom" },
+    placeholdersEn: { "embroidered-garden": "Bride & Groom" },
+    placeholder: "Bride & Groom",
+    templates: ["embroidered-garden"],
   },
   {
     key: "parents_label",
