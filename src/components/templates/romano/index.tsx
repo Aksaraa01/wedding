@@ -350,10 +350,12 @@ export default function Romano(profile: TemplateProps) {
     const previewCap = profile.preview_mode ? 500 : Number.POSITIVE_INFINITY
     for (const el of els) {
       // The reference reveals the welcome copy at the end of the film
-      // (`_animation_delay:16000`); keep that timing so the panel reads like
-      // the reference (curtains → film → names).
+      // (`_animation_delay:16000`); keep that timing on every surface,
+      // including the editor preview, so the panel reads like the reference
+      // (curtains → film → names).
+      const opening = el.closest(".elementor-element-369495d8")
       const delay = Number(el.dataset.delay || 0)
-      el.style.animationDelay = `${Math.min(delay, previewCap)}ms`
+      el.style.animationDelay = `${opening ? delay : Math.min(delay, previewCap)}ms`
     }
     const reveal = (el: HTMLElement) => {
       if (el.dataset.revealed === "1") return
