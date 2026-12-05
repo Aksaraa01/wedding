@@ -2,7 +2,7 @@
 // behind a dimmed overlay, then reveals the names near the end of the clip
 // (Elementor's 16 s `_animation_delay`). Everything else is the reference's own
 // Elementor scaffolding so the vendored CSS applies unchanged.
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 
 interface WelcomeProps {
   kicker: string
@@ -29,25 +29,20 @@ export default function Welcome({
   started,
 }: WelcomeProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const [playing, setPlaying] = useState(false)
 
   useEffect(() => {
     const el = videoRef.current
     if (!el) return
     if (!started) {
       el.pause()
-      setPlaying(false)
       return
     }
     try {
       el.currentTime = 0
     } catch {}
-    // The reference opens on the curtain/chandelier poster, then the film
-    // starts; the copy only arrives at the end of the clip (16 s).
-    const id = window.setTimeout(() => {
-      void el.play().catch(() => {})
-    }, 1500)
-    return () => window.clearTimeout(id)
+    // The reference plays the film from the first frame on open; the curtain
+    // scene is the film's own ending, not a poster.
+    void el.play().catch(() => {})
   }, [started, videoUrl])
 
   return (
@@ -72,8 +67,6 @@ export default function Welcome({
               muted
               playsInline
               preload="metadata"
-              onPlaying={() => setPlaying(true)}
-              style={{ opacity: playing ? 1 : 0, transition: "opacity 0.8s ease" }}
             />
           )}
         </div>
