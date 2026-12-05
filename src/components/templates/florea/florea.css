@@ -403,6 +403,22 @@ body.fl-locked {
   text-align: center;
   color: #151515;
   text-shadow: 0 1px 12px rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 1.4s var(--fl-ease) 0.2s, translate 1.4s var(--fl-ease) 0.2s;
+}
+
+.fl-hero__copy.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-hero__copy {
+    opacity: 1;
+    translate: 0 0;
+    transition: none;
+  }
 }
 
 .fl-hero__kicker {
@@ -1204,6 +1220,7 @@ body.fl-locked {
   width: 261px;
   height: auto;
   z-index: 4;
+  transform: scaleX(-1);
 }
 
 .fl-event__tree {
@@ -1450,19 +1467,9 @@ body.fl-locked {
    8. Rundown.
    --------------------------------------------------------------------------- */
 .fl-rundown {
-  padding: 156px 20px 0;
+  padding: 46px 20px 0;
   text-align: center;
   overflow: hidden;
-}
-
-.fl-rundown__branch {
-  position: absolute;
-  left: -24%;
-  top: -8px;
-  width: 92%;
-  max-width: 400px;
-  height: auto;
-  opacity: 0.96;
 }
 
 .fl-rundown .fl-label,
@@ -1869,17 +1876,17 @@ body.fl-locked {
 }
 
 .fl-gift__branch--l {
-  left: -110px;
+  left: -65px;
   top: 380px;
   width: 271px;
+  transform: scaleX(-1);
 }
 
 .fl-gift__branch--r {
-  left: 260px;
-  right: auto;
+  right: -65px;
+  left: auto;
   top: 400px;
   width: 254px;
-  transform: scaleX(-1);
 }
 
 .fl-gift .fl-label,
@@ -2211,18 +2218,18 @@ body.fl-locked {
 
 .fl-closing__trees img {
   position: absolute;
-  top: -72px;
-  width: 371px;
-  max-width: 110%;
+  top: -92px;
+  width: 430px;
+  max-width: 120%;
   height: auto;
 }
 
 .fl-closing__trees img:first-child {
-  left: -185px;
+  left: -215px;
 }
 
 .fl-closing__trees img:last-child {
-  right: -185px;
+  right: -215px;
   transform: scaleX(-1);
 }
 
@@ -2255,43 +2262,6 @@ body.fl-locked {
   max-width: none;
   margin: 18px -20px 0;
   height: auto;
-}
-
-.fl-closing__flowers {
-  position: relative;
-  height: 150px;
-  margin: 0 -20px;
-  overflow: hidden;
-}
-
-.fl-closing__flowers img {
-  position: absolute;
-  height: auto;
-}
-
-.fl-closing__flowers img:nth-child(1) {
-  left: -12px;
-  top: 14px;
-  width: 107px;
-}
-
-.fl-closing__flowers img:nth-child(2) {
-  left: 158px;
-  top: 26px;
-  width: 100px;
-}
-
-.fl-closing__flowers img:nth-child(3) {
-  right: -32px;
-  top: 8px;
-  width: 179px;
-}
-
-.fl-closing__flowers img:nth-child(4) {
-  left: 205px;
-  top: -6px;
-  width: 98px;
-  opacity: 0.9;
 }
 
 .fl-footer {

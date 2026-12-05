@@ -110,6 +110,7 @@ export default function Florea(profile: TemplateProps) {
   const toastTimer = useRef<number | null>(null)
 
   const [opened, setOpened] = useState(false)
+  const [heroTextOn, setHeroTextOn] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [lightbox, setLightbox] = useState<number | null>(null)
   const [galleryIndex, setGalleryIndex] = useState(0)
@@ -291,6 +292,19 @@ export default function Florea(profile: TemplateProps) {
     playHero()
   }, [playMusic, playHero])
 
+  useEffect(() => {
+    if (!opened) {
+      setHeroTextOn(false)
+      return
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setHeroTextOn(true)
+      return
+    }
+    const timer = window.setTimeout(() => setHeroTextOn(true), 1700)
+    return () => window.clearTimeout(timer)
+  }, [opened])
+
   const toggleMusic = useCallback(() => {
     const audio = audioRef.current
     if (!audio) return
@@ -431,7 +445,7 @@ export default function Florea(profile: TemplateProps) {
             tabIndex={-1}
           />
           <div className="fl-hero__shade" aria-hidden="true" />
-          <div className="fl-hero__copy">
+          <div className={`fl-hero__copy${heroTextOn ? " is-in" : ""}`}>
             <p className="fl-hero__kicker">{coverKicker}</p>
             <p className="fl-hero__name">{groomName}</p>
             <p className="fl-hero__and">{t("and", lang)}</p>
@@ -676,7 +690,6 @@ export default function Florea(profile: TemplateProps) {
         {/* 9 — rundown */}
         {rundown.length > 0 && (
           <section className="fl-rundown" data-section="rundown">
-            <img className="fl-rundown__branch" src={FLOREA_ASSETS.hangingBranch} alt="" loading="lazy" draggable={false} />
             <h2 className="fl-label" data-fl-reveal="up">
               {rundownTitle}
             </h2>
@@ -901,12 +914,7 @@ export default function Florea(profile: TemplateProps) {
           </p>
           {dateLong && <p className="fl-closing__date">{dateLong}</p>}
           <img className="fl-closing__waterfall" src={FLOREA_ASSETS.waterfall} alt="" loading="lazy" draggable={false} data-fl-reveal="fade" />
-          <div className="fl-closing__flowers" aria-hidden="true">
-            <img src={FLOREA_ASSETS.daisies} alt="" loading="lazy" draggable={false} />
-            <img src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
-            <img src={FLOREA_ASSETS.flowers} alt="" loading="lazy" draggable={false} />
-            <img src={FLOREA_ASSETS.tree} alt="" loading="lazy" draggable={false} />
-          </div>
+
           <div className="fl-divider" aria-hidden="true">
             <img src={FLOREA_ASSETS.divider} alt="" loading="lazy" draggable={false} />
           </div>
