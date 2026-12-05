@@ -157,7 +157,7 @@ export default function Romano(profile: TemplateProps) {
         ? "We invite those of you who cannot attend in person to join our special moment through a virtual live stream by clicking the following:"
         : "Bagi Anda yang tidak dapat hadir secara langsung, kami mengundang Anda untuk turut menyaksikan momen istimewa kami melalui siaran langsung berikut:"),
     livestreamCta: tc.livestream_cta || (lang === "en" ? "Live Streaming" : "Siaran Langsung"),
-    videoTitle: tc.video_title || (lang === "en" ? "Prewedding Video" : "Video Prewedding"),
+    videoTitle: tc.video_title || (lang === "en" ? "Prewedding Video" : "Video"),
     videoIntro:
       tc.video_intro ||
       (lang === "en"

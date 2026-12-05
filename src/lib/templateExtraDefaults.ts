@@ -3270,7 +3270,7 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     },
     "video_title": {
       "en": "Prewedding Video",
-      "id": "Video Prewedding"
+      "id": "Video"
     },
     "video_intro": {
       "en": "If there are any problems when playing the video above, please press the button below.",
