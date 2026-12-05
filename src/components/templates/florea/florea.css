@@ -1484,11 +1484,23 @@ body.fl-locked {
 }
 
 .fl-rundown__list li {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 4px;
-  justify-items: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 16px;
   text-align: center;
+}
+
+.fl-rundown__list li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  bottom: -18px;
+  width: 1px;
+  background: rgba(145, 22, 22, 0.35);
 }
 
 .fl-rundown__time {
@@ -1501,9 +1513,10 @@ body.fl-locked {
 
 .fl-rundown__dot {
   position: relative;
-  width: 7px;
-  height: 7px;
-  margin: 2px 0;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin: 4px 0;
   border-radius: 50%;
   background: var(--fl-red);
 }
@@ -1517,6 +1530,7 @@ body.fl-locked {
 }
 
 .fl-rundown__desc {
+  max-width: 300px;
   font-size: 15px;
   line-height: 1.9;
   text-align: center;
