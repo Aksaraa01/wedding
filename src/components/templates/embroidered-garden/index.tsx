@@ -297,6 +297,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const plaqueRef = useRef<HTMLSpanElement | null>(null)
   const veilRef = useRef<HTMLDivElement | null>(null)
+  const namesRef = useRef<HTMLDivElement | null>(null)
   const gateRef = useRef(false)
   const toastTimer = useRef<number | null>(null)
   const teardownRef = useRef<(() => void) | null>(null)
@@ -582,6 +583,29 @@ export default function EmbroideredGarden(profile: TemplateProps) {
       }
       frameHandle = requestFrame(onFrame)
     }
+    // The measured gap ends at 43% of the film, but on shorter screens the
+    // names block (kicker + names + date) is taller relative to the viewport
+    // and the date lands below that line — its lower half was clipped. Measure
+    // the block and extend the band just enough to include it (capped, so the
+    // reveal stays behind the curtain).
+    const measureBandBottom = () => {
+      const names = namesRef.current
+      if (!veil || !names) return 43
+      const film = veil.getBoundingClientRect()
+      const block = names.getBoundingClientRect()
+      if (!film.height) return 43
+      const pct = ((block.bottom - film.top) / film.height) * 100 + 1
+      return Math.min(50, Math.max(43, pct))
+    }
+    let bandBottom = measureBandBottom()
+    let cancelled = false
+    const onResize = () => {
+      bandBottom = measureBandBottom()
+    }
+    window.addEventListener("resize", onResize)
+    document.fonts?.ready.then(() => {
+      if (!cancelled) bandBottom = measureBandBottom()
+    })
     const apply = () => {
       const time = presented ?? video?.currentTime ?? 0
       const { cx, w, h } = medallionAt(time)
@@ -598,12 +622,14 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         const rt = gap.rt + (100 - gap.rt) * open
         const lb = gap.lb * (1 - open)
         const rb = gap.rb + (100 - gap.rb) * open
-        veil.style.clipPath = `polygon(${lt.toFixed(2)}% 30%, ${rt.toFixed(2)}% 30%, ${rb.toFixed(2)}% 43%, ${lb.toFixed(2)}% 43%)`
+        veil.style.clipPath = `polygon(${lt.toFixed(2)}% 30%, ${rt.toFixed(2)}% 30%, ${rb.toFixed(2)}% ${bandBottom.toFixed(2)}%, ${lb.toFixed(2)}% ${bandBottom.toFixed(2)}%)`
       }
       raf = window.requestAnimationFrame(apply)
     }
     apply()
     return () => {
+      cancelled = true
+      window.removeEventListener("resize", onResize)
       window.cancelAnimationFrame(raf)
       rvfc?.cancelVideoFrameCallback?.(frameHandle)
     }
@@ -1259,7 +1285,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
           </span>
 
           <div className="eg-gate__veil" ref={veilRef}>
-            <div className="eg-gate__names">
+            <div className="eg-gate__names" ref={namesRef}>
               {/* The veil clip only opens the 30%–43% band, so the kicker has
                   to stay inside it — above the pair, not above the band. */}
               <p className="eg-gate__kicker">{coverKicker}</p>
