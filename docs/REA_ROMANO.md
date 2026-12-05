@@ -83,14 +83,14 @@ ornament:
 | 1 | Cover | `Cover` | gate, couple photo, guest, open button |
 | 2 | Opening film | `Welcome` | 20 s film, names reveal near its end (16 s, the reference's own delay; capped to 500 ms in preview so the editor is usable) |
 | 3 | Welcome | `Welcome` | same panel: "The Wedding of" / names / date |
-| 4 | Kalimat pembuka | `Opening` | `opening_title` + `opening_description` + gilded hero portrait |
+| 4 | **Kutipan** (replaces Kalimat Pembuka) | `Opening` | `quote_text` + `quote_source` on the reference's "Endless Love" band + gilded hero portrait. The template is registered in `TEMPLATES_WITHOUT_OPENING`, so the editor/ops hide the "Kalimat Pembuka" accordion and the couple edits the standard "Kutipan" fields; completeness/publish blockers use `no_opening_section`. |
 | 5 | Mempelai | `Couple` | two oval portraits, parents, Instagram |
-| 6 | Love story | `Story` | one gilded frame with a cross-fading photo strip + all milestones |
+| 6 | Love story | `Story` | one gilded frame; the photo plate is centred at 88% inside the frame (the reference's negative margins made it wider than the frame and it covered the copy); milestones stack below it |
 | 7 | Event | `Event` (×N) | one gilded card per session (chandelier, divider, venue, map) |
 | 8 | Countdown | `Countdown` | gilded frame, 4 cells, save-the-date |
 | 9 | Turut mengundang | `Inviting` | drawn inside the event card's frame |
 | 10 | Rundown | `Rundown` | same frame, time + description rows |
-| 11 | Gallery | `Gallery` | justified 1 / 2 alternating rows, lightbox |
+| 11 | Gallery | `Gallery` | 1 / 2 alternating rows, every row a uniform 3:2 plate (portrait and landscape photos crop to fill, so rows are never 110 px next to 248 px), centred in the column, lightbox |
 | 12 | Video | `VideoGallery` | uploaded file `<video>` or YouTube `<iframe>`; hidden by gate/toggle |
 | 13 | Gift | `GiftTeaser` → `GiftModal` | card per account, copy (plain text), address card |
 | 14 | Dress code | `Dresscode` | colour dots from `dresscode.colors` |
@@ -111,7 +111,7 @@ reference's rhythm has room for them.
 | 1 | Cover | `cover_photos[0]`, `groom_name`/`bride_name`, `guest_name` | always | 0 photos → `/defaults/couple.png` | `tc.cover_kicker`, `tc.open_button`, `guestGreetingDear` | none (gate) |
 | 2 | Opening film | **always** the vendored `/templates/romano/opening.mp4` (theme art) | always (it is the invitation's opening, not the couple video) | film starts paused at t=0 behind the gate and plays on the Open tap | `tc.cover_kicker` | 5 headings `zoomIn`, 16 s delay from the open |
 | 3 | Welcome | names + `estimated_wedding_date` | always (inside the film panel) | date missing → empty line | `tc.cover_kicker` | same panel |
-| 4 | Pembuka | `opening_title`, `opening_description`, `cover_photos[1]`/gallery | `!hidesOpeningSection` (not listed) | no photo → cover fallback | profile columns | `zoomIn`, `fadeInUp` |
+| 4 | Kutipan | `quote_text`, `quote_source`, `cover_photos[1]`/gallery | always (quote is the opening block) | no photo → cover fallback; no source → attribution hidden | `tc.quote_title` (default "Endless Love") + profile quote columns | `zoomIn`, `fadeInUp` |
 | 5 | Mempelai | `groom_*`, `bride_*`, parents, IG | `person_photos !== false` | 0/1/2 photos; no IG → button hidden | `tc.mempelai_title`, `tc.profiles_intro`, `sonOf`/`daughterOf` | `fadeInUp` per card |
 | 6 | Story | `stories[]` | `feature_gates.story` **and** `story_visible !== false` | 1 photo → static; N → 4 s cross-fade; no stories → block hidden | `tc.love_story_title` | `fadeInUp` |
 | 7 | Event | `sessions[]` | always (completeness blocks publish) | N cards; no time → time row hidden; no maps → button hidden | `session.*`, `tc.maps_label`, `weddingEventFallback` | `zoomIn`/`fadeInUp` |
