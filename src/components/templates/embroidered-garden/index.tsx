@@ -354,6 +354,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const giftTabs = accounts.length > 0 && !!giftAddress
 
   const coupleLabel = [profile.groom_name, profile.bride_name].filter(Boolean).join(" & ") || (lang === "en" ? "The Wedding" : "Pernikahan")
+  const coupleKicker = (tc.mempelai_kicker || "").trim() || t("brideAndGroom", lang)
   const monogram = (profile.couple_initials || "").trim() || initialsOf(profile.groom_name, profile.bride_name) || "A&E"
   const guestName = profile.guest_name || t("honoredGuest", lang)
   const dateLong = longDate(profile.estimated_wedding_date)
@@ -798,7 +799,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         <section className="eg-section eg-couple" data-section="couple">
           <div className="eg-wrap" data-eg-reveal>
             <p className="eg-body eg-couple__intro">{welcomeMessage}</p>
-            <p className="eg-kicker eg-couple__title">Bride &amp; Groom</p>
+            <p className="eg-kicker eg-couple__title">{coupleKicker}</p>
             <div className="eg-couple__grid">
               <article className="eg-person">
                 <figure className="eg-gilded">
