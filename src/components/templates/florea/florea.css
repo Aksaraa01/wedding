@@ -2256,6 +2256,10 @@ body.fl-locked {
   opacity: 0.8;
 }
 
+.fl-closing .fl-divider {
+  margin: 18px -20px 0;
+}
+
 .fl-closing__waterfall {
   display: block;
   width: calc(100% + 40px);
@@ -2266,6 +2270,8 @@ body.fl-locked {
 
 .fl-footer {
   position: relative;
+  width: calc(100% + 40px);
+  margin: 0 -20px;
   padding: 30px 20px 34px;
   background-color: #aab488;
   background-image: linear-gradient(rgba(170, 180, 136, 0.88), rgba(170, 180, 136, 0.88)),
