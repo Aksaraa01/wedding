@@ -1326,10 +1326,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "The pleasure of your company is requested at the marriage of",
       "id": "Dengan penuh sukacita, kami mengundang Anda untuk menyaksikan pernikahan kami"
     },
-    "parents_label": {
-      "en": "The child of",
-      "id": "Putra/Putri dari"
-    },
     "love_story_title": {
       "en": "Our Love Story",
       "id": "Kisah Cinta Kami"
