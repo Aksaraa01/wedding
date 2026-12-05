@@ -577,6 +577,8 @@ export default function Florea(profile: TemplateProps) {
               <img className="fl-couple__blossom fl-couple__blossom--r" src={FLOREA_ASSETS.blossom} alt="" loading="lazy" draggable={false} />
               <img className="fl-couple__branch fl-couple__branch--l" src={FLOREA_ASSETS.daisies} alt="" loading="lazy" draggable={false} />
               <img className="fl-couple__branch" src={FLOREA_ASSETS.daisies} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__cluster fl-couple__cluster--l" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__cluster fl-couple__cluster--r" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
             </figure>
           </section>
         )}

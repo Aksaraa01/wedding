@@ -91,24 +91,14 @@
   .fl-stage {
     display: block;
     position: fixed;
-    inset: 0 450px 0 0;
+    inset: 0 390px 0 0;
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
   }
 
   .fl-sheet {
-    width: 450px;
-  }
-}
-
-@media (min-width: 451px) and (max-width: 768px) {
-  .fl-stage {
-    right: 375px;
-  }
-
-  .fl-sheet {
-    width: 375px;
+    width: 390px;
   }
 }
 
@@ -136,13 +126,7 @@
 @media (min-width: 451px) {
   .fl-cover {
     left: auto;
-    width: 450px;
-  }
-}
-
-@media (min-width: 451px) and (max-width: 768px) {
-  .fl-cover {
-    width: 375px;
+    width: 390px;
   }
 }
 
@@ -694,11 +678,12 @@ body.fl-locked {
 }
 
 .fl-couple__head {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 10px;
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
   z-index: 4;
+  padding: 48px 20px 22px;
   text-align: center;
 }
 
@@ -723,8 +708,7 @@ body.fl-locked {
   position: relative;
   left: auto;
   right: auto;
-  min-height: 491px;
-  padding-top: 362px;
+  padding: 0;
   text-align: center;
 }
 
@@ -734,9 +718,10 @@ body.fl-locked {
 }
 
 .fl-person__art {
-  position: absolute;
-  inset: 0;
+  position: relative;
   width: 100%;
+  height: 360px;
+  margin: 0 auto 8px;
   padding: 0;
 }
 
@@ -785,7 +770,7 @@ body.fl-locked {
 .fl-person__portrait {
   position: absolute;
   left: 68px;
-  top: 94px;
+  top: 26px;
   width: 248px;
   height: 247px;
   margin: 0;
@@ -889,21 +874,21 @@ body.fl-locked {
 .florea-root .fl-couple__photo {
   position: relative;
   z-index: 5;
-  width: 264px;
-  max-width: 78%;
-  margin: 40px auto 0;
-  padding: 80px 0 90px;
+  width: 300px;
+  max-width: 88%;
+  margin: 28px auto 0;
+  padding: 20px 0 40px;
 }
 
 .fl-couple__photoFrame {
   position: relative;
   z-index: 2;
   width: 100%;
-  aspect-ratio: 264 / 390;
-  padding: 5px;
-  border-radius: 18px;
-  background: linear-gradient(160deg, #c33, #6d0909);
-  box-shadow: 0 18px 36px rgba(49, 61, 24, 0.22);
+  aspect-ratio: 3 / 4;
+  padding: 4px;
+  border-radius: 14px;
+  background: #7a1a1a;
+  box-shadow: 0 14px 28px rgba(49, 61, 24, 0.2);
 }
 
 .fl-couple__photoFrame img {
@@ -917,7 +902,8 @@ body.fl-locked {
 .fl-couple__sprig,
 .fl-couple__daisy,
 .fl-couple__blossom,
-.fl-couple__branch {
+.fl-couple__branch,
+.fl-couple__cluster {
   animation: fl-sway-soft 6s ease-in-out infinite alternate;
   transform-origin: 50% 90%;
 }
@@ -937,87 +923,106 @@ body.fl-locked {
 .fl-couple__flower {
   position: absolute;
   z-index: 4;
-  width: 102px;
+  width: 110px;
   height: auto;
 }
 
 .fl-couple__flower--l {
-  left: -68px;
-  top: 156px;
+  left: -58px;
+  top: 70px;
 }
 
 .fl-couple__flower--r {
-  right: -68px;
-  top: 156px;
+  right: -58px;
+  top: 70px;
   transform: scaleX(-1);
 }
 
 .fl-couple__daisy {
   position: absolute;
   z-index: 4;
-  width: 98px;
+  width: 90px;
   height: auto;
 }
 
 .fl-couple__daisy--l {
-  left: -42px;
-  top: 288px;
+  left: -48px;
+  top: 270px;
 }
 
 .fl-couple__daisy--r {
-  right: -42px;
-  top: 288px;
+  right: -48px;
+  top: 270px;
   transform: scaleX(-1);
 }
 
 .fl-couple__sprig {
   position: absolute;
-  z-index: 4;
-  width: 192px;
+  z-index: 3;
+  width: 150px;
   height: auto;
+  opacity: 0.95;
 }
 
 .fl-couple__sprig--l {
-  left: -97px;
-  top: 245px;
+  left: -78px;
+  top: 190px;
 }
 
 .fl-couple__sprig--r {
-  right: -97px;
-  top: 245px;
+  right: -78px;
+  top: 190px;
   transform: scaleX(-1);
 }
 
 .fl-couple__blossom {
   position: absolute;
-  z-index: 3;
-  width: 137px;
+  z-index: 4;
+  width: 110px;
   height: auto;
 }
 
 .fl-couple__blossom--l {
-  left: -73px;
-  top: 391px;
+  left: -58px;
+  top: 410px;
 }
 
 .fl-couple__blossom--r {
-  right: -73px;
-  top: 391px;
+  right: -58px;
+  top: 410px;
   transform: scaleX(-1);
 }
 
-.fl-couple__branch {
+.fl-couple__branch,
+.fl-couple__cluster {
   position: absolute;
-  right: -59px;
-  top: 348px;
-  width: 94px;
   height: auto;
   z-index: 3;
 }
 
+.fl-couple__branch {
+  right: -52px;
+  top: 335px;
+  width: 80px;
+}
+
 .fl-couple__branch--l {
-  left: -59px;
+  left: -52px;
   right: auto;
+  transform: scaleX(-1);
+}
+
+.fl-couple__cluster {
+  width: 130px;
+  bottom: 12px;
+}
+
+.fl-couple__cluster--l {
+  left: -62px;
+}
+
+.fl-couple__cluster--r {
+  right: -62px;
   transform: scaleX(-1);
 }
 
@@ -1083,8 +1088,8 @@ body.fl-locked {
    6. Countdown / save the date.
    --------------------------------------------------------------------------- */
 .fl-save {
-  min-height: 560px;
-  padding: 36px 18px 0;
+  min-height: 470px;
+  padding: 30px 18px 0;
   text-align: center;
   overflow: hidden;
 }
@@ -1122,13 +1127,15 @@ body.fl-locked {
 
 .fl-save__branch--l {
   left: -112px;
-  top: 262px;
+  bottom: 70px;
+  top: auto;
   width: 207px;
 }
 
 .fl-save__branch--r {
   right: -101px;
-  top: 259px;
+  bottom: 70px;
+  top: auto;
   width: 195px;
 }
 
@@ -1139,13 +1146,15 @@ body.fl-locked {
 
 .fl-save__grass--l {
   left: -29px;
-  top: 296px;
+  bottom: 0;
+  top: auto;
   width: 215px;
 }
 
 .fl-save__grass--r {
   right: -30px;
-  top: 296px;
+  bottom: 0;
+  top: auto;
   width: 215px;
   transform: scaleX(-1);
 }
@@ -1644,7 +1653,7 @@ body.fl-locked {
    10. Turut mengundang.
    --------------------------------------------------------------------------- */
 .fl-inviting {
-  padding: 56px 22px 170px;
+  padding: 56px 22px 140px;
   text-align: center;
   overflow: hidden;
 }
@@ -1659,18 +1668,18 @@ body.fl-locked {
 
 .fl-inviting__flower {
   position: absolute;
-  width: 140px;
+  width: 160px;
   height: auto;
 }
 
 .fl-inviting__flower--l {
-  left: -70px;
-  top: 220px;
+  left: -80px;
+  top: 200px;
 }
 
 .fl-inviting__flower--r {
-  right: -70px;
-  top: 210px;
+  right: -80px;
+  top: 190px;
   transform: scaleX(-1);
 }
 
@@ -2383,13 +2392,7 @@ body.fl-locked {
 
 @media (min-width: 451px) {
   .fl-music {
-    right: calc(450px + 14px);
-  }
-}
-
-@media (min-width: 451px) and (max-width: 768px) {
-  .fl-music {
-    right: calc(375px + 14px);
+    right: calc(390px + 14px);
   }
 }
 
