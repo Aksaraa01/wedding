@@ -51,6 +51,7 @@ import EmeraldHeirloom from "./emerald-heirloom"
 import SwanGarden from "./swan-garden"
 import Noir from "./noir"
 import Ayyara from "./ayyara"
+import Florea from "./florea"
 import Romano from "./romano"
 import JazzVintage from "./jazz-vintage"
 export type { TemplateProps } from "@/types/template"
@@ -2303,6 +2304,49 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       person_photos: true,
       story_photo: true,
       initials: false,
+      sections: {
+        opening_description: false,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: true,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "florea",
+    name: "Florea",
+    description:
+      "Undangan taman hutan: film pembuka, sampul berfoto, kertas krem bertekstur dan lumut hijau, ornamen bunga serta air terjun, potret mempelai berbingkai mutiara, hitung mundur, galeri, dan ucapan.",
+    theme: {
+      fonts: { display: "Merriweather", script: "Dancing Script", body: "Cambo" },
+      colors: {
+        surface: "#ede5ca",
+        text: "#212121",
+        accent: "#911616",
+        accentMuted: "#5e0d0d",
+        overlay: "#000000",
+        dark: "#212121",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "circle" },
+      motion: { enabled: true, duration: 0.9, stagger: 0.06 },
+    },
+    content: {
+      cover_slots: 2,
+      cover_slot_labels: ["Sampul", "Foto Samping (desktop)"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: true,
       sections: {
         opening_description: false,
         quote: true,

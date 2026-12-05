@@ -74,6 +74,9 @@ const FAMILIES = [
   // Ayyara (2026-12): the reference's condensed poster display + body face.
   { name: "PT Sans Narrow", weights: ["400", "700"], styles: ["normal"] },
   { name: "Red Hat Display", weights: ["300", "400", "500", "600", "700"], styles: ["normal"] },
+  // Florea: old-style serif body/display + uppercase section face.
+  { name: "Cambo", weights: ["400"], styles: ["normal"] },
+  { name: "Merriweather", weights: ["400"], styles: ["normal"] },
   // Romano (2026-12): the reference's script display + companion text serif
   // (both OFL).
   { name: "Luxurious Script", weights: ["400"], styles: ["normal"] },

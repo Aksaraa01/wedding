@@ -4311,3 +4311,149 @@ DEMO_PROPS_BY_CODE.romano = {
     maps_label: "View Location",
   },
 }
+
+// Florea — forest-garden invitation. English sample copy (the reference is an
+// English theme), Aksaraa's own dark-elegance photographs, never the
+// reference couple's names, dates, photos or prose.
+DEMO_PROPS_BY_CODE.florea = {
+  ...DEMO_PROPS_BY_CODE["sandhya"],
+  slug: "demo",
+  language: "en",
+  groom_name: "Albarn",
+  bride_name: "Faye",
+  couple_initials: "AF",
+  display_name: "#AlbarnFaye2027",
+  estimated_wedding_date: "2027-06-26",
+  guest_name: "The Reed Family",
+  cover_photos: [`${DE}/cover-3.webp`, `${DE}/cover.webp`],
+  groom_photo_url: [`${DE}/groom.webp`],
+  bride_photo_url: [`${DE}/bride.webp`],
+  gallery_photos: [
+    `${DE}/cover.webp`,
+    `${DE}/cover-1.webp`,
+    `${DE}/cover-2.webp`,
+    `${DE}/cover-3.webp`,
+    `${DE}/cover-4.webp`,
+    `${DE}/cover-5.webp`,
+    `${DE}/cover-6.webp`,
+  ],
+  quote_text:
+    "What greater thing is there for two human souls, than to feel that they are joined for life — to strengthen each other in all labour, to rest on each other in all sorrow.",
+  quote_source: "George Eliot",
+  sessions: [
+    {
+      name: "Holy Matrimony",
+      date: "2027-06-26",
+      time: "09.00 WIB",
+      venue: "The Garden Chapel",
+      address: "Jl. Kemang Raya No. 2, Bangka, Mampang Prapatan, Jakarta Selatan 12730",
+      maps_url: "https://maps.app.goo.gl/9bRvrJZZ1xcZSoqa6",
+    },
+    {
+      name: "Reception",
+      date: "2027-06-26",
+      time: "10.00 – 14.00 WIB",
+      venue: "The Loft, Grand Kemang",
+      address: "Jl. Kemang Raya No. 2, Bangka, Mampang Prapatan, Jakarta Selatan 12730",
+      maps_url: "https://maps.app.goo.gl/UPxWi9HU1w4A9R1j6",
+    },
+  ],
+  stories: [
+    {
+      title: "A First Hello",
+      description:
+        "It began with a borrowed umbrella and a conversation that ran long past the rain. Nothing dramatic — just the quiet feeling that we had met before.",
+      image_url: `${DE}/cover-1.webp`,
+    },
+    {
+      title: "The Ordinary Days",
+      description:
+        "Coffee, long walks, and the small rituals that slowly became ours. We learned each other's silences before we ever spoke about forever.",
+      image_url: `${DE}/cover-2.webp`,
+    },
+    {
+      title: "The Promise",
+      description:
+        "On a hillside at golden hour, one question and one answer. The rest, we are glad to say, is the day you are here to celebrate with us.",
+      image_url: `${DE}/cover-4.webp`,
+    },
+  ],
+  rundown: [
+    { time: "08.30", description: "Guest arrival at the garden chapel" },
+    { time: "09.00", description: "Holy matrimony" },
+    { time: "10.00", description: "Family photographs and garden reception" },
+    { time: "12.00", description: "Lunch and speeches" },
+    { time: "14.00", description: "Farewell and thank you" },
+  ],
+  inviting_families: [
+    "The family of Mr. & Mrs. Albarn",
+    "The family of Mr. & Mrs. Reed",
+    "The family of Mr. & Mrs. Wijaya",
+  ],
+  dresscode: {
+    title: "Garden Formal",
+    description:
+      "We kindly request our favourite people to dress in our colour palette on our special day — soft sage, cream, blush and dusty blue.",
+    colors: [
+      { name: "Cream", hex: "#E9D9A8" },
+      { name: "Forest", hex: "#2E5B2E" },
+      { name: "Blush", hex: "#D9A7A7" },
+      { name: "Dusty Blue", hex: "#8FAEC0" },
+    ],
+  },
+  livestream: {
+    title: "Live Streaming",
+    description:
+      "We invite those of you who cannot attend in person to join our special moment through a virtual live stream.",
+    url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  },
+  gift_accounts: [
+    { provider_name: "Bank BCA", account_number: "1234 5678 90", account_name: "Albarn Wijaya", type: "bank" },
+    { provider_name: "Bank BNI", account_number: "9876 5432 10", account_name: "Faye Reed", type: "bank" },
+  ],
+  gift_address: "Blossom Residence No. 20, Jl. Angsana, Pademangan Timur, Jakarta Utara 14410",
+  gift_address_name: "Albarn & Faye",
+  template_content: {
+    ...DEMO_PROPS_BY_CODE["sandhya"].template_content,
+    cover_kicker: "The Wedding Of",
+    cover_guest_label: "Dear,",
+    open_button: "Open Invitation",
+    countdown_title: "Save the Date",
+    save_date_label: "Add to Calendar",
+    mempelai_kicker: "Groom & Bride",
+    profiles_intro: "The pleasure of your company is requested at the marriage of",
+    parents_label: "The child of",
+    love_story_title: "Our Love Story",
+    events_title: "",
+    events_kicker: "",
+    events_note: "",
+    maps_label: "View Location",
+    rundown_title: "The Day",
+    rundown_kicker: "Program",
+    rundown_intro: "The order of our celebration, from the first arrival to the last dance.",
+    inviting_title: "With Honour",
+    inviting_intro: "Together with the families who extend this invitation alongside us.",
+    dresscode_title: "Dresscode",
+    gallery_title: "Our Moments",
+    gallery_intro:
+      "Happy marriages begin when we marry the ones we love, and they blossom when we love the ones we marry.",
+    video_title: "Prewedding Video",
+    video_intro: "",
+    livestream_title: "Live Streaming",
+    livestream_cta: "Live Streaming",
+    gift_intro_title: "Wedding Gift",
+    gift_intro_description:
+      "Your presence is a present in itself. But if you do wish to give us something else, please use the details below.",
+    wishes_title: "Best Wishes",
+    wishes_intro:
+      "Leave us your beautiful wishes and most sincere prayers here as we are so excited to embark on this new journey together:",
+    wishes_name_label: "Name",
+    wishes_name_placeholder: "Your name",
+    wishes_message_label: "Your Best Wishes",
+    wishes_message_placeholder: "Write your wish…",
+    wishes_submit: "Send Wishes",
+    wishes_empty: "Be the first to leave a wish.",
+    closing_message:
+      "It would be our greatest joy to have you with us as we begin this new chapter, and to carry your blessing into the days ahead.",
+  },
+}

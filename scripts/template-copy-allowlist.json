@@ -1951,6 +1951,12 @@
         "Aksaraa Wedding": "brand badge logo alt text, fixed by the platform",
         "Wedding by Aksaraa": "brand badge CTA, fixed by the platform"
       }
+    },
+    "florea": {
+      "allow": {
+        "Aksaraa Wedding": "brand name in the footer badge alt text",
+        "Wedding by Aksaraa": "fixed Aksaraa brand badge in the footer, identical in both languages"
+      }
     }
   }
 }
