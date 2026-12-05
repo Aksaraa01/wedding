@@ -84,6 +84,8 @@ body:has(.eg-root.is-locked) {
   font-size: 16px;
   letter-spacing: 0.28em;
   text-indent: 0.28em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .eg-body {
@@ -301,6 +303,8 @@ body:has(.eg-root.is-locked) {
   letter-spacing: 0.34em;
   text-indent: 0.34em;
   text-transform: uppercase;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   color: rgba(47, 59, 52, 0.72);
 }
 
@@ -485,6 +489,13 @@ body:has(.eg-root.is-locked) {
 .eg-welcome .eg-kicker,
 .eg-welcome__date {
   color: #53645b;
+}
+
+.eg-welcome .eg-kicker {
+  /* The cover kicker is couple-editable: keep typed line breaks and let a long
+     word wrap onto the next row instead of running past the paper column. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .eg-welcome__date {

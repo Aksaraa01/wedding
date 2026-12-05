@@ -111,6 +111,8 @@ export interface TemplateExtraField {
   order?: number
   multiline?: boolean
   rows?: number
+  /** Hard character limit for the editor textarea. */
+  maxLength?: number
   placeholder?: string
   /**
    * Editor-only locator: the field is never merged into the rendered
@@ -407,9 +409,23 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       teatro: "Together with our families, we invite you to this important moment",
       "ivory-lace": "Dear Family & Friends",
       "lunar-blossom": "Anda diundang untuk merayakan pernikahan",
-      "embroidered-garden": "Our Wedding",
       lace: "Together with their families", "emerald-heirloom": "We're getting married." },
-    templates: ["lunar-blossom", "embroidered-garden", "lace", "ivory-lace", "teatro", "emerald-heirloom"],
+    templates: ["lunar-blossom", "lace", "ivory-lace", "teatro", "emerald-heirloom"],
+  },
+  {
+    // Embroidered Garden's cover kicker is short by design ("Our Wedding"),
+    // so it is edited as a one-row field with a hard character limit.
+    key: "welcome_invite",
+    label: "Teks Kecil Sampul",
+    labelEn: "Cover Kicker",
+    section: "sampul",
+    order: 8,
+    multiline: true,
+    rows: 1,
+    maxLength: 40,
+    placeholders: { "embroidered-garden": "Our Wedding" },
+    placeholdersEn: { "embroidered-garden": "Our Wedding" },
+    templates: ["embroidered-garden"],
   },
   {
     key: "events_intro",
@@ -448,8 +464,23 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     placeholders: { "ubin-ottoman": "Tasyakuran Khitan", "love-line": "you're invited to our wedding",
       "silver-gelatin": "Dear",
       teatro: "The Wedding of",
-      "cinnabar-seal": "The Wedding Of", "ivory-lace": "The Wedding Of", lace: "The Wedding Of", "n-film": "#AlbarnFayeForever" , "boarding-pass": "#AlbarnFayeForever", "embroidered-garden": "The Wedding Of" },
-    templates: ["silver-gelatin", "evermore", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano", "embroidered-garden"],
+      "cinnabar-seal": "The Wedding Of", "ivory-lace": "The Wedding Of", lace: "The Wedding Of", "n-film": "#AlbarnFayeForever" , "boarding-pass": "#AlbarnFayeForever" },
+    templates: ["silver-gelatin", "evermore", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
+  },
+  {
+    // Embroidered Garden's gate kicker (the line above the names on the
+    // curtain). Keep it one short row; long copy wraps in the clipped band.
+    key: "cover_kicker",
+    label: "Teks Pembuka Sampul",
+    labelEn: "Cover Kicker",
+    section: "sampul",
+    order: 1,
+    multiline: true,
+    rows: 1,
+    maxLength: 32,
+    placeholders: { "embroidered-garden": "The Wedding Of" },
+    placeholdersEn: { "embroidered-garden": "The Wedding Of" },
+    templates: ["embroidered-garden"],
   },
   {
     key: "cover_title",
@@ -989,6 +1020,9 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     key: "mempelai_kicker",
     label: "Judul Mempelai",
     labelEn: "Couple Heading",
+    multiline: true,
+    rows: 1,
+    maxLength: 32,
     placeholders: { "embroidered-garden": "Bride & Groom" },
     placeholdersEn: { "embroidered-garden": "Bride & Groom" },
     placeholder: "Bride & Groom",

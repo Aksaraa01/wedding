@@ -4556,7 +4556,15 @@ export default function AntrianDetail({ id }: { id: string }) {
                                         onChange={(v) => handleTemplateContentChange(field.key, v)}
                                         placeholder={field.placeholder}
                                         minRows={field.rows ?? 1}
+                                        maxLength={field.maxLength}
                                       />
+                                      {field.maxLength ? (
+                                        <div className="flex justify-end">
+                                          <span className="text-[10px] text-on-surface-variant/70">
+                                            {(invForm.template_content?.[field.key] || "").length}/{field.maxLength}
+                                          </span>
+                                        </div>
+                                      ) : null}
                                     </div>
                                   ))}
                                 </div>

@@ -3171,8 +3171,16 @@ function EditorInner({ id }: { id: string }) {
                                   onChange={(v) => updateTemplateContent(field.key, v)}
                                   placeholder={field.placeholder}
                                   minRows={field.rows ?? 1}
+                                  maxLength={field.maxLength}
                                   disabled={data.is_published === true}
                                 />
+                                {field.maxLength ? (
+                                  <div className="flex justify-end">
+                                    <span className="text-[10px] text-on-surface-variant/70">
+                                      {(data.template_content?.[field.key] || "").length}/{field.maxLength}
+                                    </span>
+                                  </div>
+                                ) : null}
                               </div>
                             ))}
                           </div>

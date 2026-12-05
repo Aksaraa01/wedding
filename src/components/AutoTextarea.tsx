@@ -9,6 +9,7 @@ interface AutoTextareaProps {
   className?: string
   placeholder?: string
   minRows?: number
+  maxLength?: number
   disabled?: boolean
   style?: CSSProperties
 }
@@ -16,7 +17,7 @@ interface AutoTextareaProps {
 // Free-text field that grows with its content: long copy flows onto the next
 // row instead of scrolling sideways inside a one-line input. Shared by the
 // couple editor and the ops queue editor card so both behave the same.
-export default function AutoTextarea({ value, onChange, className, placeholder, minRows = 1, disabled, style }: AutoTextareaProps) {
+export default function AutoTextarea({ value, onChange, className, placeholder, minRows = 1, maxLength, disabled, style }: AutoTextareaProps) {
   const ref = useRef<HTMLTextAreaElement>(null)
 
   const resize = useCallback(() => {
@@ -46,6 +47,7 @@ export default function AutoTextarea({ value, onChange, className, placeholder, 
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
+      maxLength={maxLength}
       disabled={disabled}
       style={style}
       className={className}
