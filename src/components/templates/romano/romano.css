@@ -673,6 +673,14 @@ body:has(.romano-lightbox) {
 .romano-root .romano-gallery {
   width: 100%;
   margin-inline: auto;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.romano-root .romano-gallery.is-ready {
+  visibility: visible;
+  opacity: 1;
 }
 
 .romano-root .romano-gallery__row {
