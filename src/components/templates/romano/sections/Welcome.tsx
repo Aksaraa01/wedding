@@ -71,6 +71,7 @@ export default function Welcome({
           )}
         </div>
       ) : null}
+      <div className="romano-welcome-scrim" aria-hidden="true" />
       <div className="elementor-container elementor-column-gap-default">
         <div className="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-169f8a92">
           <div className="elementor-widget-wrap elementor-element-populated">
