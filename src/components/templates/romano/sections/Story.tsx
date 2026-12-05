@@ -9,18 +9,12 @@ function StoryPhotos({ photos }: { photos: string[] }) {
     return () => window.clearInterval(id)
   }, [list.length])
   if (list.length === 0) return null
+  // One image in normal flow, swapped with a fade: the plate takes the photo's
+  // own shape, so a portrait story photo is never truncated by a 3:2 window.
+  const src = list[index] || list[0]
   return (
     <span className="romano-story-photos">
-      {list.map((src, i) => (
-        <img
-          key={`${src}-${i}`}
-          className={`romano-story-photos__img${i === index ? " is-active" : ""}`}
-          src={src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
-      ))}
+      <img key={src} className="romano-story-photos__img" src={src} alt="" loading="lazy" decoding="async" />
     </span>
   )
 }
