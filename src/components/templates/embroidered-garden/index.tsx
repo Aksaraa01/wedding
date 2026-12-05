@@ -1256,6 +1256,9 @@ export default function EmbroideredGarden(profile: TemplateProps) {
 
           <div className="eg-gate__veil" ref={veilRef}>
             <div className="eg-gate__names">
+              {/* The veil clip only opens the 30%–43% band, so the kicker has
+                  to stay inside it — above the pair, not above the band. */}
+              <p className="eg-gate__kicker">The Wedding Of</p>
               <p className="eg-gate__pair">{coupleLabel}</p>
               {dateLong && <p className="eg-gate__date">{dateLong}</p>}
             </div>
