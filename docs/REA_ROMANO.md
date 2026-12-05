@@ -83,7 +83,7 @@ ornament:
 | 1 | Cover | `Cover` | gate, couple photo, guest, open button |
 | 2 | Opening film | `Welcome` | 20 s film, names reveal near its end (16 s, the reference's own delay; capped to 500 ms in preview so the editor is usable) |
 | 3 | Welcome | `Welcome` | same panel: "The Wedding of" / names / date |
-| 4 | **Kutipan** (replaces Kalimat Pembuka) | `Opening` | `quote_text` + `quote_source` on the reference's "Endless Love" band + gilded hero portrait. The template is registered in `TEMPLATES_WITHOUT_OPENING`, so the editor/ops hide the "Kalimat Pembuka" accordion and the couple edits the standard "Kutipan" fields; completeness/publish blockers use `no_opening_section`. |
+| 4 | **Kutipan** (replaces Kalimat Pembuka) | `Opening` | `quote_text` + `quote_source` on the reference's "Endless Love" band + gilded hero portrait (seated 6 px up so its bottom aligns with the arch frame). The template is registered in `TEMPLATES_WITHOUT_OPENING`, so the editor/ops hide the "Kalimat Pembuka" accordion and the couple edits the standard "Kutipan" fields; completeness/publish blockers use `no_opening_section`. |
 | 5 | Mempelai | `Couple` | two oval portraits, parents, Instagram |
 | 6 | Love story | `Story` | one gilded frame; the photo plate is centred at 88% inside the frame (the reference's negative margins made it wider than the frame and it covered the copy); milestones stack below it |
 | 7 | Event | `Event` (×N) | one gilded card per session (chandelier, divider, venue, map) |
