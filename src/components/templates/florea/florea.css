@@ -181,13 +181,16 @@
 }
 
 .fl-cover__names {
-  margin: 10px 0 26px;
+  max-width: 330px;
+  margin: 10px auto 26px;
   font-family: Cambo, serif;
-  font-size: 30px;
+  font-size: clamp(24px, 8.2vw, 30px);
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.3;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .fl-cover__dear {
@@ -202,8 +205,11 @@
 }
 
 .fl-cover__open {
-  margin-top: 24px;
-  min-width: 200px;
+  margin-top: 38px;
+  min-width: 215px;
+  padding: 16px 44px;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
 }
 
 /* ---------------------------------------------------------------------------
@@ -634,9 +640,9 @@ body.fl-locked {
   width: 100%;
   max-width: none;
   height: auto;
-  margin: -72px 0 0;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 94%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 94%, transparent 100%);
+  margin: 18px 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%);
 }
 
 .fl-welcome__bush8 {
@@ -682,8 +688,7 @@ body.fl-locked {
 .fl-couple {
   position: relative;
   display: flow-root;
-  min-height: 1862px;
-  padding: 0;
+  padding: 0 0 20px;
   text-align: center;
   overflow: visible;
 }
@@ -715,20 +720,17 @@ body.fl-locked {
 }
 
 .fl-person {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 491px;
+  position: relative;
+  left: auto;
+  right: auto;
+  min-height: 491px;
   padding-top: 362px;
   text-align: center;
 }
 
-.fl-person:nth-of-type(1) {
-  top: 110px;
-}
-
+.fl-person:nth-of-type(1),
 .fl-person:nth-of-type(2) {
-  top: 601px;
+  top: auto;
 }
 
 .fl-person__art {
@@ -816,39 +818,49 @@ body.fl-locked {
 .fl-person__name {
   position: relative;
   z-index: 3;
-  margin: 0;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 0 8px;
   font-family: "Dancing Script", cursive;
-  font-size: 45px;
+  font-size: clamp(36px, 10.5vw, 45px);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.05;
   color: var(--fl-red);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .fl-person__full {
   position: relative;
   z-index: 3;
-  margin-top: 10px;
-  font-size: 20px;
+  max-width: 330px;
+  margin: 8px auto 0;
+  padding: 0 10px;
+  font-size: clamp(16px, 4.4vw, 20px);
   font-weight: 600;
-  line-height: 1.9;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .fl-person__parents-label {
   position: relative;
   z-index: 3;
-  margin-top: 10px;
-  font-size: 15px;
-  line-height: 1.9;
+  margin-top: 8px;
+  font-size: clamp(13px, 3.8vw, 15px);
+  line-height: 1.7;
 }
 
 .fl-person__parents {
   position: relative;
   z-index: 3;
-  max-width: 300px;
+  max-width: 330px;
   margin: 0 auto;
-  font-size: 15px;
-  line-height: 1.9;
+  padding: 0 10px;
+  font-size: clamp(13px, 3.8vw, 15px);
+  line-height: 1.7;
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .fl-ig {
@@ -879,7 +891,7 @@ body.fl-locked {
   z-index: 5;
   width: 264px;
   max-width: 78%;
-  margin: 1302px auto 0;
+  margin: 40px auto 0;
   padding: 80px 0 90px;
 }
 
@@ -899,6 +911,27 @@ body.fl-locked {
   height: 100%;
   object-fit: cover;
   border-radius: 13px;
+}
+
+.fl-couple__flower,
+.fl-couple__sprig,
+.fl-couple__daisy,
+.fl-couple__blossom,
+.fl-couple__branch {
+  animation: fl-sway-soft 6s ease-in-out infinite alternate;
+  transform-origin: 50% 90%;
+}
+
+.fl-couple__sprig,
+.fl-couple__blossom {
+  animation-duration: 7.5s;
+  animation-delay: 0.8s;
+}
+
+.fl-couple__daisy,
+.fl-couple__branch {
+  animation-duration: 8.5s;
+  animation-delay: 1.4s;
 }
 
 .fl-couple__flower {
@@ -1115,14 +1148,6 @@ body.fl-locked {
   top: 296px;
   width: 215px;
   transform: scaleX(-1);
-}
-
-.fl-save__bed {
-  position: absolute;
-  left: 117px;
-  top: 298px;
-  width: 156px;
-  height: auto;
 }
 
 .fl-count {
@@ -1427,9 +1452,9 @@ body.fl-locked {
 .fl-events__note {
   position: relative;
   z-index: 2;
-  max-width: 320px;
-  margin: 0 auto;
-  padding: 0 20px 30px;
+  max-width: 330px;
+  margin: 8px auto 0;
+  padding: 0;
   text-align: center;
   font-size: 15px;
 }
@@ -1619,20 +1644,50 @@ body.fl-locked {
    10. Turut mengundang.
    --------------------------------------------------------------------------- */
 .fl-inviting {
-  padding: 208px 22px 48px;
+  padding: 56px 22px 170px;
   text-align: center;
   overflow: hidden;
 }
 
-.fl-inviting__branch {
+.fl-inviting__ornaments {
   position: absolute;
-  left: 50%;
-  top: -18px;
-  width: 118%;
-  max-width: none;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fl-inviting__flower {
+  position: absolute;
+  width: 140px;
   height: auto;
-  transform: translateX(-50%);
-  opacity: 0.96;
+}
+
+.fl-inviting__flower--l {
+  left: -70px;
+  top: 220px;
+}
+
+.fl-inviting__flower--r {
+  right: -70px;
+  top: 210px;
+  transform: scaleX(-1);
+}
+
+.fl-inviting__grass {
+  position: absolute;
+  bottom: 0;
+  width: 215px;
+  height: auto;
+}
+
+.fl-inviting__grass--l {
+  left: -29px;
+}
+
+.fl-inviting__grass--r {
+  right: -30px;
+  transform: scaleX(-1);
 }
 
 .fl-inviting .fl-script,
@@ -1659,14 +1714,6 @@ body.fl-locked {
   margin: 18px auto 0;
   font-size: 15px;
   line-height: 1.9;
-}
-
-.fl-inviting__flowers {
-  display: block;
-  width: calc(100% + 44px);
-  max-width: none;
-  margin: 22px -22px -48px;
-  height: auto;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1978,7 +2025,8 @@ body.fl-locked {
 }
 
 .fl-address {
-  max-width: 330px;
+  width: 100%;
+  max-width: none;
   margin: 18px auto 0;
 }
 
@@ -2204,32 +2252,32 @@ body.fl-locked {
    15. Closing + footer.
    --------------------------------------------------------------------------- */
 .fl-closing {
-  padding: 40px 20px 0;
+  padding: 0 20px 0;
   text-align: center;
   overflow: hidden;
 }
 
 .fl-closing__trees {
   position: relative;
-  height: 150px;
+  height: 200px;
   margin: 0 -20px;
   overflow: hidden;
 }
 
 .fl-closing__trees img {
   position: absolute;
-  top: -92px;
-  width: 430px;
-  max-width: 120%;
+  top: -44px;
+  width: 450px;
+  max-width: 125%;
   height: auto;
 }
 
 .fl-closing__trees img:first-child {
-  left: -215px;
+  left: -225px;
 }
 
 .fl-closing__trees img:last-child {
-  right: -215px;
+  right: -225px;
   transform: scaleX(-1);
 }
 
@@ -2257,7 +2305,7 @@ body.fl-locked {
 }
 
 .fl-closing .fl-divider {
-  margin: 18px -20px 0;
+  margin: 0 -20px;
 }
 
 .fl-closing__waterfall {
@@ -2462,4 +2510,10 @@ body.fl-locked {
   height: 15px;
   flex: 0 0 auto;
   vertical-align: -2px;
+}
+
+
+@keyframes fl-sway-soft {
+  from { rotate: -1.6deg; }
+  to { rotate: 1.6deg; }
 }

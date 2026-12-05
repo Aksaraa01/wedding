@@ -292,6 +292,12 @@ export default function Florea(profile: TemplateProps) {
     playHero()
   }, [playMusic, playHero])
 
+  const onHeroTime = useCallback((event: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = event.currentTarget
+    if (!video.duration) return
+    if (video.currentTime >= video.duration - 2.8) setHeroTextOn(true)
+  }, [])
+
   useEffect(() => {
     if (!opened) {
       setHeroTextOn(false)
@@ -301,7 +307,9 @@ export default function Florea(profile: TemplateProps) {
       setHeroTextOn(true)
       return
     }
-    const timer = window.setTimeout(() => setHeroTextOn(true), 1700)
+    // Safety net: if the film is blocked or buffering, show the copy before the
+    // guest is left staring at a silent hero.
+    const timer = window.setTimeout(() => setHeroTextOn(true), 19000)
     return () => window.clearTimeout(timer)
   }, [opened])
 
@@ -443,6 +451,7 @@ export default function Florea(profile: TemplateProps) {
             preload="metadata"
             aria-hidden="true"
             tabIndex={-1}
+            onTimeUpdate={onHeroTime}
           />
           <div className="fl-hero__shade" aria-hidden="true" />
           <div className={`fl-hero__copy${heroTextOn ? " is-in" : ""}`}>
@@ -605,7 +614,6 @@ export default function Florea(profile: TemplateProps) {
               <img className="fl-save__branch fl-save__branch--r" src={FLOREA_ASSETS.branchBush} alt="" loading="lazy" draggable={false} />
               <img className="fl-save__grass fl-save__grass--l" src={FLOREA_ASSETS.grassField} alt="" loading="lazy" draggable={false} />
               <img className="fl-save__grass fl-save__grass--r" src={FLOREA_ASSETS.grassField} alt="" loading="lazy" draggable={false} />
-              <img className="fl-save__bed" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
             </div>
             <h2 className="fl-script" data-fl-reveal="up">
               {countdownTitle}
@@ -617,10 +625,6 @@ export default function Florea(profile: TemplateProps) {
                 <CalendarIcon /> {saveDateLabel}
               </a>
             )}
-            <div className="fl-save__ornament" aria-hidden="true">
-              <img src={FLOREA_ASSETS.grassStrip} alt="" loading="lazy" draggable={false} />
-              <img src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
-            </div>
           </section>
         )}
 
@@ -636,6 +640,11 @@ export default function Florea(profile: TemplateProps) {
               {eventsKicker && (
                 <p className="fl-events__kicker" data-fl-reveal="up">
                   {eventsKicker}
+                </p>
+              )}
+              {eventsNote && (
+                <p className="fl-events__note" data-fl-reveal="up">
+                  {eventsNote}
                 </p>
               )}
             </div>
@@ -679,11 +688,6 @@ export default function Florea(profile: TemplateProps) {
                 </article>
               ))}
             </div>
-            {eventsNote && (
-              <p className="fl-events__note" data-fl-reveal="up">
-                {eventsNote}
-              </p>
-            )}
           </section>
         )}
 
@@ -744,7 +748,12 @@ export default function Florea(profile: TemplateProps) {
         {/* 11 — turut mengundang */}
         {honored.length > 0 && (
           <section className="fl-inviting" data-section="inviting">
-            <img className="fl-inviting__branch" src={FLOREA_ASSETS.hangingBranch} alt="" loading="lazy" draggable={false} />
+            <div className="fl-inviting__ornaments" aria-hidden="true">
+            <img className="fl-inviting__flower fl-inviting__flower--l" src={FLOREA_ASSETS.flowers} alt="" loading="lazy" draggable={false} />
+            <img className="fl-inviting__flower fl-inviting__flower--r" src={FLOREA_ASSETS.flowers} alt="" loading="lazy" draggable={false} />
+            <img className="fl-inviting__grass fl-inviting__grass--l" src={FLOREA_ASSETS.grassField} alt="" loading="lazy" draggable={false} />
+            <img className="fl-inviting__grass fl-inviting__grass--r" src={FLOREA_ASSETS.grassField} alt="" loading="lazy" draggable={false} />
+          </div>
             <h2 className="fl-script" data-fl-reveal="up">
               {invitingTitle}
             </h2>
@@ -758,8 +767,7 @@ export default function Florea(profile: TemplateProps) {
                 </li>
               ))}
             </ul>
-            <img className="fl-inviting__flowers" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
-          </section>
+            </section>
         )}
 
         {/* 12 — the couple's film + livestream */}
