@@ -572,6 +572,7 @@ export default function Romano(profile: TemplateProps) {
                 galleryTitle={copy.galleryTitle}
                 galleryQuote={copy.galleryQuote}
                 photos={gallery}
+                eagerPhotos={!!profile.preview_mode || !!profile.template_demo}
                 onOpenPhoto={(index) => setLightbox(index)}
                 openLabel={openPhotoLabel}
               />

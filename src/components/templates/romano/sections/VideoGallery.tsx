@@ -11,6 +11,7 @@ interface VideoGalleryProps {
   galleryTitle: string
   galleryQuote: string
   photos: string[]
+  eagerPhotos?: boolean
   onOpenPhoto: (index: number) => void
   openLabel: (n: number, total: number) => string
 }
@@ -26,6 +27,7 @@ export default function VideoGallery({
   galleryTitle,
   galleryQuote,
   photos,
+  eagerPhotos,
   onOpenPhoto,
   openLabel,
 }: VideoGalleryProps) {
@@ -162,7 +164,7 @@ export default function VideoGallery({
 
                     </div>
 
-                    <Gallery photos={photos} onOpen={onOpenPhoto} openLabel={openLabel} />
+                    <Gallery photos={photos} eager={eagerPhotos} onOpen={onOpenPhoto} openLabel={openLabel} />
 
                     <div className="elementor-element elementor-element-4dcb6979 elementor-widget elementor-widget-spacer">
                       <div className="elementor-widget-container">
