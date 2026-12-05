@@ -4384,9 +4384,9 @@ DEMO_PROPS_BY_CODE.florea = {
     },
   ],
   rundown: [
-    { time: "08.30", description: "Guest arrival at the garden chapel" },
+    { time: "08.30", description: "Guests arrive" },
     { time: "09.00", description: "Holy matrimony" },
-    { time: "10.00", description: "Family photographs and garden reception" },
+    { time: "10.00", description: "Family photographs" },
     { time: "12.00", description: "Lunch and speeches" },
     { time: "14.00", description: "Farewell and thank you" },
   ],
