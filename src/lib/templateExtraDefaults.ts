@@ -1309,6 +1309,144 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Turut mengundang"
     }
   },
+  "florea": {
+    "dresscode_intro": {
+      "en": "We kindly request our favourite people to dress in our colour palette on our special day.",
+      "id": "Kami dengan senang hati meminta Anda mengenakan palet warna kami di hari bahagia kami."
+    },
+    "open_button": {
+      "en": "Open Invitation",
+      "id": "Buka Undangan"
+    },
+    "cover_kicker": {
+      "en": "The Wedding of",
+      "id": "Pernikahan"
+    },
+    "cover_guest_label": {
+      "en": "Dear,",
+      "id": "Kepada,"
+    },
+    "mempelai_kicker": {
+      "en": "Groom & Bride",
+      "id": "Kedua Mempelai"
+    },
+    "profiles_intro": {
+      "en": "The pleasure of your company is requested at the marriage of",
+      "id": "Dengan penuh sukacita, kami mengundang Anda untuk menyaksikan pernikahan kami"
+    },
+    "love_story_title": {
+      "en": "Our Love Story",
+      "id": "Kisah Cinta Kami"
+    },
+    "countdown_title": {
+      "en": "Save the Date",
+      "id": "Simpan Tanggal"
+    },
+    "save_date_label": {
+      "en": "Save to Calendar",
+      "id": "Simpan ke Kalender"
+    },
+    "maps_label": {
+      "en": "View Location",
+      "id": "Lihat Lokasi"
+    },
+    "rundown_title": {
+      "en": "Order of Events",
+      "id": "Susunan Acara"
+    },
+    "rundown_kicker": {
+      "en": "Program",
+      "id": "Program Acara"
+    },
+    "inviting_title": {
+      "en": "With the Blessing of",
+      "id": "Turut Mengundang"
+    },
+    "inviting_intro": {
+      "en": "Together with the families who extend this invitation alongside us.",
+      "id": "Bersama keluarga-keluarga yang turut mengundang dalam hari bahagia kami."
+    },
+    "dresscode_title": {
+      "en": "Dress Code",
+      "id": "Tema Busana"
+    },
+    "gallery_title": {
+      "en": "Gallery",
+      "id": "Galeri"
+    },
+    "gallery_intro": {
+      "en": "Happy marriages begin when we marry the ones we love, and they blossom when we love the ones we marry.",
+      "id": "Pernikahan yang bahagia dimulai ketika kita menikah dengan orang yang kita cintai, dan tumbuh ketika kita mencintai orang yang kita nikahi."
+    },
+    "video_title": {
+      "en": "Prewedding Video",
+      "id": "Video Prewedding"
+    },
+    "livestream_title": {
+      "en": "Live Stream",
+      "id": "Siaran Langsung"
+    },
+    "livestream_cta": {
+      "en": "Live Streaming",
+      "id": "Siaran Langsung"
+    },
+    "gift_intro_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "gift_intro_description": {
+      "en": "Your presence is a present in itself. But if you do wish to give us something else, please use the details below.",
+      "id": "Kehadiran Anda adalah hadiah terbesar bagi kami. Namun jika Anda ingin memberikan tanda kasih, silakan gunakan detail di bawah ini."
+    },
+    "wishes_title": {
+      "en": "Best Wishes",
+      "id": "Ucapan Terbaik"
+    },
+    "wishes_intro": {
+      "en": "Leave us your beautiful wishes and most sincere prayers here as we are so excited to embark on this new journey together:",
+      "id": "Tinggalkan ucapan dan doa terbaik Anda di sini, karena kami sangat bersemangat memulai perjalanan baru ini bersama:"
+    },
+    "copy_account_toast": {
+      "en": "Account number copied",
+      "id": "Nomor rekening tersalin"
+    },
+    "copy_address_toast": {
+      "en": "Address copied",
+      "id": "Alamat tersalin"
+    },
+    "copy_account_button": {
+      "en": "Copy",
+      "id": "Salin"
+    },
+    "copy_address_button": {
+      "en": "Copy",
+      "id": "Salin"
+    },
+    "wishes_name_label": {
+      "en": "Name",
+      "id": "Nama"
+    },
+    "wishes_name_placeholder": {
+      "en": "Your name",
+      "id": "Nama Anda"
+    },
+    "wishes_message_label": {
+      "en": "Your Best Wishes",
+      "id": "Ucapan Terbaik Anda"
+    },
+    "wishes_message_placeholder": {
+      "en": "Write your wish…",
+      "id": "Tulis ucapan Anda…"
+    },
+    "wishes_submit": {
+      "en": "Send Wishes",
+      "id": "Kirim Ucapan"
+    },
+    "wishes_empty": {
+      "en": "No wishes yet. Be the first.",
+      "id": "Belum ada ucapan. Jadilah yang pertama."
+    }
+  },
   "fresco": {
     "dresscode_intro": {
       "en": "We would be delighted if you joined us in the palette below.",
