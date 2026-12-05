@@ -205,10 +205,24 @@ livestream/rundown/inviting on, opening off), `demoProps.ts`, the preview route
 (`keepDemoIds`, background `#f2ecd6`), `templateExtras.ts` (40 `florea` fields),
 `templateSections.ts`, and the copy allowlist (2 structural literals).
 
-The local Supabase Docker daemon is not running in this session, so the
-migration has **not** been applied to a database; the template is verified
-through the Next.js preview route. Apply with `npx supabase migration up
---local` (or `db reset`) when Docker is available, then staging → production.
+**Staging status:** applied. The `web_templates` row is on staging
+(`jclolnjkjhyjilvymagr`, id `5017112d-1fdb-4e47-a3d1-fd4438d54717`,
+`sort_order 47`, `tier Baru`, `category Floral`) through the service-role REST
+API, and migration version `20261205000000` is recorded in
+`supabase_migrations.schema_migrations` with `migration repair --status
+applied`, so a later `db push` does not replay the (idempotent) insert and
+reset the uploaded thumbnail/order. The file was renamed from
+`20261204000002` because origin/main already used that version for `romano`.
+Staging serves `https://wedding-stg.aksaraa.com/templates/florea/preview`
+(200) and the build `092c161` (BUILD_ID `kUVzfW-WI14VvbFJuVefA`).
+
+The staging gallery thumbnail URL is `/templates/florea/thumbnail.webp?v=2`
+because Cloudflare cached the first deploy's 404 for the bare path; the
+versioned query bypasses that stale edge object. The file itself is present on
+the origin (`/var/www/aksara-wedding-staging/.next/standalone/public/templates/florea/thumbnail.webp`,
+46 KB).
+
+Production has not been touched.
 
 ## 12. Verification log
 
@@ -227,4 +241,37 @@ through the Next.js preview route. Apply with `npx supabase migration up
   header/footer, cover panel, event and gift sections.
 - Thumbnail captured from the running preview at 390×844 (2×), exported
   720×1280 WebP (46 KB).
-- Not yet verified on staging/production; not yet `db push`ed.
+- Staging: build tagged `staging @ 092c161`, all preview routes including
+  `florea` 200 (doc + RSC), critical APIs healthy, deployed with
+  `npm run deploy -- --target staging`.
+- Production: not touched.
+
+## 13. Centring, rundown leader, framed-photo flowers (2026-12-05)
+
+Three review findings, fixed in `72b2663` and live on staging
+(`BUILD_ID W8n3es3r8jwzfD5d7D1q5`):
+
+1. **Every body paragraph sat left of the page axis.** The root reset
+   `.florea-root h1, …, .florea-root p { margin: 0 }` has specificity (0,1,1),
+   so it outranked every single-class rule (0,1,0) — including the
+   `margin: … auto` in `.fl-couple__intro`, `.fl-rundown__intro`,
+   `.fl-dress__body`, `.fl-closing__message` and ~25 others. A block with
+   `width: auto` resolves its auto inline margins to 0, so the max-width box sat
+   flush at the section padding while only the text inside it was centred
+   (measured 10–30 px left). The reset now zeroes **block** margins only
+   (`margin-block: 0`); the class rules' `margin-inline: auto` wins again and
+   every intro measures exactly on the axis at 390 and 1440.
+2. **Rundown** is back to the reference sketch — `08.30 ●──── Guests arrive`,
+   one horizontal leader per row, activity column fixed at 190 px so the
+   leader length is uniform, whole list centred.
+3. **Framed couple photo** rebuilt from the reference screenshot: 2:3 frame
+   (the photo master is 1008×1504) at 68 % of the sheet, and the reference's
+   six ornaments per side — cosmos stem 27 %, leaf sprig 43 %, daisy plant
+   58 %, second cosmos 68 %, daisy cluster 73 %, geranium bed 93 % overhanging
+   the bottom corners — mirrored with `scaleX(-1)`. Verified by overlaying our
+   capture on the reference at the same frame size.
+
+- `npx tsc --noEmit`, `audit:copy`, `audit:extras`, `check-i18n` clean.
+- Staging: `npm run deploy -- --target staging` green, `florea` doc + RSC 200.
+- Production: not touched.
+
