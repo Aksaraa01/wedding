@@ -879,8 +879,8 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Pernikahan"
     },
     "welcome_invite": {
-      "en": "Welcome to our wedding",
-      "id": "Selamat datang di pernikahan kami"
+      "en": "Our Wedding",
+      "id": "Pernikahan Kami"
     },
     "rundown_title": {
       "en": "Order of Events",
