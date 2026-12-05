@@ -562,17 +562,19 @@ export default function Florea(profile: TemplateProps) {
             <figure className="fl-couple__photo" data-fl-reveal="up">
               <div className="fl-couple__photoFrame">
                 <img src={mempelaiPhoto} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__sprig fl-couple__sprig--l" src={FLOREA_ASSETS.leafSprig} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__daisyCluster fl-couple__daisyCluster--l" src={FLOREA_ASSETS.daisies} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__geranium fl-couple__geranium--l" src={FLOREA_ASSETS.blossom} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__daisy fl-couple__daisy--l" src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__stem fl-couple__stem--lt" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__stem fl-couple__stem--lb" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__sprig fl-couple__sprig--r" src={FLOREA_ASSETS.leafSprig} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__daisyCluster fl-couple__daisyCluster--r" src={FLOREA_ASSETS.daisies} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__geranium fl-couple__geranium--r" src={FLOREA_ASSETS.blossom} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__daisy fl-couple__daisy--r" src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__stem fl-couple__stem--rt" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
+                <img className="fl-couple__stem fl-couple__stem--rb" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
               </div>
-              <img className="fl-couple__sprig fl-couple__sprig--l" src={FLOREA_ASSETS.leafSprig} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__stem fl-couple__stem--lt" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__daisy fl-couple__daisy--l" src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__stem fl-couple__stem--lb" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__cluster fl-couple__cluster--l" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__sprig fl-couple__sprig--r" src={FLOREA_ASSETS.leafSprig} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__stem fl-couple__stem--rt" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__daisy fl-couple__daisy--r" src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__stem fl-couple__stem--rb" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__cluster fl-couple__cluster--r" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
             </figure>
           </section>
         )}
@@ -708,6 +710,7 @@ export default function Florea(profile: TemplateProps) {
                 <li key={`${row.time || "row"}-${index}`} data-fl-reveal="up" style={{ "--fl-delay": `${Math.min(index * 0.04, 0.2)}s` } as CSSProperties}>
                   <span className="fl-rundown__time">{row.time}</span>
                   <span className="fl-rundown__dot" aria-hidden="true" />
+                  <span className="fl-rundown__rule" aria-hidden="true" />
                   <span className="fl-rundown__desc">{row.description}</span>
                 </li>
               ))}

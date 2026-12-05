@@ -43,7 +43,11 @@
 .florea-root figure,
 .florea-root ul,
 .florea-root ol {
-  margin: 0;
+  /* Only the block margins: `margin: 0` here outranks every single-class rule
+     (`.florea-root p` is 0,1,1 vs `.fl-rundown__intro` 0,1,0) and silently
+     forces `margin-inline` to 0, so a `max-width` + `margin: … auto` paragraph
+     can never centre itself. */
+  margin-block: 0;
   padding: 0;
 }
 
@@ -874,93 +878,97 @@ body.fl-locked {
 .florea-root .fl-couple__photo {
   position: relative;
   z-index: 5;
-  width: 300px;
+  width: 265px;
   max-width: 88%;
   margin: 28px auto 0;
-  padding: 20px 0 40px;
+  padding: 0 0 30px;
 }
 
+/* Reference frame: 2:3 (the photo master is 1008x1504), thin maroon border,
+   small radius. The ornaments are children of the frame so their percentages
+   are measured against the photo itself and may overhang its edges. */
 .fl-couple__photoFrame {
   position: relative;
   z-index: 2;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 2 / 3;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #7a1a1a;
   box-shadow: 0 14px 28px rgba(49, 61, 24, 0.2);
 }
 
-.fl-couple__photoFrame img {
+.fl-couple__photoFrame > img:first-child {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 13px;
+  border-radius: 11px;
 }
 
 .fl-couple__stem,
 .fl-couple__sprig,
 .fl-couple__daisy,
-.fl-couple__cluster {
+.fl-couple__daisyCluster,
+.fl-couple__geranium {
+  position: absolute;
+  height: auto;
   animation: fl-sway-soft 6s ease-in-out infinite alternate;
   transform-origin: 50% 90%;
+  pointer-events: none;
 }
 
-.fl-couple__sprig,
-.fl-couple__blossom {
+/* Six ornaments per side, matching the reference bands: cosmos 27%, leaf
+   sprig 43%, daisy plant 58%, cosmos 68%, daisy cluster 73%, geranium 93%. */
+.fl-couple__stem {
+  z-index: 5;
+  width: 66px;
+}
+
+.fl-couple__stem--lt { left: -56px; top: 78px; transform: rotate(-15deg); }
+.fl-couple__stem--lb { left: -58px; top: 248px; transform: rotate(15deg); }
+.fl-couple__stem--rt { right: -56px; top: 78px; transform: scaleX(-1) rotate(-15deg); }
+.fl-couple__stem--rb { right: -58px; top: 248px; transform: scaleX(-1) rotate(15deg); }
+
+.fl-couple__sprig {
+  z-index: 2;
+  width: 86px;
+  opacity: 0.95;
   animation-duration: 7.5s;
   animation-delay: 0.8s;
 }
 
-.fl-couple__daisy,
-.fl-couple__branch {
+.fl-couple__sprig--l { left: -70px; top: 146px; transform: rotate(-38deg); }
+.fl-couple__sprig--r { right: -70px; top: 146px; transform: scaleX(-1) rotate(-38deg); }
+
+.fl-couple__daisy {
+  z-index: 4;
+  width: 84px;
   animation-duration: 8.5s;
   animation-delay: 1.4s;
 }
 
-.fl-couple__stem {
-  position: absolute;
-  z-index: 4;
-  width: 78px;
-  height: auto;
-  transform-origin: 50% 100%;
-}
+.fl-couple__daisy--l { left: -52px; top: 218px; }
+.fl-couple__daisy--r { right: -52px; top: 218px; transform: scaleX(-1); }
 
-.fl-couple__stem--lt { left: -58px; top: 38px; }
-.fl-couple__stem--lb { left: -54px; top: 315px; width: 70px; }
-.fl-couple__stem--rt { right: -58px; top: 38px; transform: scaleX(-1); }
-.fl-couple__stem--rb { right: -54px; top: 315px; width: 70px; transform: scaleX(-1); }
-
-.fl-couple__daisy {
-  position: absolute;
-  z-index: 4;
-  width: 52px;
-  height: auto;
-}
-
-.fl-couple__daisy--l { left: -55px; top: 226px; }
-.fl-couple__daisy--r { right: -55px; top: 226px; transform: scaleX(-1); }
-
-.fl-couple__sprig {
-  position: absolute;
+.fl-couple__daisyCluster {
   z-index: 3;
-  width: 85px;
-  height: auto;
-  opacity: 0.92;
+  width: 82px;
+  animation-duration: 7s;
+  animation-delay: 1.1s;
 }
 
-.fl-couple__sprig--l { left: -72px; top: 140px; }
-.fl-couple__sprig--r { right: -72px; top: 140px; transform: scaleX(-1); }
+.fl-couple__daisyCluster--l { left: -62px; top: 276px; }
+.fl-couple__daisyCluster--r { right: -62px; top: 276px; transform: scaleX(-1); }
 
-.fl-couple__cluster {
-  position: absolute;
+.fl-couple__geranium {
   z-index: 5;
-  width: 92px;
-  height: auto;
+  width: 120px;
+  animation-duration: 8s;
+  animation-delay: 0.4s;
 }
 
-.fl-couple__cluster--l { left: -64px; bottom: 0; }
-.fl-couple__cluster--r { right: -64px; bottom: 0; transform: scaleX(-1); }
+.fl-couple__geranium--l { left: -58px; bottom: -24px; }
+.fl-couple__geranium--r { right: -58px; bottom: -24px; transform: scaleX(-1); }
 
 .fl-story {
   padding: 54px 18px 0;
@@ -1478,59 +1486,52 @@ body.fl-locked {
   z-index: 2;
   display: grid;
   gap: 14px;
+  width: 100%;
   max-width: 320px;
   margin: 26px auto 0;
-  text-align: left;
-}
-
-.fl-rundown__list li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 0 16px;
   text-align: center;
 }
 
-.fl-rundown__list li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 34px;
-  bottom: -18px;
-  width: 1px;
-  background: rgba(145, 22, 22, 0.35);
+/* Leader row: time .------ activities. The connector stays horizontal; the
+   whole list is centred on the page axis and every label is centred. */
+.fl-rundown__list li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
 }
 
 .fl-rundown__time {
+  flex: 0 0 52px;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.9;
   white-space: nowrap;
-  text-align: center;
+  text-align: right;
 }
 
 .fl-rundown__dot {
-  position: relative;
-  z-index: 1;
+  flex: 0 0 9px;
   width: 9px;
   height: 9px;
-  margin: 4px 0;
+  margin: 0;
   border-radius: 50%;
   background: var(--fl-red);
 }
 
-.fl-rundown__dot::after {
-  display: none;
-}
-
-.fl-rundown__list li:last-child .fl-rundown__dot::after {
-  display: none;
+.fl-rundown__rule {
+  flex: 1 1 24px;
+  height: 1px;
+  background: rgba(145, 22, 22, 0.35);
 }
 
 .fl-rundown__desc {
-  max-width: 300px;
+  /* Fixed basis so every row gets the same leader length; it may shrink on a
+     very narrow handset but never grows into the connector. */
+  flex: 0 1 190px;
+  min-width: 0;
+  max-width: 190px;
   font-size: 15px;
   line-height: 1.9;
   text-align: center;
@@ -2446,6 +2447,46 @@ body.fl-locked {
   color: #fff;
   font-size: 13px;
   white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Centring.
+   A block with `max-width` + `margin: … auto` resolves its auto side margins
+   to 0 when `width` is auto: the max-width only clamps the box, it does not
+   re-centre it. The text inside is centred, but the box itself sits flush at
+   the section padding, so every intro paragraph reads a few pixels (or 30px,
+   for the mempelai name/parents) left of the page axis while the full-width
+   titles look right. An explicit width lets the auto margins centre the box.
+   --------------------------------------------------------------------------- */
+.fl-cover__names,
+.fl-welcome__quote,
+.fl-welcome__body,
+.fl-couple__intro,
+.fl-person__name,
+.fl-person__full,
+.fl-person__parents,
+.fl-story__cards,
+.fl-count,
+.fl-save__intro,
+.fl-events__note,
+.fl-rundown__intro,
+.fl-rundown__list,
+.fl-dress__body,
+.fl-inviting__intro,
+.fl-inviting__list,
+.fl-film__intro,
+.fl-film__stage,
+.fl-live,
+.fl-gallery__intro,
+.fl-gallery__thumbs,
+.fl-gift__intro,
+.fl-gift__wish,
+.fl-gift__details,
+.fl-wishes__intro,
+.fl-wishform,
+.fl-wishlist,
+.fl-closing__message {
+  width: 100%;
 }
 
 /* ---------------------------------------------------------------------------
