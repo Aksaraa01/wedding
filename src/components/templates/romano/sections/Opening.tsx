@@ -1,10 +1,11 @@
 interface OpeningProps {
   title: string
   quote: string
+  source?: string
   photo: string
 }
 
-export default function Opening({ title, quote, photo }: OpeningProps) {
+export default function Opening({ title, quote, source, photo }: OpeningProps) {
   return (
     <section className="elementor-section elementor-inner-section elementor-element elementor-element-419f4dab elementor-section-boxed elementor-section-height-default elementor-section-height-default">
       <div className="elementor-container elementor-column-gap-default">
@@ -98,7 +99,7 @@ export default function Opening({ title, quote, photo }: OpeningProps) {
                                   <div className="elementor-widget-container">
                                     <div className="elementor-element elementor-element-d9b65a2 elementor-widget elementor-widget-text-editor animated fadeInUp">
                                       <div className="elementor-widget-container">
-                                        <p>{quote}</p>
+                                        <p>{quote}{source ? <span className="romano-quote-source">{source}</span> : null}</p>
 
                                       </div>
 
@@ -126,7 +127,7 @@ export default function Opening({ title, quote, photo }: OpeningProps) {
                           <div className="elementor-widget-wrap elementor-element-populated">
                             <div className="elementor-element elementor-element-2602ba7e elementor-widget elementor-widget-image">
                               <div className="elementor-widget-container">
-                                <img className="attachment-large size-large wp-image-148626" width="714" height="1024" src={photo} alt=""  style={{ aspectRatio: "519 / 760", objectFit: "cover" }} />
+                                <img className="attachment-large size-large wp-image-148626" width="714" height="1024" src={photo} alt=""  style={{ aspectRatio: "714 / 1024", objectFit: "cover" }} />
 
                               </div>
 

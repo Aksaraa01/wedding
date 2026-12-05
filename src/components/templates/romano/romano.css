@@ -271,6 +271,19 @@ body:has(.romano-root) {
   color: #f0b5b5;
 }
 
+/* The opening block is the couple's quote (Kutipan): the script heading stays,
+   the body is quote_text and the attribution sits under it. */
+.romano-quote-source {
+  display: block;
+  margin-top: 14px;
+  font-family: "Lora", Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ddbf94;
+}
+
 /* -------------------------------------------------------------------- gift */
 
 .romano-gift {
@@ -604,15 +617,29 @@ body:has(.romano-lightbox) {
 
 /* ------------------------------------------------------- romano-only blocks */
 
-/* Gallery: cap a single portrait plate so one tall photo cannot own the scroll. */
+/* Gallery: every row has the same 3:2 plate, so a portrait and a landscape photo
+   cannot produce a ragged 110 px row next to a 248 px one. Images crop to fill. */
+.romano-root .romano-gallery {
+  width: 100%;
+  margin-inline: auto;
+}
+
 .romano-root .romano-gallery__row {
-  max-height: 430px;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
 }
 
 .romano-root .romano-gallery__item {
   display: flex;
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
+}
+
+.romano-root .romano-gallery__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Dress code swatches (the reference draws four 50px gold-ringed dots). */
@@ -690,12 +717,27 @@ body:has(.romano-lightbox) {
   color: #ffffff;
 }
 
-/* Love story: the single gilded frame cross-fades the milestones' photos. */
+/* Love story: the single gilded frame cross-fades the milestones' photos.
+   The reference's photo widget carries negative side margins, which made the
+   plate wider than the frame and let it sit over the copy; centre it instead. */
+.romano-root .elementor-element-5ab3b652 {
+  margin: 0 auto 18px !important;
+  max-width: 88%;
+  position: relative;
+  z-index: 1;
+}
+
+.romano-root .romano-story {
+  position: relative;
+  z-index: 2;
+}
+
 .romano-story-photos {
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 3 / 2;
+  overflow: hidden;
   background: #2a0408;
 }
 

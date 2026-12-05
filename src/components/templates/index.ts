@@ -2299,7 +2299,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       story_photo: true,
       initials: false,
       sections: {
-        opening_description: true,
+        opening_description: false,
         quote: true,
         countdown: true,
         inviting: true,

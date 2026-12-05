@@ -4258,9 +4258,7 @@ DEMO_PROPS_BY_CODE.romano = {
   template_content: {
     cover_kicker: "The Wedding of",
     open_button: "Open Invitation",
-    opening_title: "Endless Love",
-    opening_description:
-      "What greater thing is there for two human souls than to feel that they are joined for life — to strengthen each other in every labour, to rest on each other in every sorrow, and to walk together until the very last parting.",
+    quote_title: "Endless Love",
     mempelai_title: "Groom & Bride",
     profiles_intro: "The pleasure of your company is requested at the marriage of",
     countdown_title: "Count the Date",

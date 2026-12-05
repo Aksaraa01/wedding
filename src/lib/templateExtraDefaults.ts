@@ -3188,6 +3188,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Open Invitation",
       "id": "Buka Undangan"
     },
+    "quote_title": {
+      "en": "Endless Love",
+      "id": "Cinta yang Abadi"
+    },
     "mempelai_title": {
       "en": "Groom & Bride",
       "id": "Kedua Mempelai"

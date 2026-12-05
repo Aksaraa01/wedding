@@ -517,7 +517,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       teatro: "Prologue",
       "still-ever": "A Word From Us",
     },
-    templates: ["still-ever", "teatro"],
+    templates: ["still-ever", "teatro", "romano"],
   },
   {
     key: "profiles_intro",
