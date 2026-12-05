@@ -407,7 +407,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       teatro: "Together with our families, we invite you to this important moment",
       "ivory-lace": "Dear Family & Friends",
       "lunar-blossom": "Anda diundang untuk merayakan pernikahan",
-      "embroidered-garden": "You are invited to the wedding of",
+      "embroidered-garden": "Our Wedding",
       lace: "Together with their families", "emerald-heirloom": "We're getting married." },
     templates: ["lunar-blossom", "embroidered-garden", "lace", "ivory-lace", "teatro", "emerald-heirloom"],
   },

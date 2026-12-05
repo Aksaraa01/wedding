@@ -443,62 +443,11 @@ body:has(.eg-root.is-locked) {
   width: 100%;
   max-width: 520px;
   margin: 0 auto;
-  /* The wisteria hangs into the upper half of the art, so the copy is nudged
-     below it instead of sitting dead-centre (where the kicker crossed the
-     grape tips). Flex centring splits the extra top padding: 12vh here moves
-     the block 3vh down; shorter screens need more (see the media query). */
-  padding: 12vh 30px 6vh;
+  /* The cover is names + date only, so the group is centred in the frame. The
+     kicker is deliberately short ("Our Wedding" / "Pernikahan Kami"), which
+     keeps the copy clear of the hanging wisteria at every viewport. */
+  padding: 6vh 30px;
   text-align: center;
-}
-
-/* Short phones crop the art differently: the wisteria reaches lower and the
-   swans sit higher, so shrink the stacked names a little and drop the copy
-   further to keep the whole block on clear paper. */
-@media (max-height: 760px) {
-  .eg-welcome__body {
-    padding-top: 18vh;
-  }
-
-  .eg-welcome .eg-welcome__names {
-    font-size: clamp(28px, 8vw, 40px);
-  }
-
-  .eg-welcome .eg-kicker {
-    margin-bottom: 10px;
-  }
-
-  .eg-welcome .eg-welcome__date {
-    margin-top: 12px;
-  }
-}
-
-/* Very short screens (e.g. an iPhone SE in landscape-ish browser chrome): the
-   stacked names cannot fit between the wisteria and the swans without the date
-   landing on a swan's head. Print the names on one line and keep the block in
-   the clear paper band. */
-@media (max-height: 620px) {
-  .eg-welcome__body {
-    padding-top: 14vh;
-  }
-
-  .eg-welcome .eg-welcome__names {
-    flex-direction: row;
-    justify-content: center;
-    gap: 0.22em;
-    font-size: clamp(26px, 8vw, 38px);
-  }
-
-  .eg-welcome .eg-welcome__names span {
-    white-space: nowrap;
-  }
-
-  .eg-welcome .eg-kicker {
-    margin-bottom: 8px;
-  }
-
-  .eg-welcome .eg-welcome__date {
-    margin-top: 10px;
-  }
 }
 
 /* The plate is centred on the embroidery, which on wide screens is all wisteria
