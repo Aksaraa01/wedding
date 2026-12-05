@@ -443,10 +443,33 @@ body:has(.eg-root.is-locked) {
   width: 100%;
   max-width: 520px;
   margin: 0 auto;
-  /* The cover is names + date only now, so the group is centred in the frame
-     instead of hanging from a fixed top offset. */
-  padding: 6vh 30px;
+  /* The wisteria hangs into the upper half of the art, so the copy is nudged
+     below it instead of sitting dead-centre (where the kicker crossed the
+     grape tips). Flex centring splits the extra top padding: 12vh here moves
+     the block 3vh down; shorter screens need more (see the media query). */
+  padding: 12vh 30px 6vh;
   text-align: center;
+}
+
+/* Short phones crop the art differently: the wisteria reaches lower and the
+   swans sit higher, so shrink the stacked names a little and drop the copy
+   further to keep the whole block on clear paper. */
+@media (max-height: 760px) {
+  .eg-welcome__body {
+    padding-top: 18vh;
+  }
+
+  .eg-welcome__names {
+    font-size: clamp(28px, 8vw, 40px);
+  }
+
+  .eg-welcome .eg-kicker {
+    margin-bottom: 10px;
+  }
+
+  .eg-welcome__date {
+    margin-top: 12px;
+  }
 }
 
 /* The plate is centred on the embroidery, which on wide screens is all wisteria
