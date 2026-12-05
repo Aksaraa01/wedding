@@ -245,3 +245,33 @@ Production has not been touched.
   `florea` 200 (doc + RSC), critical APIs healthy, deployed with
   `npm run deploy -- --target staging`.
 - Production: not touched.
+
+## 13. Centring, rundown leader, framed-photo flowers (2026-12-05)
+
+Three review findings, fixed in `72b2663` and live on staging
+(`BUILD_ID W8n3es3r8jwzfD5d7D1q5`):
+
+1. **Every body paragraph sat left of the page axis.** The root reset
+   `.florea-root h1, …, .florea-root p { margin: 0 }` has specificity (0,1,1),
+   so it outranked every single-class rule (0,1,0) — including the
+   `margin: … auto` in `.fl-couple__intro`, `.fl-rundown__intro`,
+   `.fl-dress__body`, `.fl-closing__message` and ~25 others. A block with
+   `width: auto` resolves its auto inline margins to 0, so the max-width box sat
+   flush at the section padding while only the text inside it was centred
+   (measured 10–30 px left). The reset now zeroes **block** margins only
+   (`margin-block: 0`); the class rules' `margin-inline: auto` wins again and
+   every intro measures exactly on the axis at 390 and 1440.
+2. **Rundown** is back to the reference sketch — `08.30 ●──── Guests arrive`,
+   one horizontal leader per row, activity column fixed at 190 px so the
+   leader length is uniform, whole list centred.
+3. **Framed couple photo** rebuilt from the reference screenshot: 2:3 frame
+   (the photo master is 1008×1504) at 68 % of the sheet, and the reference's
+   six ornaments per side — cosmos stem 27 %, leaf sprig 43 %, daisy plant
+   58 %, second cosmos 68 %, daisy cluster 73 %, geranium bed 93 % overhanging
+   the bottom corners — mirrored with `scaleX(-1)`. Verified by overlaying our
+   capture on the reference at the same frame size.
+
+- `npx tsc --noEmit`, `audit:copy`, `audit:extras`, `check-i18n` clean.
+- Staging: `npm run deploy -- --target staging` green, `florea` doc + RSC 200.
+- Production: not touched.
+
