@@ -25,7 +25,7 @@ That contract is the reference's own (`.aside` / `.side-col` / `.main-col` /
 |---|---|---|
 | Ornament art | 58 `rome-*.webp` | re-encoded from the PNG originals (22.4 MB → 3.3 MB); max 1000 px wide, alpha kept |
 | Papers / textures | `rome-13.webp` (marble), `rome-39.webp` (curtain texture), `rome-fallback-revisi-2.webp` (film poster), `pngtree-gradient.webp` (gift-card wash) | |
-| Opening film | `opening.mp4` | 20 s, 720×1280, 30 fps, no audio, 2.0 MB (reference: 1080×1920, 7.6 MB). Music is **not** vendored — it comes from `profile.track_url` |
+| Opening film | `opening.mp4` | 20 s, 720×1280, 30 fps, no audio, 2.0 MB (reference: 1080×1920, 7.6 MB). This film is **always** the welcome panel's background — `profile.video_url` (YouTube or upload) is only the "Prewedding Video" section. Music is not vendored — it comes from `profile.track_url` |
 | Brand | `aksaraa-logo.jpg`, `chip-atm.webp` | Chip is a generic card ornament; no bank logos are shipped |
 | Thumbnail | `thumbnail.webp` | 1080×1920 captured from this template's own demo (not the reference couple) |
 
@@ -109,7 +109,7 @@ reference's rhythm has room for them.
 | # | Section | Renders from | Gate + toggle | Count / variant branch | Copy source | Motion |
 |---|---|---|---|---|---|---|
 | 1 | Cover | `cover_photos[0]`, `groom_name`/`bride_name`, `guest_name` | always | 0 photos → `/defaults/couple.png` | `tc.cover_kicker`, `tc.open_button`, `guestGreetingDear` | none (gate) |
-| 2 | Opening film | `video_url` (file → `<video>`, YouTube → iframe) | `feature_gates.video` **and** `video_section_visible` | no video → poster only; YouTube → muted iframe | `tc.cover_kicker` | 5 headings `zoomIn`, 16 s delay |
+| 2 | Opening film | **always** the vendored `/templates/romano/opening.mp4` (theme art) | always (it is the invitation's opening, not the couple video) | film starts paused at t=0 behind the gate and plays on the Open tap | `tc.cover_kicker` | 5 headings `zoomIn`, 16 s delay from the open |
 | 3 | Welcome | names + `estimated_wedding_date` | always (inside the film panel) | date missing → empty line | `tc.cover_kicker` | same panel |
 | 4 | Pembuka | `opening_title`, `opening_description`, `cover_photos[1]`/gallery | `!hidesOpeningSection` (not listed) | no photo → cover fallback | profile columns | `zoomIn`, `fadeInUp` |
 | 5 | Mempelai | `groom_*`, `bride_*`, parents, IG | `person_photos !== false` | 0/1/2 photos; no IG → button hidden | `tc.mempelai_title`, `tc.profiles_intro`, `sonOf`/`daughterOf` | `fadeInUp` per card |
@@ -172,6 +172,8 @@ viewport (rAF-coalesced scroll pass, plus a 1.5 s timer for late layout shifts).
 Continuous ornaments keep the reference's `swing-slow` / `swing-slow-left`
 rotations. `prefers-reduced-motion` and `scripting: none` reveal everything
 without motion.
+
+The opening film is paused at `currentTime = 0` while the gate is up (autoplaying it on load made guests open the invitation mid-film) and resets + plays on the Open tap; YouTube embeds mount only after the tap.
 
 The opening film's names use the reference's **16 s** delay (they fade in near
 the end of the clip); in `preview_mode`/`template_demo` every delay is capped at
