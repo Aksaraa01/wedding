@@ -205,10 +205,24 @@ livestream/rundown/inviting on, opening off), `demoProps.ts`, the preview route
 (`keepDemoIds`, background `#f2ecd6`), `templateExtras.ts` (40 `florea` fields),
 `templateSections.ts`, and the copy allowlist (2 structural literals).
 
-The local Supabase Docker daemon is not running in this session, so the
-migration has **not** been applied to a database; the template is verified
-through the Next.js preview route. Apply with `npx supabase migration up
---local` (or `db reset`) when Docker is available, then staging → production.
+**Staging status:** applied. The `web_templates` row is on staging
+(`jclolnjkjhyjilvymagr`, id `5017112d-1fdb-4e47-a3d1-fd4438d54717`,
+`sort_order 47`, `tier Baru`, `category Floral`) through the service-role REST
+API, and migration version `20261205000000` is recorded in
+`supabase_migrations.schema_migrations` with `migration repair --status
+applied`, so a later `db push` does not replay the (idempotent) insert and
+reset the uploaded thumbnail/order. The file was renamed from
+`20261204000002` because origin/main already used that version for `romano`.
+Staging serves `https://wedding-stg.aksaraa.com/templates/florea/preview`
+(200) and the build `092c161` (BUILD_ID `kUVzfW-WI14VvbFJuVefA`).
+
+The staging gallery thumbnail URL is `/templates/florea/thumbnail.webp?v=2`
+because Cloudflare cached the first deploy's 404 for the bare path; the
+versioned query bypasses that stale edge object. The file itself is present on
+the origin (`/var/www/aksara-wedding-staging/.next/standalone/public/templates/florea/thumbnail.webp`,
+46 KB).
+
+Production has not been touched.
 
 ## 12. Verification log
 
@@ -227,4 +241,7 @@ through the Next.js preview route. Apply with `npx supabase migration up
   header/footer, cover panel, event and gift sections.
 - Thumbnail captured from the running preview at 390×844 (2×), exported
   720×1280 WebP (46 KB).
-- Not yet verified on staging/production; not yet `db push`ed.
+- Staging: build tagged `staging @ 092c161`, all preview routes including
+  `florea` 200 (doc + RSC), critical APIs healthy, deployed with
+  `npm run deploy -- --target staging`.
+- Production: not touched.
