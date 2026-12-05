@@ -798,7 +798,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         {/* ── Couple ───────────────────────────────────────────── */}
         <section className="eg-section eg-couple" data-section="couple">
           <div className="eg-wrap" data-eg-reveal>
-            <p className="eg-kicker">{openingTitle}</p>
+            <p className="eg-kicker eg-opening-title">{openingTitle}</p>
             <p className="eg-body eg-couple__intro">{welcomeMessage}</p>
             <div className="eg-couple__grid">
               <article className="eg-person">
