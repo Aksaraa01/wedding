@@ -127,7 +127,7 @@ export default function Opening({ title, quote, source, photo }: OpeningProps) {
                           <div className="elementor-widget-wrap elementor-element-populated">
                             <div className="elementor-element elementor-element-2602ba7e elementor-widget elementor-widget-image">
                               <div className="elementor-widget-container">
-                                <img className="attachment-large size-large wp-image-148626" width="714" height="1024" src={photo} alt=""  style={{ aspectRatio: "714 / 1024", objectFit: "cover" }} />
+                                <img className="attachment-large size-large wp-image-148626" width="714" height="1024" src={photo} alt=""  style={{ aspectRatio: "714 / 1024", objectFit: "cover", position: "relative", top: -6 }} />
 
                               </div>
 
