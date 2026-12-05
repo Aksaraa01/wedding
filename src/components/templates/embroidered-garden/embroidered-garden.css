@@ -459,7 +459,7 @@ body:has(.eg-root.is-locked) {
     padding-top: 18vh;
   }
 
-  .eg-welcome__names {
+  .eg-welcome .eg-welcome__names {
     font-size: clamp(28px, 8vw, 40px);
   }
 
@@ -467,7 +467,7 @@ body:has(.eg-root.is-locked) {
     margin-bottom: 10px;
   }
 
-  .eg-welcome__date {
+  .eg-welcome .eg-welcome__date {
     margin-top: 12px;
   }
 }
@@ -481,18 +481,22 @@ body:has(.eg-root.is-locked) {
     padding-top: 14vh;
   }
 
-  .eg-welcome__names {
+  .eg-welcome .eg-welcome__names {
     flex-direction: row;
     justify-content: center;
     gap: 0.22em;
     font-size: clamp(26px, 8vw, 38px);
   }
 
+  .eg-welcome .eg-welcome__names span {
+    white-space: nowrap;
+  }
+
   .eg-welcome .eg-kicker {
     margin-bottom: 8px;
   }
 
-  .eg-welcome__date {
+  .eg-welcome .eg-welcome__date {
     margin-top: 10px;
   }
 }

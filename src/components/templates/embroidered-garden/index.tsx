@@ -298,6 +298,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const plaqueRef = useRef<HTMLSpanElement | null>(null)
   const veilRef = useRef<HTMLDivElement | null>(null)
   const namesRef = useRef<HTMLDivElement | null>(null)
+  const welcomeNamesRef = useRef<HTMLHeadingElement | null>(null)
   const gateRef = useRef(false)
   const toastTimer = useRef<number | null>(null)
   const teardownRef = useRef<(() => void) | null>(null)
@@ -642,6 +643,55 @@ export default function EmbroideredGarden(profile: TemplateProps) {
     }
   }, [opened])
 
+  // On very short screens the cover prints both names on one line. The CSS
+  // rule only sets the starting size, so long names would overflow the row;
+  // shrink the type until the row fits (down to a readable floor).
+  useEffect(() => {
+    const el = welcomeNamesRef.current
+    if (!el) return
+    const compact = window.matchMedia("(max-height: 620px)")
+    const fits = (available: number) => {
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0
+      const kids = Array.from(el.children) as HTMLElement[]
+      const total =
+        kids.reduce((sum, kid) => sum + kid.getBoundingClientRect().width, 0) +
+        gap * Math.max(0, kids.length - 1)
+      return total <= available
+    }
+    const setNowrap = (on: boolean) => {
+      for (const span of Array.from(el.querySelectorAll("span"))) {
+        ;(span as HTMLElement).style.whiteSpace = on ? "nowrap" : "normal"
+      }
+    }
+    const fit = () => {
+      el.style.fontSize = ""
+      if (!compact.matches) {
+        setNowrap(false)
+        return
+      }
+      const available = el.clientWidth - 2
+      if (available <= 0) return
+      setNowrap(true)
+      let size = parseFloat(getComputedStyle(el).fontSize)
+      if (!Number.isFinite(size)) return
+      while (size > 14 && !fits(available)) {
+        size -= 1
+        el.style.fontSize = `${size}px`
+      }
+      // Even at the readable floor, an unusually long pair cannot sit on one
+      // line: let it wrap instead of spilling out of the paper column.
+      if (!fits(available)) setNowrap(false)
+    }
+    fit()
+    window.addEventListener("resize", fit)
+    compact.addEventListener?.("change", fit)
+    document.fonts?.ready.then(fit)
+    return () => {
+      window.removeEventListener("resize", fit)
+      compact.removeEventListener?.("change", fit)
+    }
+  }, [profile.groom_name, profile.bride_name])
+
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -796,7 +846,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
           <div className="eg-welcome__art" style={{ backgroundImage: `url(${ART_SWANS})` }} aria-hidden="true" />
           <div className="eg-welcome__body" data-eg-reveal>
             <p className="eg-kicker">{tc.welcome_invite || (lang === "en" ? "Welcome to our wedding" : "Selamat datang di pernikahan kami")}</p>
-            <h1 className="eg-display eg-welcome__names">
+            <h1 className="eg-display eg-welcome__names" ref={welcomeNamesRef}>
               <span>{profile.groom_name || (lang === "en" ? "Groom" : "Mempelai Pria")}</span>
               <em>&amp;</em>
               <span>{profile.bride_name || (lang === "en" ? "Bride" : "Mempelai Wanita")}</span>
