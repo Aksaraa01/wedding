@@ -2341,8 +2341,13 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       motion: { enabled: true, duration: 0.9, stagger: 0.06 },
     },
     content: {
-      cover_slots: 2,
-      cover_slot_labels: ["Sampul", "Foto Samping (desktop)"],
+      cover_slots: 4,
+      cover_slot_labels: [
+        "Sampul",
+        "Foto Samping (desktop)",
+        "Foto Bingkai (setelah mempelai)",
+        "Foto Ucapan (wishes)",
+      ],
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,
