@@ -847,7 +847,7 @@
 .romano-root .e-con{--container-max-width:1140px;}
 .romano-root .elementor-widget:not(:last-child){margin-block-end:20px;}
 .romano-root .elementor-element{--widgets-spacing:20px 20px;--widgets-spacing-row:20px;--widgets-spacing-column:20px;}
-
+{}
 .romano-root h1.entry-title{display:var(--page-title-display);}
 .romano-root .site-header .site-branding{flex-direction:column;align-items:stretch;}
 .romano-root .site-header{padding-inline-end:0px;padding-inline-start:0px;}
