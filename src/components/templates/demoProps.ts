@@ -4163,7 +4163,14 @@ DEMO_PROPS_BY_CODE.romano = {
   display_name: "#AlbarnFaye2026",
   estimated_wedding_date: "2027-02-14",
   guest_name: "Tamu Undangan",
-  cover_photos: [`${DE}/cover.webp`, `${DE}/cover-3.webp`, `${DE}/cover-5.webp`],
+  cover_photos: [
+    `${DE}/cover.webp`,
+    `${DE}/cover-3.webp`,
+    `${DE}/cover-5.webp`,
+    `${DE}/cover-4.webp`,
+    `${DE}/cover-6.webp`,
+    `${DE}/cover-1.webp`,
+  ],
   gallery_photos: [
     `${DE}/cover-3.webp`,
     `${DE}/cover-4.webp`,
