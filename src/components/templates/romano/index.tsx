@@ -103,12 +103,13 @@ export default function Romano(profile: TemplateProps) {
     dear: lang === "en" ? "Dear," : "Kepada Yth.,",
     guest: (profile.guest_name || "").trim() || t("guestHonored", lang),
     welcomeAnd: lang === "en" ? "and" : "dan",
-    openingTitle: (profile.opening_title || "").trim() || (lang === "en" ? "Endless Love" : "Cinta yang Abadi"),
+    openingTitle: tc.quote_title || (lang === "en" ? "Endless Love" : "Cinta yang Abadi"),
     openingQuote:
-      (profile.opening_description || "").trim() ||
+      (profile.quote_text || "").trim() ||
       (lang === "en"
         ? "What greater thing is there for two human souls than to feel that they are joined for life — to strengthen each other in every labour, to rest on each other in every sorrow, and to walk together until the very last parting."
         : "Tidak ada yang lebih indah daripada dua jiwa yang dipersatukan untuk seumur hidup — saling menguatkan dalam setiap usaha, saling menopang dalam setiap duka, dan saling menemani hingga akhir perjalanan."),
+    openingSource: (profile.quote_source || "").trim(),
     mempelaiTitle: tc.mempelai_title || (lang === "en" ? "Groom & Bride" : "Kedua Mempelai"),
     mempelaiIntro:
       tc.profiles_intro ||
@@ -465,7 +466,7 @@ export default function Romano(profile: TemplateProps) {
 
               <DividerA />
 
-              <Opening title={copy.openingTitle} quote={copy.openingQuote} photo={heroPhoto} />
+              <Opening title={copy.openingTitle} quote={copy.openingQuote} source={copy.openingSource} photo={heroPhoto} />
 
               <Couple
                 title={copy.mempelaiTitle}
