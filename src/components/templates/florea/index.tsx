@@ -127,6 +127,8 @@ export default function Florea(profile: TemplateProps) {
   const gallery = useMemo(() => flattenPhotos(profile.gallery_photos), [profile.gallery_photos])
   const coverShot = slots[0] || coverPhoto(profile)
   const stageShot = slots[1] || gallery[0] || coverShot
+  const mempelaiPhoto = slots[2] || stageShot
+  const wishesPhoto = slots[3] || coverShot
   const groomShot = groomPhotoOf(profile.groom_photo_url) || gallery[0] || coverShot
   const brideShot = bridePhotoOf(profile.bride_photo_url) || gallery[1] || groomShot
 
@@ -197,7 +199,6 @@ export default function Florea(profile: TemplateProps) {
   const mempelaiIntro =
     (tc.profiles_intro || "").trim() ||
     (lang === "en" ? "The pleasure of your company is requested at the marriage of" : "Dengan penuh sukacita, kami mengundang Anda untuk menyaksikan pernikahan kami")
-  const parentsLabel = (tc.parents_label || "").trim() || (lang === "en" ? "The child of" : "Putra/Putri dari")
   const storyTitle = (tc.love_story_title || "").trim() || (lang === "en" ? "Our Love Story" : "Kisah Cinta Kami")
   const countdownTitle = (tc.countdown_title || "").trim() || t("saveTheDate", lang)
   const countdownIntro = (tc.countdown_intro || "").trim()
@@ -549,12 +550,7 @@ export default function Florea(profile: TemplateProps) {
                   </div>
                   <h3 className="fl-person__name">{person.name}</h3>
                   <p className="fl-person__full">{person.full}</p>
-                  {person.parents && (
-                    <>
-                      <p className="fl-person__parents-label">{parentsLabel}</p>
-                      <p className="fl-person__parents">{person.parents}</p>
-                    </>
-                  )}
+                  {person.parents && <p className="fl-person__parents">{person.parents}</p>}
                   {person.ig && (
                     <a className="fl-ig" href={`https://instagram.com/${person.ig}`} target="_blank" rel="noopener noreferrer" aria-label={`Instagram @${person.ig}`}>
                       <InstagramIcon />
@@ -565,19 +561,17 @@ export default function Florea(profile: TemplateProps) {
 
             <figure className="fl-couple__photo" data-fl-reveal="up">
               <div className="fl-couple__photoFrame">
-                <img src={stageShot} alt="" loading="lazy" draggable={false} />
+                <img src={mempelaiPhoto} alt="" loading="lazy" draggable={false} />
               </div>
-              <img className="fl-couple__flower fl-couple__flower--l" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__flower fl-couple__flower--r" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__daisy fl-couple__daisy--l" src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__daisy fl-couple__daisy--r" src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
               <img className="fl-couple__sprig fl-couple__sprig--l" src={FLOREA_ASSETS.leafSprig} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__sprig fl-couple__sprig--r" src={FLOREA_ASSETS.leafSprig} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__blossom fl-couple__blossom--l" src={FLOREA_ASSETS.blossom} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__blossom fl-couple__blossom--r" src={FLOREA_ASSETS.blossom} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__branch fl-couple__branch--l" src={FLOREA_ASSETS.daisies} alt="" loading="lazy" draggable={false} />
-              <img className="fl-couple__branch" src={FLOREA_ASSETS.daisies} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__stem fl-couple__stem--lt" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__daisy fl-couple__daisy--l" src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__stem fl-couple__stem--lb" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
               <img className="fl-couple__cluster fl-couple__cluster--l" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__sprig fl-couple__sprig--r" src={FLOREA_ASSETS.leafSprig} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__stem fl-couple__stem--rt" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__daisy fl-couple__daisy--r" src={FLOREA_ASSETS.daisy} alt="" loading="lazy" draggable={false} />
+              <img className="fl-couple__stem fl-couple__stem--rb" src={FLOREA_ASSETS.flowerStem} alt="" loading="lazy" draggable={false} />
               <img className="fl-couple__cluster fl-couple__cluster--r" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
             </figure>
           </section>
@@ -616,6 +610,7 @@ export default function Florea(profile: TemplateProps) {
               <img className="fl-save__branch fl-save__branch--r" src={FLOREA_ASSETS.branchBush} alt="" loading="lazy" draggable={false} />
               <img className="fl-save__grass fl-save__grass--l" src={FLOREA_ASSETS.grassField} alt="" loading="lazy" draggable={false} />
               <img className="fl-save__grass fl-save__grass--r" src={FLOREA_ASSETS.grassField} alt="" loading="lazy" draggable={false} />
+              <img className="fl-save__center" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
             </div>
             <h2 className="fl-script" data-fl-reveal="up">
               {countdownTitle}
@@ -755,6 +750,7 @@ export default function Florea(profile: TemplateProps) {
             <img className="fl-inviting__flower fl-inviting__flower--r" src={FLOREA_ASSETS.flowers} alt="" loading="lazy" draggable={false} />
             <img className="fl-inviting__grass fl-inviting__grass--l" src={FLOREA_ASSETS.grassField} alt="" loading="lazy" draggable={false} />
             <img className="fl-inviting__grass fl-inviting__grass--r" src={FLOREA_ASSETS.grassField} alt="" loading="lazy" draggable={false} />
+            <img className="fl-inviting__center" src={FLOREA_ASSETS.flowerBed} alt="" loading="lazy" draggable={false} />
           </div>
             <h2 className="fl-script" data-fl-reveal="up">
               {invitingTitle}
@@ -892,7 +888,7 @@ export default function Florea(profile: TemplateProps) {
         {/* 15 — wishes */}
         <section className="fl-wishes" data-section="wishes">
           <figure className="fl-wishes__photo" data-fl-reveal="up">
-            <img src={coverShot} alt="" loading="lazy" draggable={false} />
+            <img src={wishesPhoto} alt="" loading="lazy" draggable={false} />
             <img className="fl-wishes__flower" src={FLOREA_ASSETS.daisyRow} alt="" aria-hidden="true" loading="lazy" draggable={false} />
           </figure>
           <h2 className="fl-script" data-fl-reveal="up">
@@ -914,9 +910,12 @@ export default function Florea(profile: TemplateProps) {
 
         {/* 16 — closing */}
         <footer className="fl-closing" data-section="closing">
+          <div className="fl-divider fl-closing__dividerTop" aria-hidden="true">
+            <img src={FLOREA_ASSETS.divider} alt="" loading="lazy" draggable={false} />
+          </div>
           <div className="fl-closing__trees" aria-hidden="true">
-            <img src={FLOREA_ASSETS.treeLeft} alt="" loading="lazy" draggable={false} />
-            <img src={FLOREA_ASSETS.treeRight} alt="" loading="lazy" draggable={false} />
+            <img src={FLOREA_ASSETS.treeCanopy} alt="" loading="lazy" draggable={false} />
+            <img src={FLOREA_ASSETS.treeCanopy} alt="" loading="lazy" draggable={false} />
           </div>
           {closingMessage && <p className="fl-closing__message" data-fl-reveal="up">{closingMessage}</p>}
           <p className="fl-closing__names" data-fl-reveal="up">

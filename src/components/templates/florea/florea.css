@@ -898,11 +898,9 @@ body.fl-locked {
   border-radius: 13px;
 }
 
-.fl-couple__flower,
+.fl-couple__stem,
 .fl-couple__sprig,
 .fl-couple__daisy,
-.fl-couple__blossom,
-.fl-couple__branch,
 .fl-couple__cluster {
   animation: fl-sway-soft 6s ease-in-out infinite alternate;
   transform-origin: 50% 90%;
@@ -920,111 +918,49 @@ body.fl-locked {
   animation-delay: 1.4s;
 }
 
-.fl-couple__flower {
+.fl-couple__stem {
   position: absolute;
   z-index: 4;
-  width: 110px;
+  width: 78px;
   height: auto;
+  transform-origin: 50% 100%;
 }
 
-.fl-couple__flower--l {
-  left: -58px;
-  top: 70px;
-}
-
-.fl-couple__flower--r {
-  right: -58px;
-  top: 70px;
-  transform: scaleX(-1);
-}
+.fl-couple__stem--lt { left: -58px; top: 38px; }
+.fl-couple__stem--lb { left: -54px; top: 315px; width: 70px; }
+.fl-couple__stem--rt { right: -58px; top: 38px; transform: scaleX(-1); }
+.fl-couple__stem--rb { right: -54px; top: 315px; width: 70px; transform: scaleX(-1); }
 
 .fl-couple__daisy {
   position: absolute;
   z-index: 4;
-  width: 90px;
+  width: 52px;
   height: auto;
 }
 
-.fl-couple__daisy--l {
-  left: -48px;
-  top: 270px;
-}
-
-.fl-couple__daisy--r {
-  right: -48px;
-  top: 270px;
-  transform: scaleX(-1);
-}
+.fl-couple__daisy--l { left: -55px; top: 226px; }
+.fl-couple__daisy--r { right: -55px; top: 226px; transform: scaleX(-1); }
 
 .fl-couple__sprig {
   position: absolute;
   z-index: 3;
-  width: 150px;
+  width: 85px;
   height: auto;
-  opacity: 0.95;
+  opacity: 0.92;
 }
 
-.fl-couple__sprig--l {
-  left: -78px;
-  top: 190px;
-}
+.fl-couple__sprig--l { left: -72px; top: 140px; }
+.fl-couple__sprig--r { right: -72px; top: 140px; transform: scaleX(-1); }
 
-.fl-couple__sprig--r {
-  right: -78px;
-  top: 190px;
-  transform: scaleX(-1);
-}
-
-.fl-couple__blossom {
-  position: absolute;
-  z-index: 4;
-  width: 110px;
-  height: auto;
-}
-
-.fl-couple__blossom--l {
-  left: -58px;
-  top: 410px;
-}
-
-.fl-couple__blossom--r {
-  right: -58px;
-  top: 410px;
-  transform: scaleX(-1);
-}
-
-.fl-couple__branch,
 .fl-couple__cluster {
   position: absolute;
+  z-index: 5;
+  width: 92px;
   height: auto;
-  z-index: 3;
 }
 
-.fl-couple__branch {
-  right: -52px;
-  top: 335px;
-  width: 80px;
-}
-
-.fl-couple__branch--l {
-  left: -52px;
-  right: auto;
-  transform: scaleX(-1);
-}
-
-.fl-couple__cluster {
-  width: 130px;
-  bottom: 12px;
-}
-
-.fl-couple__cluster--l {
-  left: -62px;
-}
-
-.fl-couple__cluster--r {
-  right: -62px;
-  transform: scaleX(-1);
-}
+.fl-couple__cluster--l { left: -64px; bottom: 0; }
+.fl-couple__cluster--r { right: -64px; bottom: 0; transform: scaleX(-1); }
 
 .fl-story {
   padding: 54px 18px 0;
@@ -1538,9 +1474,10 @@ body.fl-locked {
 
 .fl-rundown__list li {
   display: grid;
-  grid-template-columns: 74px 16px 1fr;
-  gap: 8px;
-  align-items: start;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
 }
 
 .fl-rundown__time {
@@ -1548,25 +1485,20 @@ body.fl-locked {
   font-weight: 600;
   line-height: 1.9;
   white-space: nowrap;
+  text-align: center;
 }
 
 .fl-rundown__dot {
   position: relative;
-  width: 9px;
-  height: 9px;
-  margin-top: 11px;
+  width: 7px;
+  height: 7px;
+  margin: 2px 0;
   border-radius: 50%;
   background: var(--fl-red);
 }
 
 .fl-rundown__dot::after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 12px;
-  width: 1px;
-  height: 42px;
-  background: rgba(145, 22, 22, 0.35);
+  display: none;
 }
 
 .fl-rundown__list li:last-child .fl-rundown__dot::after {
@@ -1576,6 +1508,7 @@ body.fl-locked {
 .fl-rundown__desc {
   font-size: 15px;
   line-height: 1.9;
+  text-align: center;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1653,7 +1586,10 @@ body.fl-locked {
    10. Turut mengundang.
    --------------------------------------------------------------------------- */
 .fl-inviting {
-  padding: 56px 22px 140px;
+  position: relative;
+  z-index: 2;
+  margin-top: -64px;
+  padding: 120px 22px 240px;
   text-align: center;
   overflow: hidden;
 }
@@ -1697,6 +1633,17 @@ body.fl-locked {
 .fl-inviting__grass--r {
   right: -30px;
   transform: scaleX(-1);
+}
+
+.fl-inviting__center {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  width: 210px;
+  max-width: 56%;
+  height: auto;
+  transform: translateX(-50%);
 }
 
 .fl-inviting .fl-script,
@@ -2268,25 +2215,25 @@ body.fl-locked {
 
 .fl-closing__trees {
   position: relative;
-  height: 200px;
+  height: 260px;
   margin: 0 -20px;
   overflow: hidden;
 }
 
 .fl-closing__trees img {
   position: absolute;
-  top: -44px;
-  width: 450px;
-  max-width: 125%;
+  top: -30px;
+  width: 371px;
+  max-width: 110%;
   height: auto;
 }
 
 .fl-closing__trees img:first-child {
-  left: -225px;
+  left: -185px;
 }
 
 .fl-closing__trees img:last-child {
-  right: -225px;
+  right: -185px;
   transform: scaleX(-1);
 }
 
@@ -2295,10 +2242,12 @@ body.fl-locked {
   margin: 0 auto;
   font-size: 15px;
   line-height: 2;
+  text-align: center;
 }
 
 .fl-closing__names {
   margin-top: 14px;
+  text-align: center;
   font-family: "Dancing Script", cursive;
   font-size: 40px;
   font-weight: 500;
@@ -2308,6 +2257,7 @@ body.fl-locked {
 
 .fl-closing__date {
   font-size: 13px;
+  text-align: center;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.8;

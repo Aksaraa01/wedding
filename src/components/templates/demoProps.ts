@@ -4324,7 +4324,12 @@ DEMO_PROPS_BY_CODE.florea = {
   display_name: "#AlbarnFaye2027",
   estimated_wedding_date: "2027-06-26",
   guest_name: "The Reed Family",
-  cover_photos: [`${DE}/cover-3.webp`, `${DE}/cover.webp`],
+  cover_photos: [
+    `${DE}/cover-3.webp`,
+    `${DE}/cover.webp`,
+    `${DE}/cover-1.webp`,
+    `${DE}/cover-2.webp`,
+  ],
   groom_photo_url: [`${DE}/groom.webp`],
   bride_photo_url: [`${DE}/bride.webp`],
   gallery_photos: [

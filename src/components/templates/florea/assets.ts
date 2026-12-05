@@ -32,6 +32,7 @@ export const FLOREA_ASSETS = {
   clouds: `${FLOREA}/ASSET-FOREST-34.webp`,
   flowers: `${FLOREA}/ASSET-FOREST-14.webp`,
   treeLeft: `${FLOREA}/ASSET-FOREST-16-REV.webp`,
+  treeCanopy: `${FLOREA}/ASSET-FOREST-16.webp`,
   treeRight: `${FLOREA}/ASSET-FOREST-17-REV.webp`,
   blossom: `${FLOREA}/ASSET-FOREST-18.webp`,
   flowerStem: `${FLOREA}/ASSET-FOREST-19.webp`,
