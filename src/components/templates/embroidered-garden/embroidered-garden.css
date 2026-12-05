@@ -1043,13 +1043,6 @@ body:has(.eg-root.is-locked) {
   text-align: center;
 }
 
-.eg-gallery__intro {
-  margin: 14px auto 0;
-  max-width: 34ch;
-  font-size: 15px;
-  color: #45564d;
-}
-
 .eg-gallery__row {
   overflow: hidden;
   margin-top: 30px;
