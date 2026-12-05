@@ -4254,7 +4254,7 @@ DEMO_PROPS_BY_CODE.romano = {
     url: "https://youtu.be/-ARVwU58l7A",
   },
   livestream_visible: true,
-  video_url: "/templates/romano/opening.mp4",
+  video_url: "https://youtu.be/-ARVwU58l7A",
   template_content: {
     cover_kicker: "The Wedding of",
     open_button: "Open Invitation",

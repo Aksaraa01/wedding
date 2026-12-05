@@ -31,6 +31,10 @@ import "./romano-vendor.css"
 import "./romano.css"
 
 const INTRO_MS = 3000
+// The reference's opening film is theme art, not the couple's prewedding video:
+// it always plays behind the welcome panel. `profile.video_url` feeds only the
+// "Prewedding Video" section further down.
+const OPENING_FILM = "/templates/romano/opening.mp4"
 const MAX_GALLERY = 24
 
 function pad2(n: number) {
@@ -214,8 +218,7 @@ export default function Romano(profile: TemplateProps) {
       : null)
   const videoEnabled = !!video && gates.video !== false && profile.video_section_visible !== false
   const videoUrl = videoEnabled ? video!.src : ""
-  const videoKind = videoEnabled ? video!.kind : ""
-  const welcomeVideo = videoUrl
+  const welcomeVideo = OPENING_FILM
   const welcomePoster = "/templates/romano/rome-fallback-revisi-2.webp"
 
   /* -------------------------------------------------------------- events */
@@ -450,7 +453,7 @@ export default function Romano(profile: TemplateProps) {
                 bride={brideName || coupleShort}
                 date={dottedDate(profile.estimated_wedding_date || firstSession?.date)}
                 videoUrl={welcomeVideo}
-                videoKind={videoKind}
+                videoKind="file"
                 poster={welcomePoster}
                 started={opened}
               />
