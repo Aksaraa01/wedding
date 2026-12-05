@@ -346,8 +346,13 @@ export default function Romano(profile: TemplateProps) {
     const els = Array.from(root.querySelectorAll<HTMLElement>("[data-anim], .elementor-invisible"))
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const instant = reduce
-    const cap = profile.preview_mode || profile.template_demo ? 500 : Number.POSITIVE_INFINITY
+    const previewCap = profile.preview_mode || profile.template_demo ? 500 : Number.POSITIVE_INFINITY
     for (const el of els) {
+      // The reference reveals the welcome copy 16 s into its 20 s film, which
+      // leaves the opening panel wordless for most of the clip. Keep the film
+      // frame but bring the names in right after the tap.
+      const opening = el.closest(".elementor-element-369495d8")
+      const cap = opening ? 700 : previewCap
       const delay = Number(el.dataset.delay || 0)
       el.style.animationDelay = `${Math.min(delay, cap)}ms`
     }
