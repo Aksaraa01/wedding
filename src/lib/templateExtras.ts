@@ -979,9 +979,9 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
   {
     key: "mempelai_kicker",
     label: "Label Mempelai",
-    placeholders: { "love-line": "two people, one story", teatro: "The Cast" , "silver-gelatin": "The Couple", evermore: "Bride & Groom", },
+    placeholders: { "love-line": "two people, one story", teatro: "The Cast" , "silver-gelatin": "The Couple", evermore: "Bride & Groom", "embroidered-garden": "Bride & Groom" },
     placeholder: "Mempelai",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "evermore"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "evermore", "embroidered-garden"],
   },
   {
     key: "parents_label",

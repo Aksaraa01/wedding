@@ -870,6 +870,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     }
   },
   "embroidered-garden": {
+    "mempelai_kicker": {
+      "en": "Bride & Groom",
+      "id": "Bride & Groom"
+    },
     "cover_kicker": {
       "en": "The Wedding Of",
       "id": "Pernikahan"

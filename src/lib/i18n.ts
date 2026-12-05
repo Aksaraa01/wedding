@@ -37,6 +37,9 @@ export const I18N = {
   openInvitation: { id: "Buka Undangan", en: "Open Invitation" },
   weddingInvitation: { id: "Undangan Pernikahan", en: "Wedding Invitation" },
   theWeddingOf: { id: "Pernikahan", en: "The Wedding of" },
+  // Embroidered Garden prints this heading in English by design; it is still
+  // editable per couple through template_content.mempelai_kicker.
+  brideAndGroom: { id: "Bride & Groom", en: "Bride & Groom" },
   toGuest: { id: "Kepada Bapak/Ibu/Saudara/i", en: "To Mr./Mrs./Family" },
   honoredGuest: { id: "Tamu Undangan", en: "Honored Guest" },
 
