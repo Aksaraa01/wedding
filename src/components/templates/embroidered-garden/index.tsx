@@ -996,7 +996,6 @@ export default function EmbroideredGarden(profile: TemplateProps) {
           <section className="eg-section eg-gallery" data-section="gallery">
             <div className="eg-wrap eg-gallery__head" data-eg-reveal>
               <h2 className="eg-display eg-heading">{tc.gallery_title || t("secGallery", lang)}</h2>
-              {tc.gallery_intro && <p className="eg-body eg-gallery__intro">{tc.gallery_intro}</p>}
             </div>
 
             <div className="eg-gallery__row" data-eg-reveal>

@@ -571,8 +571,6 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       teatro: "Scenes from the days that led us here, kept like programmes from a favourite show.",
       "cinnabar-seal": "Bingkai kecil dari perjalanan kami, disimpan untuk dikenang bersama.",
       "ivory-lace": "A few frames from the days that led us here, the quiet ones we keep closest.",
-      "embroidered-garden":
-        "The frames we keep closest, an afternoon in the garden, a table we shared, and the walk that led us here.",
       lace: "A few frames from the days that led us here, the quiet ones we keep closest.",
       evermore: "Beberapa bingkai yang telah kami lalui bersama, tersimpan seperti foto lama di album keluarga.",
       "piano-garden": "Momen yang kami simpan erat, seperti kenangan dalam album keluarga.",
@@ -594,7 +592,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "boarding-pass": "Oleh-oleh dari perjalanan kami, bingkai yang paling kami simpan.",
     },
     placeholdersEn: { "film-roll": "Every love story is beautiful, but ours is our favourite." },
-    templates: ["silver-gelatin", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "nihara-mist", "sandhya", "dark-split-rail"],
+    templates: ["silver-gelatin", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "nihara-mist", "sandhya", "dark-split-rail"],
   },
   {
     key: "gallery_quote",
