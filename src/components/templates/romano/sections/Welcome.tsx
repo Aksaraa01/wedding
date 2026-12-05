@@ -33,14 +33,19 @@ export default function Welcome({
   useEffect(() => {
     const el = videoRef.current
     if (!el) return
-    if (started) {
-      try {
-        el.currentTime = 0
-      } catch {}
-      void el.play().catch(() => {})
-    } else {
+    if (!started) {
       el.pause()
+      return
     }
+    try {
+      el.currentTime = 0
+    } catch {}
+    // The reference opens on the curtain/chandelier poster, then the film
+    // starts; the copy only arrives at the end of the clip (16 s).
+    const id = window.setTimeout(() => {
+      void el.play().catch(() => {})
+    }, 1500)
+    return () => window.clearTimeout(id)
   }, [started, videoUrl])
 
   return (

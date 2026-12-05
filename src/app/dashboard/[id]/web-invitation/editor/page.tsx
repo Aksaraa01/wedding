@@ -516,7 +516,7 @@ function EditorInner({ id }: { id: string }) {
   // Silver Gelatin). The legacy grayscale boolean still drives templates that
   // do not expose the choice.
   const photoTone = resolvePhotoTone(data.template_content, data.grayscale, templateDefaultsToMono(template?.code))
-  const monoPhotos = contentSpec?.photo_tone ? photoTone === "mono" : data.grayscale === true
+  const monoPhotos = contentSpec?.photo_tone ? photoTone === "mono" : false
   const extraFields = getTemplateExtraFields(template?.code, data.language === "en" ? "en" : "id")
   const extrasLabel = templateExtrasLabel(template?.name, data.language === "en" ? "en" : "id")
   // Bilingual UI is opt-in per environment. The i18n engine stays; this only
