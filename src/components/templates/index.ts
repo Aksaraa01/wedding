@@ -110,6 +110,7 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   "jazz-vintage": JazzVintage,
   ayyara: Ayyara,
   romano: Romano,
+  florea: Florea,
 }
 
 export const TEMPLATE_CONFIGS: TemplateConfig[] = [
