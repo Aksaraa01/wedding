@@ -35,6 +35,14 @@ export const LANGUAGE_OPTIONS: { value: Language; label: string }[] = [
 export const I18N = {
   // Sampul / cover
   openInvitation: { id: "Buka Undangan", en: "Open Invitation" },
+  and: { id: "dan", en: "and" },
+  withLove: { id: "Dengan Cinta", en: "With Love" },
+  allRightsReserved: { id: "Hak cipta dilindungi.", en: "All rights reserved." },
+  previous: { id: "Sebelumnya", en: "Previous" },
+  next: { id: "Berikutnya", en: "Next" },
+  countdownAria: { id: "Hitung mundur", en: "Countdown" },
+  contactWhatsapp: { id: "Hubungi Aksaraa Wedding di WhatsApp", en: "Contact Aksaraa Wedding on WhatsApp" },
+
   weddingInvitation: { id: "Undangan Pernikahan", en: "Wedding Invitation" },
   theWeddingOf: { id: "Pernikahan", en: "The Wedding of" },
   toGuest: { id: "Kepada Bapak/Ibu/Saudara/i", en: "To Mr./Mrs./Family" },
