@@ -264,7 +264,17 @@ animation:none
 .sandhya-ivory-root .scene--dresscode .scene__content{background:radial-gradient(ellipse at 50% 56%,rgba(247,243,234,.5),rgba(247,243,234,0) 74%)}
 .sandhya-ivory-root .scene__veil--left{background:linear-gradient(90deg,rgba(247,243,234,.76) 0,rgba(247,243,234,.44) 42%,rgba(247,243,234,.06) 75%),linear-gradient(180deg,rgba(247,243,234,.54),rgba(247,243,234,0) 30%,rgba(247,243,234,.6))}
 .sandhya-ivory-root .scene__veil--couple{background:linear-gradient(180deg,rgba(247,243,234,.34) 0,rgba(247,243,234,.02) 26%,rgba(247,243,234,.03) 48%,rgba(247,243,234,.58) 72%,rgba(247,243,234,.86))}
-.sandhya-ivory-root .scene--cover .scene__veil{background:linear-gradient(180deg,rgba(247,243,234,.56) 0,rgba(247,243,234,.32) 30%,rgba(247,243,234,.02) 52%,rgba(247,243,234,.18) 68%,rgba(247,243,234,.74))}
+/* The cover uses the reference's flat background overlay — 20% of the app
+   paper #FDF9F0 — instead of Sandhya's dark cover gradient. The other scenes
+   keep their ivory veils. Copy gets a light halo (like the sheet) so the sage
+   ink still reads when the couple's cover photo is low-key. */
+.sandhya-ivory-root .scene--cover .scene__veil{background:rgba(253,249,240,.2)}
+.sandhya-ivory-root .scene--cover .cover__top .label,
+.sandhya-ivory-root .scene--cover .cover__names,
+.sandhya-ivory-root .scene--cover .cover__date,
+.sandhya-ivory-root .scene--cover .cover__greeting,
+.sandhya-ivory-root .scene--cover .cover__guest-name,
+.sandhya-ivory-root .scene--cover .cover__apology{text-shadow:0 1px 18px rgba(255,253,248,.95),0 0 6px rgba(255,253,248,.65)}
 .sandhya-ivory-root .wishes__submit:hover:not(:disabled){color:var(--warm-fg,#fff)}
 .sandhya-ivory-root .deskcover__names .label{color:var(--ink-dim);text-shadow:0 1px 14px rgba(255,253,248,.9)}
 .sandhya-ivory-root .deskcover__names h2{color:var(--ink);text-shadow:0 2px 26px rgba(255,253,248,.92),0 0 8px rgba(255,253,248,.7)}
