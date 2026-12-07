@@ -6,6 +6,7 @@ import * as XLSX from "xlsx"
 import { ASSETS } from "@/lib/assets"
 import ProfileMenu from "@/components/ProfileMenu"
 import UpgradePackageModal from "@/components/UpgradePackageModal"
+import GuestDevicesSheet, { type GuestDevice } from "@/components/dashboard/GuestDevicesSheet"
 import { DASH_HERO_BG, DASH_SATIN_BG } from "@/lib/dashboardTheme"
 import { profileView } from "@/lib/profileView"
 import { MSG_CATEGORIES, MSG_TEMPLATES, MSG_VARS, MsgCategory, cleanMessageForCell, isValidMsgCategory, renderMessage } from "@/lib/messageTemplates"
@@ -48,6 +49,8 @@ type Profile = {
   estimated_wedding_date: string | null
   estimated_guest_count: number | null
   guest_link_strict?: boolean | null
+  device_limit?: number | null
+  device_access_closed_at?: string | null
   total_project_cost?: number | null
   voucher_code?: string | null
   voucher_discount?: number | null
@@ -109,7 +112,7 @@ function MessagePreview({ text, guestName, coupleName, guestUrl }: { text: strin
   )
 }
 
-function GuestCard({ guest, slug, onCopyQr, onCopyUndangan, onCopyMessage, onSendWa, copiedId, copiedKind, gated, isFirstGuest, onBlockedClick, isUnpaid, qrCodeBook, setShowLimitModal, sessions }: {
+function GuestCard({ guest, slug, onCopyQr, onCopyUndangan, onCopyMessage, onSendWa, copiedId, copiedKind, gated, isFirstGuest, onBlockedClick, isUnpaid, qrCodeBook, setShowLimitModal, sessions, deviceLockActive, deviceLimit, deviceCount, onOpenDevices }: {
   guest: Guest
   slug: string
   onCopyQr: (token: string, slug: string | null) => void
@@ -125,6 +128,10 @@ function GuestCard({ guest, slug, onCopyQr, onCopyUndangan, onCopyMessage, onSen
   qrCodeBook: boolean
   setShowLimitModal: (open: boolean) => void
   sessions: any[]
+  deviceLockActive: boolean
+  deviceLimit: number
+  deviceCount: number
+  onOpenDevices: (guest: Guest) => void
 }) {
   const hasToken = !!guest.qr_token
   const hasLink = !!guest.qr_token || !!guest.slug
@@ -136,7 +143,7 @@ function GuestCard({ guest, slug, onCopyQr, onCopyUndangan, onCopyMessage, onSen
 
   const blocked = isUnpaid || gated
   const tableBadge = formatTableBadge(guest.table_number)
-  const blockedText = isUnpaid ? "Selesaikan Pembayaran" : "Kunci — Lengkapi Undangan"
+  const blockedText = isUnpaid ? "Selesaikan Pembayaran" : "Kunci: Lengkapi Undangan"
 
   return (
     <div className="bg-white border border-[#E2D9CF] hover:border-[#E2D9CF] rounded-xl p-4 shadow-sm transition-all duration-200 flex flex-col gap-3 group">
@@ -191,6 +198,17 @@ function GuestCard({ guest, slug, onCopyQr, onCopyUndangan, onCopyMessage, onSen
               <span className="w-1.5 h-1.5 rounded-full bg-[#E2D9CF]" />
               <span className="font-label-md text-[10px] uppercase font-bold tracking-wider text-[#9CA3AF]">BELUM</span>
             </div>
+          )}
+          {deviceLockActive && deviceCount > 0 && (
+            <button
+              type="button"
+              onClick={() => onOpenDevices(guest)}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-[#E2D9CF] bg-[#F5EFE6] font-label-md text-[9px] uppercase tracking-wider text-[#2C2A29] hover:border-[#B34E3F] hover:text-[#B34E3F] transition-colors"
+              title="Lihat perangkat tamu ini"
+            >
+              <span className="material-symbols-outlined text-[11px]">lock</span>
+              {deviceCount}/{deviceLimit} HP
+            </button>
           )}
         </div>
       </div>
@@ -287,12 +305,22 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
   const [linkSaving, setLinkSaving] = useState(false)
   const [showLinkInfo, setShowLinkInfo] = useState(false)
   const [genericCopied, setGenericCopied] = useState<"link" | "msg" | null>(null)
+  const [deviceLockIncluded, setDeviceLockIncluded] = useState(false)
+  const [deviceLimit, setDeviceLimit] = useState(0)
+  const [deviceClosed, setDeviceClosed] = useState<string | null>(null)
+  const [devices, setDevices] = useState<GuestDevice[]>([])
+  const [deviceSaving, setDeviceSaving] = useState(false)
+  const [showDeviceInfo, setShowDeviceInfo] = useState(false)
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false)
+  const [showDeviceUpsell, setShowDeviceUpsell] = useState(false)
+  const [deviceGuest, setDeviceGuest] = useState<Guest | null>(null)
 
   const fetchData = async () => {
     try {
-      const [profileRes, guestsRes] = await Promise.all([
+      const [profileRes, guestsRes, devicesRes] = await Promise.all([
         fetch(`/api/dashboard/${id}`),
         fetch(`/api/dashboard/${id}/qr-guestbook`),
+        fetch(`/api/dashboard/${id}/qr-guestbook/devices`),
       ])
       if (!profileRes.ok || !guestsRes.ok) return
       const profileData = await profileRes.json()
@@ -302,6 +330,19 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
         setLinkStrict(false)
       } else {
         setLinkStrict(true)
+      }
+      const lockIncluded = Array.isArray(profileData.feature_set) && profileData.feature_set.includes("device_lock")
+      setDeviceLockIncluded(lockIncluded)
+      setDeviceLimit(Number(profileData.profile?.device_limit || 0))
+      setDeviceClosed(profileData.profile?.device_access_closed_at || null)
+      // Device counts are bookkeeping for the card/badges, so never block render.
+      if (devicesRes.ok) {
+        const deviceData = await devicesRes.json().catch(() => null)
+        if (deviceData) {
+          setDevices(Array.isArray(deviceData.devices) ? deviceData.devices : [])
+          setDeviceLimit(Number(deviceData.device_limit || 0))
+          setDeviceClosed(deviceData.closed_at || null)
+        }
       }
       // Resolve the category from the profile we just loaded (not from state,
       // which is still empty here). A Ceriavite profile always gets the kids
@@ -367,6 +408,73 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
       alert("Gagal menyimpan. Silakan coba lagi.")
     } finally {
       setLinkSaving(false)
+    }
+  }
+
+  const refreshDevices = async () => {
+    try {
+      const res = await fetch(`/api/dashboard/${id}/qr-guestbook/devices`)
+      if (!res.ok) return
+      const data = await res.json().catch(() => null)
+      if (!data) return
+      setDevices(Array.isArray(data.devices) ? data.devices : [])
+      setDeviceLimit(Number(data.device_limit || 0))
+      setDeviceClosed(data.closed_at || null)
+    } catch {}
+  }
+
+  const handleDeviceLimit = async (limit: number) => {
+    if (deviceSaving || limit === deviceLimit) return
+    const prev = deviceLimit
+    setDeviceLimit(limit)
+    setDeviceSaving(true)
+    try {
+      const res = await fetch(`/api/dashboard/${id}/qr-guestbook`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ device_limit: limit }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setDeviceLimit(prev)
+        alert(data.error || "Gagal menyimpan. Silakan coba lagi.")
+        return
+      }
+      if (limit === 0) setDevices([])
+    } catch {
+      setDeviceLimit(prev)
+      alert("Gagal menyimpan. Silakan coba lagi.")
+    } finally {
+      setDeviceSaving(false)
+    }
+  }
+
+  const handleDeviceAction = async (
+    action: "reset_guest" | "reset_all" | "close_all" | "reopen_all",
+    guestId?: string,
+  ) => {
+    if (deviceSaving) return
+    setDeviceSaving(true)
+    try {
+      const res = await fetch(`/api/dashboard/${id}/qr-guestbook/devices`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, guest_id: guestId }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        alert(data.error || "Gagal memproses. Silakan coba lagi.")
+        return
+      }
+      setDevices(Array.isArray(data.devices) ? data.devices : [])
+      setDeviceLimit(Number(data.device_limit || 0))
+      setDeviceClosed(data.closed_at || null)
+      setShowCloseConfirm(false)
+      setDeviceGuest(null)
+    } catch {
+      alert("Gagal memproses. Silakan coba lagi.")
+    } finally {
+      setDeviceSaving(false)
     }
   }
 
@@ -619,7 +727,7 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
 
   const isUnpaid = profile?.payment_status === "UNPAID"
   const blocked = isUnpaid || gated
-  const blockedText = isUnpaid ? "Selesaikan Pembayaran" : "Kunci — Lengkapi Undangan"
+  const blockedText = isUnpaid ? "Selesaikan Pembayaran" : "Kunci: Lengkapi Undangan"
   // total_project_cost already has the voucher discount applied.
   const finalAmount = Math.max(0, Number(profile?.total_project_cost) || 0)
   const payLink = () => paymentWaLink({ packageType: profile?.package_type, galeriTier: profile?.galeri_tier, amount: finalAmount > 0 ? finalAmount : null })
@@ -633,6 +741,9 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
   const withSlug = guests.filter((g) => !!g.slug).length
   const allHaveSlugs = stats.total > 0 && withSlug >= stats.total
   const gatedGenerate = !isUnpaid && stats.total > 0 && !allHaveSlugs
+  const deviceGuestCount = new Set(devices.map((d) => d.guest_id || "").filter(Boolean)).size
+  const deviceLockActive = deviceLockIncluded && linkStrict && deviceLimit > 0 && !deviceClosed
+  const deviceCountFor = (guestId: string) => devices.filter((d) => d.guest_id === guestId).length
   const filtered = guests.filter((g) => {
     if (!search) return true
     const q = search.toLowerCase()
@@ -810,6 +921,122 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
                 : "Siapa pun dapat membuka undangan dengan nama apa pun."}
             </p>
           </section>
+          {/* Keamanan Undangan: Kunci Perangkat (Terbatas only) */}
+          <section data-tour="device-lock" className="mt-4 bg-white border border-[#E2D9CF] rounded-2xl shadow-sm p-4">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[#B34E3F] text-[18px]">shield_lock</span>
+              <h2 className="font-label-md text-[12px] uppercase tracking-widest text-[#2C2A29] font-bold flex-1">Keamanan Undangan</h2>
+              <button
+                type="button"
+                onClick={() => setShowDeviceInfo(true)}
+                aria-label="Info kunci perangkat"
+                className="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:text-[#B34E3F] hover:bg-[#F5EFE6] transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">info</span>
+              </button>
+            </div>
+
+            {!deviceLockIncluded ? (
+              <>
+                <p className="font-body-md text-[12px] text-on-surface-variant mt-2 leading-relaxed">
+                  Kunci tautan undangan agar tidak diteruskan ke orang lain. Cocok untuk intimate wedding.
+                </p>
+                <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#E2D9CF] bg-[#FAF7F2] px-3 py-2.5">
+                  <span className="material-symbols-outlined text-[16px] text-[#8B6F2A]">lock</span>
+                  <p className="font-body-md text-[11px] text-[#8B6F2A] flex-1">Tersedia mulai paket Signature</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowDeviceUpsell(true)}
+                    className="shrink-0 px-3 py-1.5 rounded-full bg-[#B34E3F] text-white font-label-md text-[10px] uppercase tracking-wider hover:bg-[#9E3B2D] transition-colors"
+                  >
+                    Upgrade
+                  </button>
+                </div>
+              </>
+            ) : !linkStrict ? (
+              <>
+                <p className="font-body-md text-[12px] text-on-surface-variant mt-2 leading-relaxed">
+                  Kunci perangkat hanya berlaku pada mode <span className="font-semibold text-[#2C2A29]">Terbatas</span>,
+                  karena setiap tamu punya tautannya sendiri.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleLinkMode(true)}
+                  disabled={linkSaving}
+                  className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#B34E3F] text-white font-label-md text-[10px] uppercase tracking-widest hover:bg-[#9E3B2D] transition-colors disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-[14px]">lock</span>
+                  Pakai Mode Terbatas
+                </button>
+              </>
+            ) : deviceClosed ? (
+              <>
+                <div className="mt-3 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-3">
+                  <p className="font-label-md text-[11px] uppercase tracking-wider font-bold text-[#B91C1C]">
+                    Akses undangan ditutup
+                  </p>
+                  <p className="font-body-md text-[12px] text-[#7F1D1D] mt-1 leading-relaxed">
+                    Semua tamu tidak bisa membuka undangan sampai akses dibuka kembali.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleDeviceAction("reopen_all")}
+                    disabled={deviceSaving}
+                    className="mt-3 w-full py-2.5 min-h-[44px] rounded-xl bg-[#B34E3F] text-white font-label-md text-[11px] uppercase tracking-widest hover:bg-[#9E3B2D] transition-colors disabled:opacity-50"
+                  >
+                    {deviceSaving ? "Memproses..." : "Buka akses"}
+                  </button>
+                </div>
+                <p className="font-body-md text-[11px] text-on-surface-variant mt-2 leading-relaxed">
+                  Saat dibuka lagi, tamu akan mengisi ulang kuota perangkat dari awal.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant mt-3">
+                  Batas perangkat, per tamu
+                </p>
+                <div className="flex gap-2 p-1 bg-[#F5EFE6] rounded-full w-fit mt-2">
+                  {[0, 1, 2, 3].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => handleDeviceLimit(n)}
+                      disabled={deviceSaving}
+                      className={`px-3.5 py-1.5 rounded-full font-label-md text-[11px] uppercase tracking-widest transition-colors disabled:opacity-50 ${deviceLimit === n ? "bg-[#B34E3F] text-white" : "text-[#2C2A29] hover:text-[#B34E3F]"}`}
+                    >
+                      {n === 0 ? "Mati" : `${n} HP`}
+                    </button>
+                  ))}
+                </div>
+                <p className="font-body-md text-[12px] text-on-surface-variant mt-2 leading-relaxed">
+                  {deviceLimit === 0
+                    ? "Tiap tautan tamu bisa dibuka di perangkat tanpa batas."
+                    : `Tiap tamu hanya bisa membuka tautannya di ${deviceLimit} perangkat. Perangkat lain melihat halaman terkunci.`}
+                </p>
+                {deviceLimit > 0 && (
+                  <p className="mt-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 font-body-md text-[11px] leading-relaxed text-[#92400E]">
+                    Buka dari WhatsApp lalu pindah ke Chrome dihitung <span className="font-semibold">2 perangkat</span>.
+                    Pilih minimal 2 HP agar tamu tidak terkunci.
+                  </p>
+                )}
+                <div className="mt-3">
+                  <p className="font-body-md text-[11px] text-on-surface-variant">
+                    {deviceGuestCount} tamu sudah membuka, {devices.length} perangkat terpakai
+                  </p>
+                  <div className="mt-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setShowCloseConfirm(true)}
+                      className="shrink-0 px-3 py-1.5 rounded-full border border-[#FCA5A5] text-[#B91C1C] font-label-md text-[9px] uppercase tracking-wider hover:bg-[#FEF2F2] transition-colors"
+                    >
+                      Tutup semua akses
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
           {!linkStrict && (
             <section className="mt-4 bg-white border border-[#E2D9CF] rounded-2xl shadow-sm p-4">
               <div className="flex items-center gap-2">
@@ -847,7 +1074,7 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
                 </button>
               </div>
               <p className="font-body-md text-[12px] text-on-surface-variant mt-2 leading-relaxed">
-                Salin pesan, lalu ganti {`to=${FALLBACK_GUEST_SLUG}`} dengan slug nama tamu — contoh: to=Budi-Santoso.
+                Salin pesan, lalu ganti {`to=${FALLBACK_GUEST_SLUG}`} dengan slug nama tamu. Contoh: to=Budi-Santoso.
               </p>
               </>
               )}
@@ -1027,6 +1254,10 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
                   qrCodeBook={qrCodeBook}
                   setShowLimitModal={setShowLimitModal}
                   sessions={Array.isArray(profile?.sessions) ? profile.sessions : []}
+                  deviceLockActive={deviceLockActive}
+                  deviceLimit={deviceLimit}
+                  deviceCount={deviceCountFor(g.id)}
+                  onOpenDevices={setDeviceGuest}
                 />
               ))
             )}
@@ -1050,10 +1281,10 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
               <h3 className="font-headline-md text-lg font-medium text-primary">Akses Tautan Undangan</h3>
               <div className="text-sm text-on-surface-variant leading-relaxed space-y-3 text-left w-full">
                 <p>
-                  <span className="font-bold text-on-surface">Mode Terbatas</span> — Hanya tamu yang namanya terdaftar di daftar tamu yang dapat membuka undangan. Jika tautan dibuka dengan nama yang tidak ada di daftar, akan muncul halaman &ldquo;Tautan Undangan Tidak Valid&rdquo;.
+                  <span className="font-bold text-on-surface">Mode Terbatas</span>. Hanya tamu yang namanya terdaftar di daftar tamu yang dapat membuka undangan. Jika tautan dibuka dengan nama yang tidak ada di daftar, akan muncul halaman &ldquo;Tautan Undangan Tidak Valid&rdquo;.
                 </p>
                 <p>
-                  <span className="font-bold text-on-surface">Mode Fleksibel</span> — Siapa pun dapat membuka undangan dengan nama apa pun, cocok untuk satu tautan umum yang dibagikan ke banyak orang. Nama yang tampil mengikuti tulisan di tautan (contoh: Budi-Santoso menjadi &ldquo;Budi Santoso&rdquo;).
+                  <span className="font-bold text-on-surface">Mode Fleksibel</span>. Siapa pun dapat membuka undangan dengan nama apa pun, cocok untuk satu tautan umum yang dibagikan ke banyak orang. Nama yang tampil mengikuti tulisan di tautan (contoh: Budi-Santoso menjadi &ldquo;Budi Santoso&rdquo;).
                 </p>
                 <p>
                   Saat tamu mengisi RSVP, namanya otomatis tercatat di daftar tamu dengan kategori Fleksibel, sehingga tetap bisa check-in dan klaim souvenir.
@@ -1117,6 +1348,112 @@ export default function QrGuestbookPage({ params }: { params: Promise<{ id: stri
             </div>
           </div>
         </div>
+      )}
+
+      <GuestDevicesSheet
+        open={!!deviceGuest}
+        guestName={deviceGuest?.name || ""}
+        devices={deviceGuest ? devices.filter((d) => d.guest_id === deviceGuest.id) : []}
+        limit={deviceLimit}
+        busy={deviceSaving}
+        onClose={() => setDeviceGuest(null)}
+        onReset={() => {
+          if (deviceGuest) handleDeviceAction("reset_guest", deviceGuest.id)
+        }}
+      />
+
+      {showDeviceInfo && (
+        <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-outline-variant/40 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <div className="flex flex-col items-center text-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-[#F5EFE6] flex items-center justify-center">
+                <span className="material-symbols-outlined text-[#B34E3F] text-2xl">shield_lock</span>
+              </div>
+              <h3 className="font-headline-md text-lg font-medium text-[#2C2A29]">Keamanan Undangan</h3>
+              <div className="text-sm text-on-surface-variant leading-relaxed space-y-3 text-left w-full">
+                <p>
+                  <span className="font-bold text-on-surface">Kunci perangkat</span> membatasi satu tautan tamu
+                  hanya bisa dibuka di sejumlah perangkat. Cocok untuk intimate wedding agar undangan tidak
+                  tersebar ke orang di luar daftar.
+                </p>
+                <p>
+                  Perangkat dihitung dari browser yang dipakai membuka tautan. Buka dari WhatsApp lalu pindah
+                  ke Chrome dihitung <span className="font-semibold text-on-surface">2 perangkat</span>.
+                </p>
+                <p>
+                  Kalau tamu terkunci (ganti HP, menghapus data browser, atau tautan salah kirim),
+                  buka kartu tamu lalu <span className="font-semibold text-on-surface">Reset perangkat
+                  tamu ini</span>. Kuota perangkat tamu itu kembali kosong dan tautannya bisa dibuka lagi.
+                </p>
+                <p>
+                  <span className="font-semibold text-on-surface">Tutup semua akses</span> memblokir seluruh
+                  tamu sekaligus. Kamu bisa membukanya lagi kapan saja.
+                </p>
+                <p className="text-[12px] text-on-surface-variant/80">
+                  Catatan: kunci tidak mencegah tangkapan layar atau menyalin isi undangan, dan hanya berlaku
+                  pada mode Terbatas.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowDeviceInfo(false)}
+                className="w-full bg-[#B34E3F] text-white py-3.5 md:py-3 min-h-[44px] rounded-xl font-label-md text-xs uppercase tracking-widest hover:bg-[#9A3F32] transition-colors"
+              >
+                Mengerti
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showCloseConfirm && (
+        <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-outline-variant/40 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <div className="flex flex-col items-center text-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-[#FEF2F2] flex items-center justify-center">
+                <span className="material-symbols-outlined text-[#B91C1C] text-2xl">do_not_disturb_on</span>
+              </div>
+              <h3 className="font-headline-md text-lg font-medium text-[#2C2A29]">Tutup Semua Akses?</h3>
+              <p className="text-sm text-on-surface-variant leading-relaxed">
+                Semua tamu langsung tidak bisa membuka undangan, termasuk yang sudah pernah membuka.
+                Saat akses dibuka lagi, tiap tamu mulai dari 0 perangkat. Kamu bisa membuka akses
+                lagi kapan saja.
+              </p>
+              <button
+                onClick={() => handleDeviceAction("close_all")}
+                disabled={deviceSaving}
+                className="w-full bg-[#B91C1C] text-white py-3.5 md:py-3 min-h-[44px] rounded-xl font-label-md text-xs uppercase tracking-widest hover:bg-[#991B1B] transition-colors disabled:opacity-50"
+              >
+                {deviceSaving ? "Memproses..." : "Ya, Tutup Semua Akses"}
+              </button>
+              <button
+                onClick={() => setShowCloseConfirm(false)}
+                className="w-full border border-outline-variant text-on-surface-variant py-3.5 md:py-3 min-h-[44px] rounded-xl font-label-md text-xs uppercase tracking-widest hover:bg-surface-container transition-colors"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeviceUpsell && (
+        <UpgradePackageModal
+          open
+          onClose={() => setShowDeviceUpsell(false)}
+          ctaHref={`/customize?edit=true&tab=undangan&user=${encodeURIComponent(profile?.groom_name || "")}&partner=${encodeURIComponent(profile?.bride_name || "")}&date=${encodeURIComponent(profile?.estimated_wedding_date || "")}&guest=${encodeURIComponent(String(profile?.estimated_guest_count || 300))}&profile_id=${id}`}
+          content={{
+            title: "Kunci Perangkat",
+            lockLabel: "Paket Signature",
+            benefits: [
+              "Batasi satu tautan tamu hanya untuk 1–3 perangkat",
+              "Halaman terkunci otomatis untuk perangkat lain",
+              "Reset per tamu kalau tautan salah kirim atau tamu ganti HP",
+              "Tutup semua akses dengan satu tombol saat undangan tersebar",
+            ],
+            eligiblePackages: ["Signature", "Prestige", "Elite", "Buku Tamu Digital"],
+            cta: "Pilih Paket",
+          }}
+        />
       )}
     </div>
   )

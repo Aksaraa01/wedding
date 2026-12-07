@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { autoGenerateGuestLinks } from "@/lib/guest-link"
 import { getFeatureIncluded } from "@/lib/featureGates"
 import { requireProfileAccess } from "@/lib/requireProfileAccess"
+import { revokeAllDevices } from "@/lib/guestDevice"
 
 export async function GET(
   req: Request,
@@ -68,22 +69,60 @@ export async function PUT(
     if (auth) return auth
     const body = await req.json().catch(() => ({}))
 
-    if (typeof body.guest_link_strict !== "boolean") {
-      return NextResponse.json({ error: "guest_link_strict harus boolean" }, { status: 400 })
+    const updates: Record<string, unknown> = {}
+
+    if (typeof body.guest_link_strict === "boolean") {
+      updates.guest_link_strict = body.guest_link_strict
+    }
+
+    if (body.device_limit !== undefined && body.device_limit !== null) {
+      const limit = Number(body.device_limit)
+      if (!Number.isInteger(limit) || limit < 0 || limit > 3) {
+        return NextResponse.json({ error: "device_limit harus 0 sampai 3" }, { status: 400 })
+      }
+
+      const { data: profileRow } = await supabaseAdmin
+        .from("wedding_profiles")
+        .select("package_type")
+        .eq("id", id)
+        .single()
+      const features = await getFeatureIncluded(profileRow?.package_type || "signature")
+      if (!features.has("device_lock")) {
+        return NextResponse.json(
+          {
+            error: "Kunci Perangkat tersedia mulai paket Signature.",
+            code: "device_lock_not_included",
+          },
+          { status: 403 }
+        )
+      }
+
+      updates.device_limit = limit
+      // Turning the lock off clears every slot, so re-enabling it later starts
+      // from a clean state instead of instantly locking returning guests out.
+      if (limit === 0) await revokeAllDevices(id)
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: "Tidak ada perubahan" }, { status: 400 })
     }
 
     const { data, error } = await supabaseAdmin
       .from("wedding_profiles")
-      .update({ guest_link_strict: body.guest_link_strict })
+      .update(updates)
       .eq("id", id)
-      .select("id, guest_link_strict")
+      .select("id, guest_link_strict, device_limit")
       .single()
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    return NextResponse.json({ success: true, guest_link_strict: data.guest_link_strict })
+    return NextResponse.json({
+      success: true,
+      guest_link_strict: data.guest_link_strict,
+      device_limit: data.device_limit,
+    })
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 500 })
   }
