@@ -408,11 +408,13 @@ Four fixes from the first client pass on staging:
   literals. They now read `template_content.events_kicker` and
   `template_content.maps_label` (defaults: "Tempat kami merayakan" /
   "Lihat Lokasi" in id, "Where we celebrate" / "Open in maps" in en).
-- **Cover guest note (optional).** `template_content.cover_note` prints inside
+- **Cover apology.** `template_content.cover_apology` prints inside
   `.eg-gate__guest` under the guest's name and above "Tap to open", and fades
-  out with the CTA once the doors part. It has **no default**: the cover shows
-  nothing unless the couple fills the EKSTRA field, so the sentence is never
-  printed by accident.
+  out with the CTA once the doors part. It reuses the catalogue's
+  "Permohonan Maaf Sampul" field: the default apologises for a misspelled
+  name/title ("Kami memohon maaf atas segala kekeliruan penulisan nama dan
+  gelar." / "We apologize for any misspelling of your name or title."), and the
+  couple may replace it with any line from the editor.
 - **The remaining English chrome is localized** (`Dear,` → `Kepada Yth.,`,
   `Tap to open` → `Ketuk untuk membuka`, `Transfer`, `Send a gift`,
   `Copy number`/`Copy address`, ". All rights reserved." → "Hak cipta

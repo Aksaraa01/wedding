@@ -362,10 +362,14 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const eventsKicker =
     (tc.events_kicker || "").trim() || (lang === "en" ? "Where we celebrate" : "Tempat kami merayakan")
   const mapsLabel = (tc.maps_label || "").trim() || (lang === "en" ? "Open in maps" : "Lihat Lokasi")
-  // Optional cover note printed on the door below the guest's name. Couple copy
-  // only — it has no default, so an invitation that never fills it shows
-  // nothing between the guest and the open button.
-  const coverNote = (tc.cover_note || "").trim()
+  // Cover apology, printed on the door below the guest's name. Couple-editable
+  // (EKSTRA "Permohonan Maaf Sampul") and never blank: the default apologises
+  // for a misspelled name/title, but the couple may replace it with any line.
+  const coverApology =
+    (tc.cover_apology || "").trim() ||
+    (lang === "en"
+      ? "We apologize for any misspelling of your name or title."
+      : "Kami memohon maaf atas segala kekeliruan penulisan nama dan gelar.")
   // Editable cover kicker. The field lives in the editor's EKSTRA accordion;
   // the template is English-designed, but the Indonesian default matches the
   // rest of the invitation copy for id-language couples.
@@ -1307,12 +1311,12 @@ export default function EmbroideredGarden(profile: TemplateProps) {
 
         {/* The guest the door is opened for. It sits above the call to action
             and retires with it, so the parted curtain carries only the names.
-            The note under the name states the invitation's guest allowance;
-            it is couple copy (EKSTRA) so it retires with the CTA too. */}
+            The apology under the name is couple copy (EKSTRA) and retires with
+            the CTA too. */}
         <p className="eg-gate__guest">
           <span className="eg-gate__guest-kicker">{t("coverDear", lang)}</span>
           <strong>{guestName}</strong>
-          {coverNote && <span className="eg-gate__note">{coverNote}</span>}
+          {coverApology && <span className="eg-gate__note">{coverApology}</span>}
         </p>
 
         <button type="button" className="eg-gate__open" onClick={openGate}>

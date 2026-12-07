@@ -158,7 +158,6 @@ export const TEMPLATE_EXTRA_SECTION_OF: Record<string, string> = {
   hero_badge: "sampul",
   hero_meta: "sampul",
   cover_apology: "sampul",
-  cover_note: "sampul",
   hero_tagline: "sampul",
   board_footer: "sampul",
   seat_class: "sampul",
@@ -242,7 +241,6 @@ export const TEMPLATE_EXTRA_ORDER_OF: Record<string, number> = {
   hero_tagline: 5,
   open_button: 6,
   cover_apology: 7,
-  cover_note: 6.5,
   welcome_invite: 8,
   welcome_message: 9,
   board_footer: 10,
@@ -482,19 +480,6 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     maxLength: 32,
     placeholders: { "embroidered-garden": "The Wedding Of" },
     placeholdersEn: { "embroidered-garden": "The Wedding Of" },
-    templates: ["embroidered-garden"],
-  },
-  {
-    // Optional line printed on the cover under the guest's name, above the open
-    // button. No default: the couple fills it only when they want a note there.
-    key: "cover_note",
-    label: "Catatan Tamu di Sampul (opsional)",
-    labelEn: "Cover Guest Note (optional)",
-    section: "sampul",
-    order: 6.5,
-    multiline: true,
-    rows: 2,
-    maxLength: 160,
     templates: ["embroidered-garden"],
   },
   {
@@ -1701,9 +1686,13 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Permohonan Maaf Sampul",
     multiline: true,
     rows: 2,
-    templates: ["fresco", "majestic", "emerald-heirloom"],
+    templates: ["fresco", "majestic", "emerald-heirloom", "embroidered-garden"],
     placeholders: {
+      "embroidered-garden": "Kami memohon maaf atas segala kekeliruan penulisan nama dan gelar.",
       majestic: "Mohon maaf apabila ada kekurangan dalam penyambutan kami.", fresco: "We apologize for any misspelling of your name or title.", "emerald-heirloom": "We apologize for any misspelling of your name or title." },
+    placeholdersEn: {
+      "embroidered-garden": "We apologize for any misspelling of your name or title.",
+    },
   },
 
   {

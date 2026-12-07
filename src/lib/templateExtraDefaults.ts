@@ -882,6 +882,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Open in maps",
       "id": "Lihat Lokasi"
     },
+    "cover_apology": {
+      "en": "We apologize for any misspelling of your name or title.",
+      "id": "Kami memohon maaf atas segala kekeliruan penulisan nama dan gelar."
+    },
     "cover_kicker": {
       "en": "The Wedding Of",
       "id": "Pernikahan"
