@@ -718,6 +718,10 @@
       ]
     },
     "embroidered-garden": {
+      "allow": {
+        "Nama": "wishes form field label; fixed id/en pair (English branch is \"Name\"), never couple copy",
+        "Simpan ke kalender": "countdown calendar CTA; fixed id/en pair (English branch is \"Add to calendar\"), never couple copy"
+      },
       "legacy": [
         ". All rights reserved.",
         "Add to calendar",

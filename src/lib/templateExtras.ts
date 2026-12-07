@@ -158,6 +158,7 @@ export const TEMPLATE_EXTRA_SECTION_OF: Record<string, string> = {
   hero_badge: "sampul",
   hero_meta: "sampul",
   cover_apology: "sampul",
+  cover_note: "sampul",
   hero_tagline: "sampul",
   board_footer: "sampul",
   seat_class: "sampul",
@@ -241,6 +242,7 @@ export const TEMPLATE_EXTRA_ORDER_OF: Record<string, number> = {
   hero_tagline: 5,
   open_button: 6,
   cover_apology: 7,
+  cover_note: 6.5,
   welcome_invite: 8,
   welcome_message: 9,
   board_footer: 10,
@@ -480,6 +482,25 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     maxLength: 32,
     placeholders: { "embroidered-garden": "The Wedding Of" },
     placeholdersEn: { "embroidered-garden": "The Wedding Of" },
+    templates: ["embroidered-garden"],
+  },
+  {
+    // Printed on the cover under the guest's name, above the open button: how
+    // many people the invitation admits. Couple copy, so it lives in EKSTRA.
+    key: "cover_note",
+    label: "Catatan Tamu di Sampul",
+    labelEn: "Cover Guest Note",
+    section: "sampul",
+    order: 6.5,
+    multiline: true,
+    rows: 2,
+    maxLength: 160,
+    placeholders: {
+      "embroidered-garden": "Tanpa mengurangi rasa hormat, undangan ini hanya berlaku untuk 2 orang",
+    },
+    placeholdersEn: {
+      "embroidered-garden": "Without any disrespect, this invitation is valid for 2 guests only.",
+    },
     templates: ["embroidered-garden"],
   },
   {
@@ -859,7 +880,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     section: "kontak",
     order: 1,
     placeholder: "Hubungi Kami",
-    templates: ["adat-bali","adat-banjar","adat-batak","adat-betawi","adat-bugis","adat-dayak","adat-jawa","adat-jawa-2","adat-melayu","adat-minang","adat-palembang","minang-royal","traditional-bugis-pinishi","love-line","film-roll","teatro","cinnabar-seal","ivory-lace","embroidered-garden","lace","silver-gelatin","iris","n-film","boarding-pass","evermore","imagine","still-ever","manjari","sandhya","piano-garden","altar-garden","fresco","olan","majestic","lunar-blossom","lentera-zamrud","songket-marun","ubin-ottoman","nihara-mist","emerald-heirloom","swan-garden","skyline-penthouse","pastel-coastal-cut","pastel-dream-cathedral","impasto-mosque","dark-split-rail"],
+    templates: ["adat-bali","adat-banjar","adat-batak","adat-betawi","adat-bugis","adat-dayak","adat-jawa","adat-jawa-2","adat-melayu","adat-minang","adat-palembang","minang-royal","traditional-bugis-pinishi","love-line","film-roll","teatro","cinnabar-seal","ivory-lace","lace","silver-gelatin","iris","n-film","boarding-pass","evermore","imagine","still-ever","manjari","sandhya","piano-garden","altar-garden","fresco","olan","majestic","lunar-blossom","lentera-zamrud","songket-marun","ubin-ottoman","nihara-mist","emerald-heirloom","swan-garden","skyline-penthouse","pastel-coastal-cut","pastel-dream-cathedral","impasto-mosque","dark-split-rail"],
   },
   {
     key: "closing_message",
@@ -1047,7 +1068,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Label Kecil Acara",
     placeholders: { "ubin-ottoman": "Insya Allah dilaksanakan pada", "love-line": "details of our big day", "film-roll": "Save the Date", teatro: "The celebration will take place at" , "silver-gelatin": "The celebration will take place on" },
     placeholder: "Save the Date",
-    templates: ["silver-gelatin", "cinnabar-seal", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "teatro", "film-roll", "love-line", "ubin-ottoman", "embroidered-garden"],
   },
   {
     key: "events_title",
@@ -1061,7 +1082,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Teks Tombol Lokasi",
     placeholders: { "ubin-ottoman": "Lihat Lokasi", "love-line": "Open Map", "film-roll": "Open Map", teatro: "View location" , "silver-gelatin": "View Location" },
     placeholder: "Lihat Lokasi",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano", "embroidered-garden"],
   },
   {
     key: "inviting_kicker",
