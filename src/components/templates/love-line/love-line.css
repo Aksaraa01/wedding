@@ -220,55 +220,6 @@ body.ll-locked {
   color: var(--ll-muted);
 }
 
-/* Short viewports (small phones, Safari with its bars expanded): tighten the
-   cover so the open button stays inside the first screen. */
-@media (max-height: 560px) {
-  .ll-cover {
-    padding-top: 40px;
-  }
-
-  .ll-cover__names {
-    font-size: clamp(30px, 5.6svh, 40px);
-  }
-
-  .ll-cover__art {
-    width: clamp(150px, 24svh, 200px);
-  }
-
-  .ll-cover__to {
-    margin-top: 10px;
-  }
-}
-
-/* Landscape phones have very little height: drop the cover's decorative notes
-   (hashtag/apology) so the CTA cannot fall off screen. */
-@media (orientation: landscape) and (max-height: 480px) {
-  .ll-cover {
-    padding-top: 22px;
-  }
-
-  .ll-cover__names {
-    font-size: 26px;
-  }
-
-  .ll-cover__art {
-    width: 104px;
-  }
-
-  .ll-cover__to {
-    margin-top: 8px;
-  }
-
-  .ll-cover__guest {
-    margin-bottom: 8px;
-  }
-
-  .ll-cover__hashtag,
-  .ll-cover__apology {
-    display: none;
-  }
-}
-
 /* ---------- shared page ---------- */
 
 .ll-page {
@@ -1486,5 +1437,55 @@ body.ll-locked {
 
   .ll-cover {
     padding-top: 110px;
+  }
+}
+
+/* Short viewports (small phones, Safari with its bars expanded): tighten the
+   cover so the open button stays inside the first screen. Declared after the
+   wide-screen block so a landscape phone (width >= 720px) keeps this padding. */
+@media (max-height: 560px) {
+  .ll-cover {
+    padding-top: 40px;
+  }
+
+  .ll-cover__names {
+    font-size: clamp(30px, 5.6svh, 40px);
+  }
+
+  .ll-cover__art {
+    width: clamp(150px, 24svh, 200px);
+  }
+
+  .ll-cover__to {
+    margin-top: 10px;
+  }
+}
+
+/* Landscape phones have very little height: drop the cover's decorative notes
+   (hashtag/apology) so the CTA cannot fall off screen. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .ll-cover {
+    padding-top: 22px;
+  }
+
+  .ll-cover__names {
+    font-size: 26px;
+  }
+
+  .ll-cover__art {
+    width: 104px;
+  }
+
+  .ll-cover__to {
+    margin-top: 8px;
+  }
+
+  .ll-cover__guest {
+    margin-bottom: 8px;
+  }
+
+  .ll-cover__hashtag,
+  .ll-cover__apology {
+    display: none;
   }
 }
