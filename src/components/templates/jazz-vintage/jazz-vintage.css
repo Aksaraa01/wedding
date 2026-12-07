@@ -3044,3 +3044,41 @@ html:has(body.jv-locked) {
     translate: none !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Editor copy is rendered exactly as typed.
+
+   Everything below is a value the couple enters in the dashboard editor (or
+   that ops patches in): parent lines, event venue/address, story chapters,
+   quote, gift holder/address, dress code, inviting families, closing message.
+   HTML's default `white-space: normal` collapses every run of spaces to one and
+   turns a newline into a space, so "Bapak  Ahmad" arrived as "Bapak Ahmad" and
+   the two-line parent block became one line. `pre-wrap` preserves both, while
+   still wrapping long lines. Keep this list in sync when a new editable text
+   node is added; do not widen it to `.jv-root *` — the cover/gate names rely on
+   `white-space: nowrap` and must not inherit this.
+   --------------------------------------------------------------------------- */
+.jv-person__name,
+.jv-person__parents,
+.jv-gate__guest,
+.jv-welcome__quote,
+.jv-welcome__source,
+.jv-event__name,
+.jv-event__venue,
+.jv-event__address,
+.jv-day__desc,
+.jv-chapter__title,
+.jv-chapter__body,
+.jv-bank__name,
+.jv-bank__acc,
+.jv-bank__addr,
+.jv-dress__name,
+.jv-dress__body,
+.jv-dress__label,
+.jv-inviting__card li,
+.jv-closing__message,
+.jv-lead,
+.jv-title,
+.jv-save-note {
+  white-space: pre-wrap;
+}
