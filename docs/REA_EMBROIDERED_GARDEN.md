@@ -408,10 +408,11 @@ Four fixes from the first client pass on staging:
   literals. They now read `template_content.events_kicker` and
   `template_content.maps_label` (defaults: "Tempat kami merayakan" /
   "Lihat Lokasi" in id, "Where we celebrate" / "Open in maps" in en).
-- **Cover guest note.** New `template_content.cover_note`, printed inside
-  `.eg-gate__guest` under the guest's name and above "Tap to open", and faded
-  out with the CTA once the doors part. Default: "Tanpa mengurangi rasa hormat,
-  undangan ini hanya berlaku untuk 2 orang".
+- **Cover guest note (optional).** `template_content.cover_note` prints inside
+  `.eg-gate__guest` under the guest's name and above "Tap to open", and fades
+  out with the CTA once the doors part. It has **no default**: the cover shows
+  nothing unless the couple fills the EKSTRA field, so the sentence is never
+  printed by accident.
 - **The remaining English chrome is localized** (`Dear,` → `Kepada Yth.,`,
   `Tap to open` → `Ketuk untuk membuka`, `Transfer`, `Send a gift`,
   `Copy number`/`Copy address`, ". All rights reserved." → "Hak cipta

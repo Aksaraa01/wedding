@@ -362,14 +362,10 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const eventsKicker =
     (tc.events_kicker || "").trim() || (lang === "en" ? "Where we celebrate" : "Tempat kami merayakan")
   const mapsLabel = (tc.maps_label || "").trim() || (lang === "en" ? "Open in maps" : "Lihat Lokasi")
-  // Printed on the door below the guest's name: how many people the invitation
-  // admits. Editable per couple, never derived from rsvp_max_pax (a guest's own
-  // pax allowance is a different thing from the sentence on the cover).
-  const coverNote =
-    (tc.cover_note || "").trim() ||
-    (lang === "en"
-      ? "Without any disrespect, this invitation is valid for 2 guests only."
-      : "Tanpa mengurangi rasa hormat, undangan ini hanya berlaku untuk 2 orang")
+  // Optional cover note printed on the door below the guest's name. Couple copy
+  // only — it has no default, so an invitation that never fills it shows
+  // nothing between the guest and the open button.
+  const coverNote = (tc.cover_note || "").trim()
   // Editable cover kicker. The field lives in the editor's EKSTRA accordion;
   // the template is English-designed, but the Indonesian default matches the
   // rest of the invitation copy for id-language couples.
