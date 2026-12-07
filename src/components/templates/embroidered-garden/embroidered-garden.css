@@ -361,6 +361,7 @@ body:has(.eg-root.is-locked) {
   letter-spacing: 0.3em;
   text-indent: 0.3em;
   text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
