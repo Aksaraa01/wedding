@@ -42,13 +42,26 @@ body.ll-locked {
 
 /* ---------- cover ---------- */
 
+/* The cover is the only thing on screen before "Buka Undangan", and the page
+   behind it is scroll-locked. It is therefore a viewport-height scroll
+   container of its own: the content is centred while it fits, top-aligned (not
+   clipped) when it is taller, and the CTA can always be reached. Sizes follow
+   the small viewport unit so a phone's browser chrome cannot push the button
+   below the fold. */
 .ll-cover {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
   min-height: 100svh;
-  padding: 92px 24px 42px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(56px, 9svh, 92px) 24px
+    calc(clamp(20px, 3svh, 42px) + env(safe-area-inset-bottom, 0px));
   background: var(--ll-cream);
 }
 
@@ -56,11 +69,12 @@ body.ll-locked {
   position: relative;
   width: 100%;
   max-width: 352px;
+  margin-block: auto;
   text-align: center;
 }
 
 .ll-cover__kicker {
-  margin: 0 0 14px;
+  margin: 0 0 clamp(8px, 1.6svh, 14px);
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.07em;
@@ -72,7 +86,7 @@ body.ll-locked {
   position: relative;
   margin: 0;
   font-family: var(--ll-script);
-  font-size: 54px;
+  font-size: clamp(34px, 6.4svh, 54px);
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: 0;
@@ -94,7 +108,7 @@ body.ll-locked {
   display: block;
   margin: -4px 0 -10px 22px;
   font-family: var(--ll-script);
-  font-size: 40px;
+  font-size: clamp(28px, 4.6svh, 40px);
   line-height: 1;
   color: var(--ll-red);
   transform: rotate(-8deg);
@@ -102,9 +116,9 @@ body.ll-locked {
 
 .ll-cover__art {
   position: relative;
-  width: 260px;
+  width: clamp(170px, 27svh, 260px);
   max-width: 78%;
-  margin: 4px auto 0;
+  margin: clamp(2px, 0.6svh, 6px) auto 0;
 }
 
 .ll-cover__couple {
@@ -144,14 +158,14 @@ body.ll-locked {
 }
 
 .ll-cover__to {
-  margin: 26px 0 2px;
+  margin: clamp(14px, 2.8svh, 26px) 0 2px;
   font-size: 10px;
   letter-spacing: 0.06em;
   color: var(--ll-muted);
 }
 
 .ll-cover__guest {
-  margin: 0 0 20px;
+  margin: 0 0 clamp(12px, 2.4svh, 20px);
   font-size: 13px;
   font-weight: 500;
 }
@@ -162,8 +176,8 @@ body.ll-locked {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 48px;
-  padding: 14px 22px;
+  min-height: clamp(44px, 6svh, 48px);
+  padding: clamp(12px, 2svh, 14px) 22px;
   border: 0;
   border-radius: 999px;
   background: var(--ll-ink);
@@ -192,7 +206,7 @@ body.ll-locked {
 }
 
 .ll-cover__hashtag {
-  margin: 12px 0 0;
+  margin: clamp(8px, 1.6svh, 12px) 0 0;
   font-family: var(--ll-hand);
   font-size: 16px;
   line-height: 1.4;
@@ -200,10 +214,59 @@ body.ll-locked {
 }
 
 .ll-cover__apology {
-  margin: 12px 0 0;
+  margin: clamp(8px, 1.6svh, 12px) 0 0;
   font-size: 10px;
   line-height: 1.6;
   color: var(--ll-muted);
+}
+
+/* Short viewports (small phones, Safari with its bars expanded): tighten the
+   cover so the open button stays inside the first screen. */
+@media (max-height: 560px) {
+  .ll-cover {
+    padding-top: 40px;
+  }
+
+  .ll-cover__names {
+    font-size: clamp(30px, 5.6svh, 40px);
+  }
+
+  .ll-cover__art {
+    width: clamp(150px, 24svh, 200px);
+  }
+
+  .ll-cover__to {
+    margin-top: 10px;
+  }
+}
+
+/* Landscape phones have very little height: drop the cover's decorative notes
+   (hashtag/apology) so the CTA cannot fall off screen. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .ll-cover {
+    padding-top: 22px;
+  }
+
+  .ll-cover__names {
+    font-size: 26px;
+  }
+
+  .ll-cover__art {
+    width: 104px;
+  }
+
+  .ll-cover__to {
+    margin-top: 8px;
+  }
+
+  .ll-cover__guest {
+    margin-bottom: 8px;
+  }
+
+  .ll-cover__hashtag,
+  .ll-cover__apology {
+    display: none;
+  }
 }
 
 /* ---------- shared page ---------- */
