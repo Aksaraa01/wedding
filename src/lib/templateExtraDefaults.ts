@@ -882,10 +882,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Open in maps",
       "id": "Lihat Lokasi"
     },
-    "cover_note": {
-      "en": "Without any disrespect, this invitation is valid for 2 guests only.",
-      "id": "Tanpa mengurangi rasa hormat, undangan ini hanya berlaku untuk 2 orang"
-    },
     "cover_kicker": {
       "en": "The Wedding Of",
       "id": "Pernikahan"

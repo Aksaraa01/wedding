@@ -485,22 +485,16 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     templates: ["embroidered-garden"],
   },
   {
-    // Printed on the cover under the guest's name, above the open button: how
-    // many people the invitation admits. Couple copy, so it lives in EKSTRA.
+    // Optional line printed on the cover under the guest's name, above the open
+    // button. No default: the couple fills it only when they want a note there.
     key: "cover_note",
-    label: "Catatan Tamu di Sampul",
-    labelEn: "Cover Guest Note",
+    label: "Catatan Tamu di Sampul (opsional)",
+    labelEn: "Cover Guest Note (optional)",
     section: "sampul",
     order: 6.5,
     multiline: true,
     rows: 2,
     maxLength: 160,
-    placeholders: {
-      "embroidered-garden": "Tanpa mengurangi rasa hormat, undangan ini hanya berlaku untuk 2 orang",
-    },
-    placeholdersEn: {
-      "embroidered-garden": "Without any disrespect, this invitation is valid for 2 guests only.",
-    },
     templates: ["embroidered-garden"],
   },
   {
