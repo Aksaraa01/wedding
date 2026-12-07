@@ -393,3 +393,31 @@ when the URL is a direct file (`.mp4/.webm/.mov/.m4v`). Escape and the scrim bot
 close it, the guest RSVP dock hides while it is open, and the section disappears
 entirely when the URL is empty, `feature_gates.video === false`, or
 `video_section_visible === false`.
+
+### 11i. Event copy, dates and the cover guest note (staging feedback)
+
+Four fixes from the first client pass on staging:
+
+- **Dates follow the invitation language.** `longDate()` used a local
+  `EN_DAYS`/`EN_MONTHS` table and ignored `lang`, so an id invitation still
+  printed "Saturday, 12 June 2027". It now delegates to `formatDate()`
+  (`src/lib/formatDate.ts`) and takes `lang` at all three call sites: the gate,
+  the welcome block and every event row. `Sabtu, 12 Juni 2027` for `id`,
+  `Saturday, 12 June 2027` for `en`.
+- **"Where we celebrate" and "Open in maps" are EKSTRA fields.** They were JSX
+  literals. They now read `template_content.events_kicker` and
+  `template_content.maps_label` (defaults: "Tempat kami merayakan" /
+  "Lihat Lokasi" in id, "Where we celebrate" / "Open in maps" in en).
+- **Cover guest note.** New `template_content.cover_note`, printed inside
+  `.eg-gate__guest` under the guest's name and above "Tap to open", and faded
+  out with the CTA once the doors part. Default: "Tanpa mengurangi rasa hormat,
+  undangan ini hanya berlaku untuk 2 orang".
+- **The remaining English chrome is localized** (`Dear,` → `Kepada Yth.,`,
+  `Tap to open` → `Ketuk untuk membuka`, `Transfer`, `Send a gift`,
+  `Copy number`/`Copy address`, ". All rights reserved." → "Hak cipta
+  dilindungi."). Brand badges ("Wedding by Aksaraa", the Aksaraa logo alt) stay
+  in English in both languages.
+
+`contacts_title` was also dropped from this template's EKSTRA catalogue: the
+config declares `sections.contacts: false` and the component never reads it, so
+`npm run audit:extras` flagged it as a dead control (it blocks the deploy guard).

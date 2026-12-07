@@ -97,6 +97,19 @@ export const I18N = {
   copyAddress: { id: "Salin Alamat", en: "Copy Address" },
   copyNumber: { id: "Salin Nomor", en: "Copy Number" },
   copyAccount: { id: "Salin Rekening", en: "Copy Account" },
+  copyUnavailable: {
+    id: "Penyalinan tidak tersedia di browser ini.",
+    en: "Copy is not available in this browser.",
+  },
+  accountCopied: { id: "Nomor rekening disalin.", en: "Account number copied." },
+  accountCopyFailed: {
+    id: "Nomor rekening gagal disalin.",
+    en: "Could not copy the account number.",
+  },
+  coverDear: { id: "Kepada Yth.,", en: "Dear," },
+  tapToOpen: { id: "Ketuk untuk membuka", en: "Tap to open" },
+  transfer: { id: "Transfer", en: "Transfer" },
+  sendAGift: { id: "Kirim Hadiah", en: "Send a gift" },
   close: { id: "Tutup", en: "Close" },
   loading: { id: "Memuat...", en: "Loading..." },
 
