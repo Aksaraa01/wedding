@@ -77,8 +77,7 @@ current-contract support.
 - `prefers-reduced-motion` removes animation and keeps the ivory frame colors.
 - `@media (scripting: none)` hides the preloader and forces reveal targets visible.
 - Photo veils are tuned for dark sage text over both bright and low-key photos.
-  The cover overlay is 20% `#FDF9F0`; cover copy carries a light halo so it
-  stays readable over a low-key cover photo.
+  The cover overlay is a flat 20% `#FDF9F0`; cover text styling is unchanged.
 - Body scroll lock uses the independent `sandhya-ivory-active` class.
 - Wishes input IDs use the `sandhya-ivory-wish-*` prefix.
 
