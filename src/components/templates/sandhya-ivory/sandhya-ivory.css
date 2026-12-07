@@ -264,10 +264,11 @@ animation:none
 .sandhya-ivory-root .scene--dresscode .scene__content{background:radial-gradient(ellipse at 50% 56%,rgba(247,243,234,.5),rgba(247,243,234,0) 74%)}
 .sandhya-ivory-root .scene__veil--left{background:linear-gradient(90deg,rgba(247,243,234,.76) 0,rgba(247,243,234,.44) 42%,rgba(247,243,234,.06) 75%),linear-gradient(180deg,rgba(247,243,234,.54),rgba(247,243,234,0) 30%,rgba(247,243,234,.6))}
 .sandhya-ivory-root .scene__veil--couple{background:linear-gradient(180deg,rgba(247,243,234,.34) 0,rgba(247,243,234,.02) 26%,rgba(247,243,234,.03) 48%,rgba(247,243,234,.58) 72%,rgba(247,243,234,.86))}
-/* The cover uses the reference's flat background overlay — 20% of the app
-   paper #FDF9F0 — instead of Sandhya's dark cover gradient. The other scenes
-   keep their ivory veils; cover copy keeps its original treatment. */
-.sandhya-ivory-root .scene--cover .scene__veil{background:rgba(253,249,240,.2)}
+/* The cover keeps its ivory photo veil; the guest block (greeting → open
+   button) sits on an ivory card so the copy reads over any cover photo
+   without changing the text styling. */
+.sandhya-ivory-root .scene--cover .scene__veil{background:linear-gradient(180deg,rgba(247,243,234,.56) 0,rgba(247,243,234,.32) 30%,rgba(247,243,234,.02) 52%,rgba(247,243,234,.18) 68%,rgba(247,243,234,.74))}
+.sandhya-ivory-root .scene--cover .cover__bottom{background:rgba(247,243,234,.92);border:1px solid rgba(47,58,49,.14);border-radius:3px;padding:20px 18px 22px;width:100%;box-shadow:0 14px 40px rgba(47,58,49,.12);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .sandhya-ivory-root .wishes__submit:hover:not(:disabled){color:var(--warm-fg,#fff)}
 .sandhya-ivory-root .deskcover__names .label{color:var(--ink-dim);text-shadow:0 1px 14px rgba(255,253,248,.9)}
 .sandhya-ivory-root .deskcover__names h2{color:var(--ink);text-shadow:0 2px 26px rgba(255,253,248,.92),0 0 8px rgba(255,253,248,.7)}

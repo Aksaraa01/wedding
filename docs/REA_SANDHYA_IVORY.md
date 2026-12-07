@@ -12,8 +12,9 @@ existing dark Sandhya design remains unchanged for current couples.
 - Botanical sage accent: `#7C8D6D`
 - Cormorant + Allura display/script, Inter body
 - Full-bleed couple photography with layered ivory veils
-- Cover background overlay: flat 20% `#FDF9F0` (the reference's overlay), not
-  Sandhya's dark cover gradient; the other scenes keep their ivory veils
+- Cover background keeps its original ivory veil; the guest block
+  (greeting → open button) sits on an ivory card (`rgba(247,243,234,.92)`) so
+  the copy stays legible over any cover photo
 - Translucent ivory scrim below the countdown, so Sandhya's YouTube background
   remains visible and playing through story, gallery, gift, wishes, and closing
 - Dark lightbox and video modal for media focus
@@ -77,7 +78,7 @@ current-contract support.
 - `prefers-reduced-motion` removes animation and keeps the ivory frame colors.
 - `@media (scripting: none)` hides the preloader and forces reveal targets visible.
 - Photo veils are tuned for dark sage text over both bright and low-key photos.
-  The cover overlay is a flat 20% `#FDF9F0`; cover text styling is unchanged.
+  The cover guest block carries its own ivory card; text styling is unchanged.
 - Body scroll lock uses the independent `sandhya-ivory-active` class.
 - Wishes input IDs use the `sandhya-ivory-wish-*` prefix.
 
