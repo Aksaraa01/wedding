@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase"
 import { notFound, redirect } from "next/navigation"
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import type { Metadata } from "next"
 import { getTemplateComponent, getTemplateContentSpec } from "@/components/templates"
 import InvitationOverlay from "@/components/InvitationOverlay"
@@ -25,6 +25,9 @@ import { resolveCoupleName } from "@/lib/coupleName"
 import { profileView } from "@/lib/profileView"
 import { normalizeLanguage } from "@/lib/i18n"
 import InvitationExpired from "@/components/InvitationExpired"
+import InvitationAccessClosed from "@/components/InvitationAccessClosed"
+import InvitationDeviceLocked from "@/components/InvitationDeviceLocked"
+import { GUEST_DEVICE_COOKIE, guestDeviceKey, hasActiveDevice } from "@/lib/guestDevice"
 import { coupleUrl } from "@/lib/coupleUrl"
 import { templateContentWithDefaults } from "@/lib/templateExtras"
 
@@ -273,7 +276,7 @@ export default async function WeddingInvitation({
   // case-insensitively (the stored slug is camel: "RafiNamu-NoviKamu").
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, active_wp_post_id, active_wp_post_url, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, guest_link_strict, invitation_disabled_at, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language")
+    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, active_wp_post_id, active_wp_post_url, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, guest_link_strict, invitation_disabled_at, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, device_limit, device_access_closed_at")
     .ilike("slug", slug)
     .single()
 
@@ -299,6 +302,22 @@ export default async function WeddingInvitation({
     cachedRead(`gates:${packageType}`, 10 * 60_000, () => getRowGates(packageType)),
     cachedRead(`features:${packageType}`, 10 * 60_000, () => getFeatureIncluded(packageType)),
   ])
+
+  // Terbatas (default): a provided ?to= must resolve to a real guest of this
+  // couple — otherwise 404. Fleksibel: any ?to= renders.
+  const linkStrict = profile.guest_link_strict !== false
+
+  // "Kunci Perangkat" only ever applies to Terbatas links: a Fleksibel link is
+  // one URL for many guests, so a per-guest device cap would lock the list out.
+  const deviceLockIncluded = featureSet.has("device_lock")
+  const deviceLimit = Number((profile as { device_limit?: number | null }).device_limit) || 0
+  const lockActive = deviceLockIncluded && linkStrict
+
+  // Couple pressed "Tutup semua akses": every guest link is closed until they
+  // reopen, regardless of device.
+  if (lockActive && (profile as { device_access_closed_at?: string | null }).device_access_closed_at) {
+    return <InvitationAccessClosed coupleName={resolveCoupleName(profile)} />
+  }
 
   const guestContext = await (async () => {
     const fields = "id, name, slug, table_number, qr_token, rsvp_status, rsvp_pax_count, rsvp_message, invitation_opened_at, invited_session_indexes"
@@ -330,8 +349,57 @@ export default async function WeddingInvitation({
 
   // Terbatas (default): a provided ?to= must resolve to a real guest of
   // this couple — otherwise 404. Fleksibel: any ?to= renders.
-  const linkStrict = profile.guest_link_strict !== false
   if (to && !guestContext && !qr_token && linkStrict) notFound()
+
+  // Kunci Perangkat gate. Runs before markInvitationOpened and before any gift,
+  // template or WP read, so a locked-out browser never sees invitation content
+  // and never marks the guest as "dibuka". The cookie itself can only be written
+  // from a route handler, hence the claim redirect.
+  if (lockActive && deviceLimit > 0 && guestContext?.id) {
+    const flag = (key: string) => {
+      const raw = query[key]
+      const value = Array.isArray(raw) ? raw[0] : raw
+      return !!value && value !== "0"
+    }
+    const deviceCookie = (await cookies()).get(GUEST_DEVICE_COOKIE)?.value
+    const claimQuery = new URLSearchParams({ slug: canonicalSlug })
+    if (to) claimQuery.set("to", to)
+    if (qr_token) claimQuery.set("qr_token", qr_token)
+    const claimPath = `/api/guest-device/claim?${claimQuery.toString()}`
+    const allowed = await hasActiveDevice(profile.id, guestDeviceKey(guestContext.id), deviceCookie)
+    if (allowed) {
+      // First open lands here with ?aks_claim=1 after the claim; drop the marker
+      // so the address bar (and any copy of the link) stays clean.
+      if (flag("aks_claim")) {
+        const clean = new URLSearchParams()
+        if (to) clean.set("to", to)
+        if (qr_token) clean.set("qr_token", qr_token)
+        const qs = clean.toString()
+        redirect(`/w/${canonicalSlug}${qs ? `?${qs}` : ""}`)
+      }
+    } else if (flag("aks_device")) {
+      return (
+        <InvitationDeviceLocked
+          coupleName={resolveCoupleName(profile)}
+          guestName={guestContext.name}
+        />
+      )
+    } else if (flag("aks_claim")) {
+      // The claim ran but the cookie did not stick (cookies disabled/blocked).
+      // Rendering instead of redirecting is what stops an endless loop; the
+      // button retries the claim once the guest has allowed cookies.
+      return (
+        <InvitationDeviceLocked
+          coupleName={resolveCoupleName(profile)}
+          guestName={guestContext.name}
+          variant="cookie"
+          retryHref={claimPath}
+        />
+      )
+    } else {
+      redirect(claimPath)
+    }
+  }
 
   // Server-side "dibuka" backup: link loaded for a resolved guest. Runs per
   // request (this route reads searchParams, so it is never statically

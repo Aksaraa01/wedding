@@ -256,6 +256,8 @@ petunjuk cara memfilter. Sekarang pertanyaan itu masuk `templateAnswerKind()`
 | "bisa pakai domain sendiri?" | jawab dari kebijakan; kalau tidak ada di KB → tim | **B/T** |
 | "link saya error / tidak bisa dibuka" | cek status publish; kalau tetap gagal → tiket `technical` | **D/T** |
 | "link untuk tamu bagaimana?" | Fleksibel: `?to=Nama%20Tamu` (nama bebas). Terbatas: tautan per tamu dari dashboard | **K** |
+| "undangan saya diteruskan ke orang lain" | mode **Terbatas** → dashboard **Undangan dan QR Tamu** → **Keamanan Undangan** → **Tutup semua akses** (semua tamu terkunci) atau **Reset perangkat** tamu yang salah kirim | **K** |
+| "tamu terkunci / tidak bisa buka link" | tamu sudah membuka di jumlah perangkat maksimum (mis. WhatsApp lalu Chrome = 2). Reset perangkat tamu itu, atau naikkan **Kunci perangkat** ke 2–3 HP | **K** |
 
 ### I. Tamu, RSVP, buku tamu QR
 
