@@ -20,6 +20,7 @@ const HELP = [
 
 const MORE = [
   { label: "Aksaraa Wedding", href: "https://wedding.aksaraa.com", external: true },
+  { label: "Aksaraa Organizer", href: "/organizer" },
   { label: "Ceriavite", href: "https://ceriavite.aksaraa.com", external: true },
   { label: "Beranda", href: "/landing" },
 ]

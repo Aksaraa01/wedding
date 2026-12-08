@@ -52,6 +52,7 @@ export default function OrganizerLandingPage() {
             <a href="#tema">Tema</a>
             <a href="#alur">Cara kerja</a>
             <a href="#harga">Harga</a>
+            <Link href="/organizer/studi-kasus">Studi kasus</Link>
           </nav>
           <div className="flex items-center gap-2 shrink-0">
             <Link href="/organizer/login" className="hidden lg:inline-flex border border-brand-charcoal/20 px-4 py-2 text-[11px] font-label-md uppercase tracking-[0.16em] hover:bg-white">
@@ -69,6 +70,7 @@ export default function OrganizerLandingPage() {
                 <a href="#tema" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Tema</a>
                 <a href="#alur" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Cara kerja</a>
                 <a href="#harga" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Harga</a>
+                <Link href="/organizer/studi-kasus" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Studi kasus</Link>
                 <Link href="/organizer/login" className="mt-1 block border-t border-brand-border px-3 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]">Masuk</Link>
                 <a href={waLink("Halo Aksaraa Organizer, saya ingin demo platform untuk bisnis kami.")} target="_blank" rel="noreferrer" className="mt-1 block bg-brand-terracotta px-3 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-white">Jadwalkan demo</a>
               </div>
@@ -260,6 +262,7 @@ export default function OrganizerLandingPage() {
           <span>© {new Date().getFullYear()} Aksaraa Organizer</span>
           <div className="flex gap-6">
             <Link href="/" className="hover:text-brand-cream">Aksaraa Wedding</Link>
+            <Link href="/organizer/studi-kasus" className="hover:text-brand-cream">Studi kasus</Link>
             <Link href="/organizer/login" className="hover:text-brand-cream">Login WO</Link>
           </div>
         </div>

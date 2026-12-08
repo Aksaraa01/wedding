@@ -9,6 +9,7 @@ const LINKS = [
   { label: "Harga", href: "/customize" },
   { label: "Artikel", href: "/artikel" },
   { label: "Aksaraa Wedding", href: "https://wedding.aksaraa.com" },
+  { label: "Aksaraa Organizer", href: "/organizer" },
   { label: "Ceriavite", href: "https://ceriavite.aksaraa.com" },
 ]
 
