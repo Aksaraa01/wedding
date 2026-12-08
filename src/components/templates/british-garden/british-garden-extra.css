@@ -411,3 +411,11 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
   .bg-inviting__sprig--left{left:-26px}
   .bg-inviting__sprig--right{right:-26px}
 }
+
+/* Desktop opens on the reference's welcome: the fixed cover pane is section 1,
+   and the scrolling column starts with the monogram / names / framed portrait.
+   The opening film only exists where the design actually opens with a gate
+   (≤960px); on desktop the couple's film is still available in The Footage. */
+@media only screen and (min-width:961px){
+  .british-garden-root .bg-film{display:none}
+}

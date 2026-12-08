@@ -58,7 +58,7 @@ the contract-required sections are moved/inserted (playbook §0.5).
 | # | Section | Reference block | Ours |
 |---|---|---|---|
 | 1 | Cover | `top-cover` (mobile splash) + `primary-pane` | same, two cover slots |
-| 2 | Opening video | — (reference has no band) | **added** `bg-film` (garden card, poster + sound modal; direct uploads autoplay muted) |
+| 2 | Opening video | — (reference has no band) | **added** `bg-film` — mobile only, because the desktop design has no gate (it opens on the split cover); the same video is The Footage on desktop |
 | 3 | Welcome | `section.cover` (monogram, "The Wedding of", names, date, framed portrait) | same |
 | 4 | Kalimat pembuka | `quote-wrap` (quote in a garden frame) | `opening_title` / `opening_description` + the verse |
 | 5 | Mempelai | `couple-wrap` (two mirror-framed portraits, parents, IG) | same |
