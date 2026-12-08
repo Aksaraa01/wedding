@@ -58,9 +58,9 @@ the contract-required sections are moved/inserted (playbook §0.5).
 | # | Section | Reference block | Ours |
 |---|---|---|---|
 | 1 | Cover | `top-cover` (mobile splash) + `primary-pane` | same, two cover slots |
-| 2 | Opening video | — (reference has no band) | **added** `bg-film` — mobile only, because the desktop design has no gate (it opens on the split cover); the same video is The Footage on desktop |
+| 2 | Opening video | — (reference has no band) | **removed at the owner's request** — the invitation opens straight onto Welcome; the couple's film stays in The Footage (#11) |
 | 3 | Welcome | `section.cover` (monogram, "The Wedding of", names, date, framed portrait) | same |
-| 4 | Kalimat pembuka | `quote-wrap` (quote in a garden frame) | `opening_title` / `opening_description` + the verse |
+| 4 | Kalimat pembuka | `quote-wrap` (quote in a garden frame) | `opening_title` / `opening_description` (+ the verse); **moved between Event and Countdown at the owner's request** |
 | 5 | Mempelai | `couple-wrap` (two mirror-framed portraits, parents, IG) | same |
 | 6 | Event | `agenda-wrap` (day/date + garden-arch activity cards) | `sessions[]`, grouped by date |
 | 7 | Countdown | `save-date-wrap` (framed dial + calendar) | same |

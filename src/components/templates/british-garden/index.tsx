@@ -104,7 +104,6 @@ export default function BritishGarden(profile: TemplateProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const paneRef = useRef<HTMLElement | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const filmRef = useRef<HTMLElement | null>(null)
   const toastTimer = useRef<number | null>(null)
 
   const [opened, setOpened] = useState(false)
@@ -116,9 +115,6 @@ export default function BritishGarden(profile: TemplateProps) {
   const [lightbox, setLightbox] = useState<LightboxState>(null)
   const [openAccount, setOpenAccount] = useState<number | null>(null)
   const [toast, setToast] = useState("")
-  const [filmInView, setFilmInView] = useState(false)
-  const [filmPlaying, setFilmPlaying] = useState(false)
-  const [filmModal, setFilmModal] = useState(false)
 
   const coverSlots = flattenPhotos(profile.cover_photos)
   const cover = coverSlots[0] || coverPhoto(profile) || ""
@@ -194,7 +190,6 @@ export default function BritishGarden(profile: TemplateProps) {
     !profile.template_demo &&
     opened &&
     lightbox === null &&
-    !filmModal &&
     (!!profile.guest_id || (profile.guest_link_strict === false && !!profile.guest_slug)) &&
     !!profile.wedding_profile_id
 
@@ -315,42 +310,12 @@ export default function BritishGarden(profile: TemplateProps) {
     return () => io.disconnect()
   }, [])
 
-  // Opening film mounts only when the band is close to the viewport (and the
-  // gate is open), so a guest who never scrolls pays nothing for it.
-  useEffect(() => {
-    const el = filmRef.current
-    if (!el) return
-    if (typeof IntersectionObserver === "undefined") {
-      setFilmInView(true)
-      return
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
-        setFilmInView(true)
-        io.disconnect()
-      },
-      { rootMargin: "140% 0px" }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [hasVideo])
-
   useEffect(() => {
     setNow(Date.now())
     if (!target) return
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [target])
-
-  useEffect(() => {
-    if (!filmModal) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFilmModal(false)
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [filmModal])
 
   useEffect(() => {
     if (!lightbox) return
@@ -391,41 +356,19 @@ export default function BritishGarden(profile: TemplateProps) {
     })
   }, [])
 
-  const renderVideoPlayer = (withSound: boolean, onPlaying?: () => void) => {
+  const renderVideoPlayer = () => {
     if (!video) return null
     if (video.kind === "file") {
-      return withSound ? (
-        <video className="bg-video__player" src={video.src} controls playsInline preload="metadata" poster={poster} />
-      ) : (
-        <video
-          className="bg-video__player"
-          src={video.src}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster={poster}
-          onPlaying={onPlaying}
-        />
-      )
+      return <video className="bg-video__player" src={video.src} controls playsInline preload="metadata" poster={poster} />
     }
     const id = youtubeId(profile.video_url)
     if (id) {
-      return (
-        <AutoplayYouTube
-          videoId={id}
-          title={t("secVideo", lang)}
-          controls={withSound}
-          autoplay={!withSound}
-          onPlay={withSound ? undefined : onPlaying}
-        />
-      )
+      return <AutoplayYouTube videoId={id} title={t("secVideo", lang)} controls autoplay={false} />
     }
     return (
       <iframe
         className="bg-video__player"
-        src={withSound ? normalizeVideoUrl(profile.video_url) : video.src}
+        src={normalizeVideoUrl(profile.video_url)}
         title={t("secVideo", lang)}
         allow="autoplay; fullscreen; picture-in-picture"
         allowFullScreen
@@ -476,31 +419,6 @@ export default function BritishGarden(profile: TemplateProps) {
 
         {/* ───────── right / scrolling invitation ───────── */}
         <section className="secondary-pane">
-          {/* 2. opening film (same video_url as the footage below) */}
-          {hasVideo ? (
-            <section className="bg-film" ref={filmRef} aria-label={t("secVideo", lang)}>
-              <div className="bg-film__frame">
-                {filmInView && opened && video?.kind === "file" ? renderVideoPlayer(false, () => setFilmPlaying(true)) : null}
-                {!filmPlaying ? (
-                  <>
-                    <img className="bg-film__poster" src={poster} alt="" loading="lazy" decoding="async" />
-                    <button
-                      type="button"
-                      className="bg-film__play"
-                      onClick={() => setFilmModal(true)}
-                      aria-label={t("playFilm", lang)}
-                    >
-                      <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden>
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
-                    </button>
-                  </>
-                ) : null}
-                <span className="bg-film__edge" aria-hidden />
-              </div>
-            </section>
-          ) : null}
-
           {/* 3. welcome */}
           <section className="cover" aria-label={t("theWeddingOf", lang)}>
             <div
@@ -547,33 +465,6 @@ export default function BritishGarden(profile: TemplateProps) {
               </div>
             </div>
           </section>
-
-          {/* 4. kalimat pembuka */}
-          {hasOpening ? (
-            <section className="quote-wrap" aria-label={t("secOpening", lang)}>
-              <Ornaments nodes={ORNS["quote-wrap"]} />
-              <div className="p-relative quote-frame-wrap">
-                <h2 className="bg-opening__title" data-aos="fade-up" data-aos-duration="1100">
-                  {openingTitle}
-                </h2>
-                <div className="quote" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="120">
-                  <p className="quote-caption">
-                    {quoteText ? <>“{quoteText}”</> : openingDescription}
-                    {quoteText && quoteSource ? (
-                      <span className="bg-quote__source">— {quoteSource} —</span>
-                    ) : quoteText ? (
-                      <span className="bg-quote__source">— {coupleShort} —</span>
-                    ) : null}
-                  </p>
-                  {quoteText && openingDescription ? (
-                    <p className="bg-opening__desc" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="220">
-                      {openingDescription}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            </section>
-          ) : null}
 
           {/* 5. mempelai */}
           <section className="couple-wrap" aria-label={t("secCouple", lang)}>
@@ -747,6 +638,33 @@ export default function BritishGarden(profile: TemplateProps) {
                       </div>
                     )
                   })}
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          {/* opening words — between the event and the countdown */}
+          {hasOpening ? (
+            <section className="quote-wrap" aria-label={t("secOpening", lang)}>
+              <Ornaments nodes={ORNS["quote-wrap"]} />
+              <div className="p-relative quote-frame-wrap">
+                <h2 className="bg-opening__title" data-aos="fade-up" data-aos-duration="1100">
+                  {openingTitle}
+                </h2>
+                <div className="quote" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="120">
+                  <p className="quote-caption">
+                    {quoteText ? <>“{quoteText}”</> : openingDescription}
+                    {quoteText && quoteSource ? (
+                      <span className="bg-quote__source">— {quoteSource} —</span>
+                    ) : quoteText ? (
+                      <span className="bg-quote__source">— {coupleShort} —</span>
+                    ) : null}
+                  </p>
+                  {quoteText && openingDescription ? (
+                    <p className="bg-opening__desc" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="220">
+                      {openingDescription}
+                    </p>
+                  ) : null}
                 </div>
               </div>
             </section>
@@ -986,7 +904,7 @@ export default function BritishGarden(profile: TemplateProps) {
                 </div>
                 <div className="video-outer" data-aos="zoom-in" data-aos-duration="1300" data-aos-delay="100">
                   <div className="video">
-                    <div className="bg-video">{renderVideoPlayer(true)}</div>
+                    <div className="bg-video">{renderVideoPlayer()}</div>
                     {tc.video_caption ? (
                       <div className="title">
                         <p>{tc.video_caption}</p>
@@ -1337,23 +1255,6 @@ export default function BritishGarden(profile: TemplateProps) {
       {toast ? (
         <div className="bg-toast" role="status">
           {toast}
-        </div>
-      ) : null}
-
-      {filmModal && video ? (
-        <div
-          className="bg-lightbox bg-film-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("secVideo", lang)}
-          onClick={() => setFilmModal(false)}
-        >
-          <button type="button" className="bg-lightbox__close" onClick={() => setFilmModal(false)} aria-label={t("close", lang)}>
-            ×
-          </button>
-          <div className="bg-film-modal__box" onClick={(event) => event.stopPropagation()}>
-            {renderVideoPlayer(true)}
-          </div>
         </div>
       ) : null}
 
