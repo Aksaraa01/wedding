@@ -9,6 +9,7 @@ import { PACKAGE_LABELS, formatDate, getPackageCategory } from "@/lib/opsConstan
 import { OPS_COLUMNS } from "@/lib/opsStatus"
 import { useVisiblePoll } from "@/lib/useVisiblePoll"
 import { resolveCoupleName } from "@/lib/coupleName"
+import OrganizerChips from "@/components/ops/OrganizerChips"
 
 type QueueItem = {
   id: string
@@ -16,6 +17,15 @@ type QueueItem = {
   registration_date: string | null
   assigned_to: string | null
   assigned_name: string | null
+  organization?: {
+    id: string
+    name: string
+    slug: string
+    plan_code?: string | null
+    status?: string | null
+    vertical?: string | null
+    primary_color?: string | null
+  } | null
   wedding_profile: {
     id: string
     bride_name: string
@@ -294,6 +304,12 @@ export default function OpsBoardPage() {
                                 <span className="material-symbols-outlined text-[13px] opacity-60">event</span>
                                 {formatDate(item.registration_date || "")}
                               </div>
+                              {item.organization && (
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="material-symbols-outlined text-[13px] opacity-60">apartment</span>
+                                  <OrganizerChips org={item.organization} />
+                                </div>
+                              )}
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className="material-symbols-outlined text-[13px] opacity-60">workspace_premium</span>
                                 <span>{PACKAGE_LABELS[wp.package_type] || wp.package_type}</span>
@@ -376,6 +392,12 @@ export default function OpsBoardPage() {
                               <span className="material-symbols-outlined text-[13px] opacity-60">event</span>
                               {formatDate(item.registration_date || "")}
                             </div>
+                            {item.organization && (
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="material-symbols-outlined text-[13px] opacity-60">apartment</span>
+                                <OrganizerChips org={item.organization} />
+                              </div>
+                            )}
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="material-symbols-outlined text-[13px] opacity-60">workspace_premium</span>
                               <span>{PACKAGE_LABELS[wp.package_type] || wp.package_type}</span>

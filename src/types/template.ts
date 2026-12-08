@@ -28,6 +28,13 @@ export type TemplateTheme = {
 // (+ a few per-couple children) assembled by the renderer (/w/[slug], editor
 // preview, in-house demo route). Everything is optional so a template that does
 // not use a field simply ignores it, and old components keep compiling.
+export type TemplateBrand = {
+  name: string
+  whatsapp?: string | null
+  logo_url?: string | null
+  url?: string | null
+}
+
 export type TemplateProps = {
   bride_name?: string
   groom_name?: string
@@ -139,6 +146,8 @@ export type TemplateProps = {
   // hard-coding "Mempelai" / "The Wedding of".
   event_type?: string
   subject_gender?: "putra" | "putri"
+  // Organizer brand: replaces the platform credit in the invitation chrome.
+  brand?: TemplateBrand
   // Invitation language, couple-selected. Default "id". Drives static chrome
   // and shipped defaults; couple-entered content is never auto-translated.
   language?: "id" | "en"

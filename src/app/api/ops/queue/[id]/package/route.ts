@@ -6,6 +6,10 @@ import { getPriceBook } from "@/lib/priceBook"
 import { normalizeGaleriConfig } from "@/lib/gallery"
 import { sanitizeAddonsForPackage } from "@/lib/packageRules"
 import { getSelections } from "@/lib/featureGates"
+import { PACKAGE_LABELS } from "@/lib/packages"
+import { syncProjectProductsFromProfile } from "@/lib/commerce"
+import { notifyOrganization } from "@/lib/organizerNotifications"
+import { notifyClient } from "@/lib/clientNotifications"
 import {
   calcVoucherTotals,
   parseVoucherTerms,
@@ -42,7 +46,7 @@ export async function PUT(
 
     const { data: queueItem, error: queueError } = await supabaseAdmin
       .from("ops_queue")
-      .select("id, wedding_profiles!inner (id, package_type, wa_blast_tier, express_service, undangan_fisik, payment_status, voucher_code, voucher_discount, galeri_addon, galeri_photos_per_guest, galeri_guest_count, galeri_tier, galeri_price)")
+      .select("id, wedding_profiles!inner (id, organization_id, bride_name, groom_name, wo_progress, selected_template_id, package_type, wa_blast_tier, express_service, undangan_fisik, payment_status, voucher_code, voucher_discount, galeri_addon, galeri_photos_per_guest, galeri_guest_count, galeri_tier, galeri_price)")
       .eq("id", id)
       .single()
 
@@ -210,6 +214,89 @@ export async function PUT(
       await supabaseAdmin.from("feature_actions").insert(featureRows)
     }
 
+    // Keep the organizer/commerce view in sync with the new package, and tell
+    // the organizer + couple about a package change. Orders stay historical.
+    const orgId = (wp as any).organization_id as string | null
+    if (orgId) {
+      await syncProjectProductsFromProfile({
+        organizationId: orgId,
+        profileId: wp.id,
+        packageType: package_type,
+        galeriAddon,
+      })
+
+      if (previousPackage !== package_type) {
+        const fromLabel = previousPackage ? PACKAGE_LABELS[previousPackage] || previousPackage : "Tanpa paket"
+        const toLabel = PACKAGE_LABELS[package_type] || package_type
+        const couple = `${(wp as any).bride_name || ""} & ${(wp as any).groom_name || ""}`.trim()
+        const body = `${couple || "Proyek"}: ${fromLabel} → ${toLabel}`
+
+        await supabaseAdmin.from("project_updates").insert({
+          organization_id: orgId,
+          wedding_profile_id: wp.id,
+          stage_code: null,
+          title: "Paket diperbarui oleh Aksaraa",
+          body,
+          progress: (wp as any).wo_progress ?? null,
+          visibility: "client",
+          attachments: [],
+          created_by: null,
+        })
+
+        await notifyOrganization({
+          organizationId: orgId,
+          type: "project_package",
+          title: "Paket proyek diperbarui Aksaraa",
+          body,
+          href: `/organizer/app/projects/${wp.id}`,
+          metadata: { previous: previousPackage, package_type, profile_id: wp.id },
+        })
+
+        await notifyClient({
+          organizationId: orgId,
+          profileId: wp.id,
+          type: "package",
+          title: "Paket undangan diperbarui",
+          body: `${fromLabel} → ${toLabel}`,
+          href: "#progress",
+          metadata: { previous: previousPackage, package_type, profile_id: wp.id },
+        })
+      }
+    }
+
+    // A package change can leave a template the new tier cannot use.
+    const warnings: string[] = []
+    const INVITATION_PACKAGES = new Set([
+      "essential",
+      "signature",
+      "prestige",
+      "elite",
+      "cetak_undangan_bonus",
+      "bonus_full_custom",
+    ])
+    if (
+      previousPackage &&
+      INVITATION_PACKAGES.has(previousPackage) &&
+      !INVITATION_PACKAGES.has(package_type)
+    ) {
+      warnings.push(
+        "Paket baru tidak termasuk undangan digital. Konten undangan tetap tersimpan, tetapi modul undangan tidak aktif sampai paket undangan dipilih lagi.",
+      )
+    }
+    if (previousPackage !== package_type && (wp as any).selected_template_id) {
+      const { data: tpl } = await supabaseAdmin
+        .from("web_templates")
+        .select("name, package_eligibility")
+        .eq("id", (wp as any).selected_template_id)
+        .maybeSingle()
+      const eligible = Array.isArray(tpl?.package_eligibility) ? (tpl!.package_eligibility as string[]) : []
+      if (eligible.length > 0 && !eligible.includes(package_type)) {
+        warnings.push(
+          `Template ${tpl?.name || "yang dipilih"} tidak termasuk paket ${PACKAGE_LABELS[package_type] || package_type}. Ganti template atau paket sebelum publish.`,
+        )
+      }
+    }
+
     // Audit trail: package AND add-on changes in the unified timeline.
     const logBase = {
       ops_queue_id: id,
@@ -298,7 +385,7 @@ export async function PUT(
       }
     }
 
-    return NextResponse.json({ success: true, package_type: package_type, total_project_cost: total })
+    return NextResponse.json({ success: true, package_type: package_type, total_project_cost: total, warnings })
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 500 })
   }

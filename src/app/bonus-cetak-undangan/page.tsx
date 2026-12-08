@@ -230,7 +230,7 @@ export default function BonusCetakUndanganPage() {
             </div>
 
             <div
-              className="bg-[#FAF5EB] p-4 md:p-8 rounded-none border border-outline-variant/20 shadow-sm transition-all duration-500 hover:border-outline-variant"
+              className="bg-[#FAF5EB] p-4 md:p-8 rounded-xl border border-outline-variant/20 shadow-sm transition-all duration-500 hover:border-outline-variant"
               style={{ opacity: isTentative ? 0.4 : 1, pointerEvents: isTentative ? "none" : "auto" }}
             >
               <label

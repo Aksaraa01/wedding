@@ -1,10 +1,21 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { isChunkLoadError, reloadForChunkError } from "@/lib/chunk-error"
+import { organizerFallback } from "@/lib/organizerPath"
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const chunkError = isChunkLoadError(error)
+  const pathname = usePathname() || ""
+  const [storedSlug, setStoredSlug] = useState("")
+
+  useEffect(() => {
+    try { setStoredSlug(sessionStorage.getItem("wo_org_slug") || "") } catch {}
+  }, [])
+
+  const fallback = organizerFallback(pathname, storedSlug)
 
   useEffect(() => {
     if (isChunkLoadError(error)) reloadForChunkError()
@@ -28,6 +39,12 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           : "Maaf, terjadi gangguan. Silakan coba lagi."}
       </p>
       <button onClick={handleRetry} className="bg-primary text-on-primary px-8 py-3 rounded-full font-label-md text-xs uppercase tracking-widest hover:bg-secondary transition-colors">Coba Lagi</button>
+      <Link
+        href={fallback.href}
+        className="mt-4 text-xs font-label-md uppercase tracking-widest text-on-surface-variant underline underline-offset-4"
+      >
+        {fallback.label}
+      </Link>
     </div>
   )
 }

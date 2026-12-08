@@ -5,6 +5,8 @@ export type OpsRole = (typeof OPS_ROLES)[number]
 
 export const TAB_ROLES: Record<string, OpsRole[]> = {
   antrian: ["admin", "sales", "creative"],
+  organizations: ["admin", "sales"],
+  commissions: ["admin"],
   cs: ["admin", "sales"],
   music: ["admin", "creative"],
   template: ["admin", "creative"],

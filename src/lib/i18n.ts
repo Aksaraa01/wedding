@@ -41,8 +41,8 @@ export const I18N = {
   previous: { id: "Sebelumnya", en: "Previous" },
   next: { id: "Berikutnya", en: "Next" },
   countdownAria: { id: "Hitung mundur", en: "Countdown" },
+  playFilm: { id: "Putar video", en: "Play the film" },
   contactWhatsapp: { id: "Hubungi Aksaraa Wedding di WhatsApp", en: "Contact Aksaraa Wedding on WhatsApp" },
-
   weddingInvitation: { id: "Undangan Pernikahan", en: "Wedding Invitation" },
   theWeddingOf: { id: "Pernikahan", en: "The Wedding of" },
   // Embroidered Garden prints this heading in English by design; it is still

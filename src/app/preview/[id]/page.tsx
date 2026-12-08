@@ -16,32 +16,16 @@ import { ASSETS } from "@/lib/assets"
 import { eventLabels } from "@/lib/eventType"
 import { normalizeLanguage } from "@/lib/i18n"
 import { templateContentWithDefaults } from "@/lib/templateExtras"
+import { getOrgBrandById, toTemplateBrand, withBrandLabels } from "@/lib/orgBrand"
 
 export const dynamic = "force-dynamic"
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params
-  const { data } = await supabaseAdmin
-    .from("wedding_profiles")
-    .select("bride_name, groom_name, language, selected_template_id")
-    .eq("id", id)
-    .single()
-  let metaCode: string | null = null
-  if (data?.selected_template_id) {
-    const { data: tpl } = await supabaseAdmin
-      .from("web_templates")
-      .select("code")
-      .eq("id", data.selected_template_id)
-      .maybeSingle()
-    metaCode = tpl?.code || null
-  }
-  const lang = normalizeLanguage(data?.language)
-  const couple = [data?.groom_name, data?.bride_name].filter(Boolean).join(" & ")
-  return {
-    title: lang === "en" ? `Invitation Preview — ${couple}` : `Pratinjau Undangan — ${couple}`,
-    description: lang === "en" ? "Private preview of your invitation." : "Pratinjau undangan Anda.",
-    robots: { index: false, follow: false },
-  }
+export const metadata: Metadata = {
+  title: { absolute: "Pratinjau Undangan" },
+  description: "",
+  robots: { index: false, follow: false },
+  openGraph: { title: "Pratinjau Undangan", description: "", images: [] },
+  twitter: { card: "summary", title: "Pratinjau Undangan", description: "", images: [] },
 }
 
 // GET /preview/[id] — couple preview of an IN-HOUSE invitation, rendered from
@@ -52,7 +36,7 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
 
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language")
+    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, organization_id")
     .eq("id", id)
     .single()
 
@@ -85,6 +69,9 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
   const Template = templateCode ? getTemplateComponent(templateCode) : null
   if (!Template || !isInhouse) notFound()
 
+  const orgBrand = await getOrgBrandById(profile.organization_id)
+  const templateBrand = toTemplateBrand(orgBrand)
+
   const [giftAcctsRes, giftAddrRes, trackRes] = await Promise.all([
     supabaseAdmin.from("gift_accounts").select("provider_name, account_number, account_name, type").eq("wedding_profile_id", profile.id),
     supabaseAdmin.from("gift_addresses").select("full_address, recipient_name").eq("wedding_profile_id", profile.id).single(),
@@ -101,6 +88,7 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
 
   return (
     <Template
+      brand={templateBrand}
       bride_name={profile.bride_name}
       groom_name={profile.groom_name}
       estimated_wedding_date={profile.estimated_wedding_date}
@@ -151,7 +139,10 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
       event_type={profile.event_type || "wedding"}
       subject_gender={profile.subject_gender || undefined}
       language={normalizeLanguage(profile.language)}
-      event_labels={eventLabels(profile.event_type, profile.subject_gender, profile.language)}
+      event_labels={withBrandLabels(
+        eventLabels(profile.event_type, profile.subject_gender, profile.language),
+        orgBrand,
+      )}
       rsvp_max_pax={profile.rsvp_max_pax ?? undefined}
       feature_gates={{
         story: rowGates.story.included,

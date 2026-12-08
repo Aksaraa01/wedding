@@ -322,6 +322,9 @@ function Inner() {
   const isEdit = searchParams.get("edit") === "true"
   const editProfileId = searchParams.get("profile_id") || ""
   const hasCouple = userName.trim().length > 0 && partnerName.trim().length > 0
+  // Rendered inside the organizer portal: hide the public chrome and never
+  // hand a logged-in organizer the couple registration flow.
+  const embed = searchParams.get("embed") === "organizer"
 
   const rawPackage = searchParams.get("package") || ""
   const packageParam = rawPackage && (PACKAGE_CODES as readonly string[]).includes(rawPackage) ? rawPackage : ""
@@ -648,6 +651,7 @@ function Inner() {
   }
 
   const goToRegister = () => {
+    if (embed) return
     const p = new URLSearchParams()
     if (userName) p.set("user", userName)
     if (partnerName) p.set("partner", partnerName)
@@ -958,7 +962,7 @@ function Inner() {
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-sage-green/50 blur-[120px]" />
       </div>
 
-      <header className="fixed top-0 w-full bg-[rgba(253,249,240,0.6)] backdrop-blur-[20px] border-b border-outline-variant/30 h-20 z-50 transition-all duration-300 ease-in-out">
+      <header className={embed ? "hidden" : "fixed top-0 w-full bg-[rgba(253,249,240,0.6)] backdrop-blur-[20px] border-b border-outline-variant/30 h-20 z-50 transition-all duration-300 ease-in-out"}>
         <div className="max-w-[1200px] mx-auto px-edge-margin-mobile md:px-edge-margin-desktop h-full flex justify-between items-center">
           <button
             onClick={() => {
@@ -988,7 +992,7 @@ function Inner() {
       </header>
 
       <main
-        className="pt-20 pb-32 px-edge-margin-mobile md:px-edge-margin-desktop max-w-[1280px] xl:max-w-[1320px] mx-auto"
+        className={`${embed ? "pt-4 pb-10" : "pt-20 pb-32"} px-edge-margin-mobile md:px-edge-margin-desktop max-w-[1280px] xl:max-w-[1320px] mx-auto`}
         style={footerH > 0 ? { paddingBottom: footerH + 32 } : undefined}
       >
         {/* Header Section */}
@@ -1002,7 +1006,7 @@ function Inner() {
         </section>
 
         {/* Segmented Toggle */}
-        <div className="sticky top-24 z-40 py-2 mb-8 flex justify-center">
+        <div className={`${embed ? "sticky top-2" : "sticky top-24"} z-40 py-2 mb-8 flex justify-center`}>
           <div className="inline-flex rounded-full bg-surface-container-low/80 backdrop-blur-md p-1.5 shadow-sm border border-outline-variant/20">
             {(["undangan", "dgbook", "galeri"] as const).map((tab) => (
               <button
@@ -1604,7 +1608,7 @@ function Inner() {
         </div>
       )}
 
-      <footer ref={footerRef} className={`fixed bottom-0 left-0 w-full bg-[rgba(253,249,240,0.92)] backdrop-blur-md border-t border-outline-variant px-4 md:px-edge-margin-desktop py-4 md:py-6 z-[90] ${packageChangeModalOpen || voucherModalOpen ? "hidden" : ""}`}>
+      <footer ref={footerRef} className={`fixed bottom-0 left-0 w-full bg-[rgba(253,249,240,0.92)] backdrop-blur-md border-t border-outline-variant px-4 md:px-edge-margin-desktop py-4 md:py-6 z-[90] ${embed || packageChangeModalOpen || voucherModalOpen ? "hidden" : ""}`}>
         <div className="max-w-[1200px] mx-auto flex flex-col items-stretch gap-3 sm:flex-row sm:items-center justify-between md:gap-6">
           <div className="flex flex-col items-start min-w-0 flex-1 gap-1.5">
             <span className="font-label-md text-[10px] uppercase text-on-surface-variant tracking-widest">Estimasi Total</span>
@@ -1685,7 +1689,7 @@ function Inner() {
                   setVoucherError("")
                   setVoucherModalOpen(true)
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-3.5 md:py-4 rounded-full md:rounded-none border border-secondary text-secondary font-label-md text-[11px] md:text-label-md uppercase tracking-[0.2em] hover:bg-secondary hover:text-white active:scale-95 transition-all whitespace-nowrap w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-3.5 md:py-4 rounded-full md:rounded-xl border border-secondary text-secondary font-label-md text-[11px] md:text-label-md uppercase tracking-[0.2em] hover:bg-secondary hover:text-white active:scale-95 transition-all whitespace-nowrap w-full sm:w-auto"
               >
                 <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
                 ＋ Voucher
@@ -1695,7 +1699,7 @@ function Inner() {
             <button
               onClick={handleSave}
               disabled={submitting || !book || !galeriReady}
-              className={`shrink-0 px-6 md:px-12 py-4 bg-primary text-white font-label-md text-[11px] md:text-label-md uppercase tracking-[0.2em] transition-all hover:bg-secondary rounded-full md:rounded-none ${submitting || !book || !galeriReady ? "opacity-50" : ""} w-full sm:w-auto`}
+              className={`shrink-0 px-6 md:px-12 py-4 bg-primary text-white font-label-md text-[11px] md:text-label-md uppercase tracking-[0.2em] transition-all hover:bg-secondary rounded-full md:rounded-xl ${submitting || !book || !galeriReady ? "opacity-50" : ""} w-full sm:w-auto`}
             >
               {submitting ? "Menyimpan..." : !book ? "Memuat harga..." : !galeriReady ? "Menyiapkan galeri..." : "Simpan"}
             </button>
@@ -1710,7 +1714,7 @@ function Inner() {
                 }
               }}
               disabled={!book || !galeriReady}
-              className={`shrink-0 px-6 md:px-12 py-4 bg-primary text-white font-label-md text-[11px] md:text-label-md uppercase tracking-[0.2em] hover:bg-secondary transition-all rounded-full md:rounded-none w-full sm:w-auto ${!book || !galeriReady ? "opacity-50" : ""}`}
+              className={`shrink-0 px-6 md:px-12 py-4 bg-primary text-white font-label-md text-[11px] md:text-label-md uppercase tracking-[0.2em] hover:bg-secondary transition-all rounded-full md:rounded-xl w-full sm:w-auto ${!book || !galeriReady ? "opacity-50" : ""}`}
             >
               {!book ? "Memuat harga..." : !galeriReady ? "Menyiapkan galeri..." : "Lanjut"}
             </button>

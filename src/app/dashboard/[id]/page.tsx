@@ -2,6 +2,7 @@
 
 import { useState, useEffect, use } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
+import Link from "next/link"
 import Image from "next/image"
 import PageTheme from "@/components/PageTheme"
 import ProfileMenu from "@/components/ProfileMenu"
@@ -9,6 +10,7 @@ import { PACKAGE_LABELS as PACKAGE_LABEL, getPackageCategory, hasVipQuotaBase } 
 import UpgradePackageModal, { type UpgradeModalContent } from "@/components/UpgradePackageModal"
 import { startTour } from "@/components/onboarding/ProductJourney"
 import { brandHomeHref } from "@/lib/eventHost"
+import { getOrganizerHostSlugClient } from "@/lib/woHosts"
 import { profileView } from "@/lib/profileView"
 
 type Selections = {
@@ -133,7 +135,16 @@ function getModuleStatus(key: string, vals: {
 function DashboardInner({ id }: { id: string }) {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const fromOrganizer = searchParams.get("from") === "organizer"
+
+  useEffect(() => {
+    setOnOrgHost(Boolean(getOrganizerHostSlugClient()))
+  }, [])
+  const organizerProjectId = searchParams.get("project") || id
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [orgSlug, setOrgSlug] = useState("")
+  const [orgName, setOrgName] = useState("")
+  const [onOrgHost, setOnOrgHost] = useState(false)
   const [selections, setSelections] = useState<Selections | null>(null)
   const [guestCount, setGuestCount] = useState(0)
   const [tableCount, setTableCount] = useState(0)
@@ -180,6 +191,8 @@ function DashboardInner({ id }: { id: string }) {
           // GT couples render the dashboard with gated modules (upsell
           // popups) instead of redirecting to galeri-kenangan.
           setProfile(data.profile)
+          setOrgSlug(String(data.org_slug || ""))
+          setOrgName(String(data.organization?.name || ""))
           setSelections(data.selections)
           setGuestCount(data.guest_count ?? data.profile.estimated_guest_count ?? 0)
           setTableCount(data.table_count ?? 0)
@@ -209,7 +222,7 @@ function DashboardInner({ id }: { id: string }) {
           const hasSeen = (data.profile as any)?.has_seen_tour === true
           const localSeen = typeof window !== "undefined" && localStorage.getItem(`tour_seen_${id}`) === "1"
           const tourActive = typeof window !== "undefined" && localStorage.getItem(`tour_active_${id}`) === "1"
-          if (!hasSeen && !localSeen && !tourActive && !data.profile.is_published) {
+          if (!fromOrganizer && !hasSeen && !localSeen && !tourActive && !data.profile.is_published) {
             setTimeout(() => {
               localStorage.setItem(`tour_active_${id}`, "1")
               localStorage.setItem(`tour_step_${id}`, "1")
@@ -238,7 +251,7 @@ function DashboardInner({ id }: { id: string }) {
           <h1 className="font-headline-md text-headline-md text-primary mb-4">Dashboard Tidak Ditemukan</h1>
           <p className="font-body-md text-on-surface-variant mb-8">{error || "Data tidak tersedia"}</p>
           <button
-            onClick={() => router.push(brandHomeHref())}
+            onClick={() => router.push(orgSlug ? `/portal/${orgSlug}` : brandHomeHref())}
             className="bg-primary text-on-primary font-label-md uppercase tracking-widest py-4 px-12 hover:bg-secondary transition-colors"
           >
             Kembali ke Beranda
@@ -373,8 +386,16 @@ function DashboardInner({ id }: { id: string }) {
   return (
     <>
       <PageTheme mode="light" />
+      {fromOrganizer && (
+        <div className="fixed top-0 inset-x-0 z-[70] flex items-center justify-between gap-3 bg-[#1A1817] px-4 py-2 text-[11px] text-white">
+          <span className="truncate">Mode bantuan organizer. Perubahan tersimpan ke proyek klien.</span>
+          <Link href={`/organizer/app/projects/${organizerProjectId}`} className="shrink-0 underline">
+            Kembali ke proyek
+          </Link>
+        </div>
+      )}
       <div className="fixed inset-0 -z-10" style={{ backgroundColor: "#ded1c1", backgroundImage: "radial-gradient(ellipse at 70% 30%, rgba(255,255,255,0.6) 0%, rgba(240,228,215,0.4) 30%, transparent 65%), linear-gradient(115deg, #dfd2c2 0%, #ecdcc9 22%, #baa794 45%, #f2e4d3 62%, #caa890 82%, #dfd3c4 100%)", backgroundAttachment: "fixed" }} />
-      <header className="fixed top-0 inset-x-0 lg:left-[var(--dash-sidebar-w)] z-50 bg-transparent h-16 px-10 flex items-center justify-end gap-2 pt-2">
+      <header className={`fixed inset-x-0 lg:left-[var(--dash-sidebar-w)] z-50 bg-transparent h-16 px-10 flex items-center justify-end gap-2 pt-2 ${fromOrganizer ? "top-9" : "top-0"}`}>
         <div className="flex items-center gap-2">
           <button
             onClick={() => startTour(id)}
@@ -424,8 +445,18 @@ function DashboardInner({ id }: { id: string }) {
               </span>
             </button>
           )}
-          <div className="pl-1">
-            <ProfileMenu />
+          <div className="flex items-center gap-2 pl-1">
+            {orgSlug && !fromOrganizer && (
+              <Link
+                href={onOrgHost ? `/portal/${id}` : `/portal/${orgSlug}/${id}`}
+                className="flex h-9 items-center gap-1 whitespace-nowrap rounded-lg bg-[#ece2d4]/80 px-3 text-[10px] font-label-md uppercase tracking-widest text-slate-700 transition hover:bg-[#dfd3c3]"
+                aria-label="Kembali ke portal klien"
+              >
+                <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                Kembali ke portal
+              </Link>
+            )}
+            {!orgSlug && !fromOrganizer && <ProfileMenu />}
           </div>
         </div>
       </header>
@@ -689,7 +720,7 @@ function DashboardInner({ id }: { id: string }) {
 
         <section className="px-6">
           <div className="relative rounded-3xl overflow-hidden mb-8 h-[500px]">
-            <Image src={view.kids ? "/projectkid.png" : "/dashboard.png"} alt={view.kids ? "Ceriavite" : "Aksaraa Dashboard"} fill className="object-cover" />
+            <Image src={view.kids ? "/projectkid.png" : "/dashboard.png"} alt={view.kids ? "Ceriavite" : "Dashboard undangan"} fill className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
             <div className="absolute bottom-10 left-10 right-10 text-center">
               <blockquote className="font-['Playfair_Display'] italic text-white text-2xl mb-6">
@@ -732,7 +763,7 @@ function DashboardInner({ id }: { id: string }) {
             <span className="material-symbols-outlined text-5xl text-secondary mb-4 block">mail</span>
             <h3 className="font-['Playfair_Display'] text-2xl mb-3">Undangan Fisik Premium</h3>
             <p className="font-body-md text-on-surface-variant">
-              Konsultan Aksaraa akan menghubungi kamu segera untuk detail nya.
+              Konsultan {orgName || "Aksaraa"} akan menghubungi kamu segera untuk detail nya.
             </p>
             <button
               onClick={() => setShowFisikInfo(false)}

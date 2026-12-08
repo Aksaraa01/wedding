@@ -45,6 +45,8 @@ export async function GET(
           voucher_code,
           voucher_discount,
           payment_status,
+          organization_id,
+          organizations (id, name, slug, plan_code, status, vertical, primary_color),
           express_service,
           wa_blast_tier,
           undangan_fisik,
@@ -243,6 +245,22 @@ export async function GET(
           : (queueItem.employees as any)?.name || null,
         created_at: queueItem.created_at,
       },
+      organization: (() => {
+        const org = Array.isArray((wp as any).organizations)
+          ? (wp as any).organizations[0]
+          : (wp as any).organizations
+        return org
+          ? {
+              id: org.id,
+              name: org.name,
+              slug: org.slug,
+              plan_code: org.plan_code || null,
+              status: org.status || null,
+              vertical: org.vertical || null,
+              primary_color: org.primary_color || null,
+            }
+          : null
+      })(),
       wedding_profile: {
         id: wp.id,
         bride_name: wp.bride_name,

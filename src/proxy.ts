@@ -1,5 +1,15 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
+import { organizerSlugFromHost } from "@/lib/woHosts"
+
+function withOrganizerCookie(res: NextResponse, slug: string) {
+  res.cookies.set("wo_host", slug, {
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  })
+  return res
+}
 
 function withSecurityHeaders(res: NextResponse) {
   res.headers.set("x-frame-options", "SAMEORIGIN")
@@ -11,6 +21,49 @@ function withSecurityHeaders(res: NextResponse) {
 
 export function proxy(req: NextRequest) {
   const hostname = req.nextUrl.hostname
+
+  // Organizer tenant host, e.g. ever-after.aksaraa.com (locally
+  // ever-after.localhost). Clean paths: / website, /portal, /app back office.
+  const organizerSlug = organizerSlugFromHost(req.headers.get("host") || hostname)
+  if (organizerSlug) {
+    const url = new URL(req.url)
+    const path = url.pathname
+
+    // Canonicalize links that still carry the old platform paths.
+    let canonical: string | null = null
+    if (path === `/o/${organizerSlug}`) canonical = "/"
+    else if (path === `/portal/${organizerSlug}`) canonical = "/portal"
+    else if (path.startsWith(`/portal/${organizerSlug}/`)) {
+      canonical = `/portal${path.slice(`/portal/${organizerSlug}`.length)}`
+    } else if (path === "/organizer/app") canonical = "/app"
+    else if (path.startsWith("/organizer/app/")) canonical = `/app${path.slice("/organizer/app".length)}`
+    else if (path === "/organizer/login") canonical = "/app/login"
+
+    if (canonical) {
+      const host = req.headers.get("host") || req.nextUrl.host
+      const proto = req.headers.get("x-forwarded-proto") || "http"
+      const target = new URL(canonical, `${proto}://${host}`)
+      target.search = req.nextUrl.search
+      return withOrganizerCookie(withSecurityHeaders(NextResponse.redirect(target, 308)), organizerSlug)
+    }
+
+    if (path === "/" || path === "") {
+      url.pathname = `/o/${organizerSlug}`
+    } else if (path === "/portal" || path === "/portal/") {
+      url.pathname = `/portal/${organizerSlug}`
+    } else if (/^\/portal\/[0-9a-f-]{36}\/?$/i.test(path)) {
+      url.pathname = `/portal/${organizerSlug}${path.replace(/\/$/, "").slice("/portal".length)}`
+    } else if (path === "/app" || path === "/app/" || path === "/app/login") {
+      url.pathname = path === "/app/login" ? "/organizer/login" : "/organizer/app"
+    } else if (path.startsWith("/app/")) {
+      url.pathname = `/organizer${path}`
+    }
+    if (url.pathname !== path) {
+      url.search = req.nextUrl.search
+      return withOrganizerCookie(withSecurityHeaders(NextResponse.rewrite(url)), organizerSlug)
+    }
+    return withOrganizerCookie(withSecurityHeaders(NextResponse.next()), organizerSlug)
+  }
 
   if (hostname === "wedding.aksaraa.com") {
     return withSecurityHeaders(NextResponse.next())

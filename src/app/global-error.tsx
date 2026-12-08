@@ -4,6 +4,9 @@ import { useEffect } from "react"
 import { isChunkLoadError, reloadForChunkError } from "@/lib/chunk-error"
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const pathname = typeof window !== "undefined" ? window.location.pathname : ""
+  const organizerArea =
+    pathname.startsWith("/organizer") || pathname.startsWith("/o/") || pathname.startsWith("/portal")
   useEffect(() => {
     if (isChunkLoadError(error)) reloadForChunkError()
   }, [error])
@@ -32,6 +35,12 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           >
             Coba Lagi
           </button>
+          <a
+            href={organizerArea ? "/organizer" : "/hero"}
+            style={{ marginTop: 16, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#6B6560" }}
+          >
+            {organizerArea ? "Kembali ke landing organizer" : "Kembali ke Beranda"}
+          </a>
         </div>
       </body>
     </html>

@@ -24,6 +24,7 @@ import { filterSessionsByScope } from "@/lib/invitedSessions"
 import { resolveCoupleName } from "@/lib/coupleName"
 import { profileView } from "@/lib/profileView"
 import { normalizeLanguage } from "@/lib/i18n"
+import { getOrgBrandById, toTemplateBrand, withBrandLabels } from "@/lib/orgBrand"
 import InvitationExpired from "@/components/InvitationExpired"
 import InvitationAccessClosed from "@/components/InvitationAccessClosed"
 import InvitationDeviceLocked from "@/components/InvitationDeviceLocked"
@@ -76,7 +77,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("slug, display_name, bride_name, groom_name, bride_full_name, groom_full_name, estimated_wedding_date, selected_template_id, couple_illustration_url, link_thumbnail_url, link_thumbnail_disabled, cover_photos, og_image_url, og_image_width, og_image_height, event_type, subject_gender, children, language")
+    .select("slug, display_name, bride_name, groom_name, bride_full_name, groom_full_name, estimated_wedding_date, selected_template_id, couple_illustration_url, link_thumbnail_url, link_thumbnail_disabled, cover_photos, og_image_url, og_image_width, og_image_height, event_type, subject_gender, children, language, organization_id")
     .ilike("slug", slug)
     .single()
 
@@ -110,11 +111,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // every one of them — "Qari & Rifki", "Qari, Rifki & Rafa" — never only the
   // first child, whose full name is mirrored into `groom_*`.
   const kidsNames = kids ? childFullNamesLine(resolveChildren(profile)) || name1 : ""
+  const orgBrandForMeta = await getOrgBrandById(profile.organization_id)
+  const brandName = orgBrandForMeta?.name || labels.brand
   const title: Metadata["title"] = kids
-    ? { absolute: `${labels.eventKicker} ${kidsNames} | ${labels.brand}` }
-    : lang === "en"
-      ? `The Wedding of ${name1} & ${name2}`
-      : `Pernikahan ${name1} & ${name2}`
+    ? { absolute: `${labels.eventKicker} ${kidsNames} | ${brandName}` }
+    : { absolute: `The Wedding of ${name1}-${name2}` }
 
   const tagline = kids
     ? kidsNames
@@ -167,7 +168,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // Crawlers (WhatsApp/Telegram) fetch this per share — serve a transform of
   // the raw cover instead of the multi-MB original. The dedicated og variant
   // (when present) is already a small JPEG and passes through untouched.
-  const ogImage = image ? toOgImageUrl(image) : undefined
+  let ogImage = image ? toOgImageUrl(image) : undefined
+  let ogAltForMeta: string | undefined
+
   // Width/height are emitted only when measured for THIS file (stored at
   // generation time) — never a declared box the file doesn't fill, which
   // renders zoomed-out. Without them crawlers probe the file (fine).
@@ -182,6 +185,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       ? `Undangan ${labels.eventNoun.toLowerCase()} ${tagline}`
       : `Undangan pernikahan ${tagline}`
     : undefined
+  ogAltForMeta = ogAlt
+  // White-label fallback: a couple without a usable photo inherits the
+  // organizer's hero image (then logo) instead of the platform default.
+  // A couple that explicitly opted out of a personal thumbnail keeps no image.
+  if ((!ogImage || image === defaultImage) && !linkThumbDisabled && profile.organization_id) {
+    const fallback = orgBrandForMeta?.hero_image || orgBrandForMeta?.logo_url
+    if (fallback) {
+      ogImage = toOgImageUrl(fallback)
+      ogAltForMeta = brandName
+    }
+  }
 
   const meta: Metadata = {
     title,
@@ -194,7 +208,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       title,
       description,
-      images: ogImage ? [{ url: ogImage, alt: ogAlt, type: "image/jpeg", ...ogDims }] : undefined,
+      siteName: brandName,
+      images: ogImage ? [{ url: ogImage, alt: ogAltForMeta, type: "image/jpeg", ...ogDims }] : undefined,
     },
     twitter: {
       card: ogImage ? "summary_large_image" : "summary",
@@ -276,7 +291,7 @@ export default async function WeddingInvitation({
   // case-insensitively (the stored slug is camel: "RafiNamu-NoviKamu").
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, active_wp_post_id, active_wp_post_url, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, guest_link_strict, invitation_disabled_at, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, device_limit, device_access_closed_at")
+    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, active_wp_post_id, active_wp_post_url, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, guest_link_strict, invitation_disabled_at, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, device_limit, device_access_closed_at, organization_id")
     .ilike("slug", slug)
     .single()
 
@@ -557,12 +572,16 @@ export default async function WeddingInvitation({
     )
   }
 
+  const orgBrand = await getOrgBrandById(profile.organization_id)
+  const templateBrand = toTemplateBrand(orgBrand)
+
   const Template = getTemplateComponent(templateCode)
   if (Template) {
     return (
       <>
         <InvitationOpenedTracker guestId={guestContext?.id} />
         <Template
+        brand={templateBrand}
         bride_name={profile.bride_name}
         groom_name={profile.groom_name}
         estimated_wedding_date={profile.estimated_wedding_date}
@@ -611,8 +630,8 @@ export default async function WeddingInvitation({
         wedding_profile_id={profile.id}
         event_type={profile.event_type || "wedding"}
         subject_gender={profile.subject_gender || undefined}
-        language={lang}
-        event_labels={profileView({ ...profile, language: lang }).labels}
+        language={normalizeLanguage(profile.language)}
+        event_labels={withBrandLabels(profileView(profile).labels, orgBrand)}
         guest_id={guestContext?.id}
         guest_link_strict={linkStrict}
         guest_slug={to || undefined}

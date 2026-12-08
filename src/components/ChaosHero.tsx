@@ -73,7 +73,7 @@ export default function ChaosHero() {
 
       {/* Card 2: Overdue Invoice */}
       <div
-        className="floating-card absolute z-30 w-56 p-5 rounded-none bg-white shadow-2xl"
+        className="floating-card absolute z-30 w-56 p-5 rounded-xl bg-white shadow-2xl"
         style={{ bottom: "20%", right: "5%", "--rot": "5deg" } as React.CSSProperties}
       >
         <div className="flex justify-between items-start mb-4">
