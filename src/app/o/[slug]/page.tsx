@@ -36,6 +36,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       images: [{ url: content.hero.imageUrl }],
       type: "website",
     },
+    twitter: {
+      card: "summary_large_image",
+      title: found.org.name,
+      description: content.hero.subheadline,
+      images: [{ url: content.hero.imageUrl }],
+    },
   }
 }
 
