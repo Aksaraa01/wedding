@@ -1,3 +1,4 @@
+import RouteTransition from "@/components/RouteTransition"
 import type { Metadata } from "next"
 import RouteUnlock from "@/components/RouteUnlock"
 import CloudflareBeacon from "@/components/CloudflareBeacon"
@@ -74,6 +75,7 @@ export default function RootLayout({
         data-mode="connect"
       >
         {children}
+        <RouteTransition />
         <RouteUnlock />
         <ChunkErrorWatcher />
         <CloudflareBeacon />

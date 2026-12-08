@@ -11,6 +11,7 @@ import html2canvas from "html2canvas"
 import * as XLSX from "xlsx"
 import { renderReminderMessage, getCoupleDisplayName } from "@/lib/reminderTemplates"
 import { resolveCoupleName } from "@/lib/coupleName"
+import OrganizerChips from "@/components/ops/OrganizerChips"
 import { MAX_CHILDREN, parseChildren, readChildren, resolveChildren, type InvitationChild } from "@/lib/children"
 import { coupleUrl } from "@/lib/coupleUrl"
 import { MSG_TEMPLATES, cleanMessageForCell, isValidMsgCategory, renderMessage } from "@/lib/messageTemplates"
@@ -60,6 +61,15 @@ type QueueItem = {
   assigned_to: string | null
   assigned_name: string | null
   created_at: string
+  organization?: {
+    id: string
+    name: string
+    slug: string
+    plan_code?: string | null
+    status?: string | null
+    vertical?: string | null
+    primary_color?: string | null
+  } | null
   wedding_profile: {
     id: string
     bride_name: string
@@ -134,6 +144,15 @@ type StatusLogEntry = {
 
 type QueueDetail = {
   queue: QueueItem
+  organization?: {
+    id: string
+    name: string
+    slug: string
+    plan_code?: string | null
+    status?: string | null
+    vertical?: string | null
+    primary_color?: string | null
+  } | null
   wedding_profile: QueueItem["wedding_profile"]
   feature_actions: FeatureAction[]
   feature_set?: string[]
@@ -944,6 +963,9 @@ export default function AntrianDetail({ id }: { id: string }) {
     })
     const data = await res.json()
     if (data.success) {
+      if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+        alert(data.warnings.join("\n"))
+      }
       fetchAll()
     } else {
       alert(data.error || "Gagal mengubah paket")
@@ -2182,6 +2204,17 @@ export default function AntrianDetail({ id }: { id: string }) {
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display-lg text-3xl md:text-5xl leading-tight break-words">{resolveCoupleName(currentWp || {})}</h2>
+                {detail?.organization && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-on-surface-variant">
+                    <span className="material-symbols-outlined text-[14px]">apartment</span>
+                    <span>Dari organizer:</span>
+                    <OrganizerChips
+                      org={detail.organization}
+                      showMeta
+                      href={`/ops/organizations?search=${encodeURIComponent(detail.organization.slug)}`}
+                    />
+                  </div>
+                )}
                 <span
                   className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                     opsView.kids
@@ -2231,7 +2264,21 @@ export default function AntrianDetail({ id }: { id: string }) {
                   <span className="font-label-md uppercase tracking-widest text-[10px] opacity-60 shrink-0">Paket:</span>
                   <select
                     value={currentWp.package_type}
-                    onChange={(e) => updatePackage(e.target.value)}
+                    onChange={(e) => {
+                      const next = e.target.value
+                      const invitation = ["essential", "signature", "prestige", "elite", "cetak_undangan_bonus", "bonus_full_custom"]
+                      if (
+                        currentWp &&
+                        invitation.includes(currentWp.package_type) &&
+                        !invitation.includes(next) &&
+                        !confirm(
+                          "Paket baru tidak termasuk undangan digital. Data undangan tetap tersimpan, tetapi fitur undangan akan disembunyikan. Lanjutkan?",
+                        )
+                      ) {
+                        return
+                      }
+                      updatePackage(next)
+                    }}
                     disabled={employee?.role === "creative"}
                     className="bg-white border border-outline-variant text-sm font-bold text-primary py-1 px-2 focus:ring-0 focus:border-primary font-body-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
                   >
@@ -2256,6 +2303,9 @@ export default function AntrianDetail({ id }: { id: string }) {
                       </option>
                     </optgroup>
                   </select>
+                  <p className="w-full text-[10px] text-on-surface-variant">
+                    Ganti paket tidak menghapus data undangan. Fitur yang tidak termasuk paket baru hanya disembunyikan dan kembali saat paket dinaikkan.
+                  </p>
                 </div>
                 <div className="w-full">
                   <button

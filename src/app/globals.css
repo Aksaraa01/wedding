@@ -14,6 +14,146 @@
   overflow: hidden;
 }
 
+/* Primary actions use the brand accent, never plain black. The selectors are
+   limited to buttons/links so dark sections, headers, and logo plates keep
+   their own background. */
+button.bg-brand-charcoal,
+a.bg-brand-charcoal,
+button.bg-primary,
+a.bg-primary {
+  background-color: #8D4D39 !important;
+  border-color: #8D4D39 !important;
+  color: #ffffff !important;
+}
+button.bg-brand-charcoal:hover,
+a.bg-brand-charcoal:hover,
+button.bg-primary:hover,
+a.bg-primary:hover {
+  background-color: #7a3f2e !important;
+}
+button.border-brand-charcoal,
+a.border-brand-charcoal {
+  border-color: #8D4D39 !important;
+}
+
+/* Rounded UI baseline: cards, buttons, inputs, chips, and modal surfaces.
+   Elements that already declare a rounded-* utility keep their own radius. */
+button,
+a,
+input,
+select,
+textarea {
+  border-radius: 0.65rem;
+}
+[class~="border"]:not([class*="rounded-"]) {
+  border-radius: 0.8rem;
+}
+[class~="shadow-2xl"]:not([class*="rounded-"]),
+[class~="shadow-xl"]:not([class*="rounded-"]),
+[class~="shadow-lg"]:not([class*="rounded-"]),
+[class~="shadow-md"]:not([class*="rounded-"]),
+[class~="shadow-sm"]:not([class*="rounded-"]) {
+  border-radius: 1rem;
+}
+
+/* Tenant websites use filled panels instead of borders for cards and CTA
+   links, so the baseline above cannot see them. Full-bleed bands (section,
+   header, footer) stay square because they are page structure, not boxes. */
+.wo-site :is(a, button, div, span, figure, li, article, aside)[class*="bg-"]:not([class*="rounded-"]):not(section):not(header):not(footer) {
+  border-radius: 0.6rem;
+}
+
+/* Anchor jumps inside a tenant site must clear the sticky header. */
+.wo-site section[id] {
+  scroll-margin-top: 5rem;
+}
+/* CTA links take their fill from an inline brand colour, not a bg-* utility. */
+.wo-site :is(a, button)[class*="py-"]:not([class*="rounded-"]) {
+  border-radius: 0.6rem;
+}
+
+/* Placeholders must never read as filled values: they follow the field's own
+   text colour at low opacity, so they stay soft on light and dark surfaces. */
+input::placeholder,
+textarea::placeholder,
+::placeholder {
+  color: currentColor;
+  opacity: 0.38;
+}
+
+/* Native date fields render "dd/mm/yyyy" outside ::placeholder. */
+input[type="date"]:not(:focus):invalid {
+  color: rgba(26, 24, 23, 0.38);
+}
+input[type="date"]:not(:focus):not(:valid)::-webkit-datetime-edit {
+  color: rgba(26, 24, 23, 0.38);
+}
+
+/* Small filled badges and pills (status chips) are boxes too. */
+:is(a, button, span)[class*="bg-"][class*="px-"]:not([class*="rounded-"]) {
+  border-radius: 0.45rem;
+}
+
+/* Mobile-first CTA rules: on phones every primary/secondary action is a
+   full-width row, so buttons never end up with different widths. */
+.cta-stack {
+  display: grid;
+  width: 100%;
+  max-width: 22rem;
+  gap: 0.75rem;
+}
+.cta-stack > a,
+.cta-stack > button {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  .cta-stack {
+    display: flex;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: none;
+  }
+  .cta-stack > a,
+  .cta-stack > button {
+    width: auto;
+  }
+}
+
+/* Header action bars: Lihat website spans the full row on phones, while the
+   save/publish actions split the row equally. */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.action-grid > .action-wide {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1024px) {
+  .action-grid {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .action-grid > .action-wide {
+    grid-column: auto;
+  }
+}
+
+/* Two-button form footers (Batal / Simpan). */
+.form-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
 .reveal-on-scroll {
   opacity: 0;
   transform: translateY(30px);
@@ -248,5 +388,23 @@
 @media (prefers-reduced-motion: reduce) {
   .design-no-motion {
     animation: none !important;
+  }
+}
+
+/* Route transition splash bar. */
+@keyframes rtbar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rtbar {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
   }
 }

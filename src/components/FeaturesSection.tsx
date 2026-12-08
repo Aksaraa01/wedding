@@ -86,7 +86,7 @@ export default function FeaturesSection() {
             <Link
               key={m.title}
               href={m.href}
-              className="group bg-surface p-6 md:p-10 border border-outline-variant/30 flex flex-col justify-between hover:bg-primary transition-all duration-700 md:h-[420px] rounded-none"
+              className="group bg-surface p-6 md:p-10 border border-outline-variant/30 flex flex-col justify-between hover:bg-primary transition-all duration-700 md:h-[420px] rounded-xl"
             >
               <div>
                 <span className="material-symbols-outlined text-3xl md:text-headline-md text-secondary group-hover:text-on-primary transition-colors">

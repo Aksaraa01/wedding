@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const rl = checkRateLimit(`login:${ip}`, 10)
   if (!rl.ok) return rateLimited(rl.retryAfterMs!)
   try {
-    const { phone, pin } = await req.json()
+    const { phone, pin, org_slug } = await req.json()
 
     if (!phone || !pin) {
       return NextResponse.json(
@@ -37,20 +37,63 @@ export async function POST(req: Request) {
       .eq("phone_number", normalizedPhone)
       .maybeSingle()
 
-    if (!user || !user.pin || String(user.pin) !== cleanPin) {
+    if (!user) {
       return NextResponse.json(
         { error: "Nomor handphone atau PIN tidak sesuai" },
         { status: 401 }
       )
     }
 
-    const { data: profile } = await supabaseAdmin
-      .from("wedding_profiles")
-      .select("id, slug, bride_name, groom_name")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle()
+    let profile: { id: string; slug: string; bride_name: string; groom_name: string } | null = null
+
+    // The portal is organizer-scoped: verify the project PIN, not the global
+    // account PIN, so an organizer never needs (or sees) the account secret.
+    const orgSlug = typeof org_slug === "string" ? org_slug.trim().toLowerCase() : ""
+    if (orgSlug) {
+      const { data: org } = await supabaseAdmin
+        .from("organizations")
+        .select("id, is_active, status")
+        .eq("slug", orgSlug)
+        .maybeSingle()
+      if (!org || !org.is_active || org.status === "suspended") {
+        return NextResponse.json({ error: "Nomor handphone atau PIN tidak sesuai" }, { status: 401 })
+      }
+
+      const { data: profiles } = await supabaseAdmin
+        .from("wedding_profiles")
+        .select("id, slug, bride_name, groom_name, access_pin")
+        .eq("user_id", user.id)
+        .eq("organization_id", org.id)
+        .order("created_at", { ascending: true })
+
+      const match = (profiles || []).find((row) => {
+        const effective = row.access_pin || user.pin
+        return Boolean(effective) && String(effective) === cleanPin
+      })
+      if (match) {
+        profile = {
+          id: match.id,
+          slug: match.slug,
+          bride_name: match.bride_name,
+          groom_name: match.groom_name,
+        }
+      }
+    } else {
+      if (!user.pin || String(user.pin) !== cleanPin) {
+        return NextResponse.json(
+          { error: "Nomor handphone atau PIN tidak sesuai" },
+          { status: 401 }
+        )
+      }
+      const { data: first } = await supabaseAdmin
+        .from("wedding_profiles")
+        .select("id, slug, bride_name, groom_name")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle()
+      if (first) profile = first
+    }
 
     if (!profile) {
       return NextResponse.json(

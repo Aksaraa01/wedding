@@ -31,6 +31,8 @@ export async function GET(req: Request) {
           package_type,
           total_project_cost,
           payment_status,
+          organization_id,
+          organizations (id, name, slug, plan_code, status, vertical, primary_color),
           express_service,
           wa_blast_tier,
           galeri_addon,
@@ -60,6 +62,7 @@ export async function GET(req: Request) {
         ? item.employees[0]
         : item.employees
       const user = Array.isArray(wp?.users) ? wp.users[0] : wp?.users
+      const org = Array.isArray(wp?.organizations) ? wp.organizations[0] : wp?.organizations
       return {
         id: item.id,
         status: item.status,
@@ -69,6 +72,17 @@ export async function GET(req: Request) {
         assigned_name: emp?.name || null,
         created_at: item.created_at,
         registration_date: user?.created_at || wp?.created_at || item.created_at || null,
+        organization: org
+          ? {
+              id: org.id,
+              name: org.name,
+              slug: org.slug,
+              plan_code: org.plan_code || null,
+              status: org.status || null,
+              vertical: org.vertical || null,
+              primary_color: org.primary_color || null,
+            }
+          : null,
         wedding_profile: {
           id: wp.id,
           bride_name: wp.bride_name,

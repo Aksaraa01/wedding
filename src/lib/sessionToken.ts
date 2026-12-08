@@ -2,15 +2,19 @@ import type { NextResponse } from "next/server"
 
 export const COUPLE_COOKIE = "aksaraa_session"
 export const OPS_COOKIE = "aksaraa_ops"
+export const WO_COOKIE = "aksaraa_wo"
 export const COUPLE_TTL_SECONDS = 7 * 24 * 60 * 60
 export const OPS_TTL_SECONDS = 12 * 60 * 60
+export const WO_TTL_SECONDS = 12 * 60 * 60
 
-export type SessionScope = "couple" | "ops"
+export type SessionScope = "couple" | "ops" | "wo"
 
 export type SessionPayload = {
   sub: string
   scope: SessionScope
   role?: string
+  /** Organization id for scope === "wo". Never trusted from the request body. */
+  org?: string
   iat: number
   exp: number
 }
@@ -52,7 +56,7 @@ async function hmacKey(usage: "sign" | "verify"): Promise<CryptoKey> {
 }
 
 export async function signSession(
-  input: { sub: string; scope: SessionScope; role?: string },
+  input: { sub: string; scope: SessionScope; role?: string; org?: string },
   ttlSeconds: number,
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
@@ -63,6 +67,7 @@ export async function signSession(
         sub: input.sub,
         scope: input.scope,
         ...(input.role ? { role: input.role } : {}),
+        ...(input.org ? { org: input.org } : {}),
         iat: now,
         exp: now + ttlSeconds,
       }),

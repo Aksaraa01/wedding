@@ -22,7 +22,7 @@ const BUCKET = "media"
 
 // Desired bucket config. `ensureBucket` reconciles an existing bucket so new
 // MIME types (e.g. HEIC from iPhones) take effect without a manual migration.
-const BUCKET_FILE_SIZE_LIMIT = 20 * 1024 * 1024 // 20 MB
+const BUCKET_FILE_SIZE_LIMIT = 50 * 1024 * 1024 // 50 MB (WO video updates)
 const BUCKET_ALLOWED_MIME_TYPES = [
   "image/jpeg",
   "image/png",
@@ -33,6 +33,12 @@ const BUCKET_ALLOWED_MIME_TYPES = [
   "audio/mpeg",
   "audio/wav",
   "audio/ogg",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   // Internal manifests (e.g. thumbnail backfill skip list) live in the bucket.
   "application/json",
 ]
@@ -341,12 +347,19 @@ export const UPLOAD_LIMITS = {
   images: 2 * 1024 * 1024,
   // Background music: 128kbps x 4min ≈ 3.8MB. Re-encode offline if larger.
   audio: 8 * 1024 * 1024,
+  // WO project updates and package media. Video is not re-encoded client-side.
+  video: 50 * 1024 * 1024,
+  document: 20 * 1024 * 1024,
 } as const
 
 const IMAGE_PREFIXES = ["general", "template-media", "templates", "guest-photos", "seeded", "bank-logos", "cs-uploads"]
 
 function limitForFolder(folder: string, mime: string) {
+  if (mime.startsWith("video/")) return UPLOAD_LIMITS.video
   if (mime.startsWith("audio/")) return UPLOAD_LIMITS.audio
+  if (mime === "application/pdf" || mime.startsWith("application/msword") || mime.includes("wordprocessingml")) {
+    return UPLOAD_LIMITS.document
+  }
   if (mime.startsWith("image/") || IMAGE_PREFIXES.some((p) => folder === p || folder.startsWith(`${p}/`))) {
     return UPLOAD_LIMITS.images
   }
@@ -396,7 +409,7 @@ export async function uploadFile(file: File, folder: string, name: string) {
   )
   if (error) throw error
 
-  await generateThumbnails(body, path)
+  if (contentType.startsWith("image/")) await generateThumbnails(body, path)
   return getPublicUrl(path)
 }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
-import { COUPLE_COOKIE, OPS_COOKIE, getSessionToken, verifySession } from "@/lib/sessionToken"
+import { COUPLE_COOKIE, OPS_COOKIE, WO_COOKIE, getSessionToken, verifySession } from "@/lib/sessionToken"
 import { extractScannerJwt, verifyScannerJwt } from "@/lib/scannerJwt"
 
 type Options = {
@@ -29,6 +29,18 @@ export async function canAccessProfile(
       .eq("is_active", true)
       .maybeSingle()
     if (employee) return true
+  }
+
+  // Organizer support: full edit on the organizer's own projects. The project
+  // is resolved from the database, never from the session or the URL.
+  const wo = await verifySession(getSessionToken(req, WO_COOKIE), "wo")
+  if (wo?.org) {
+    const { data: profile } = await supabaseAdmin
+      .from("wedding_profiles")
+      .select("organization_id")
+      .eq("id", profileId)
+      .maybeSingle()
+    if (profile?.organization_id === wo.org) return true
   }
 
   if (options.allowScanner) {

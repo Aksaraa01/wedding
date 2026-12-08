@@ -84,6 +84,8 @@ export default function DashboardSidebar({
   const pathname = usePathname()
   const [selections, setSelections] = useState<Record<string, boolean> | null>(null)
   const [coupleName, setCoupleName] = useState("")
+  const [orgName, setOrgName] = useState("")
+  const [orgLogo, setOrgLogo] = useState<string | null>(null)
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
 
   useEffect(() => {
@@ -95,6 +97,10 @@ export default function DashboardSidebar({
         setSelections((data && data.selections) || {})
         const p = data && data.profile
         if (p) setCoupleName(resolveCoupleName(p))
+        if (data?.organization) {
+          setOrgName(String(data.organization.name || ""))
+          setOrgLogo(data.organization.logo_url || null)
+        }
       })
       .catch(() => {
         if (!cancelled) setSelections({})
@@ -133,10 +139,16 @@ export default function DashboardSidebar({
       {!collapsed ? (
         <div className="flex items-center justify-between px-4 h-16 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
-              <span className="text-[#f5f0e7] font-['Playfair_Display'] text-sm font-bold">A</span>
+            <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0 overflow-hidden">
+              {orgLogo ? (
+                <img src={orgLogo} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-[#f5f0e7] font-['Playfair_Display'] text-sm font-bold">
+                  {(orgName || "Aksaraa").slice(0, 1).toUpperCase()}
+                </span>
+              )}
             </div>
-            <span className="font-['Playfair_Display'] text-[17px] tracking-widest font-bold truncate">AKSARAA</span>
+            <span className="font-['Playfair_Display'] text-[15px] tracking-wide font-bold truncate">{orgName || "AKSARAA"}</span>
           </div>
           <button
             onClick={onToggle}
@@ -149,8 +161,14 @@ export default function DashboardSidebar({
         </div>
       ) : (
         <div className="flex flex-col items-center gap-2 py-4 border-b border-white/10 shrink-0">
-          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
-            <span className="text-[#f5f0e7] font-['Playfair_Display'] text-sm font-bold">A</span>
+          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0 overflow-hidden">
+            {orgLogo ? (
+              <img src={orgLogo} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-[#f5f0e7] font-['Playfair_Display'] text-sm font-bold">
+                {(orgName || "Aksaraa").slice(0, 1).toUpperCase()}
+              </span>
+            )}
           </div>
           <button
             onClick={onToggle}

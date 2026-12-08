@@ -24,6 +24,14 @@ export async function GET(
       return NextResponse.json({ error: "Wedding profile not found" }, { status: 404 })
     }
 
+    const { data: orgRow } = profile.organization_id
+      ? await supabaseAdmin
+          .from("organizations")
+          .select("slug, name, logo_url, primary_color, accent_color")
+          .eq("id", profile.organization_id)
+          .maybeSingle()
+      : { data: null }
+
     const { data: activeRedemption } = await supabaseAdmin
       .from("voucher_redemptions")
       .select("terms_snapshot, frozen_at, vouchers (discount_type, amount, percent, max_discount, include_wa_blast, include_express, include_galeri, package_eligibility)")
@@ -94,6 +102,16 @@ export async function GET(
 
     return NextResponse.json({
       profile,
+      org_slug: orgRow?.slug || null,
+      organization: orgRow
+        ? {
+            slug: orgRow.slug,
+            name: orgRow.name,
+            logo_url: orgRow.logo_url,
+            primary_color: orgRow.primary_color,
+            accent_color: orgRow.accent_color,
+          }
+        : null,
       selections,
       voucher_terms: voucherTerms,
       voucher_frozen: !!activeRedemption?.frozen_at,
