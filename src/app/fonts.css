@@ -43,6 +43,8 @@
   --font-newsreader: 'Newsreader', serif;
   --font-luxuriousscript: 'Luxurious Script', cursive;
   --font-alike: 'Alike', serif;
+  --font-playwriteustrad: 'Playwrite US Trad', cursive;
+  --font-ibarrarealnova: 'Ibarra Real Nova', serif;
   --font-ptsansnarrow: 'PT Sans Narrow', sans-serif;
   --font-redhatdisplay: 'Red Hat Display', sans-serif;
 }
@@ -1193,4 +1195,53 @@
   font-weight: 400;
   font-display: swap;
   src: url('/fonts/alike-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cambo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/cambo-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/merriweather-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Playwrite US Trad';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/playwriteustrad-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ibarra Real Nova';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibarrarealnova-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ibarra Real Nova';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/ibarrarealnova-600-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ibarra Real Nova';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibarrarealnova-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ibarra Real Nova';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/ibarrarealnova-600.woff2') format('woff2');
 }

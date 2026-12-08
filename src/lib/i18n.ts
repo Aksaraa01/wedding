@@ -54,6 +54,14 @@ export const I18N = {
   // Section headings (locked, artful-but-clear — see plan §7)
   secOpening: { id: "Sepatah Kata", en: "A Few Words" },
   secCouple: { id: "Kedua Mempelai", en: "The Couple" },
+  theBrideAndGroom: { id: "Kedua Mempelai", en: "The Bride & Groom" },
+  theDayIs: { id: "Hari Bahagia", en: "The Day Is!" },
+  coupleInviteLine: {
+    id: "Dengan penuh sukacita kami mengundang Anda di hari pernikahan kami",
+    en: "We cordially invite you to our wedding",
+  },
+  thankYouTitle: { id: "Terima Kasih", en: "Thank You!" },
+  showMoreWishes: { id: "Tampilkan Lebih Banyak", en: "Show More" },
   groomLabel: { id: "Mempelai Pria", en: "The Groom" },
   brideLabel: { id: "Mempelai Wanita", en: "The Bride" },
   secQuote: { id: "Untaian Doa", en: "A Verse of Prayer" },
@@ -197,7 +205,7 @@ export const I18N = {
   prevPhoto: { id: "Foto sebelumnya", en: "Previous photo" },
   viewPhoto: { id: "Lihat foto {n}", en: "View photo {n}" },
   dearGuest: { id: "Tamu Terhormat", en: "Dear Guest" },
-  guestGreetingDear: { id: "Dear", en: "Dear" },
+  guestGreetingDear: { id: "Kepada", en: "Dear" },
   weddingEventFallback: { id: "Acara Pernikahan", en: "Wedding Event" },
   weddingInvitationByAksaraa: { id: "Undangan Pernikahan oleh Aksaraa", en: "Wedding Invitation by Aksaraa" },
   digitalWeddingInvitation: { id: "Undangan Pernikahan Digital", en: "Digital Wedding Invitation" },
