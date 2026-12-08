@@ -9,7 +9,19 @@ type Testimonial = { quote: string; author: string; event: string }
  * normal two-column grid from `md` up, so the section never turns into a long
  * vertical stack on a handset.
  */
-export default function WoTestimonials({ items, accent }: { items: Testimonial[]; accent: string }) {
+export default function WoTestimonials({
+  items,
+  accent,
+  cardBg,
+  cardBorder,
+  dot,
+}: {
+  items: Testimonial[]
+  accent: string
+  cardBg?: string
+  cardBorder?: string
+  dot?: string
+}) {
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [active, setActive] = useState(0)
 
@@ -44,7 +56,8 @@ export default function WoTestimonials({ items, accent }: { items: Testimonial[]
   const card = (t: Testimonial, compact: boolean) => (
     <blockquote
       key={t.author}
-      className={`bg-white/75 border border-black/10 ${compact ? "p-5" : "p-6"}`}
+      className={`border ${compact ? "p-5" : "p-6"}`}
+      style={{ backgroundColor: cardBg || "rgba(255,255,255,0.75)", borderColor: cardBorder || "rgba(0,0,0,0.1)" }}
     >
       <p className={`font-headline-sm ${compact ? "text-lg leading-7" : "text-xl leading-8"}`}>“{t.quote}”</p>
       <footer className="mt-3 text-[10px] uppercase tracking-widest opacity-60 md:mt-4 md:text-[11px]">
@@ -82,7 +95,7 @@ export default function WoTestimonials({ items, accent }: { items: Testimonial[]
                   className="block h-1.5 rounded-full transition-all"
                   style={{
                     width: index === active ? "1.25rem" : "0.375rem",
-                    backgroundColor: index === active ? accent : "rgba(0,0,0,0.2)",
+                    backgroundColor: index === active ? accent : dot || "rgba(0,0,0,0.2)",
                   }}
                 />
               </button>

@@ -1,7 +1,7 @@
 // WO website themes. Pure and client-safe: the public renderer, the organizer
 // editor, and the ops preview all share this registry and content normalizer.
 
-export type WoThemeId = "editorial" | "garden" | "studio"
+export type WoThemeId = "editorial" | "garden" | "studio" | "canvas"
 
 export type WoSiteSectionId =
   | "hero"
@@ -34,7 +34,13 @@ export type WoPortfolioItem = { title: string; venue: string; imageUrl: string; 
 export type WoProcessStep = { title: string; description: string }
 export type WoTestimonial = { quote: string; author: string; event: string }
 
+export type WoAppearance = {
+  /** Custom page background. Empty string means "follow the theme default". */
+  background: string
+}
+
 export type WoSiteContent = {
+  appearance: WoAppearance
   hero: WoHero
   about: WoAbout
   services: { heading: string; intro: string; items: WoService[] }
@@ -56,6 +62,8 @@ export type WoTheme = {
   /** Semantic hints used by the renderer, not arbitrary CSS. */
   mood: "editorial" | "romantic" | "modern"
   defaultOrder: WoSiteSectionId[]
+  /** Page background when the organizer has not picked one. */
+  defaultBackground: string
 }
 
 export const WO_THEMES: Record<WoThemeId, WoTheme> = {
@@ -66,6 +74,7 @@ export const WO_THEMES: Record<WoThemeId, WoTheme> = {
     previewImage: "/templates/evermore/assets/kalyana-gallery-1.webp",
     mood: "editorial",
     defaultOrder: ["hero", "portfolio", "about", "services", "process", "testimonials", "faq", "packages", "contact"],
+    defaultBackground: "#FBF8F3",
   },
   garden: {
     id: "garden",
@@ -74,6 +83,7 @@ export const WO_THEMES: Record<WoThemeId, WoTheme> = {
     previewImage: "/templates/piano-garden/gallery-05.webp",
     mood: "romantic",
     defaultOrder: ["hero", "about", "packages", "process", "portfolio", "testimonials", "faq", "contact"],
+    defaultBackground: "#FBF7F1",
   },
   studio: {
     id: "studio",
@@ -82,6 +92,16 @@ export const WO_THEMES: Record<WoThemeId, WoTheme> = {
     previewImage: "/templates/evermore/assets/kalyana-gallery-7.webp",
     mood: "modern",
     defaultOrder: ["hero", "about", "services", "portfolio", "process", "testimonials", "packages", "faq", "contact"],
+    defaultBackground: "#F4F1EA",
+  },
+  canvas: {
+    id: "canvas",
+    name: "Canvas Full-Bleed",
+    description: "Foto edge-to-edge di setiap section, teks di atas gambar, dan warna latar yang bisa diatur. Cocok untuk WO dan studio foto dengan portfolio kuat.",
+    previewImage: "/templates/evermore/assets/kalyana-gallery-3.webp",
+    mood: "editorial",
+    defaultOrder: ["hero", "portfolio", "about", "services", "process", "testimonials", "packages", "faq", "contact"],
+    defaultBackground: "#101010",
   },
 }
 
@@ -165,6 +185,7 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
             { title: "Destination Wedding", description: "Perencanaan acara di luar kota dengan koordinasi vendor lokal." },
           ]
   return {
+    appearance: { background: "" },
     hero: {
       eyebrow: `${labels.organizer} · ${city}`,
       headline: org.tagline?.trim() || `${name}, merancang hari yang tak terlupakan.`,
@@ -289,6 +310,9 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
     : []
 
   return {
+    appearance: {
+      background: normalizeHexColor(r.appearance?.background),
+    },
     hero: {
       eyebrow: asString(hero.eyebrow, base.hero.eyebrow),
       headline: asString(hero.headline, base.hero.headline),
@@ -322,4 +346,49 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
 
 export function visibleSections(content: WoSiteContent): WoSiteSectionId[] {
   return content.sectionOrder.filter((s) => !content.hiddenSections.includes(s))
+}
+
+
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
+
+/** Accept only #rrggbb; everything else falls back to "follow the theme". */
+export function normalizeHexColor(value: unknown): string {
+  const raw = String(value || "").trim()
+  if (HEX_COLOR.test(raw)) return raw.toUpperCase()
+  if (/^#[0-9a-fA-F]{3}$/.test(raw)) {
+    return ("#" + raw.slice(1).split("").map((c) => c + c).join("")).toUpperCase()
+  }
+  return ""
+}
+
+export type WoContrast = {
+  background: string
+  foreground: string
+  isDark: boolean
+  surface: string
+  surfaceStrong: string
+  line: string
+  header: string
+}
+
+/** Readable tokens derived from the chosen page background. */
+export function woContrast(content: WoSiteContent, themeId: WoThemeId): WoContrast {
+  const theme = WO_THEMES[themeId] || WO_THEMES.editorial
+  const background = normalizeHexColor(content.appearance?.background) || theme.defaultBackground
+  const hex = background.slice(1)
+  const r = parseInt(hex.slice(0, 2), 16)
+  const g = parseInt(hex.slice(2, 4), 16)
+  const b = parseInt(hex.slice(4, 6), 16)
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  const isDark = luminance < 0.55
+  const foreground = isDark ? "#FBF8F3" : "#1A1817"
+  return {
+    background,
+    foreground,
+    isDark,
+    surface: `color-mix(in srgb, ${background} 92%, ${foreground})`,
+    surfaceStrong: `color-mix(in srgb, ${background} 86%, ${foreground})`,
+    line: `color-mix(in srgb, ${foreground} 14%, transparent)`,
+    header: `color-mix(in srgb, ${background} 94%, transparent)`,
+  }
 }

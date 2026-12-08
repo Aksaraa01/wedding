@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
-import { normalizeWoSiteContent, visibleSections, type WoThemeId, type WoSiteSectionId } from "@/lib/woThemes"
+import { normalizeWoSiteContent, visibleSections, woContrast, type WoThemeId, type WoSiteSectionId } from "@/lib/woThemes"
+import WoCanvasSite from "@/components/wo-site/WoCanvasSite"
 import WoLeadForm from "@/components/wo-site/WoLeadForm"
 import SafeImage from "@/components/wo-site/SafeImage"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
@@ -59,20 +60,40 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
   const accent = org.accent_color || "#B89058"
   const primary = org.primary_color || "#8D4D39"
   const sections = visibleSections(content)
+  const tokens = woContrast(content, theme)
+  const bg = tokens.background
+  const fg = tokens.foreground
   const wa = (text: string) => waHref(org.whatsapp, text)
   const mobileTabs: WoMobileTab[] = sections
     .filter((id) => MOBILE_TAB_META[id] && (id !== "packages" || packages.length > 0))
     .slice(0, 5)
     .map((id) => ({ id, ...MOBILE_TAB_META[id] }))
-  const styleVars = { "--wo-primary": primary, "--wo-accent": accent } as CSSProperties
+  const styleVars = {
+    "--wo-primary": primary,
+    "--wo-accent": accent,
+    "--wo-bg": bg,
+    "--wo-fg": fg,
+    "--wo-surface": tokens.surface,
+    "--wo-surface-strong": tokens.surfaceStrong,
+    "--wo-line": tokens.line,
+  } as CSSProperties
 
-  const shell =
-    "wo-site " +
-    (theme === "studio"
-      ? "bg-[#F4F1EA] text-[#151412]"
-      : theme === "garden"
-        ? "bg-[#FBF7F1] text-[#2B221D]"
-        : "bg-[#FBF8F3] text-[#1A1817]")
+  if (theme === "canvas") {
+    return (
+      <WoCanvasSite
+        org={org}
+        packages={packages}
+        content={content}
+        sections={sections}
+        mobileTabs={mobileTabs}
+        primary={primary}
+        accent={accent}
+        tokens={tokens}
+      />
+    )
+  }
+
+  const shell = "wo-site"
 
   function renderSection(id: WoSiteSectionId) {
     switch (id) {
@@ -137,7 +158,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
 
       case "about":
         return (
-          <section key={id} id="about" className={`px-5 md:px-8 py-14 md:py-20 ${theme === "studio" ? "bg-white" : ""}`}>
+          <section key={id} id="about" className="px-5 md:px-8 py-14 md:py-20" style={theme === "studio" ? { backgroundColor: tokens.surface } : undefined}>
             <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-2 items-center">
               <div className={theme === "garden" ? "md:order-2" : ""}>
                 <SectionTitle kicker="Tentang" title={content.about.heading} accent={accent} />
@@ -163,9 +184,9 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
           <section key={id} id="services" className="px-5 md:px-8 py-14 md:py-20" style={{ backgroundColor: theme === "studio" ? `${primary}0d` : undefined }}>
             <div className="max-w-6xl mx-auto">
               <SectionTitle kicker="Layanan" title={content.services.heading} intro={content.services.intro} accent={accent} center={theme !== "editorial"} />
-              <div className="mt-9 grid gap-px bg-black/10 border border-black/10 md:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-9 grid gap-px md:grid-cols-2 lg:grid-cols-4" style={{ backgroundColor: tokens.line, borderColor: tokens.line, borderWidth: 1 }}>
                 {content.services.items.map((s, i) => (
-                  <div key={s.title} className="bg-[#FBF8F3] p-5 md:p-6">
+                  <div key={s.title} className="p-5 md:p-6" style={{ backgroundColor: tokens.surface }}>
                     <p className="font-display-lg text-2xl opacity-20">{String(i + 1).padStart(2, "0")}</p>
                     <h3 className="font-headline-sm text-lg mt-3">{s.title}</h3>
                     <p className="mt-2 text-[13px] leading-6 opacity-70">{s.description}</p>
@@ -184,7 +205,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               <SectionTitle kicker="Paket" title={content.packages.heading} intro={content.packages.intro} accent={accent} center />
               <div className="mt-9 grid gap-4 md:grid-cols-3">
                 {packages.map((p) => (
-                  <article key={p.id} className={`border overflow-hidden ${p.is_featured ? "bg-white shadow-xl" : "bg-white/60"}`} style={p.is_featured ? { borderColor: primary } : { borderColor: "rgba(0,0,0,0.12)" }}>
+                  <article key={p.id} className={`overflow-hidden border ${p.is_featured ? "shadow-xl" : ""}`} style={{ backgroundColor: tokens.surfaceStrong, borderColor: p.is_featured ? primary : tokens.line }}>
                     {p.cover_url && <SafeImage src={p.cover_url} alt={p.name} className="w-full aspect-[16/10] object-cover" />}
                     <div className="p-6">
                     {p.is_featured && <p className="text-[9px] font-label-md uppercase tracking-[0.18em] mb-2" style={{ color: primary }}>Paling populer</p>}
@@ -219,19 +240,19 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
 
       case "portfolio":
         return (
-          <section key={id} id="portfolio" className={`px-5 md:px-8 py-14 md:py-20 ${theme === "editorial" ? "bg-[#F2EDE4]" : theme === "studio" ? "bg-[#151412] text-[#FBF8F3]" : ""}`}>
+          <section key={id} id="portfolio" className={`px-5 md:px-8 py-14 md:py-20 ${theme === "studio" ? "bg-[#151412] text-[#FBF8F3]" : ""}`} style={theme === "studio" ? undefined : { backgroundColor: tokens.surface }}>
             <div className="max-w-6xl mx-auto">
               <SectionTitle kicker="Portfolio" title={content.portfolio.heading} intro={content.portfolio.intro} accent={accent} center={theme === "garden"} />
               <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-start">
                 {content.portfolio.items.map((item, i) => (
                   <figure key={`${item.title}-${i}`} className="overflow-hidden">
-                    <div className="aspect-[4/5] overflow-hidden bg-white">
+                    <div className="aspect-[4/5] overflow-hidden" style={{ backgroundColor: tokens.surfaceStrong }}>
                       <SafeImage src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" placeholderClassName="w-full h-full" />
                     </div>
                     {item.gallery && item.gallery.filter(Boolean).length > 0 && (
                       <div className="mt-1 grid grid-cols-4 gap-1">
                         {item.gallery.filter(Boolean).slice(0, 4).map((url) => (
-                          <SafeImage key={url} src={url} alt="" className="w-full aspect-square object-cover bg-white" placeholderClassName="w-full aspect-square" />
+                          <SafeImage key={url} src={url} alt="" className="w-full aspect-square object-cover" placeholderClassName="w-full aspect-square" />
                         ))}
                       </div>
                     )}
@@ -255,7 +276,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
 
       case "process":
         return (
-          <section key={id} className={`px-5 md:px-8 py-14 md:py-20 ${theme === "studio" ? "bg-white" : ""}`}>
+          <section key={id} className="px-5 md:px-8 py-14 md:py-20" style={theme === "studio" ? { backgroundColor: tokens.surface } : undefined}>
             <div className="max-w-6xl mx-auto">
               <SectionTitle kicker="Proses" title={content.process.heading} intro={content.process.intro} accent={accent} center />
               <div className="mt-9 grid gap-5 md:grid-cols-4">
@@ -272,10 +293,10 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
 
       case "testimonials":
         return (
-          <section key={id} className="px-5 md:px-8 py-14 md:py-20" style={{ backgroundColor: theme === "garden" ? "#F4ECE2" : `${accent}12` }}>
+          <section key={id} className="px-5 md:px-8 py-14 md:py-20" style={{ backgroundColor: `color-mix(in srgb, ${accent} 10%, ${bg})` }}>
             <div className="max-w-6xl mx-auto">
               <SectionTitle kicker="Testimoni" title={content.testimonials.heading} accent={accent} center />
-              <WoTestimonials items={content.testimonials.items} accent={accent} />
+              <WoTestimonials items={content.testimonials.items} accent={accent} cardBg={tokens.surfaceStrong} cardBorder={tokens.line} dot={tokens.line} />
             </div>
           </section>
         )
@@ -285,7 +306,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
           <section key={id} className="px-5 md:px-8 py-14 md:py-20">
             <div className="max-w-3xl mx-auto">
               <SectionTitle kicker="FAQ" title={content.faq.heading} accent={accent} />
-              <div className="mt-7 divide-y divide-black/10 border-y border-black/10">
+              <div className="mt-7 divide-y border-y" style={{ borderColor: tokens.line }}>
                 {content.faq.items.map((f) => (
                   <details key={f.question} className="group py-4">
                     <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-semibold list-none">
@@ -302,7 +323,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
 
       case "contact":
         return (
-          <section key={id} id="contact" className={`px-5 md:px-8 py-14 md:py-20 ${theme === "studio" ? "text-[#FBF8F3]" : ""}`} style={theme === "studio" ? { backgroundColor: primary } : { backgroundColor: "#F2EDE4" }}>
+          <section key={id} id="contact" className={`px-5 md:px-8 py-14 md:py-20 ${theme === "studio" ? "text-[#FBF8F3]" : ""}`} style={theme === "studio" ? { backgroundColor: primary } : { backgroundColor: tokens.surface }}>
             <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-[0.9fr_1.1fr]">
               <div>
                 <SectionTitle kicker="Kontak" title={content.contact.heading} accent={theme === "studio" ? "#FBF8F3" : accent} />
@@ -318,7 +339,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                   </a>
                 )}
               </div>
-              <div className="bg-white/80 p-5 md:p-6">
+              <div className="p-5 md:p-6" style={{ backgroundColor: tokens.surfaceStrong }}>
                 <p className="font-headline-sm text-xl mb-2">Daftar / konsultasi</p>
                 <p className="text-[12px] opacity-70 mb-4">Isi data di bawah. Organizer akan menghubungi Anda untuk membahas paket dan tanggal.</p>
                 <WoLeadForm slug={org.slug} accent={accent} packages={packages.map((p) => ({ id: p.id, name: p.name }))} />
@@ -333,8 +354,8 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
   }
 
   return (
-    <div className={shell} style={styleVars}>
-      <header className={`sticky top-0 z-40 border-b ${theme === "studio" ? "border-white/10 text-white" : "border-black/10 bg-[#FBF8F3]/95 backdrop-blur"}`} style={theme === "studio" ? { backgroundColor: "#151412" } : undefined}>
+    <div className={shell} style={{ ...styleVars, backgroundColor: bg, color: fg }}>
+      <header className="sticky top-0 z-40 border-b backdrop-blur" style={{ backgroundColor: tokens.header, color: fg, borderColor: tokens.line }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-5 md:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <a href="#top" className="flex items-center gap-2 min-w-0 flex-1">
             {org.logo_url ? (
@@ -352,7 +373,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
             <a href="#contact">Daftar</a>
             <a href="#contact">Kontak</a>
           </nav>
-          <a href={`/portal/${org.slug}`} className={`shrink-0 whitespace-nowrap text-[9px] sm:text-[10px] font-label-md uppercase tracking-[0.12em] sm:tracking-[0.16em] px-2.5 sm:px-3 py-2 border ${theme === "studio" ? "border-white/30" : "border-black/20"}`}>
+          <a href={`/portal/${org.slug}`} className="shrink-0 whitespace-nowrap border px-2.5 py-2 text-[9px] font-label-md uppercase tracking-[0.12em] sm:px-3 sm:text-[10px] sm:tracking-[0.16em]" style={{ borderColor: tokens.line }}>
             <span className="sm:hidden">Login</span>
             <span className="hidden sm:inline">Login Klien</span>
           </a>
@@ -363,7 +384,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
         {sections.map((id) => renderSection(id))}
       </div>
 
-      <footer className={`px-5 md:px-8 py-10 border-t ${theme === "studio" ? "bg-[#151412] text-white border-white/10" : "border-black/10"}`}>
+      <footer className="border-t px-5 py-10 md:px-8" style={{ borderColor: tokens.line }}>
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {org.logo_url ? <img src={org.logo_url} alt="" className="h-9 w-9 rounded-md object-cover" /> : <span className="w-9 h-9 rounded-md flex items-center justify-center text-white text-sm" style={{ backgroundColor: primary }}>{org.name.slice(0, 1)}</span>}
@@ -382,7 +403,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
       </footer>
 
       <div className="h-16 md:hidden" aria-hidden />
-      <WoMobileTabs items={mobileTabs} accent={accent} dark={theme === "studio"} />
+      <WoMobileTabs items={mobileTabs} accent={accent} dark={tokens.isDark} background={bg} foreground={fg} line={tokens.line} />
     </div>
   )
 }
