@@ -9,6 +9,8 @@ export const BG = {
   // paper + paintings (opaque, served as jpg)
   texture: `${BASE}/texture-1.jpg`,
   painting: `${BASE}/bg-cover.jpg`,
+  // Gardener scene behind the welcome (a still from the reference's cover film).
+  coverScene: `${BASE}/cover-bg.webp`,
   // framing / masks
   frameCover: `${BASE}/frame-cover.webp`,
   frameCouple: `${BASE}/frame-couple.webp`,

@@ -503,6 +503,11 @@ export default function BritishGarden(profile: TemplateProps) {
 
           {/* 3. welcome */}
           <section className="cover" aria-label={t("theWeddingOf", lang)}>
+            <div
+              className="bg-cover-scene"
+              style={{ backgroundImage: `url("${BG.coverScene}")` }}
+              aria-hidden
+            />
             <div className="inner">
               <div className="head">
                 {monogram ? (
