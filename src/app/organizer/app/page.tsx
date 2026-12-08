@@ -1,0 +1,272 @@
+"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
+import { formatIdDate } from "@/lib/formatDate"
+
+type Me = {
+  member: { name: string | null; email: string; role: string }
+  organization: { slug: string; name: string }
+  counts: { active_projects: number; new_leads: number; active_packages: number }
+}
+type Dashboard = {
+  kpis: {
+    active_projects: number
+    upcoming_30: number
+    overdue_tasks: number
+    pending_tasks: number
+    new_leads: number
+    pipeline_value: number
+    draft_invitations: number
+    unpaid_projects: number
+    tasks_done: number
+    tasks_total: number
+  }
+  upcoming: { id: string; couple: string; date: string; days_left: number; stage: string; progress: number; package_name: string; payment_status: string; is_published: boolean }[]
+  leads: { id: string; name: string; phone: string; wedding_date: string | null; status: string; package_interest: string | null }[]
+  attention: { kind: string; title: string; detail: string; href: string }[]
+  package_mix: { name: string; count: number }[]
+  payments: { unpaid: number; partial: number; paid: number }
+}
+type Site = { status: string; theme_id: string }
+
+function rupiah(n: number | null | undefined): string {
+  return `Rp${Math.round(Number(n) || 0).toLocaleString("id-ID")}`
+}
+
+const KPI_ICON: Record<string, string> = {
+  active: "view_timeline",
+  upcoming: "event",
+  overdue: "warning",
+  leads: "forum",
+  pipeline: "payments",
+  draft: "public",
+}
+
+export default function OrganizerDashboardPage() {
+  const [me, setMe] = useState<Me | null>(null)
+  const [data, setData] = useState<Dashboard | null>(null)
+  const [site, setSite] = useState<Site | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let alive = true
+    Promise.all([
+      fetch("/api/organizer/me", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/organizer/dashboard", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/organizer/site", { cache: "no-store" }).then((r) => r.json()),
+    ])
+      .then(([meData, dashData, siteData]) => {
+        if (!alive) return
+        setMe(meData)
+        setData(dashData)
+        setSite(siteData.site || null)
+      })
+      .finally(() => alive && setLoading(false))
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const checklist = useMemo(() => {
+    if (!me) return []
+    return [
+      { done: site?.status === "published", label: "Publikasikan website", href: "/organizer/app/site" },
+      { done: me.counts.active_packages > 0, label: "Buat paket pertama", href: "/organizer/app/packages" },
+      { done: me.counts.active_projects > 0, label: "Tambah klien pertama", href: "/organizer/app/projects" },
+      { done: (me.counts.active_projects || 0) > 0, label: "Bagikan link portal ke klien", href: "/organizer/app/projects" },
+    ]
+  }, [me, site])
+
+  if (loading || !me || !data) return <p className="text-sm text-brand-slate">Memuat dashboard…</p>
+
+  const kpis = [
+    { key: "active", label: "Proyek aktif", value: data.kpis.active_projects, hint: "klien berjalan" },
+    { key: "upcoming", label: "Acara 30 hari", value: data.kpis.upcoming_30, hint: "perlu persiapan" },
+    { key: "overdue", label: "Task terlambat", value: data.kpis.overdue_tasks, hint: "ikuti tindakan", danger: data.kpis.overdue_tasks > 0 },
+    { key: "leads", label: "Lead baru", value: data.kpis.new_leads, hint: "belum dihubungi" },
+    { key: "pipeline", label: "Nilai pipeline", value: rupiah(data.kpis.pipeline_value), hint: "total harga proyek" },
+    { key: "draft", label: "Undangan draft", value: data.kpis.draft_invitations, hint: "belum publish" },
+  ]
+
+  const taskPercent = data.kpis.tasks_total > 0 ? Math.round((data.kpis.tasks_done / data.kpis.tasks_total) * 100) : 0
+  const totalPayments = data.payments.unpaid + data.payments.partial + data.payments.paid || 1
+
+  return (
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-terracotta mb-2">Dashboard</p>
+          <h1 className="font-headline-md text-3xl md:text-4xl">Halo, {me.member.name || me.member.email.split("@")[0]}.</h1>
+          <p className="mt-2 text-sm text-brand-slate">Insight proyek, lead, dan pembayaran {me.organization.name}.</p>
+        </div>
+        <div className="cta-stack sm:flex sm:flex-wrap">
+          <Link href="/organizer/app/projects" className="bg-brand-terracotta text-white px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]">+ Proyek baru</Link>
+          <Link href="/organizer/app/site" className="border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-white">Edit website</Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        {kpis.map((kpi) => (
+          <div key={kpi.key} className={`border bg-white p-4 ${kpi.danger ? "border-red-200" : "border-brand-border"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-label-md text-[9px] uppercase tracking-[0.14em] text-brand-slate">{kpi.label}</p>
+              <span className={`material-symbols-outlined text-[17px] ${kpi.danger ? "text-red-600" : "text-brand-terracotta"}`}>{KPI_ICON[kpi.key]}</span>
+            </div>
+            <p className={`font-headline-md text-xl md:text-2xl mt-2 truncate ${kpi.danger ? "text-red-700" : ""}`}>{kpi.value}</p>
+            <p className="text-[10px] text-brand-slate mt-0.5">{kpi.hint}</p>
+          </div>
+        ))}
+      </div>
+
+      {checklist.some((c) => !c.done) && (
+        <section className="border border-brand-border bg-white p-4 md:p-5">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h2 className="font-headline-sm text-lg md:text-xl">Siapkan organizer Anda</h2>
+            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">{checklist.filter((c) => c.done).length}/{checklist.length}</span>
+          </div>
+          <div className="grid gap-2 md:grid-cols-2">
+            {checklist.map((item) => (
+              <Link key={item.label} href={item.href} className={`flex items-center gap-3 border px-3 py-3 text-sm ${item.done ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-brand-border hover:bg-brand-cream"}`}>
+                <span className="material-symbols-outlined text-[18px]">{item.done ? "check_circle" : "schedule"}</span>
+                <span className="flex-1">{item.label}</span>
+                {!item.done && <span className="material-symbols-outlined text-[16px] text-brand-slate">arrow_forward</span>}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="border border-brand-border bg-white">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-brand-border">
+            <h2 className="font-headline-sm text-lg">Butuh perhatian</h2>
+            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">{data.attention.length}</span>
+          </div>
+          {data.attention.length === 0 ? (
+            <p className="p-5 text-sm text-brand-slate">Tidak ada hal mendesak. Semua proyek terlihat terkendali.</p>
+          ) : (
+            <div className="divide-y divide-brand-border">
+              {data.attention.map((item, i) => (
+                <Link key={`${item.kind}-${i}`} href={item.href} className="flex items-center gap-3 px-4 py-3 hover:bg-brand-cream">
+                  <span className={`w-8 h-8 shrink-0 flex items-center justify-center ${item.kind === "overdue" || item.kind === "payment" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
+                    <span className="material-symbols-outlined text-[17px]">{item.kind === "payment" ? "payments" : item.kind === "invitation" ? "public" : item.kind === "stale" ? "schedule" : "warning"}</span>
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[12px] font-semibold">{item.title}</p>
+                    <p className="text-[11px] text-brand-slate truncate">{item.detail}</p>
+                  </div>
+                  <span className="material-symbols-outlined text-[16px] text-brand-slate">chevron_right</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="border border-brand-border bg-white p-4 md:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-headline-sm text-lg">Ringkasan bisnis</h2>
+            <Link href="/organizer/app/projects" className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Detail</Link>
+          </div>
+          <div className="mt-4">
+            <div className="flex items-center justify-between text-[10px] font-label-md uppercase tracking-widest text-brand-slate">
+              <span>Task selesai</span><span>{data.kpis.tasks_done}/{data.kpis.tasks_total} · {taskPercent}%</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-goldMuted/30"><div className="h-full rounded-full bg-brand-terracotta" style={{ width: `${taskPercent}%` }} /></div>
+          </div>
+          <div className="mt-5">
+            <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran</p>
+            <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-brand-goldMuted/20">
+              <div className="bg-emerald-600" style={{ width: `${(data.payments.paid / totalPayments) * 100}%` }} />
+              <div className="bg-amber-500" style={{ width: `${(data.payments.partial / totalPayments) * 100}%` }} />
+              <div className="bg-red-400" style={{ width: `${(data.payments.unpaid / totalPayments) * 100}%` }} />
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-2 text-[10px] text-brand-slate">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-hidden />
+                Lunas {data.payments.paid}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden />
+                DP {data.payments.partial}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-red-400" aria-hidden />
+                Belum bayar {data.payments.unpaid}
+              </span>
+            </div>
+          </div>
+          {data.package_mix.length > 0 && (
+            <div className="mt-5 border-t border-brand-border pt-4">
+              <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Paket terlaris</p>
+              <div className="mt-2 space-y-2">
+                {data.package_mix.map((pkg) => {
+                  const max = data.package_mix[0]?.count || 1
+                  return (
+                    <div key={pkg.name}>
+                      <div className="flex items-center justify-between gap-2 text-[11px]"><span className="truncate">{pkg.name}</span><span className="text-brand-slate">{pkg.count}</span></div>
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-goldMuted/30"><div className="h-full rounded-full bg-brand-terracotta" style={{ width: `${(pkg.count / max) * 100}%` }} /></div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="border border-brand-border bg-white">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-brand-border">
+          <h2 className="font-headline-sm text-lg">Acara terdekat</h2>
+          <Link href="/organizer/app/projects" className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Semua proyek</Link>
+        </div>
+        {data.upcoming.length === 0 ? (
+          <div className="p-5 text-sm text-brand-slate">Belum ada acara mendatang. <Link href="/organizer/app/projects" className="text-brand-terracotta underline">Tambah klien</Link>.</div>
+        ) : (
+          <div className="grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3">
+            {data.upcoming.map((p) => (
+              <Link key={p.id} href={`/organizer/app/projects/${p.id}`} className="border border-brand-border p-4 hover:bg-brand-cream">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-body-md font-semibold text-sm truncate">{p.couple}</p>
+                    <p className="text-[11px] text-brand-slate">{formatIdDate(p.date)}</p>
+                  </div>
+                  <span className="shrink-0 border border-brand-terracotta/30 bg-brand-terracotta/5 px-2 py-1 text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">
+                    {p.days_left === 0 ? "Hari-H" : `H-${p.days_left}`}
+                  </span>
+                </div>
+                <p className="mt-2 text-[11px] text-brand-slate truncate">{p.package_name}</p>
+                <div className="mt-2 flex items-center justify-between text-[10px] uppercase tracking-widest text-brand-slate">
+                  <span>{p.stage}</span><span>{p.progress}%</span>
+                </div>
+                <div className="mt-1 h-1.5 bg-brand-goldMuted/30"><div className="h-full bg-brand-terracotta" style={{ width: `${p.progress}%` }} /></div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="border border-brand-border bg-white">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-brand-border">
+          <h2 className="font-headline-sm text-lg">Lead terbaru</h2>
+          <Link href="/organizer/app/leads" className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Semua lead</Link>
+        </div>
+        {data.leads.length === 0 ? (
+          <p className="p-5 text-sm text-brand-slate">Belum ada inquiry dari website.</p>
+        ) : (
+          <div className="divide-y divide-brand-border">
+            {data.leads.map((lead) => (
+              <Link key={lead.id} href={`/organizer/app/leads`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-brand-cream">
+                <div className="min-w-0">
+                  <p className="font-body-md font-semibold text-sm truncate">{lead.name}</p>
+                  <p className="text-[11px] text-brand-slate truncate">{lead.phone}{lead.wedding_date ? ` · ${formatIdDate(lead.wedding_date)}` : ""}{lead.package_interest ? ` · ${lead.package_interest}` : ""}</p>
+                </div>
+                <span className={`shrink-0 border px-2 py-1 text-[9px] font-label-md uppercase tracking-widest ${lead.status === "new" ? "border-brand-terracotta/30 bg-brand-terracotta/5 text-brand-terracotta" : "border-brand-border text-brand-slate"}`}>{lead.status}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

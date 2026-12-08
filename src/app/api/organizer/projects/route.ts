@@ -1,0 +1,287 @@
+import { NextResponse } from "next/server"
+import { supabaseAdmin } from "@/lib/supabase"
+import { canEditProjects, requireWoMember } from "@/lib/woAuth"
+import { normalizePhone } from "@/lib/packages"
+import { isReservedSlug } from "@/lib/reservedSlugs"
+import { MAX_COUPLE_SLUG_LENGTH, slugifyCouple } from "@/lib/slug"
+import { DEFAULT_WO_STAGES, woStageLabel } from "@/lib/woStages"
+import { getOrganizationStages } from "@/lib/woStagesServer"
+import { claimExpiry, createClaimToken, hashClaimToken } from "@/lib/claimToken"
+
+export const dynamic = "force-dynamic"
+
+function isoDate(d = new Date()): string {
+  return d.toISOString().slice(0, 10)
+}
+
+function addDays(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return isoDate(d)
+}
+
+async function availableSlug(bride: string, groom: string): Promise<string> {
+  const base = slugifyCouple(bride, groom)
+    .slice(0, MAX_COUPLE_SLUG_LENGTH)
+    .replace(/-+$/g, "")
+  if (!base) throw new Error("Nama pasangan tidak valid.")
+  let candidate = base
+  if (isReservedSlug(candidate)) candidate = `${candidate}-wo`
+  for (let i = 2; i < 100; i++) {
+    const { data } = await supabaseAdmin.from("wedding_profiles").select("id").eq("slug", candidate).maybeSingle()
+    if (!data) return candidate
+    const suffix = `-${i}`
+    candidate = `${base.slice(0, MAX_COUPLE_SLUG_LENGTH - suffix.length).replace(/-+$/g, "")}${suffix}`
+  }
+  throw new Error("Tidak dapat membuat alamat undangan unik.")
+}
+
+export async function GET(req: Request) {
+  const guard = await requireWoMember(req)
+  if (!guard.ok) return guard.res
+
+  const { data, error } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select(
+      "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, wo_stage, wo_progress, wo_project_price, payment_status, is_published, created_at, wo_packages (id, name, price)",
+    )
+    .eq("organization_id", guard.member.organization_id)
+    .eq("wo_archived", false)
+    .order("created_at", { ascending: false })
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  const stages = await getOrganizationStages(guard.member.organization_id)
+  const ids = (data || []).map((p) => p.id)
+  const { data: tasks } = ids.length
+    ? await supabaseAdmin.from("project_tasks").select("wedding_profile_id, status").in("wedding_profile_id", ids)
+    : { data: [] as { wedding_profile_id: string; status: string }[] }
+  const taskStats = new Map<string, { done: number; total: number }>()
+  for (const task of tasks || []) {
+    const row = taskStats.get(task.wedding_profile_id) || { done: 0, total: 0 }
+    row.total += 1
+    if (task.status === "done") row.done += 1
+    taskStats.set(task.wedding_profile_id, row)
+  }
+  return NextResponse.json({
+    projects: (data || []).map((p) => ({
+      ...p,
+      stage_label: woStageLabel(p.wo_stage, stages),
+      tasks_done: taskStats.get(p.id)?.done || 0,
+      tasks_total: taskStats.get(p.id)?.total || 0,
+    })),
+    stages,
+  })
+}
+
+export async function POST(req: Request) {
+  const guard = await requireWoMember(req)
+  if (!guard.ok) return guard.res
+  if (!canEditProjects(guard.member.role)) {
+    return NextResponse.json({ error: "Peran Anda hanya dapat melihat." }, { status: 403 })
+  }
+
+  let body: Record<string, unknown>
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Data tidak valid." }, { status: 400 })
+  }
+
+  const bride = String(body.bride_name || "").trim().slice(0, 120)
+  const groom = String(body.groom_name || "").trim().slice(0, 120)
+  const date = String(body.wedding_date || "").trim()
+  const phoneRaw = String(body.whatsapp || "").trim()
+  const guestCount = Math.max(1, Math.min(10000, Number(body.guest_count) || 200))
+
+  if (!bride && !groom) return NextResponse.json({ error: "Nama pasangan wajib diisi." }, { status: 400 })
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return NextResponse.json({ error: "Tanggal pernikahan wajib diisi." }, { status: 400 })
+  }
+  const phone = normalizePhone(phoneRaw)
+  if (!phone) return NextResponse.json({ error: "Nomor WhatsApp klien wajib diisi." }, { status: 400 })
+
+  const orgId = guard.member.organization_id
+  const stages = await getOrganizationStages(orgId)
+  const firstStage = stages[0] || DEFAULT_WO_STAGES[0]
+  const { count: activeCount } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", orgId)
+    .eq("wo_archived", false)
+
+  const limit = Number(guard.member.organization.max_active_projects) || 0
+  if (limit > 0 && (activeCount || 0) >= limit) {
+    return NextResponse.json(
+      { error: `Kuota proyek aktif tercapai (${limit}). Arsipkan proyek lama atau hubungi Aksaraa.` },
+      { status: 409 },
+    )
+  }
+
+  let woPackage: {
+    id: string
+    name: string
+    price: number
+    entitlement_package_code: string | null
+  } | null = null
+  if (body.wo_package_id) {
+    const { data: pkg } = await supabaseAdmin
+      .from("wo_packages")
+      .select("id, name, price, entitlement_package_code")
+      .eq("id", String(body.wo_package_id))
+      .eq("organization_id", orgId)
+      .maybeSingle()
+    if (!pkg) return NextResponse.json({ error: "Paket tidak ditemukan." }, { status: 400 })
+    woPackage = pkg as {
+      id: string
+      name: string
+      price: number
+      entitlement_package_code: string | null
+    }
+  }
+
+  // A WO package decides its own entitlement: it may deliberately contain only
+  // buku tamu / galeri. Only a package-less project falls back to Signature.
+  let entitlement: string | null = woPackage ? woPackage.entitlement_package_code || null : "signature"
+  if (entitlement) {
+    const { data: entitlementRow } = await supabaseAdmin
+      .from("packages")
+      .select("code")
+      .eq("code", entitlement)
+      .maybeSingle()
+    if (!entitlementRow) entitlement = woPackage ? null : "signature"
+  }
+
+  let slug: string
+  try {
+    slug = await availableSlug(bride || groom, groom || bride)
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: 400 })
+  }
+
+  const claimToken = createClaimToken()
+  const claimExpiresAt = claimExpiry(7)
+  const price = woPackage ? Number(woPackage.price) || 0 : 0
+
+  const paymentStatus = ["UNPAID", "PARTIAL_DP", "FULLY_PAID"].includes(String(body.payment_status))
+    ? String(body.payment_status)
+    : "UNPAID"
+  const dpRaw = Math.max(0, Number(body.dp_amount) || 0)
+  const dpAmount =
+    paymentStatus === "FULLY_PAID"
+      ? price > 0
+        ? price
+        : dpRaw
+      : price > 0
+        ? Math.min(price, dpRaw)
+        : dpRaw
+  const paymentMethod = String(body.payment_method || "").trim().slice(0, 60) || null
+  const paymentNote = String(body.payment_note || "").trim().slice(0, 500) || null
+  const paidAtRaw = String(body.paid_at || "").trim()
+  const paidAt = /^\d{4}-\d{2}-\d{2}$/.test(paidAtRaw) ? `${paidAtRaw}T00:00:00.000Z` : null
+
+  const { data: profile, error: profileError } = await supabaseAdmin
+    .from("wedding_profiles")
+    .insert({
+      user_id: null,
+      event_type: "wedding",
+      bride_name: bride,
+      groom_name: groom,
+      estimated_wedding_date: date,
+      estimated_guest_count: guestCount,
+      slug,
+      whatsapp_number: phone,
+      package_type: entitlement,
+      payment_status: paymentStatus,
+      dp_amount: dpAmount,
+      payment_method: paymentMethod,
+      payment_note: paymentNote,
+      paid_at: paidAt,
+      claim_token_hash: hashClaimToken(claimToken),
+      claim_expires_at: claimExpiresAt,
+      claim_sent_at: new Date().toISOString(),
+      total_project_cost: price,
+      organization_id: orgId,
+      wo_package_id: woPackage?.id || null,
+      wo_stage: firstStage.code,
+      wo_progress: firstStage.progress,
+      wo_project_price: price,
+      wo_started_at: isoDate(),
+    })
+    .select("*")
+    .single()
+
+  if (profileError || !profile) {
+    return NextResponse.json({ error: profileError?.message || "Gagal membuat proyek." }, { status: 500 })
+  }
+
+  // Ops needs every organizer project in the queue so they can prepare the
+  // invitation and mark the organizer's settlement ("lunas" in ops).
+  await supabaseAdmin.from("ops_queue").insert({
+    wedding_profile_id: profile.id,
+    status: "belum_bayar",
+    sla_started_at: new Date().toISOString(),
+  })
+
+  const actor = guard.member.id
+  await Promise.all([
+    supabaseAdmin.from("project_updates").insert({
+      organization_id: orgId,
+      wedding_profile_id: profile.id,
+      stage_code: firstStage.code,
+      title: "Proyek dibuat",
+      body: `Proyek ${bride || groom}${bride && groom ? ` & ${groom}` : ""} dimulai. Tim ${guard.member.organization.name} akan menghubungi Anda.`,
+      progress: firstStage.progress,
+      visibility: "client",
+      attachments: [],
+      created_by: actor,
+    }),
+    supabaseAdmin.from("project_tasks").insert([
+      {
+        organization_id: orgId,
+        wedding_profile_id: profile.id,
+        title: "Konsultasi awal dengan klien",
+        status: "todo",
+        client_visible: true,
+        sort_order: 1,
+        due_date: addDays(7),
+      },
+      {
+        organization_id: orgId,
+        wedding_profile_id: profile.id,
+        title: "Konfirmasi paket & DP",
+        status: "todo",
+        client_visible: true,
+        sort_order: 2,
+        due_date: addDays(14),
+      },
+      {
+        organization_id: orgId,
+        wedding_profile_id: profile.id,
+        title: "Siapkan moodboard dan rekomendasi vendor",
+        status: "todo",
+        client_visible: false,
+        sort_order: 3,
+        due_date: addDays(21),
+      },
+    ]),
+  ])
+
+  return NextResponse.json({
+    project: profile,
+    claim: {
+      token: claimToken,
+      path: `/claim/${claimToken}`,
+      expires_at: claimExpiresAt,
+    },
+    client: {
+      phone,
+      email: null,
+      pin: null,
+      is_new_user: false,
+    },
+    links: {
+      portal_path: `/portal/${guard.member.organization.slug}/${profile.id}`,
+      invitation_path: `/w/${profile.slug}`,
+    },
+  })
+}

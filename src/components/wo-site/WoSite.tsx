@@ -1,0 +1,388 @@
+import type { CSSProperties } from "react"
+import { normalizeWoSiteContent, visibleSections, type WoThemeId, type WoSiteSectionId } from "@/lib/woThemes"
+import WoLeadForm from "@/components/wo-site/WoLeadForm"
+import SafeImage from "@/components/wo-site/SafeImage"
+import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
+import WoTestimonials from "@/components/wo-site/WoTestimonials"
+import type { WoAttachment } from "@/lib/attachments"
+
+const MOBILE_TAB_META: Record<string, { label: string; icon: string }> = {
+  about: { label: "Tentang", icon: "info" },
+  services: { label: "Layanan", icon: "grid_view" },
+  packages: { label: "Paket", icon: "local_offer" },
+  portfolio: { label: "Portfolio", icon: "photo_library" },
+  contact: { label: "Kontak", icon: "call" },
+}
+
+type Org = {
+  slug: string
+  name: string
+  vertical?: string | null
+  tagline: string | null
+  description: string | null
+  logo_url: string | null
+  primary_color: string
+  accent_color: string
+  city: string | null
+  service_area: string | null
+  whatsapp: string | null
+  email: string | null
+  instagram: string | null
+}
+type Site = { theme_id: WoThemeId; content: unknown }
+type Pkg = { id: string; name: string; description: string | null; price: number; inclusions: string[]; cover_url: string | null; media: WoAttachment[]; is_featured: boolean }
+
+function waHref(phone: string | null | undefined, text: string): string {
+  const digits = String(phone || "").replace(/\D/g, "")
+  if (!digits) return "#contact"
+  const intl = digits.startsWith("62") ? digits : digits.replace(/^0/, "62")
+  return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`
+}
+
+function rupiah(n: number): string {
+  return `Rp${Math.round(Number(n) || 0).toLocaleString("id-ID")}`
+}
+
+function SectionTitle({ kicker, title, intro, center, accent }: { kicker?: string; title: string; intro?: string; center?: boolean; accent: string }) {
+  return (
+    <div className={center ? "text-center max-w-2xl mx-auto" : "max-w-2xl"}>
+      {kicker && <p className="text-[10px] font-label-md uppercase tracking-[0.24em] mb-3" style={{ color: accent }}>{kicker}</p>}
+      <h2 className="font-headline-md text-3xl md:text-[40px] leading-tight">{title}</h2>
+      {intro && <p className="mt-3 text-sm md:text-base leading-7 opacity-70">{intro}</p>}
+    </div>
+  )
+}
+
+export default function WoSite({ org, site, packages }: { org: Org; site: Site; packages: Pkg[] }) {
+  const content = normalizeWoSiteContent(site.content, org)
+  const theme = site.theme_id
+  const accent = org.accent_color || "#B89058"
+  const primary = org.primary_color || "#8D4D39"
+  const sections = visibleSections(content)
+  const wa = (text: string) => waHref(org.whatsapp, text)
+  const mobileTabs: WoMobileTab[] = sections
+    .filter((id) => MOBILE_TAB_META[id] && (id !== "packages" || packages.length > 0))
+    .slice(0, 5)
+    .map((id) => ({ id, ...MOBILE_TAB_META[id] }))
+  const styleVars = { "--wo-primary": primary, "--wo-accent": accent } as CSSProperties
+
+  const shell =
+    "wo-site " +
+    (theme === "studio"
+      ? "bg-[#F4F1EA] text-[#151412]"
+      : theme === "garden"
+        ? "bg-[#FBF7F1] text-[#2B221D]"
+        : "bg-[#FBF8F3] text-[#1A1817]")
+
+  function renderSection(id: WoSiteSectionId) {
+    switch (id) {
+      case "hero":
+        return theme === "editorial" ? (
+          <section key={id} className="relative min-h-[72vh] md:min-h-[78vh] flex items-end overflow-hidden">
+            <img src={content.hero.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
+            <div className="relative z-10 w-full max-w-6xl mx-auto px-5 md:px-8 pb-12 md:pb-20 text-white">
+              <p className="text-[9px] sm:text-[10px] font-label-md uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/80 mb-3 sm:mb-4">{content.hero.eyebrow}</p>
+              <h1 className="font-display-lg text-[34px] sm:text-[42px] md:text-[68px] leading-[1.04] md:leading-[1.02] max-w-4xl">{content.hero.headline}</h1>
+              <p className="mt-4 sm:mt-5 max-w-xl text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 text-white/85">{content.hero.subheadline}</p>
+              <div className="cta-stack mt-6 sm:mt-7">
+                <a href="#contact" className="bg-white text-black px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]">{content.hero.ctaLabel}</a>
+                <a href="#portfolio" className="border border-white/50 px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white">Lihat portfolio</a>
+              </div>
+            </div>
+          </section>
+        ) : theme === "garden" ? (
+          <section key={id} className="px-5 md:px-8 py-14 md:py-24">
+            <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-16 items-center">
+              <div>
+                <p className="text-[10px] font-label-md uppercase tracking-[0.24em] mb-4" style={{ color: accent }}>{content.hero.eyebrow}</p>
+                <h1 className="font-headline-md text-[32px] sm:text-[40px] md:text-[56px] leading-[1.05]">
+                  {content.hero.headline.split(",")[0]}
+                  {content.hero.headline.includes(",") ? "," : ""}
+                  {content.hero.headline.includes(",") && <span className="block italic" style={{ color: primary }}>{content.hero.headline.split(",").slice(1).join(",").trim()}</span>}
+                </h1>
+                <p className="mt-4 sm:mt-5 text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 opacity-70">{content.hero.subheadline}</p>
+                <div className="cta-stack mt-6 sm:mt-7">
+                  <a href={wa(`Halo ${org.name}, saya ingin konsultasi.`)} target="_blank" rel="noreferrer" className="px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: primary }}>{content.hero.ctaLabel}</a>
+                  <a href="#packages" className="border px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]" style={{ borderColor: `${primary}55` }}>Lihat paket</a>
+                </div>
+              </div>
+              <div className="relative">
+                <div className="absolute -inset-3 opacity-20" style={{ backgroundColor: accent }} />
+                <img src={content.hero.imageUrl} alt="" className="relative w-full aspect-[4/5] object-cover rounded-[120px_16px_120px_16px]" />
+              </div>
+            </div>
+          </section>
+        ) : (
+          <section key={id} className="grid md:grid-cols-2 min-h-[70vh]">
+            <div className="flex items-center px-6 md:px-12 py-14 text-white" style={{ backgroundColor: primary }}>
+              <div>
+                <p className="text-[10px] font-label-md uppercase tracking-[0.24em] text-white/70 mb-4">{content.hero.eyebrow}</p>
+                <h1 className="font-headline-md text-[32px] sm:text-[38px] md:text-[56px] leading-[1.04] md:leading-[1.02]">{content.hero.headline}</h1>
+                <p className="mt-4 sm:mt-5 max-w-md text-[13px] sm:text-sm leading-6 sm:leading-7 text-white/80">{content.hero.subheadline}</p>
+                <div className="cta-stack mt-6 sm:mt-7">
+                  <a href="#contact" className="bg-white text-black px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]">{content.hero.ctaLabel}</a>
+                  <a href="#services" className="border border-white/40 px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white">Layanan</a>
+                </div>
+              </div>
+            </div>
+            <div className="relative min-h-[320px]">
+              <img src={content.hero.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+              <div className="absolute left-0 bottom-0 bg-white px-5 py-3 text-[10px] font-label-md uppercase tracking-[0.18em]">
+                {org.city || org.service_area || "Indonesia"}
+              </div>
+            </div>
+          </section>
+        )
+
+      case "about":
+        return (
+          <section key={id} id="about" className={`px-5 md:px-8 py-14 md:py-20 ${theme === "studio" ? "bg-white" : ""}`}>
+            <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-2 items-center">
+              <div className={theme === "garden" ? "md:order-2" : ""}>
+                <SectionTitle kicker="Tentang" title={content.about.heading} accent={accent} />
+                <p className="mt-4 text-sm md:text-base leading-7 opacity-75 whitespace-pre-line">{content.about.body}</p>
+                <div className="mt-7 grid grid-cols-3 gap-4">
+                  {content.about.stats.map((s) => (
+                    <div key={s.label} className="border-t pt-3" style={{ borderColor: `${accent}66` }}>
+                      <p className="font-headline-sm text-2xl md:text-3xl" style={{ color: primary }}>{s.value}</p>
+                      <p className="mt-1 text-[10px] uppercase tracking-widest opacity-60">{s.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className={theme === "garden" ? "md:order-1" : ""}>
+                <img src={content.about.imageUrl} alt="" className={`w-full aspect-[4/5] object-cover ${theme === "studio" ? "" : "rounded-sm"}`} />
+              </div>
+            </div>
+          </section>
+        )
+
+      case "services":
+        return (
+          <section key={id} id="services" className="px-5 md:px-8 py-14 md:py-20" style={{ backgroundColor: theme === "studio" ? `${primary}0d` : undefined }}>
+            <div className="max-w-6xl mx-auto">
+              <SectionTitle kicker="Layanan" title={content.services.heading} intro={content.services.intro} accent={accent} center={theme !== "editorial"} />
+              <div className="mt-9 grid gap-px bg-black/10 border border-black/10 md:grid-cols-2 lg:grid-cols-4">
+                {content.services.items.map((s, i) => (
+                  <div key={s.title} className="bg-[#FBF8F3] p-5 md:p-6">
+                    <p className="font-display-lg text-2xl opacity-20">{String(i + 1).padStart(2, "0")}</p>
+                    <h3 className="font-headline-sm text-lg mt-3">{s.title}</h3>
+                    <p className="mt-2 text-[13px] leading-6 opacity-70">{s.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+
+      case "packages":
+        if (packages.length === 0) return null
+        return (
+          <section key={id} id="packages" className="px-5 md:px-8 py-14 md:py-20">
+            <div className="max-w-6xl mx-auto">
+              <SectionTitle kicker="Paket" title={content.packages.heading} intro={content.packages.intro} accent={accent} center />
+              <div className="mt-9 grid gap-4 md:grid-cols-3">
+                {packages.map((p) => (
+                  <article key={p.id} className={`border overflow-hidden ${p.is_featured ? "bg-white shadow-xl" : "bg-white/60"}`} style={p.is_featured ? { borderColor: primary } : { borderColor: "rgba(0,0,0,0.12)" }}>
+                    {p.cover_url && <SafeImage src={p.cover_url} alt={p.name} className="w-full aspect-[16/10] object-cover" />}
+                    <div className="p-6">
+                    {p.is_featured && <p className="text-[9px] font-label-md uppercase tracking-[0.18em] mb-2" style={{ color: primary }}>Paling populer</p>}
+                    <h3 className="font-headline-sm text-xl">{p.name}</h3>
+                    <p className="mt-2 font-headline-md text-2xl">{rupiah(p.price)}</p>
+                    {p.description && <p className="mt-2 text-[13px] leading-6 opacity-70">{p.description}</p>}
+                    <ul className="mt-4 space-y-1.5 text-[13px] opacity-80">
+                      {(p.inclusions || []).map((inc) => <li key={inc}>✓ {inc}</li>)}
+                    </ul>
+                    {p.media?.length > 0 && (
+                      <div className="mt-4 grid grid-cols-3 gap-1">
+                        {p.media.slice(0, 3).map((m) => (
+                          m.kind === "video" ? (
+                            <video key={m.url} src={m.url} className="w-full aspect-square object-cover" muted />
+                          ) : (
+                            <SafeImage key={m.url} src={m.url} alt="" className="w-full aspect-square object-cover" />
+                          )
+                        ))}
+                      </div>
+                    )}
+                    <a href={wa(`Halo ${org.name}, saya tertarik paket ${p.name}.`)} target="_blank" rel="noreferrer" className="mt-5 block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: p.is_featured ? primary : accent }}>
+                      Tanya paket
+                    </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {content.packages.note && <p className="mt-4 text-center text-[11px] opacity-60">{content.packages.note}</p>}
+            </div>
+          </section>
+        )
+
+      case "portfolio":
+        return (
+          <section key={id} id="portfolio" className={`px-5 md:px-8 py-14 md:py-20 ${theme === "editorial" ? "bg-[#F2EDE4]" : theme === "studio" ? "bg-[#151412] text-[#FBF8F3]" : ""}`}>
+            <div className="max-w-6xl mx-auto">
+              <SectionTitle kicker="Portfolio" title={content.portfolio.heading} intro={content.portfolio.intro} accent={accent} center={theme === "garden"} />
+              <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 items-start">
+                {content.portfolio.items.map((item, i) => (
+                  <figure key={`${item.title}-${i}`} className="overflow-hidden">
+                    <div className="aspect-[4/5] overflow-hidden bg-white">
+                      <SafeImage src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" placeholderClassName="w-full h-full" />
+                    </div>
+                    {item.gallery && item.gallery.filter(Boolean).length > 0 && (
+                      <div className="mt-1 grid grid-cols-4 gap-1">
+                        {item.gallery.filter(Boolean).slice(0, 4).map((url) => (
+                          <SafeImage key={url} src={url} alt="" className="w-full aspect-square object-cover bg-white" placeholderClassName="w-full aspect-square" />
+                        ))}
+                      </div>
+                    )}
+                    <figcaption className="mt-2 min-h-[58px] flex flex-col gap-0.5 text-[11px]">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="font-semibold">{item.title}</span>
+                        <span className="opacity-60">{item.venue}</span>
+                      </span>
+                      {item.packageName && (
+                        <a href="#packages" className="text-[10px] uppercase tracking-widest" style={{ color: accent }}>
+                          Paket: {item.packageName}
+                        </a>
+                      )}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+
+      case "process":
+        return (
+          <section key={id} className={`px-5 md:px-8 py-14 md:py-20 ${theme === "studio" ? "bg-white" : ""}`}>
+            <div className="max-w-6xl mx-auto">
+              <SectionTitle kicker="Proses" title={content.process.heading} intro={content.process.intro} accent={accent} center />
+              <div className="mt-9 grid gap-5 md:grid-cols-4">
+                {content.process.steps.map((s) => (
+                  <div key={s.title} className="border-t-2 pt-4" style={{ borderColor: accent }}>
+                    <h3 className="font-headline-sm text-lg">{s.title}</h3>
+                    <p className="mt-2 text-[13px] leading-6 opacity-70">{s.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+
+      case "testimonials":
+        return (
+          <section key={id} className="px-5 md:px-8 py-14 md:py-20" style={{ backgroundColor: theme === "garden" ? "#F4ECE2" : `${accent}12` }}>
+            <div className="max-w-6xl mx-auto">
+              <SectionTitle kicker="Testimoni" title={content.testimonials.heading} accent={accent} center />
+              <WoTestimonials items={content.testimonials.items} accent={accent} />
+            </div>
+          </section>
+        )
+
+      case "faq":
+        return (
+          <section key={id} className="px-5 md:px-8 py-14 md:py-20">
+            <div className="max-w-3xl mx-auto">
+              <SectionTitle kicker="FAQ" title={content.faq.heading} accent={accent} />
+              <div className="mt-7 divide-y divide-black/10 border-y border-black/10">
+                {content.faq.items.map((f) => (
+                  <details key={f.question} className="group py-4">
+                    <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-semibold list-none">
+                      {f.question}
+                      <span className="text-lg opacity-40 group-open:rotate-45 transition-transform">+</span>
+                    </summary>
+                    <p className="mt-3 text-[13px] leading-6 opacity-70">{f.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+
+      case "contact":
+        return (
+          <section key={id} id="contact" className={`px-5 md:px-8 py-14 md:py-20 ${theme === "studio" ? "text-[#FBF8F3]" : ""}`} style={theme === "studio" ? { backgroundColor: primary } : { backgroundColor: "#F2EDE4" }}>
+            <div className="max-w-6xl mx-auto grid gap-10 md:grid-cols-[0.9fr_1.1fr]">
+              <div>
+                <SectionTitle kicker="Kontak" title={content.contact.heading} accent={theme === "studio" ? "#FBF8F3" : accent} />
+                <div className="mt-6 space-y-2 text-sm">
+                  {org.whatsapp && <p>WhatsApp · {org.whatsapp}</p>}
+                  {org.email && <p>Email · {org.email}</p>}
+                  {content.contact.address && <p>{content.contact.address}</p>}
+                  {org.instagram && <p>Instagram · {org.instagram}</p>}
+                </div>
+                {org.whatsapp && (
+                  <a href={wa(`Halo ${org.name}, saya ingin bertanya tentang layanan.`)} target="_blank" rel="noreferrer" className="mt-6 block w-full sm:inline-block sm:w-auto text-center px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: primary }}>
+                    Chat WhatsApp
+                  </a>
+                )}
+              </div>
+              <div className="bg-white/80 p-5 md:p-6">
+                <p className="font-headline-sm text-xl mb-2">Daftar / konsultasi</p>
+                <p className="text-[12px] opacity-70 mb-4">Isi data di bawah. Organizer akan menghubungi Anda untuk membahas paket dan tanggal.</p>
+                <WoLeadForm slug={org.slug} accent={accent} packages={packages.map((p) => ({ id: p.id, name: p.name }))} />
+              </div>
+            </div>
+          </section>
+        )
+
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div className={shell} style={styleVars}>
+      <header className={`sticky top-0 z-40 border-b ${theme === "studio" ? "border-white/10 text-white" : "border-black/10 bg-[#FBF8F3]/95 backdrop-blur"}`} style={theme === "studio" ? { backgroundColor: "#151412" } : undefined}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 md:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <a href="#top" className="flex items-center gap-2 min-w-0 flex-1">
+            {org.logo_url ? (
+              <img src={org.logo_url} alt={org.name} className="h-8 w-8 rounded-md object-cover shrink-0" />
+            ) : (
+              <span className="w-8 h-8 rounded-md flex items-center justify-center text-white font-headline-sm text-sm shrink-0" style={{ backgroundColor: primary }}>{org.name.slice(0, 1)}</span>
+            )}
+            <span className="font-label-md text-[9px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.18em] leading-tight line-clamp-2 max-w-[160px] sm:max-w-none">{org.name}</span>
+          </a>
+          <nav className="hidden md:flex items-center gap-6 text-[10px] font-label-md uppercase tracking-[0.16em] opacity-80">
+            <a href="#about">Tentang</a>
+            <a href="#services">Layanan</a>
+            {packages.length > 0 && <a href="#packages">Paket</a>}
+            <a href="#portfolio">Portfolio</a>
+            <a href="#contact">Daftar</a>
+            <a href="#contact">Kontak</a>
+          </nav>
+          <a href={`/portal/${org.slug}`} className={`shrink-0 whitespace-nowrap text-[9px] sm:text-[10px] font-label-md uppercase tracking-[0.12em] sm:tracking-[0.16em] px-2.5 sm:px-3 py-2 border ${theme === "studio" ? "border-white/30" : "border-black/20"}`}>
+            <span className="sm:hidden">Login</span>
+            <span className="hidden sm:inline">Login Klien</span>
+          </a>
+        </div>
+      </header>
+
+      <div id="top">
+        {sections.map((id) => renderSection(id))}
+      </div>
+
+      <footer className={`px-5 md:px-8 py-10 border-t ${theme === "studio" ? "bg-[#151412] text-white border-white/10" : "border-black/10"}`}>
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            {org.logo_url ? <img src={org.logo_url} alt="" className="h-9 w-9 rounded-md object-cover" /> : <span className="w-9 h-9 rounded-md flex items-center justify-center text-white text-sm" style={{ backgroundColor: primary }}>{org.name.slice(0, 1)}</span>}
+            <div>
+              <p className="font-headline-sm text-lg">{org.name}</p>
+              <p className="text-[10px] uppercase tracking-widest opacity-60">{org.city || org.service_area || "Indonesia"}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-5 text-[10px] font-label-md uppercase tracking-[0.14em] opacity-70">
+            <a href={`/portal/${org.slug}`}>Portal Klien</a>
+            {org.whatsapp && <a href={wa(`Halo ${org.name}`)} target="_blank" rel="noreferrer">WhatsApp</a>}
+            {org.instagram && <span>{org.instagram}</span>}
+          </div>
+        </div>
+        <p className="max-w-6xl mx-auto mt-6 text-[10px] opacity-40">© {new Date().getFullYear()} {org.name}. All rights reserved.</p>
+      </footer>
+
+      <div className="h-16 md:hidden" aria-hidden />
+      <WoMobileTabs items={mobileTabs} accent={accent} dark={theme === "studio"} />
+    </div>
+  )
+}

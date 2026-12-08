@@ -1,0 +1,340 @@
+import { supabaseAdmin } from "@/lib/supabase"
+import { getAksaraaCatalogue, type CatalogueItem } from "@/lib/aksaraaCatalogue"
+
+export const INVITATION_PRODUCT_CODES = new Set(["essential", "signature", "prestige", "elite"])
+
+export type OrderStatus = "pending_payment" | "paid" | "cancelled" | "refunded"
+
+export type OrganizerOrder = {
+  id: string
+  organization_id: string
+  wedding_profile_id: string
+  package_code: string
+  price: number
+  commission_amount: number
+  net_amount: number
+  status: OrderStatus
+  source: string
+  note: string | null
+  paid_at: string | null
+  created_at: string
+}
+
+export async function findCatalogueItem(
+  code: string,
+  organizationId?: string | null,
+): Promise<CatalogueItem | null> {
+  const { groups } = await getAksaraaCatalogue(organizationId)
+  for (const group of groups) {
+    const item = group.items.find((i) => i.code === code)
+    if (item) return item
+  }
+  return null
+}
+
+export async function listProjectProducts(profileId: string, organizationId: string) {
+  const [products, orders] = await Promise.all([
+    supabaseAdmin
+      .from("project_products")
+      .select("id, package_code, status, activated_at, order_id")
+      .eq("wedding_profile_id", profileId)
+      .eq("organization_id", organizationId)
+      .order("activated_at", { ascending: false }),
+    supabaseAdmin
+      .from("organizer_orders")
+      .select("id, package_code, price, commission_amount, net_amount, status, note, paid_at, created_at")
+      .eq("wedding_profile_id", profileId)
+      .eq("organization_id", organizationId)
+      .order("created_at", { ascending: false })
+      .limit(50),
+  ])
+  return { products: products.data || [], orders: orders.data || [] }
+}
+
+export async function createOrder(input: {
+  organizationId: string
+  profileId: string
+  code: string
+  memberId: string
+  note?: string
+}): Promise<{ order?: OrganizerOrder; error?: string }> {
+  const item = await findCatalogueItem(input.code, input.organizationId)
+  if (!item) return { error: "Produk Aksaraa tidak tersedia." }
+
+  const { data, error } = await supabaseAdmin
+    .from("organizer_orders")
+    .insert({
+      organization_id: input.organizationId,
+      wedding_profile_id: input.profileId,
+      package_code: item.code,
+      price: item.price,
+      commission_amount: item.commission,
+      net_amount: item.net,
+      status: "pending_payment",
+      source: "organizer",
+      note: input.note?.trim().slice(0, 500) || null,
+      created_by: input.memberId,
+    })
+    .select("*")
+    .single()
+
+  if (error || !data) return { error: error?.message || "Gagal membuat order." }
+  return { order: data as OrganizerOrder }
+}
+
+export async function markOrderPaid(input: {
+  organizationId: string
+  orderId: string
+  memberId: string
+}): Promise<{ error?: string }> {
+  const { data: order } = await supabaseAdmin
+    .from("organizer_orders")
+    .select("id, organization_id, wedding_profile_id, package_code, commission_amount, status")
+    .eq("id", input.orderId)
+    .eq("organization_id", input.organizationId)
+    .maybeSingle()
+
+  if (!order) return { error: "Order tidak ditemukan." }
+  if (order.status !== "pending_payment") return { error: "Order ini sudah diproses." }
+
+  const now = new Date().toISOString()
+  const { error } = await supabaseAdmin
+    .from("organizer_orders")
+    .update({ status: "paid", paid_at: now, updated_at: now })
+    .eq("id", order.id)
+    .eq("organization_id", input.organizationId)
+
+  if (error) return { error: error.message }
+
+  await applyEntitlement({
+    organizationId: input.organizationId,
+    profileId: order.wedding_profile_id,
+    orderId: order.id,
+    code: String(order.package_code),
+  })
+
+  if (Number(order.commission_amount) > 0) {
+    await supabaseAdmin.from("organizer_commissions").upsert(
+      {
+        organization_id: input.organizationId,
+        order_id: order.id,
+        amount: Number(order.commission_amount),
+        status: "accrued",
+      },
+      { onConflict: "order_id", ignoreDuplicates: true },
+    )
+  }
+
+  return {}
+}
+
+async function applyEntitlement(input: {
+  organizationId: string
+  profileId: string
+  orderId: string
+  code: string
+}) {
+  const { error } = await supabaseAdmin.from("project_products").upsert(
+    {
+      organization_id: input.organizationId,
+      wedding_profile_id: input.profileId,
+      package_code: input.code,
+      order_id: input.orderId,
+      status: "active",
+      activated_at: new Date().toISOString(),
+    },
+    { onConflict: "wedding_profile_id,package_code" },
+  )
+  if (error) return
+
+  if (!INVITATION_PRODUCT_CODES.has(input.code)) return
+
+  // One invitation tier at a time. Previous tiers stay as history.
+  await supabaseAdmin
+    .from("project_products")
+    .update({ status: "replaced" })
+    .eq("wedding_profile_id", input.profileId)
+    .eq("organization_id", input.organizationId)
+    .in("package_code", [...INVITATION_PRODUCT_CODES])
+    .neq("package_code", input.code)
+
+  await supabaseAdmin
+    .from("wedding_profiles")
+    .update({ package_type: input.code, updated_at: new Date().toISOString() })
+    .eq("id", input.profileId)
+    .eq("organization_id", input.organizationId)
+}
+
+export async function cancelOrder(input: {
+  organizationId: string
+  orderId: string
+}): Promise<{ error?: string }> {
+  const { data: order } = await supabaseAdmin
+    .from("organizer_orders")
+    .select("id, status")
+    .eq("id", input.orderId)
+    .eq("organization_id", input.organizationId)
+    .maybeSingle()
+
+  if (!order) return { error: "Order tidak ditemukan." }
+  if (order.status === "paid") {
+    return { error: "Order sudah lunas. Gunakan refund (belum tersedia)." }
+  }
+  if (order.status !== "pending_payment") return { error: "Order ini sudah diproses." }
+
+  const { error } = await supabaseAdmin
+    .from("organizer_orders")
+    .update({ status: "cancelled", updated_at: new Date().toISOString() })
+    .eq("id", order.id)
+    .eq("organization_id", input.organizationId)
+
+  return error ? { error: error.message } : {}
+}
+
+export async function commissionSummary(organizationId: string) {
+  const { data } = await supabaseAdmin
+    .from("organizer_commissions")
+    .select("amount, status")
+    .eq("organization_id", organizationId)
+
+  const summary = { accrued: 0, paid: 0, void: 0, total: 0 }
+  for (const row of data || []) {
+    const amount = Number(row.amount) || 0
+    if (row.status === "accrued") summary.accrued += amount
+    else if (row.status === "paid") summary.paid += amount
+    else if (row.status === "void") summary.void += amount
+  }
+  summary.total = summary.accrued + summary.paid
+  return summary
+}
+
+export async function listCommissionSettings(organizationId?: string | null) {
+  const [{ data: packs }, { data: settings }, { data: overrides }] = await Promise.all([
+    supabaseAdmin.from("packages").select("code, name, is_active").eq("is_active", true).order("base_price"),
+    supabaseAdmin.from("package_commissions").select("package_code, percent, max_amount, is_active"),
+    organizationId
+      ? supabaseAdmin
+          .from("organization_commissions")
+          .select("package_code, percent, max_amount, is_active")
+          .eq("organization_id", organizationId)
+      : Promise.resolve({ data: [] as { package_code: string; percent: number; max_amount: number; is_active: boolean }[] }),
+  ])
+  const map = new Map((settings || []).map((row) => [String(row.package_code), row]))
+  const overrideMap = new Map((overrides || []).map((row) => [String(row.package_code), row]))
+  return (packs || [])
+    .filter(
+      (p) =>
+        !String(p.code).startsWith("bonus") &&
+        !["cetak_undangan_bonus", "ceriavite"].includes(String(p.code)),
+    )
+    .map((p) => {
+      const code = String(p.code)
+      const org = overrideMap.get(code)
+      const base = map.get(code)
+      const row = org || base
+      return {
+        code,
+        name: String(p.name),
+        percent: Number(row?.percent ?? 20),
+        max_amount: Number(row?.max_amount ?? 0),
+        is_active: row?.is_active !== false,
+        overridden: Boolean(org),
+      }
+    })
+}
+
+export async function updateCommissionSetting(input: {
+  code: string
+  percent: number
+  maxAmount: number
+  isActive: boolean
+  organizationId?: string | null
+}) {
+  const percent = Math.max(0, Math.min(100, Number(input.percent) || 0))
+  const maxAmount = Math.max(0, Number(input.maxAmount) || 0)
+  if (input.organizationId) {
+    return supabaseAdmin.from("organization_commissions").upsert(
+      {
+        organization_id: input.organizationId,
+        package_code: input.code,
+        percent,
+        max_amount: maxAmount,
+        is_active: input.isActive,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "organization_id,package_code" },
+    )
+  }
+  return supabaseAdmin.from("package_commissions").upsert(
+    {
+      package_code: input.code,
+      percent,
+      max_amount: maxAmount,
+      is_active: input.isActive,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "package_code" },
+  )
+}
+
+export async function resetCommissionSetting(code: string, organizationId: string) {
+  return supabaseAdmin
+    .from("organization_commissions")
+    .delete()
+    .eq("organization_id", organizationId)
+    .eq("package_code", code)
+}
+
+
+/**
+ * Mirror the profile's current package/add-on into `project_products`.
+ * Used when ops changes a package, so the organizer sees the same entitlement
+ * as the couple and the dashboard. Orders are historical and never rewritten.
+ */
+export async function syncProjectProductsFromProfile(input: {
+  organizationId: string
+  profileId: string
+  packageType: string | null
+  galeriAddon: boolean
+}) {
+  const target = new Set<string>()
+  const code = input.packageType || ""
+  if (INVITATION_PRODUCT_CODES.has(code)) target.add(code)
+  else if (code.startsWith("dgb_")) target.add(code)
+  else if (code === "gt") target.add("gt")
+  if (input.galeriAddon) target.add("gt")
+
+  const { data: rows } = await supabaseAdmin
+    .from("project_products")
+    .select("package_code, order_id, status")
+    .eq("organization_id", input.organizationId)
+    .eq("wedding_profile_id", input.profileId)
+
+  const existing = new Map((rows || []).map((row) => [String(row.package_code), row]))
+  const stale = (rows || [])
+    .filter((row) => row.status === "active" && !target.has(String(row.package_code)))
+    .map((row) => String(row.package_code))
+
+  if (stale.length > 0) {
+    await supabaseAdmin
+      .from("project_products")
+      .update({ status: "replaced" })
+      .eq("organization_id", input.organizationId)
+      .eq("wedding_profile_id", input.profileId)
+      .in("package_code", stale)
+  }
+
+  for (const product of target) {
+    await supabaseAdmin.from("project_products").upsert(
+      {
+        organization_id: input.organizationId,
+        wedding_profile_id: input.profileId,
+        package_code: product,
+        order_id: existing.get(product)?.order_id || null,
+        status: "active",
+        activated_at: new Date().toISOString(),
+      },
+      { onConflict: "wedding_profile_id,package_code" },
+    )
+  }
+}

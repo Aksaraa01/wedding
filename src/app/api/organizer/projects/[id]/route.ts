@@ -1,0 +1,206 @@
+import { NextResponse } from "next/server"
+import { supabaseAdmin } from "@/lib/supabase"
+import { canEditProjects, requireWoProject } from "@/lib/woAuth"
+import { isWoStageCode, woStageLabel, woStageProgress } from "@/lib/woStages"
+import { getOrganizationStages } from "@/lib/woStagesServer"
+import { notifyOrganization } from "@/lib/organizerNotifications"
+import { notifyClient } from "@/lib/clientNotifications"
+
+export const dynamic = "force-dynamic"
+
+const PAYMENT_LABEL: Record<string, string> = {
+  UNPAID: "Belum ada pembayaran tercatat.",
+  PARTIAL_DP: "DP sudah diterima. Pelunasan belum.",
+  FULLY_PAID: "Pembayaran sudah lunas.",
+}
+
+export async function GET(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params
+  const guard = await requireWoProject(req, id)
+  if (!guard.ok) return guard.res
+
+  const [profile, updates, tasks] = await Promise.all([
+    supabaseAdmin
+      .from("wedding_profiles")
+      .select(
+        "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, user_id, package_type, payment_status, dp_amount, payment_method, payment_note, paid_at, total_project_cost, is_published, organization_id, wo_package_id, wo_stage, wo_progress, wo_project_price, wo_started_at, wo_archived, created_at, access_pin, claimed_at, claim_expires_at, claim_sent_at, wo_packages (id, name, price, inclusions, entitlement_package_code)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    supabaseAdmin
+      .from("project_updates")
+      .select("id, stage_code, title, body, progress, visibility, attachments, created_at")
+      .eq("wedding_profile_id", id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabaseAdmin
+      .from("project_tasks")
+      .select("id, title, notes, due_date, status, client_visible, client_can_complete, requires_attachment, attachment_prompt, client_completed_at, client_note, client_attachments, completed_by, sort_order, assignee_member_id, completed_at, created_at")
+      .eq("wedding_profile_id", id)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
+  ])
+
+  if (!profile.data) return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 })
+
+  const stages = await getOrganizationStages(guard.member.organization_id)
+
+  return NextResponse.json({
+    project: {
+      ...profile.data,
+      stage_label: woStageLabel(profile.data.wo_stage, stages),
+    },
+    client_pin: profile.data.access_pin || null,
+    claim: {
+      claimed: Boolean(profile.data.claimed_at),
+      claimed_at: profile.data.claimed_at || null,
+      expires_at: profile.data.claim_expires_at || null,
+      sent_at: profile.data.claim_sent_at || null,
+    },
+    stages,
+    updates: updates.data || [],
+    tasks: tasks.data || [],
+  })
+}
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params
+  const guard = await requireWoProject(req, id)
+  if (!guard.ok) return guard.res
+  if (!canEditProjects(guard.member.role)) {
+    return NextResponse.json({ error: "Peran Anda hanya dapat melihat." }, { status: 403 })
+  }
+
+  let body: Record<string, unknown>
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Data tidak valid." }, { status: 400 })
+  }
+
+  const orgId = guard.member.organization_id
+  const stages = await getOrganizationStages(orgId)
+  const patch: Record<string, unknown> = { updated_at: new Date().toISOString() }
+  let autoUpdate: { title: string; body: string } | null = null
+
+  if (body.wo_stage !== undefined) {
+    const stage = String(body.wo_stage)
+    if (!isWoStageCode(stage, stages)) return NextResponse.json({ error: "Tahap tidak valid." }, { status: 400 })
+    patch.wo_stage = stage
+    patch.wo_progress =
+      body.wo_progress !== undefined
+        ? Math.max(0, Math.min(100, Number(body.wo_progress) || 0))
+        : woStageProgress(stage, stages)
+    autoUpdate = {
+      title: `Status diperbarui: ${woStageLabel(stage, stages)}`,
+      body: `Tahap proyek sekarang berada di ${woStageLabel(stage, stages)}.`,
+    }
+  } else if (body.wo_progress !== undefined) {
+    patch.wo_progress = Math.max(0, Math.min(100, Number(body.wo_progress) || 0))
+  }
+
+  if (body.wo_archived !== undefined) patch.wo_archived = body.wo_archived === true
+
+  if (body.payment_status !== undefined) {
+    const status = String(body.payment_status)
+    if (!["UNPAID", "PARTIAL_DP", "FULLY_PAID"].includes(status)) {
+      return NextResponse.json({ error: "Status pembayaran tidak valid." }, { status: 400 })
+    }
+    patch.payment_status = status
+  }
+
+  if (body.wo_package_id !== undefined) {
+    if (!body.wo_package_id) {
+      patch.wo_package_id = null
+      patch.wo_project_price = 0
+      patch.total_project_cost = 0
+    } else {
+      const { data: pkg } = await supabaseAdmin
+        .from("wo_packages")
+        .select("id, name, price, entitlement_package_code")
+        .eq("id", String(body.wo_package_id))
+        .eq("organization_id", orgId)
+        .maybeSingle()
+      if (!pkg) return NextResponse.json({ error: "Paket tidak ditemukan." }, { status: 400 })
+      patch.wo_package_id = pkg.id
+      patch.wo_project_price = Number(pkg.price) || 0
+      patch.total_project_cost = Number(pkg.price) || 0
+      if (pkg.entitlement_package_code) patch.package_type = pkg.entitlement_package_code
+      autoUpdate = { title: "Paket diperbarui", body: `Paket proyek sekarang: ${pkg.name}.` }
+    }
+  }
+
+  const { data: profile, error } = await supabaseAdmin
+    .from("wedding_profiles")
+    .update(patch)
+    .eq("id", id)
+    .eq("organization_id", orgId)
+    .select("*")
+    .single()
+
+  if (error || !profile) {
+    return NextResponse.json({ error: error?.message || "Gagal memperbarui proyek." }, { status: 500 })
+  }
+
+  if (autoUpdate) {
+    await supabaseAdmin.from("project_updates").insert({
+      organization_id: orgId,
+      wedding_profile_id: id,
+      stage_code: (patch.wo_stage as string) || profile.wo_stage,
+      title: autoUpdate.title,
+      body: autoUpdate.body,
+      progress: patch.wo_progress ?? profile.wo_progress,
+      visibility: "client",
+      attachments: [],
+      created_by: guard.member.id,
+    })
+
+    await notifyOrganization({
+      organizationId: orgId,
+      excludeMemberId: guard.member.id,
+      type: "project_update",
+      title: "Status proyek diperbarui",
+      body: `${profile.bride_name} & ${profile.groom_name}: ${autoUpdate.title}`,
+      href: `/organizer/app/projects/${id}`,
+    })
+
+    await notifyClient({
+      organizationId: orgId,
+      profileId: id,
+      type: "project_update",
+      title: autoUpdate.title,
+      body: autoUpdate.body,
+      href: "#progress",
+    })
+  }
+
+  if (body.payment_status !== undefined) {
+    await notifyOrganization({
+      organizationId: orgId,
+      excludeMemberId: guard.member.id,
+      type: "payment_update",
+      title: "Status pembayaran diperbarui",
+      body: `${profile.bride_name} & ${profile.groom_name}: ${String(body.payment_status)}`,
+      href: `/organizer/app/projects/${id}`,
+    })
+
+    const status = String(body.payment_status)
+    await notifyClient({
+      organizationId: orgId,
+      profileId: id,
+      type: "payment",
+      title: "Status pembayaran diperbarui",
+      body: PAYMENT_LABEL[status] || status,
+      href: "#progress",
+      metadata: { payment_status: status },
+    })
+  }
+
+  return NextResponse.json({ project: profile })
+}
