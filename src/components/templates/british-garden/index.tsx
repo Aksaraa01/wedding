@@ -161,6 +161,9 @@ export default function BritishGarden(profile: TemplateProps) {
   const greeting = tc.cover_guest_label || t("guestGreetingDear", lang)
   const monogram = (profile.couple_illustration_url || "").trim()
   const initials = (profile.couple_initials || initialsOf(groomName || groomShort, brideName || brideShort) || "").trim()
+  // Keep the three cover lines on one line each; only shrink when a name is long.
+  const longestShortName = Math.max(groomShort.length, brideShort.length, 1)
+  const coverNameScale = Math.min(1, Math.max(0.55, 12 / longestShortName))
 
   const openingTitle = (profile.opening_title || "").trim() || t("secOpening", lang)
   const openingDescription = (profile.opening_description || "").trim()
@@ -451,12 +454,13 @@ export default function BritishGarden(profile: TemplateProps) {
             />
             <div className="inner-wrapper">
               <div className="head-wrap">
-                <h1 className="primary-pane-title">
-                  {groomShort}
-                  <br />
-                  &amp;
-                  <br />
-                  {brideShort}
+                <h1
+                  className="primary-pane-title"
+                  style={{ "--bg-name-scale": coverNameScale } as CSSProperties}
+                >
+                  <span className="bg-cover-name">{groomShort}</span>
+                  <span className="bg-cover-amp">&amp;</span>
+                  <span className="bg-cover-name">{brideShort}</span>
                 </h1>
               </div>
               <div className="details">
@@ -502,20 +506,26 @@ export default function BritishGarden(profile: TemplateProps) {
             <div className="inner">
               <div className="head">
                 {monogram ? (
-                  <div className="logo-wrap">
+                  <div className="logo-wrap" data-aos="fade-down" data-aos-duration="1400">
                     <img src={monogram} alt="" loading="eager" decoding="async" />
                   </div>
                 ) : initials ? (
-                  <div className="logo-wrap bg-monogram" aria-hidden>
+                  <div className="logo-wrap bg-monogram" data-aos="fade-down" data-aos-duration="1400" aria-hidden>
                     {initials}
                   </div>
                 ) : null}
-                <p className="top-text">{tc.cover_kicker || t("theWeddingOf", lang)}</p>
-                <h1 className="prime-title">
+                <p className="top-text" data-aos="fade-down" data-aos-duration="1400" data-aos-delay="100">
+                  {tc.cover_kicker || t("theWeddingOf", lang)}
+                </p>
+                <h1 className="prime-title" data-aos="fade-down" data-aos-duration="1400" data-aos-delay="180">
                   {groomShort} &amp;<br />
                   {brideShort}
                 </h1>
-                {dateText ? <p className="date">{dateText}</p> : null}
+                {dateText ? (
+                  <p className="date" data-aos="fade-up" data-aos-duration="1400" data-aos-delay="260">
+                    {dateText}
+                  </p>
+                ) : null}
               </div>
               <div className="body highlight" data-aos="zoom-in" data-aos-duration="1600" data-aos-delay="150">
                 <div className="orn-cover-frame">
@@ -538,8 +548,10 @@ export default function BritishGarden(profile: TemplateProps) {
             <section className="quote-wrap" aria-label={t("secOpening", lang)}>
               <Ornaments nodes={ORNS["quote-wrap"]} />
               <div className="p-relative quote-frame-wrap">
-                <h2 className="bg-opening__title">{openingTitle}</h2>
-                <div className="quote">
+                <h2 className="bg-opening__title" data-aos="fade-up" data-aos-duration="1100">
+                  {openingTitle}
+                </h2>
+                <div className="quote" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="120">
                   <p className="quote-caption">
                     {quoteText ? <>“{quoteText}”</> : openingDescription}
                     {quoteText && quoteSource ? (
@@ -548,7 +560,11 @@ export default function BritishGarden(profile: TemplateProps) {
                       <span className="bg-quote__source">— {coupleShort} —</span>
                     ) : null}
                   </p>
-                  {quoteText && openingDescription ? <p className="bg-opening__desc">{openingDescription}</p> : null}
+                  {quoteText && openingDescription ? (
+                    <p className="bg-opening__desc" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="220">
+                      {openingDescription}
+                    </p>
+                  ) : null}
                 </div>
               </div>
             </section>
@@ -558,16 +574,16 @@ export default function BritishGarden(profile: TemplateProps) {
           <section className="couple-wrap" aria-label={t("secCouple", lang)}>
             <div className="couple">
               <div className="couple-head">
-                <div className="couple-head-wrap-1">
+                <div className="couple-head-wrap-1" data-aos="fade-up" data-aos-duration="1100">
                   <h1 className="couple-title">{mempelaiTitle}</h1>
                 </div>
-                <div className="couple-head-wrap-1">
+                <div className="couple-head-wrap-1" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="120">
                   <p className="couple-description">{mempelaiIntro}</p>
                 </div>
               </div>
               <div className="couple-body show-picture">
                 <div className="couple-info groom">
-                  <div className="couple-details">
+                  <div className="couple-details" data-aos="fade-up" data-aos-duration="1100">
                     <h2 className="couple-name">{groomName || groomShort}</h2>
                     {profile.groom_instagram ? (
                       <div className="couple-link-wrap">
@@ -583,12 +599,12 @@ export default function BritishGarden(profile: TemplateProps) {
                       </div>
                     ) : null}
                   </div>
-                  <div className="couple-preview">
+                  <div className="couple-preview" data-aos="zoom-out" data-aos-duration="1300" data-aos-delay="120">
                     <div className="couple-frame">
                       <Ornaments nodes={ORNS["couple-frame-full"]} photo={groomPhoto} photoAlt={groomName} />
                     </div>
                   </div>
-                  <div className="couple-details">
+                  <div className="couple-details" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="180">
                     <Ornaments nodes={[ORNS["couple-wrap"][0]]} />
                     {profile.groom_parents ? (
                       <p className="couple-parents">
@@ -608,7 +624,7 @@ export default function BritishGarden(profile: TemplateProps) {
                 </div>
 
                 <div className="couple-info bride">
-                  <div className="couple-details">
+                  <div className="couple-details" data-aos="fade-up" data-aos-duration="1100">
                     <h2 className="couple-name">{brideName || brideShort}</h2>
                     {profile.bride_instagram ? (
                       <div className="couple-link-wrap">
@@ -624,12 +640,12 @@ export default function BritishGarden(profile: TemplateProps) {
                       </div>
                     ) : null}
                   </div>
-                  <div className="couple-preview">
+                  <div className="couple-preview" data-aos="zoom-out" data-aos-duration="1300" data-aos-delay="120">
                     <div className="couple-frame">
                       <Ornaments nodes={ORNS["couple-frame-full"]} photo={bridePhoto} photoAlt={brideName} />
                     </div>
                   </div>
-                  <div className="couple-details">
+                  <div className="couple-details" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="180">
                     <Ornaments nodes={[ORNS["couple-wrap"][2]]} />
                     {profile.bride_parents ? (
                       <p className="couple-parents">
@@ -649,9 +665,11 @@ export default function BritishGarden(profile: TemplateProps) {
             <section className="agenda-wrap" aria-label={t("secEvent", lang)}>
               <div className="agenda-inner">
                 <div className="agenda-head">
-                  <h2 className="agenda-title">{tc.agenda_title || t("theDayIs", lang)}</h2>
+                  <h2 className="agenda-title" data-aos="zoom-in" data-aos-duration="1100">
+                    {tc.agenda_title || t("theDayIs", lang)}
+                  </h2>
                   {tc.events_intro ? <p className="bg-events__intro">{tc.events_intro}</p> : null}
-                  <div className="divid-agenda">
+                  <div className="divid-agenda" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="100">
                     <div className="image-wrap">
                       <img src={BG.divider} alt="" loading="lazy" decoding="async" />
                     </div>
@@ -664,7 +682,8 @@ export default function BritishGarden(profile: TemplateProps) {
                       <div className="event-item" key={dateKey}>
                         <div className="event-head">
                           <Ornaments nodes={[ORNS["agenda-wrap"][0]]} />
-                          <div className="event-head-wrapper">
+                          <div className="event-head-wrapper" data-aos="fade-up" data-aos-duration="1100">
+
                             {parts ? (
                               <>
                                 <h3 className="event-day">{parts.weekday},</h3>
@@ -682,14 +701,19 @@ export default function BritishGarden(profile: TemplateProps) {
                             <div className="activity-item" key={`${dateKey}-${index}`}>
                               <div className="frame-wrap">
                                 <Ornaments nodes={[ORNS["agenda-wrap"][1 + (index % 2) * 2]]} />
-                                <div className={`activity-frame${index === 0 ? " first" : ""}`}>
+                                <div
+                                  className={`activity-frame${index === 0 ? " first" : ""}`}
+                                  data-aos="zoom-in"
+                                  data-aos-duration="1300"
+                                  data-aos-delay="100"
+                                >
                                   <div className="image-wrap">
                                     <img src={BG.frameEvent} alt="" width={600} height={606} loading="lazy" decoding="async" />
                                   </div>
                                 </div>
                                 <Ornaments nodes={[ORNS["agenda-wrap"][2 + (index % 2) * 2]]} />
                               </div>
-                              <div className="activity-content no-scrollbar">
+                              <div className="activity-content no-scrollbar" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="220">
                                 <div className="activity-content-inner no-scrollbar">
                                   <div className="activity-head">
                                     <h3 className="activity-title">{session.name || t("weddingEventFallback", lang)}</h3>
@@ -728,9 +752,11 @@ export default function BritishGarden(profile: TemplateProps) {
             <section className="save-date-wrap" aria-label={t("countdownAria", lang)}>
               <Ornaments nodes={[ORNS["save-date-wrap"][0]]} />
               <div className="save-date-head">
-                <h1 className="save-date-title">{tc.countdown_title || t("saveTheDate", lang)}</h1>
+                <h1 className="save-date-title" data-aos="zoom-in" data-aos-duration="1100">
+                  {tc.countdown_title || t("saveTheDate", lang)}
+                </h1>
               </div>
-              <div className="save-date-frame">
+              <div className="save-date-frame" data-aos="zoom-in" data-aos-duration="1400" data-aos-delay="120">
                 <Ornaments nodes={[ORNS["save-date-wrap"][1]]} />
                 <div className="image-wrap">
                   <img src={BG.frameCountdown} alt="" width={600} height={823} loading="lazy" decoding="async" />
@@ -774,11 +800,13 @@ export default function BritishGarden(profile: TemplateProps) {
             <section className="love-story" aria-label={t("secStory", lang)}>
               <div className="story-inner">
                 <div className="story-head">
-                  <h1 className="story-title">{tc.love_story_title || t("secStory", lang)}</h1>
+                  <h1 className="story-title" data-aos="zoom-in" data-aos-duration="1200">
+                    {tc.love_story_title || t("secStory", lang)}
+                  </h1>
                 </div>
                 <div className="story-body">
                   {storyPhoto ? (
-                    <div className="story__slider-preview">
+                    <div className="story__slider-preview" data-aos="zoom-in" data-aos-duration="1300" data-aos-delay="100">
                       <div className="story-preview">
                         <div className="preview-wrap">
                           <Ornaments nodes={[ORNS["love-story"][0]]} />
@@ -799,7 +827,7 @@ export default function BritishGarden(profile: TemplateProps) {
                   ) : null}
                   <div className="p-relative">
                     <Ornaments nodes={[ORNS["love-story"][4]]} />
-                    <div className="story__slider-caption-wrap">
+                    <div className="story__slider-caption-wrap" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="180">
                       <div className="story__slider-caption">
                         <div className="story-details-card">
                           <div className="story-details">
@@ -833,14 +861,22 @@ export default function BritishGarden(profile: TemplateProps) {
             <section className="rundown-container" aria-label={t("secRundown", lang)}>
               <Ornaments nodes={ORNS["rundown-container"]} />
               <div className="rundown-inner">
-                <h3 className="rundown-title">{tc.rundown_title || t("secRundown", lang)}</h3>
+                <h3 className="rundown-title" data-aos="fade-up" data-aos-duration="1100">
+                  {tc.rundown_title || t("secRundown", lang)}
+                </h3>
                 <div className="rundown-event-list">
                   <div className="rundown-event-outer">
                     <div className="rundown-event">
                       <h5 className="rundown-event-title">{sessions[0]?.name || t("rundownHeading", lang)}</h5>
                       <div className="rundown-agenda-list">
                         {rundown.map((row, i) => (
-                          <div className="rundown-agenda" key={`${row.time || "t"}-${i}`}>
+                          <div
+                            className="rundown-agenda"
+                            key={`${row.time || "t"}-${i}`}
+                            data-aos="fade-up"
+                            data-aos-duration="900"
+                            data-aos-delay={String(Math.min(240, i * 70))}
+                          >
                             <div className="rundown-agenda-content">
                               {row.time ? <p className="rundown-agenda-time">{row.time}</p> : null}
                               {row.description ? <p className="rundown-agenda-text">{row.description}</p> : null}
@@ -865,12 +901,14 @@ export default function BritishGarden(profile: TemplateProps) {
             <section className="photo-wrap" aria-label={t("secGallery", lang)}>
               <div className="photo-inner">
                 <div className="photo-head">
-                  <h1 className="photo-title">{tc.gallery_title || t("secGallery", lang)}</h1>
+                  <h1 className="photo-title" data-aos="fade-up" data-aos-duration="1100">
+                    {tc.gallery_title || t("secGallery", lang)}
+                  </h1>
                   {tc.gallery_intro ? <p className="photo-caption">{tc.gallery_intro}</p> : null}
                 </div>
                 <div className="photo-body">
                   <div className="photo-nav-wrap">
-                    <div className="photo-nav">
+                    <div className="photo-nav" data-aos="zoom-in" data-aos-duration="1300" data-aos-delay="100">
                       <div className="photo-item">
                         <div className="photo-img-wrap">
                           <button
@@ -911,7 +949,7 @@ export default function BritishGarden(profile: TemplateProps) {
                   </div>
                   {gallery.length > 1 ? (
                     <div className="photo-slider-wrap">
-                      <div className="photo-slider bg-gallery__thumbs">
+                      <div className="photo-slider bg-gallery__thumbs" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="180">
                         {gallery.map((src, i) => (
                           <button
                             type="button"
@@ -938,10 +976,10 @@ export default function BritishGarden(profile: TemplateProps) {
             <section className="video-gallery" aria-label={t("secVideo", lang)}>
               <Ornaments nodes={ORNS["video-gallery"]} />
               <div className="inner">
-                <div className="title">
+                <div className="title" data-aos="zoom-in" data-aos-duration="1100">
                   <h1>{tc.video_title || t("secVideo", lang)}</h1>
                 </div>
-                <div className="video-outer">
+                <div className="video-outer" data-aos="zoom-in" data-aos-duration="1300" data-aos-delay="100">
                   <div className="video">
                     <div className="bg-video">{renderVideoPlayer(true)}</div>
                     {tc.video_caption ? (
@@ -961,12 +999,18 @@ export default function BritishGarden(profile: TemplateProps) {
               <Ornaments nodes={ORNS["wedding-gift-wrap"]} />
               <div className="wedding-gift-inner">
                 <div className="wedding-gift-head">
-                  <h1 className="wedding-gift-title">{tc.gift_intro_title || t("secGift", lang)}</h1>
-                  {tc.gift_intro_description ? <p className="wedding-gift-description">{tc.gift_intro_description}</p> : null}
+                  <h1 className="wedding-gift-title" data-aos="zoom-in" data-aos-duration="1100">
+                    {tc.gift_intro_title || t("secGift", lang)}
+                  </h1>
+                  {tc.gift_intro_description ? (
+                    <p className="wedding-gift-description" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="100">
+                      {tc.gift_intro_description}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="wedding-gift-body-wrap">
                   <div className="wedding-gift-body">
-                    <div className="bg-gift">
+                    <div className="bg-gift" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="150">
                       {accounts.map((account, i) => {
                         const isOpen = openAccount === i
                         const accountNumber = (account.account_number || "").trim()
@@ -1038,7 +1082,7 @@ export default function BritishGarden(profile: TemplateProps) {
               <div className="dress-wrapper">
                 <div className="dress-inner-wrap">
                   <div className="dress-inner">
-                    <div className="dress-header">
+                    <div className="dress-header" data-aos="fade-up" data-aos-duration="1100">
                       <h2 className="dress-title">{dresscodeTitle}</h2>
                     </div>
                     <div className="dress-body">
@@ -1092,8 +1136,14 @@ export default function BritishGarden(profile: TemplateProps) {
             <Ornaments nodes={ORNS["wedding-wish-wrap"]} />
             <div className="wedding-wish-inner">
               <div className="wedding-wish-head">
-                <h1 className="wedding-wish-title">{tc.wishes_title || t("secWishes", lang)}</h1>
-                {tc.wishes_intro ? <p className="wedding-wish-description">{tc.wishes_intro}</p> : null}
+                <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1100">
+                  {tc.wishes_title || t("secWishes", lang)}
+                </h1>
+                {tc.wishes_intro ? (
+                  <p className="wedding-wish-description" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="100">
+                    {tc.wishes_intro}
+                  </p>
+                ) : null}
               </div>
               <div className="wedding-wish-body">
                 <Wishes
@@ -1123,10 +1173,16 @@ export default function BritishGarden(profile: TemplateProps) {
               <div className="bg-inviting__inner">
                 <span className="bg-inviting__sprig bg-inviting__sprig--left" aria-hidden />
                 <span className="bg-inviting__sprig bg-inviting__sprig--right" aria-hidden />
-                <h2 className="bg-inviting__title">{tc.inviting_title || t("secInviting", lang)}</h2>
-                {tc.inviting_intro ? <p className="bg-inviting__intro">{tc.inviting_intro}</p> : null}
-                <div className="bg-inviting__rule" aria-hidden />
-                <ul className="bg-inviting__list">
+                <h2 className="bg-inviting__title" data-aos="fade-up" data-aos-duration="1100">
+                  {tc.inviting_title || t("secInviting", lang)}
+                </h2>
+                {tc.inviting_intro ? (
+                  <p className="bg-inviting__intro" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="100">
+                    {tc.inviting_intro}
+                  </p>
+                ) : null}
+                <div className="bg-inviting__rule" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="140" aria-hidden />
+                <ul className="bg-inviting__list" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="180">
                   {honored.map((family, i) => (
                     <li key={`${family}-${i}`}>{family}</li>
                   ))}
@@ -1138,7 +1194,7 @@ export default function BritishGarden(profile: TemplateProps) {
           {/* 16. closing */}
           <section className="notes-container" aria-label={t("secClosing", lang)}>
             <Ornaments nodes={ORNS["notes-container"]} />
-            <div className="note">
+            <div className="note" data-aos="zoom-in" data-aos-duration="1500" data-aos-delay="100">
               <h4 className="note-title">{tc.closing_title || t("thankYouTitle", lang)}</h4>
               <p className="note-description">
                 {tc.closing_message || t("closingBlessingDefault", lang)}
@@ -1154,7 +1210,7 @@ export default function BritishGarden(profile: TemplateProps) {
           <section className="footnote-wrap" aria-label={t("secClosing", lang)}>
             <Ornaments nodes={ORNS["footnote-wrap"]} />
             <div className="footnote">
-              <div className="content">
+              <div className="content" data-aos="fade-up" data-aos-duration="1200">
                 <p className="top-text">{t("theWeddingOf", lang)}</p>
                 {monogram ? (
                   <div className="orn-footnote-logo">
@@ -1177,7 +1233,7 @@ export default function BritishGarden(profile: TemplateProps) {
             </div>
           </section>
 
-          <footer className="bg-footer">
+          <footer className="bg-footer" data-aos="fade-up" data-aos-duration="1000">
             <a
               className="tpl-footer__link"
               href={`https://wa.me/${AKSARAA_WA_NUMBER}`}
