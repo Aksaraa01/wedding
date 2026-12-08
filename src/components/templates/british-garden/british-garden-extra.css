@@ -458,3 +458,15 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 @media only screen and (max-width:560px){
   .british-garden-root .bg-opening-words{padding:10% 24px 8%}
 }
+
+/* ── dress code: match the reference's slimmer pills / icon scale ───────── */
+.british-garden-root .dress-inwrap{padding:6px 22px}
+.british-garden-root .dress-color-list{gap:8px}
+.british-garden-root .dress-color-item{
+  flex:0 0 auto;width:37px;height:37px;border-radius:50%;
+  border:1px solid #fff;box-shadow:none;
+}
+.british-garden-root .dress-list{gap:32px}
+.british-garden-root .dress-preview .dress-icon-img{width:56px;height:auto}
+.british-garden-root .dress-footer p.dress-note{text-align:center}
+.british-garden-root .bg-dresscode .dress-header{margin-bottom:6%}
