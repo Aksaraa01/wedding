@@ -4530,8 +4530,8 @@ DEMO_PROPS_BY_CODE["british-garden"] = {
     { time: "3:00 PM", description: "Cake, dancing and the last photograph" },
   ],
   dresscode: {
-    title: "Garden Formal",
-    description: "Notes: Garden party — bring a cardigan or wrap in case the evening turns cool.",
+    title: "Formal",
+    description: "Notes : Garden Party (get a cardigan/sweater ready in case it gets cold!)",
     colors: [
       { hex: "#F0D6C9", name: "Blush" },
       { hex: "#B1C1CE", name: "Dusty Blue" },
@@ -4587,8 +4587,8 @@ DEMO_PROPS_BY_CODE["british-garden"] = {
     copy_account_button: "Copy",
     copy_account_toast: "Account number copied",
     copy_address_toast: "Address copied",
-    dresscode_title: "Dress Code",
-    dresscode_intro: "Notes: Garden party — bring a cardigan or wrap in case the evening turns cool.",
+    dresscode_title: "Dresscode",
+    dresscode_intro: "Notes : Garden Party (get a cardigan/sweater ready in case it gets cold!)",
     wishes_title: "Love Notes",
     wishes_intro: "Leave a note of love and a prayer for us to keep.",
     wishes_name_label: "Name",

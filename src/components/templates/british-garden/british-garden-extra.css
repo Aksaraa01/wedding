@@ -466,7 +466,7 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
   flex:0 0 auto;width:37px;height:37px;border-radius:50%;
   border:1px solid #fff;box-shadow:none;
 }
-.british-garden-root .dress-list{gap:32px}
+.british-garden-root .dress-list{display:flex;flex-direction:column;gap:38px}
 .british-garden-root .dress-preview .dress-icon-img{width:56px;height:auto}
 .british-garden-root .dress-footer p.dress-note{text-align:center}
 .british-garden-root .bg-dresscode .dress-header{margin-bottom:6%}

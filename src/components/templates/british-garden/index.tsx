@@ -1015,8 +1015,10 @@ export default function BritishGarden(profile: TemplateProps) {
                       <div className="dress-list" data-aos="fade-up" data-aos-duration="1000">
                         {[0, 1].map((row) => (
                           <div className={`dress-item${row === 1 ? " wm" : ""}`} key={`dress-${row}`}>
-                            <Ornaments nodes={ORNS["dress"].slice(row * 4, row * 4 + 4)} />
-                            <div className="dress-inwrap">
+                            <div className="ornaments-wrapper">
+                              <Ornaments nodes={[ORNS["dress"][row * 4], ORNS["dress"][row * 4 + 1]]} />
+                            </div>
+                            <div className="dress-inwrap" data-aos="zoom-in" data-aos-duration="1300" data-aos-delay="120">
                               <div className="dress-color-list">
                                 {dresscodeColors.map((color, i) => (
                                   <div
@@ -1027,6 +1029,9 @@ export default function BritishGarden(profile: TemplateProps) {
                                   />
                                 ))}
                               </div>
+                            </div>
+                            <div className="ornaments-wrapper">
+                              <Ornaments nodes={[ORNS["dress"][row * 4 + 2], ORNS["dress"][row * 4 + 3]]} />
                             </div>
                           </div>
                         ))}
