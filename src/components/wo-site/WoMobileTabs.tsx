@@ -12,12 +12,15 @@ type WoMobileTabsProps = {
   items: WoMobileTab[]
   accent: string
   dark: boolean
+  background?: string
+  foreground?: string
+  line?: string
 }
 
 const HEADER_OFFSET = 76
 
 /** App-style bottom navigation for the tenant website on phones. */
-export default function WoMobileTabs({ items, accent, dark }: WoMobileTabsProps) {
+export default function WoMobileTabs({ items, accent, dark, background, foreground, line }: WoMobileTabsProps) {
   const [active, setActive] = useState("")
   const [barWidth, setBarWidth] = useState<number | null>(null)
 
@@ -76,10 +79,14 @@ export default function WoMobileTabs({ items, accent, dark }: WoMobileTabsProps)
   return (
     <nav
       aria-label="Navigasi bagian"
-      className={`md:hidden fixed bottom-0 left-0 z-40 border-t backdrop-blur ${
-        dark ? "bg-[#151412]/95 border-white/10 text-[#FBF8F3]" : "bg-[#FBF8F3]/95 border-black/10 text-[#1A1817]"
-      }`}
-      style={{ paddingBottom: "env(safe-area-inset-bottom)", width: barWidth ? `${barWidth}px` : "100%" }}
+      className="md:hidden fixed bottom-0 left-0 z-40 border-t backdrop-blur"
+      style={{
+        backgroundColor: background || (dark ? "rgba(21,20,18,0.95)" : "rgba(251,248,243,0.95)"),
+        color: foreground || (dark ? "#FBF8F3" : "#1A1817"),
+        borderColor: line || (dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)"),
+        paddingBottom: "env(safe-area-inset-bottom)",
+        width: barWidth ? `${barWidth}px` : "100%",
+      }}
     >
       <div className="flex items-stretch">
         {items.map((item) => {

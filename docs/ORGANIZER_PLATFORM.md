@@ -230,3 +230,25 @@ back into a chip wall.
 
 Rules: recapture a screenshot when its surface changes, keep prices aligned with
 the price book, no em dashes, no black action buttons (terracotta only).
+
+### Organizer website themes
+
+The tenant website ships four themes in `src/lib/woThemes.ts`:
+
+- `editorial` (Editorial Ivory), `garden` (Garden Romantic), `studio` (Modern Studio)
+- `canvas` (Canvas Full-Bleed): every section is an edge-to-edge photograph with
+  a dark scrim and overlaid text; packages and testimonials use translucent
+  glass panels.
+
+Page background is per site, stored in
+`organization_sites.content.appearance.background` (hex). An empty string means
+"follow the theme default". `woContrast()` derives foreground, surface, border,
+and header tokens from the chosen colour, so text flips between dark and light
+automatically. Full-bleed photos are never recoloured; the background only fills
+the solid sections, header, and footer. The editor exposes the colour picker in
+`/organizer/app/site` under the theme grid, with cream/warm/sand/charcoal
+shortcuts and a "Ikuti tema" reset.
+
+Adding `canvas` required migration `20261209000000_wo_canvas_theme.sql` to widen
+the `organization_sites.theme_id` check constraint. Keep the registry, the
+constraint, and the editor in sync when another theme is added.
