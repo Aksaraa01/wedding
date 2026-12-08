@@ -12,8 +12,10 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
     .maybeSingle()
 
   const brand = profile?.organization_id ? await getOrganizationOgById(profile.organization_id) : null
-  const title = `Aktivasi undangan | ${brand?.name || "Organizer"}`
-  const description = `Buat PIN dan buka dashboard undangan Anda bersama ${brand?.name || "organizer"}.`
+  const title = brand?.name ? `Aktivasi undangan | ${brand.name}` : "Aktivasi undangan"
+  const description = brand?.name
+    ? `Buat PIN dan buka dashboard undangan Anda bersama ${brand.name}.`
+    : "Buat PIN dan buka dashboard undangan Anda."
   return {
     title: { absolute: title },
     description,

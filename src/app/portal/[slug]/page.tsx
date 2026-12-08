@@ -10,8 +10,10 @@ export const dynamic = "force-dynamic"
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const brand = await getOrganizationOg(slug)
-  const title = `Portal Klien | ${brand?.name || "Organizer"}`
-  const description = `Pantau persiapan, pembayaran, dan undangan Anda bersama ${brand?.name || "organizer"}.`
+  const title = brand?.name ? `Portal Klien | ${brand.name}` : "Portal Klien"
+  const description = brand?.name
+    ? `Pantau persiapan, pembayaran, dan undangan Anda bersama ${brand.name}.`
+    : "Pantau persiapan, pembayaran, dan undangan Anda."
   return {
     title: { absolute: title },
     description,
