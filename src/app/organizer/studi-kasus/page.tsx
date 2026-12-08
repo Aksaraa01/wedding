@@ -3,12 +3,12 @@ import Link from "next/link"
 import { waLink } from "@/lib/contact"
 
 export const metadata: Metadata = {
-  title: "Studi Kasus | Aksaraa Organizer",
+  title: { absolute: "Studi Kasus | Aksaraa Organizer" },
   description:
     "Dua cara melihat Aksaraa Organizer: komunikasi klien yang rapi lewat portal, dan kontrol bisnis lewat dashboard, pembayaran, serta komisi.",
   alternates: { canonical: "https://aksaraa.com/organizer/studi-kasus" },
   openGraph: {
-    title: "Studi Kasus | Aksaraa Organizer",
+    title: { absolute: "Studi Kasus | Aksaraa Organizer" },
     description: "Pilih cerita yang paling dekat dengan masalah bisnis Anda.",
     url: "https://aksaraa.com/organizer/studi-kasus",
     type: "website",
