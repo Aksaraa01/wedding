@@ -127,7 +127,23 @@ const dirty = dirtyRaw
   .filter((p) => p && !DIRTY_ALLOWLIST.some((re) => re.test(p)))
 if (dirty.length) fail(`working tree is dirty — commit first:\n${dirty.map((p) => `    ${p}`).join("\n")}`)
 const commit = execSync("git rev-parse HEAD", { encoding: "utf8", env: gitEnv }).trim()
-const branch = execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8", env: gitEnv }).trim()
+// A detached build worktree reports HEAD as its branch, which the deploy guard
+// then rejects (it expects the release branch). --branch records the branch the
+// build is FOR, but only after proving HEAD is exactly that branch's tip.
+const branchIdx = args.indexOf("--branch")
+const branchArg = branchIdx >= 0 ? args[branchIdx + 1] : null
+const branch = branchArg || execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8", env: gitEnv }).trim()
+if (branchArg) {
+  let upstream = ""
+  try {
+    upstream = execSync(`git rev-parse origin/${branchArg}`, { encoding: "utf8", env: gitEnv }).trim()
+  } catch {
+    fail(`--branch ${branchArg}: origin/${branchArg} cannot be resolved`)
+  }
+  if (upstream !== commit) {
+    fail(`--branch ${branchArg}: HEAD ${commit.slice(0, 7)} is not origin/${branchArg} ${upstream.slice(0, 7)}`)
+  }
+}
 ok(`clean tree at ${commit.slice(0, 7)} (${branch})`)
 
 // ---------- 4b. .env.local is a staging footgun ----------
