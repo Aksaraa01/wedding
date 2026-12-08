@@ -309,7 +309,7 @@ export default function BritishGarden(profile: TemplateProps) {
           io.unobserve(entry.target)
         }
       },
-      { threshold: 0.06, rootMargin: "0px 0px -4% 0px" }
+      { threshold: 0.05, rootMargin: "0px 0px 120px 0px" }
     )
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
