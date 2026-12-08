@@ -454,7 +454,7 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
     overflow-wrap:normal;
     line-height:1.4;
   }
-  .british-garden-root .bg-cover-amp{display:block;line-height:1.2;margin:.08em 0}
+  .british-garden-root .bg-cover-amp{display:block;line-height:1.4;margin:0}
   .british-garden-root section.primary-pane .inner .inner-wrapper .details{
     padding:0;margin:0;gap:0;width:100%;
   }
