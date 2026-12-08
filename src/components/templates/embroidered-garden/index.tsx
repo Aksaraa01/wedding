@@ -8,6 +8,7 @@ import InvitationOverlay from "@/components/InvitationOverlay"
 import { countdownTarget, coverPhoto as coverSlotPhoto, flattenPhotos, gcalLink, initialsOf, monogramFontSize, videoSource } from "../shared/lib"
 import Wishes from "./Wishes"
 import "./embroidered-garden.css"
+import { formatDate } from "@/lib/formatDate"
 import { normalizeLanguage, t } from "@/lib/i18n"
 
 // Art shipped with the template. These are decorative surfaces only — never
@@ -139,24 +140,22 @@ const DEFAULT_WELCOME =
   "We are so happy to celebrate this day with you, surrounded by the people we love most."
 const DEFAULT_CLOSING =
   "Thank you for being part of our story. Your presence, your prayers, and every warm wish you leave here mean more to us than we can say."
+const DEFAULT_CLOSING_ID =
+  "Terima kasih telah menjadi bagian dari kisah kami. Kehadiran, doa, dan setiap ucapan hangat yang Anda tinggalkan berarti lebih dari yang dapat kami ungkapkan."
 
 const pad2 = (n: number) => String(n).padStart(2, "0")
 
-// The invitation copy is English throughout (the reference ships in French), so
-// dates are formatted here rather than through the Indonesian helper.
-const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-const EN_MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-]
-
-function longDate(value?: string | null): string {
+// Dates follow the invitation language: an id invitation prints
+// "Sabtu, 12 Juni 2027", an en invitation "Saturday, 12 June 2027". The shared
+// helper reads the date in UTC, so a date typed in the editor never shifts a day.
+function longDate(value: string | null | undefined, lang: "id" | "en"): string {
   if (!value) return ""
   const raw = String(value).trim()
-  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/)
-  const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(raw)
+  const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/)?.[0]
+  if (iso) return formatDate(iso, lang)
+  const d = new Date(raw)
   if (isNaN(d.getTime())) return ""
-  return `${EN_DAYS[d.getDay()]}, ${d.getDate()} ${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}`
+  return formatDate(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`, lang)
 }
 
 function useCountdown(iso?: string, sessions?: TemplateProps["sessions"]) {
@@ -295,6 +294,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const plaqueRef = useRef<HTMLSpanElement | null>(null)
   const veilRef = useRef<HTMLDivElement | null>(null)
+  const namesRef = useRef<HTMLDivElement | null>(null)
   const gateRef = useRef(false)
   const toastTimer = useRef<number | null>(null)
   const teardownRef = useRef<(() => void) | null>(null)
@@ -352,18 +352,44 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const giftTabs = accounts.length > 0 && !!giftAddress
 
   const coupleLabel = [profile.groom_name, profile.bride_name].filter(Boolean).join(" & ") || (lang === "en" ? "The Wedding" : "Pernikahan")
+  const coupleKicker =
+    (tc.mempelai_kicker || "").trim() || (lang === "en" ? "Bride & Groom" : "Kedua Mempelai")
   const monogram = (profile.couple_initials || "").trim() || initialsOf(profile.groom_name, profile.bride_name) || "A&E"
   const guestName = profile.guest_name || t("honoredGuest", lang)
-  const dateLong = longDate(profile.estimated_wedding_date)
+  const dateLong = longDate(profile.estimated_wedding_date, lang)
+  // Event card copy. Both lines are couple-editable through the EKSTRA
+  // accordion; the defaults follow the invitation language.
+  const eventsKicker =
+    (tc.events_kicker || "").trim() || (lang === "en" ? "Where we celebrate" : "Tempat kami merayakan")
+  const mapsLabel = (tc.maps_label || "").trim() || (lang === "en" ? "Open in maps" : "Lihat Lokasi")
+  // Cover apology, printed on the door below the guest's name. Couple-editable
+  // (EKSTRA "Permohonan Maaf Sampul") and never blank: the default apologises
+  // for a misspelled name/title, but the couple may replace it with any line.
+  const coverApology =
+    (tc.cover_apology || "").trim() ||
+    (lang === "en"
+      ? "We apologize for any misspelling of your name or title."
+      : "Kami memohon maaf atas segala kekeliruan penulisan nama dan gelar.")
+  // Editable cover kicker. The field lives in the editor's EKSTRA accordion;
+  // the template is English-designed, but the Indonesian default matches the
+  // rest of the invitation copy for id-language couples.
+  const coverKicker =
+    (tc.cover_kicker || "").trim() || (lang === "en" ? "The Wedding Of" : "Pernikahan")
   // The couple's "kalimat pembuka" — the greeting / doa they write once for
   // every template. It belongs to the mempelai block (the cover carries only
   // names and date), with `welcome_message` as the fallback for invitations
   // authored before this mapping existed.
   const welcomeMessage =
-    (profile.opening_description || "").trim() || tc.welcome_message || DEFAULT_WELCOME
-  const openingTitle = (profile.opening_title || "").trim() || (lang === "en" ? "Together with their families" : "Bersama keluarga kami")
-  const closingMessage = tc.closing_message || DEFAULT_CLOSING
-  const calendarUrl = gcalLink(events[0], profile.groom_name || "", profile.bride_name || "")
+    (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Dengan penuh rasa syukur kami mengundang Anda untuk berbagi hari dimulainya selamanya kami.")
+  const closingMessage = tc.closing_message || (lang === "en" ? DEFAULT_CLOSING : DEFAULT_CLOSING_ID)
+  // The countdown targets `estimated_wedding_date`, so the calendar button must
+  // exist whenever that date does: a couple who has not filled their event
+  // sessions yet still has a wedding date to save. Prefer an event that
+  // actually carries a date, then fall back to the wedding date itself.
+  const calendarSession =
+    events.find((event) => (event.date || "").trim()) ||
+    (profile.estimated_wedding_date ? { date: profile.estimated_wedding_date } : undefined)
+  const calendarUrl = gcalLink(calendarSession, profile.groom_name || "", profile.bride_name || "")
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
   const hasTrack = !!trackUrl
@@ -568,6 +594,29 @@ export default function EmbroideredGarden(profile: TemplateProps) {
       }
       frameHandle = requestFrame(onFrame)
     }
+    // The measured gap ends at 43% of the film, but on shorter screens the
+    // names block (kicker + names + date) is taller relative to the viewport
+    // and the date lands below that line — its lower half was clipped. Measure
+    // the block and extend the band just enough to include it (capped, so the
+    // reveal stays behind the curtain).
+    const measureBandBottom = () => {
+      const names = namesRef.current
+      if (!veil || !names) return 43
+      const film = veil.getBoundingClientRect()
+      const block = names.getBoundingClientRect()
+      if (!film.height) return 43
+      const pct = ((block.bottom - film.top) / film.height) * 100 + 1
+      return Math.min(50, Math.max(43, pct))
+    }
+    let bandBottom = measureBandBottom()
+    let cancelled = false
+    const onResize = () => {
+      bandBottom = measureBandBottom()
+    }
+    window.addEventListener("resize", onResize)
+    document.fonts?.ready.then(() => {
+      if (!cancelled) bandBottom = measureBandBottom()
+    })
     const apply = () => {
       const time = presented ?? video?.currentTime ?? 0
       const { cx, w, h } = medallionAt(time)
@@ -584,12 +633,14 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         const rt = gap.rt + (100 - gap.rt) * open
         const lb = gap.lb * (1 - open)
         const rb = gap.rb + (100 - gap.rb) * open
-        veil.style.clipPath = `polygon(${lt.toFixed(2)}% 30%, ${rt.toFixed(2)}% 30%, ${rb.toFixed(2)}% 43%, ${lb.toFixed(2)}% 43%)`
+        veil.style.clipPath = `polygon(${lt.toFixed(2)}% 30%, ${rt.toFixed(2)}% 30%, ${rb.toFixed(2)}% ${bandBottom.toFixed(2)}%, ${lb.toFixed(2)}% ${bandBottom.toFixed(2)}%)`
       }
       raf = window.requestAnimationFrame(apply)
     }
     apply()
     return () => {
+      cancelled = true
+      window.removeEventListener("resize", onResize)
       window.cancelAnimationFrame(raf)
       rvfc?.cancelVideoFrameCallback?.(frameHandle)
     }
@@ -696,12 +747,12 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const copyAccount = (number?: string) => {
     if (!number) return
     if (!navigator.clipboard?.writeText) {
-      showToast("Copy is not available in this browser")
+      showToast(t("copyUnavailable", lang))
       return
     }
     navigator.clipboard.writeText(number).then(
-      () => showToast("Account number copied"),
-      () => showToast("Could not copy the account number")
+      () => showToast(t("accountCopied", lang)),
+      () => showToast(t("accountCopyFailed", lang))
     )
   }
 
@@ -755,7 +806,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         <section className="eg-welcome" data-section="hero">
           <div className="eg-welcome__art" style={{ backgroundImage: `url(${ART_SWANS})` }} aria-hidden="true" />
           <div className="eg-welcome__body" data-eg-reveal>
-            <p className="eg-kicker">{tc.welcome_invite || (lang === "en" ? "Welcome to our wedding" : "Selamat datang di pernikahan kami")}</p>
+            <p className="eg-kicker">{tc.welcome_invite || (lang === "en" ? "Our Wedding" : "Pernikahan Kami")}</p>
             <h1 className="eg-display eg-welcome__names">
               <span>{profile.groom_name || (lang === "en" ? "Groom" : "Mempelai Pria")}</span>
               <em>&amp;</em>
@@ -770,11 +821,11 @@ export default function EmbroideredGarden(profile: TemplateProps) {
           <section className="eg-section eg-countdown" data-section="countdown">
             <div className="eg-countdown__frame" style={{ backgroundImage: `url(${ART_COUNTDOWN_FRAME})` }} aria-hidden="true" />
             <div className="eg-wrap eg-countdown__body" data-eg-reveal>
-              <h2 className="eg-display eg-heading">Countdown</h2>
+              <h2 className="eg-display eg-heading">{t("secCountdown", lang)}</h2>
               <CountdownClock iso={profile.estimated_wedding_date} sessions={profile.sessions} lang={lang} />
               {calendarUrl && (
                 <a className="eg-link" href={calendarUrl} target="_blank" rel="noreferrer">
-                  Add to calendar
+                  {lang === "en" ? "Add to calendar" : "Simpan ke kalender"}
                 </a>
               )}
             </div>
@@ -784,8 +835,8 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         {/* ── Couple ───────────────────────────────────────────── */}
         <section className="eg-section eg-couple" data-section="couple">
           <div className="eg-wrap" data-eg-reveal>
-            <p className="eg-kicker">{openingTitle}</p>
             <p className="eg-body eg-couple__intro">{welcomeMessage}</p>
+            <p className="eg-kicker eg-couple__title">{coupleKicker}</p>
             <div className="eg-couple__grid">
               <article className="eg-person">
                 <figure className="eg-gilded">
@@ -841,7 +892,6 @@ export default function EmbroideredGarden(profile: TemplateProps) {
                 )}
               </article>
             </div>
-            {tc.cover_apology && <p className="eg-note">{tc.cover_apology}</p>}
           </div>
         </section>
 
@@ -850,7 +900,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
           <section className="eg-section eg-honored" data-section="inviting">
             <div className="eg-garland" style={{ backgroundImage: `url(${ART_GARLAND})` }} aria-hidden="true" />
             <div className="eg-wrap eg-honored__body" data-eg-reveal>
-              <h2 className="eg-display eg-heading">With Honour</h2>
+              <h2 className="eg-display eg-heading">{t("secInviting", lang)}</h2>
               {tc.inviting_intro && <p className="eg-body eg-honored__intro">{tc.inviting_intro}</p>}
               <ul className="eg-honored__list">
                 {honored.map((family, index) => (
@@ -869,26 +919,29 @@ export default function EmbroideredGarden(profile: TemplateProps) {
               style={{ ["--eg-card-art" as string]: `url(${ART_CEREMONY_FRAME})` } as CSSProperties}
             >
               <div className="eg-card__frame" data-eg-reveal>
-              <p className="eg-kicker">Where we celebrate</p>
-              <h2 className="eg-display eg-heading">The Wedding Day</h2>
+              <p className="eg-kicker">{eventsKicker}</p>
+              <h2 className="eg-display eg-heading">{t("secEvent", lang)}</h2>
               {tc.events_intro && <p className="eg-body eg-events__intro">{tc.events_intro}</p>}
               <div className="eg-events__list">
-                {events.map((event, index) => (
-                  <article className="eg-event" key={`${event.name || "event"}-${index}`}>
-                    <h3 className="eg-display eg-event__name">{event.name || t("weddingEventFallback", lang)}</h3>
-                    <p className="eg-event__when">
-                      {longDate(event.date) && <span>{longDate(event.date)}</span>}
-                      {event.time && <span>{event.time}</span>}
-                    </p>
-                    {event.venue && <p className="eg-event__venue">{event.venue}</p>}
-                    {event.address && <p className="eg-event__address">{event.address}</p>}
-                    {event.maps_url && (
-                      <a className="eg-link" href={event.maps_url} target="_blank" rel="noreferrer">
-                        Open in maps
-                      </a>
-                    )}
-                  </article>
-                ))}
+                {events.map((event, index) => {
+                  const eventDate = longDate(event.date, lang)
+                  return (
+                    <article className="eg-event" key={`${event.name || "event"}-${index}`}>
+                      <h3 className="eg-display eg-event__name">{event.name || t("weddingEventFallback", lang)}</h3>
+                      <p className="eg-event__when">
+                        {eventDate && <span>{eventDate}</span>}
+                        {event.time && <span>{event.time}</span>}
+                      </p>
+                      {event.venue && <p className="eg-event__venue">{event.venue}</p>}
+                      {event.address && <p className="eg-event__address">{event.address}</p>}
+                      {event.maps_url && (
+                        <a className="eg-link" href={event.maps_url} target="_blank" rel="noreferrer">
+                          {mapsLabel}
+                        </a>
+                      )}
+                    </article>
+                  )
+                })}
               </div>
               </div>
             </div>
@@ -984,7 +1037,6 @@ export default function EmbroideredGarden(profile: TemplateProps) {
           <section className="eg-section eg-gallery" data-section="gallery">
             <div className="eg-wrap eg-gallery__head" data-eg-reveal>
               <h2 className="eg-display eg-heading">{tc.gallery_title || t("secGallery", lang)}</h2>
-              {tc.gallery_intro && <p className="eg-body eg-gallery__intro">{tc.gallery_intro}</p>}
             </div>
 
             <div className="eg-gallery__row" data-eg-reveal>
@@ -1080,7 +1132,9 @@ export default function EmbroideredGarden(profile: TemplateProps) {
                   <p className="eg-kicker">{tc.gift_intro_title || t("secGift", lang)}</p>
                   <p className="eg-body eg-gift__intro">
                     {tc.gift_intro_description ||
-                      "Your presence is the greatest gift. Should you wish to send a token of love, the details are below."}
+                      (lang === "en"
+                        ? "Your presence is the greatest gift. Should you wish to send a token of love, the details are below."
+                        : "Kehadiran Anda adalah hadiah terindah. Bila berkenan memberikan tanda kasih, detailnya tersedia di bawah ini.")}
                   </p>
 
                   {giftTabs && (
@@ -1092,7 +1146,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
                         className={`eg-tab${giftTab === "accounts" ? " is-active" : ""}`}
                         onClick={() => setGiftTab("accounts")}
                       >
-                        Transfer
+                        {t("transfer", lang)}
                       </button>
                       <button
                         type="button"
@@ -1101,7 +1155,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
                         className={`eg-tab${giftTab === "address" ? " is-active" : ""}`}
                         onClick={() => setGiftTab("address")}
                       >
-                        Send a gift
+                        {t("sendAGift", lang)}
                       </button>
                     </div>
                   )}
@@ -1131,7 +1185,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
                                 {account.account_name && <p className="eg-account__name">{account.account_name}</p>}
                                 {account.account_number && (
                                   <button type="button" className="eg-link" onClick={() => copyAccount(account.account_number)}>
-                                    Copy number
+                                    {t("copyNumber", lang)}
                                   </button>
                                 )}
                               </div>
@@ -1147,7 +1201,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
                       {profile.gift_address_name && <p className="eg-address__name">{profile.gift_address_name}</p>}
                       <p className="eg-address__text">{giftAddress}</p>
                       <button type="button" className="eg-link" onClick={() => copyAccount(giftAddress)}>
-                        Copy address
+                        {t("copyAddress", lang)}
                       </button>
                     </div>
                   )}
@@ -1209,7 +1263,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
                 <span className="tpl-footer__cta">Wedding by Aksaraa</span>
               </a>
               <p className="tpl-footer__text">
-                © {new Date().getFullYear()} {coupleLabel}. All rights reserved.
+                © {new Date().getFullYear()} {coupleLabel}. {t("allRightsReserved", lang)}
               </p>
             </footer>
           </div>
@@ -1245,7 +1299,10 @@ export default function EmbroideredGarden(profile: TemplateProps) {
           </span>
 
           <div className="eg-gate__veil" ref={veilRef}>
-            <div className="eg-gate__names">
+            <div className="eg-gate__names" ref={namesRef}>
+              {/* The veil clip only opens the 30%–43% band, so the kicker has
+                  to stay inside it — above the pair, not above the band. */}
+              <p className="eg-gate__kicker">{coverKicker}</p>
               <p className="eg-gate__pair">{coupleLabel}</p>
               {dateLong && <p className="eg-gate__date">{dateLong}</p>}
             </div>
@@ -1253,14 +1310,17 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         </div>
 
         {/* The guest the door is opened for. It sits above the call to action
-            and retires with it, so the parted curtain carries only the names. */}
+            and retires with it, so the parted curtain carries only the names.
+            The apology under the name is couple copy (EKSTRA) and retires with
+            the CTA too. */}
         <p className="eg-gate__guest">
-          <span className="eg-gate__guest-kicker">Dear,</span>
+          <span className="eg-gate__guest-kicker">{t("coverDear", lang)}</span>
           <strong>{guestName}</strong>
+          {coverApology && <span className="eg-gate__note">{coverApology}</span>}
         </p>
 
         <button type="button" className="eg-gate__open" onClick={openGate}>
-          <span>Tap to open</span>
+          <span>{t("tapToOpen", lang)}</span>
         </button>
 
         {/* Same badge as the adat family's video spinner: a small circular

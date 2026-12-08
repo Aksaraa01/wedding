@@ -84,7 +84,17 @@ INSERT INTO package_features (package_code, feature_code, is_included) VALUES
     ('dgb_prestige', 'galeri_foto_tamu', true),
     ('dgb_prestige', 'qr_code_book', true),
     ('dgb_prestige', 'wa_blast', true),
-    ('gt', 'galeri_foto_tamu', true)
+    ('gt', 'galeri_foto_tamu', true),
+    -- Kunci Perangkat (anti-forward) — Terbatas links only. Signature is the
+    -- minimum tier; Essential and the print/gallery bonuses upsell to it.
+    ('signature', 'device_lock', true),
+    ('prestige', 'device_lock', true),
+    ('elite', 'device_lock', true),
+    ('bonus_full_custom', 'device_lock', true),
+    ('dgb_sistem', 'device_lock', true),
+    ('dgb_pro', 'device_lock', true),
+    ('dgb_premium', 'device_lock', true),
+    ('dgb_prestige', 'device_lock', true)
 ON CONFLICT (package_code, feature_code) DO NOTHING;
 
 -- WA Blast Pricing Tiers + Express flat fee (single price source of truth

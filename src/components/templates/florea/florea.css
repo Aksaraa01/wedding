@@ -1,0 +1,2538 @@
+/* ---------------------------------------------------------------------------
+   Florea — a garden-of-the-forest invitation ported from the Tibra "Florea"
+   reference. Everything is scoped under .florea-root. The reference's own
+   palette: cream paper #EDE5CA, moss green #BAC395, deep red #911616, ink
+   #212121; Cambo for prose, Dancing Script for names, Merriweather for the
+   uppercase section labels.
+   --------------------------------------------------------------------------- */
+
+.florea-root {
+  --fl-red: #911616;
+  --fl-red-dark: #5e0d0d;
+  --fl-ink: #212121;
+  --fl-cream: #ede5ca;
+  --fl-green: #bac395;
+  --fl-line: rgba(145, 22, 22, 0.34);
+  --fl-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  position: relative;
+  min-height: 100vh;
+  background: #f2ecd6;
+  color: var(--fl-ink);
+  font-family: Cambo, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.florea-root *,
+.florea-root *::before,
+.florea-root *::after {
+  box-sizing: border-box;
+}
+
+.florea-root :where(img) {
+  max-width: 100%;
+}
+
+.florea-root h1,
+.florea-root h2,
+.florea-root h3,
+.florea-root p,
+.florea-root blockquote,
+.florea-root figure,
+.florea-root ul,
+.florea-root ol {
+  /* Only the block margins: `margin: 0` here outranks every single-class rule
+     (`.florea-root p` is 0,1,1 vs `.fl-rundown__intro` 0,1,0) and silently
+     forces `margin-inline` to 0, so a `max-width` + `margin: … auto` paragraph
+     can never centre itself. */
+  margin-block: 0;
+  padding: 0;
+}
+
+.florea-root ul,
+.florea-root ol {
+  list-style: none;
+}
+
+.florea-root :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.florea-root :where(button) {
+  background-color: transparent;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.florea-root :focus-visible {
+  outline: 2px solid var(--fl-red);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------
+   Two-pane desktop sheet. The reference's left pane is a fixed photograph and
+   the invitation scrolls in a 450 px (375 px on small tablets) right column.
+   Under 451 px the left pane disappears and the sheet is the whole screen.
+   --------------------------------------------------------------------------- */
+.fl-stage {
+  display: none;
+}
+
+.fl-sheet {
+  position: relative;
+  width: 100%;
+  margin-left: auto;
+  background: var(--fl-cream);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+@media (min-width: 451px) {
+  .fl-stage {
+    display: block;
+    position: fixed;
+    inset: 0 390px 0 0;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  .fl-sheet {
+    width: 390px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Gate / cover. Fixed to the sheet (not the whole viewport on desktop).
+   --------------------------------------------------------------------------- */
+.fl-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  transition: opacity 1.1s var(--fl-ease), visibility 1.1s;
+}
+
+.florea-root.is-open .fl-cover {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (min-width: 451px) {
+  .fl-cover {
+    left: auto;
+    width: 390px;
+  }
+}
+
+.fl-cover__photo,
+.fl-cover__shade {
+  position: absolute;
+  inset: 0;
+}
+
+.fl-cover__photo {
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: scale(1.03);
+  animation: fl-breathe 16s ease-in-out infinite alternate;
+}
+
+.fl-cover__shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.44) 60%, rgba(0, 0, 0, 0.52));
+}
+
+.fl-cover__copy {
+  position: relative;
+  z-index: 1;
+  width: min(86%, 340px);
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.32);
+}
+
+.fl-cover__kicker {
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+.fl-cover__names {
+  max-width: 330px;
+  margin: 10px auto 26px;
+  font-family: Cambo, serif;
+  font-size: clamp(24px, 8.2vw, 30px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.fl-cover__dear {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.fl-cover__guest {
+  margin-top: -4px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.fl-cover__open {
+  margin-top: 38px;
+  min-width: 215px;
+  padding: 16px 44px;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons — reference: Cambo 13–14 px, uppercase, 1 px letter-spacing, pill,
+   oxblood gradient for actions and near-black for the cover.
+   --------------------------------------------------------------------------- */
+.fl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border-radius: 26px;
+  background-image: linear-gradient(190deg, #e45b5b 0%, #510505 100%);
+  color: #fff;
+  font-family: Cambo, serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  transition: transform 0.25s var(--fl-ease), box-shadow 0.25s var(--fl-ease), filter 0.25s;
+}
+
+.fl-btn:hover {
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px rgba(81, 5, 5, 0.25);
+}
+
+.fl-cover__open {
+  background-image: linear-gradient(200deg, #000 0%, #474747 100%);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 14px 40px;
+}
+
+/* ---------------------------------------------------------------------------
+   Shared surfaces.
+   --------------------------------------------------------------------------- */
+.fl-paper,
+.fl-welcome,
+.fl-story,
+.fl-events,
+.fl-rundown,
+.fl-dress,
+.fl-closing {
+  position: relative;
+  background-color: var(--fl-cream);
+  background-image: linear-gradient(rgba(237, 229, 202, 0.9), rgba(237, 229, 202, 0.9)),
+    url("/templates/florea/ASSET-FOREST-NEW-1-REVISI.webp");
+  background-size: auto, 390px auto;
+  background-repeat: repeat;
+}
+
+.fl-green,
+.fl-couple,
+.fl-save,
+.fl-film,
+.fl-gallery,
+.fl-gift,
+.fl-wishes,
+.fl-inviting {
+  position: relative;
+  background-color: var(--fl-green);
+  background-image: linear-gradient(rgba(186, 195, 149, 0.9), rgba(186, 195, 149, 0.9)),
+    url("/templates/florea/ASSET-FOREST-NEW-3.webp");
+  background-size: auto, 410px auto;
+  background-repeat: repeat;
+}
+
+.fl-divider {
+  position: relative;
+  z-index: 2;
+  line-height: 0;
+  background: var(--fl-red-dark);
+}
+
+.fl-divider img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fl-label {
+  font-family: Merriweather, Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fl-red);
+  text-align: center;
+}
+
+.fl-script {
+  font-family: "Dancing Script", cursive;
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--fl-red);
+  text-align: center;
+}
+
+/* Reveal mechanism: one observer adds .is-in once. Motion uses individual
+   properties so the ornaments keep their own rotate/scale. */
+.florea-root [data-fl-reveal] {
+  opacity: 0;
+  translate: 0 22px;
+}
+
+.florea-root [data-fl-reveal="zoom"] {
+  translate: 0 0;
+  scale: 0.92;
+}
+
+.florea-root [data-fl-reveal="fade"] {
+  translate: 0 0;
+}
+
+.florea-root [data-fl-reveal].is-in {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition: opacity 0.9s var(--fl-ease) var(--fl-delay, 0s), translate 0.9s var(--fl-ease) var(--fl-delay, 0s),
+    scale 0.9s var(--fl-ease) var(--fl-delay, 0s);
+}
+
+@media (scripting: none) {
+  .florea-root [data-fl-reveal] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .florea-root [data-fl-reveal] {
+    opacity: 1 !important;
+    translate: 0 0 !important;
+    scale: 1 !important;
+    transition: none !important;
+  }
+
+  .florea-root *,
+  .florea-root *::before,
+  .florea-root *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Locked body before the guest opens the invitation. */
+html:has(.florea-root.is-locked),
+body:has(.florea-root.is-locked),
+body.fl-locked {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   1. Opening film hero.
+   --------------------------------------------------------------------------- */
+.fl-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #6d7a55;
+}
+
+.fl-hero__video,
+.fl-hero__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fl-hero__video {
+  object-fit: cover;
+}
+
+.fl-hero__shade {
+  background: linear-gradient(180deg, rgba(20, 30, 12, 0.05), rgba(20, 30, 12, 0.18));
+  pointer-events: none;
+}
+
+.fl-hero__copy {
+  position: relative;
+  z-index: 2;
+  width: 88%;
+  padding: 36px 0 80px;
+  text-align: center;
+  color: #151515;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 1.4s var(--fl-ease) 0.2s, translate 1.4s var(--fl-ease) 0.2s;
+}
+
+.fl-hero__copy.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-hero__copy {
+    opacity: 1;
+    translate: 0 0;
+    transition: none;
+  }
+}
+
+.fl-hero__kicker {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+.fl-hero__name {
+  font-family: "Dancing Script", cursive;
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 0.95;
+  color: var(--fl-red);
+}
+
+.fl-hero__and {
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.8;
+}
+
+.fl-hero__date {
+  margin-top: 14px;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.fl-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  animation: fl-bob 2.6s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   2–3. Welcome / kalimat pembuka.
+   --------------------------------------------------------------------------- */
+.fl-welcome {
+  position: relative;
+  padding: 0;
+  overflow: visible;
+}
+
+.fl-welcome__top {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fl-welcome__meadow {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0 0 -24px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 100%);
+}
+
+.fl-welcome__tree {
+  position: absolute;
+  z-index: 2;
+  width: 62%;
+  max-width: 300px;
+  height: auto;
+  top: -46px;
+}
+
+.fl-welcome__tree--l {
+  left: -168px;
+  top: -203px;
+  width: 390px;
+  max-width: none;
+}
+
+.fl-welcome__tree--r {
+  left: 199px;
+  right: auto;
+  top: -139px;
+  width: 390px;
+  max-width: none;
+  transform: scaleX(-1);
+}
+
+.fl-welcome__tree--l2 {
+  left: -216px;
+  top: -57px;
+  width: 334px;
+  max-width: none;
+  transform: scaleX(-1);
+  opacity: 0.95;
+}
+
+.fl-welcome__tree--r2 {
+  left: 278px;
+  right: auto;
+  top: -84px;
+  width: 463px;
+  max-width: none;
+  opacity: 0.95;
+}
+
+.fl-welcome__card {
+  position: relative;
+  z-index: 3;
+  margin: 0 20px;
+  padding: 130px 22px 24px;
+  text-align: center;
+}
+
+.fl-welcome__crest {
+  position: relative;
+  width: 218px;
+  max-width: 72%;
+  margin: 0 auto;
+}
+
+.fl-welcome__wreath {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  opacity: 0.98;
+}
+
+.fl-welcome__mono {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 43%;
+  z-index: 2;
+  margin: 0;
+  transform: translateY(-50%);
+  font-family: Cambo, serif;
+  font-size: 60px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--fl-red);
+}
+
+.fl-welcome__script {
+  position: relative;
+  z-index: 2;
+  margin: 6px 0 14px;
+  font-family: "Dancing Script", cursive;
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--fl-red);
+}
+
+.fl-welcome__quote {
+  position: relative;
+  z-index: 2;
+  max-width: 330px;
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 2;
+  text-align: center;
+}
+
+.fl-welcome__quote cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--fl-red);
+}
+
+.fl-quote-mark {
+  color: var(--fl-red);
+}
+
+.fl-welcome__title {
+  margin: 24px auto 4px;
+  font-family: Merriweather, Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--fl-red);
+}
+
+.fl-welcome__body {
+  max-width: 330px;
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-welcome__bridge {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 18px 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%);
+}
+
+.fl-welcome__bush8 {
+  position: absolute;
+  left: 203px;
+  top: 631px;
+  z-index: 1;
+  width: 390px;
+  max-width: none;
+  height: auto;
+  opacity: 0.94;
+}
+
+/* Falling leaves — reference `.daun` (fixed, 6 leaves, 8–12 s). */
+.fl-leaves {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fl-leaf {
+  position: absolute;
+  width: 26px;
+  height: auto;
+  opacity: 0.85;
+  animation-name: fl-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.fl-leaf--1 { left: 28%; animation-duration: 8s; animation-delay: 0s; }
+.fl-leaf--2 { left: 64%; animation-duration: 8s; animation-delay: 2s; }
+.fl-leaf--3 { left: 8%; animation-duration: 10s; animation-delay: 2s; }
+.fl-leaf--4 { left: 78%; animation-duration: 10s; animation-delay: 0s; }
+.fl-leaf--5 { left: 44%; animation-duration: 12s; animation-delay: 4s; }
+.fl-leaf--6 { left: 90%; animation-duration: 12s; animation-delay: 2s; }
+
+/* ---------------------------------------------------------------------------
+   4. Mempelai.
+   --------------------------------------------------------------------------- */
+.fl-couple {
+  position: relative;
+  display: flow-root;
+  padding: 0 0 20px;
+  text-align: center;
+  overflow: visible;
+}
+
+.fl-couple__head {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  z-index: 4;
+  padding: 48px 20px 22px;
+  text-align: center;
+}
+
+.fl-couple__kicker {
+  font-family: Merriweather, Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--fl-red);
+}
+
+.fl-couple__intro {
+  max-width: 330px;
+  margin: 8px auto 0;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-person {
+  position: relative;
+  left: auto;
+  right: auto;
+  padding: 0;
+  text-align: center;
+}
+
+.fl-person:nth-of-type(1),
+.fl-person:nth-of-type(2) {
+  top: auto;
+}
+
+.fl-person__art {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  margin: 0 auto 8px;
+  padding: 0;
+}
+
+.fl-person__tree {
+  position: absolute;
+  top: -1px;
+  left: 205px;
+  width: 330px;
+  height: auto;
+  z-index: 0;
+  animation: fl-sway 7s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+}
+
+.fl-person__bush {
+  position: absolute;
+  top: 132px;
+  left: 172px;
+  width: 330px;
+  height: auto;
+  z-index: 1;
+}
+
+.fl-person__blossom {
+  position: absolute;
+  top: 167px;
+  left: 9px;
+  width: 208px;
+  height: auto;
+  z-index: 1;
+}
+
+.fl-person--alt .fl-person__tree {
+  left: -145px;
+  transform: scaleX(-1);
+}
+
+.fl-person--alt .fl-person__bush {
+  left: -112px;
+}
+
+.fl-person--alt .fl-person__blossom {
+  left: 174px;
+}
+
+.fl-person__portrait {
+  position: absolute;
+  left: 68px;
+  top: 26px;
+  width: 248px;
+  height: 247px;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #efe9d7;
+  box-shadow: 0 14px 34px rgba(45, 58, 20, 0.22);
+  z-index: 2;
+}
+
+.fl-person__portrait > img:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+.fl-person__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.fl-person__name {
+  position: relative;
+  z-index: 3;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 0 8px;
+  font-family: "Dancing Script", cursive;
+  font-size: clamp(36px, 10.5vw, 45px);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--fl-red);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.fl-person__full {
+  position: relative;
+  z-index: 3;
+  max-width: 330px;
+  margin: 8px auto 0;
+  padding: 0 10px;
+  font-size: clamp(16px, 4.4vw, 20px);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.fl-person__parents-label {
+  position: relative;
+  z-index: 3;
+  margin-top: 8px;
+  font-size: clamp(13px, 3.8vw, 15px);
+  line-height: 1.7;
+}
+
+.fl-person__parents {
+  position: relative;
+  z-index: 3;
+  max-width: 330px;
+  margin: 0 auto;
+  padding: 0 10px;
+  font-size: clamp(13px, 3.8vw, 15px);
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.fl-ig {
+  position: relative;
+  z-index: 3;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: 14px;
+  border-radius: 50%;
+  background: var(--fl-red);
+  color: #fff;
+  transition: transform 0.25s var(--fl-ease);
+}
+
+.fl-ig:hover {
+  transform: scale(1.07);
+}
+
+.fl-ig svg {
+  width: 24px;
+  height: 24px;
+}
+
+.florea-root .fl-couple__photo {
+  position: relative;
+  z-index: 5;
+  width: 265px;
+  max-width: 88%;
+  margin: 28px auto 0;
+  padding: 0 0 30px;
+}
+
+/* Reference frame: 2:3 (the photo master is 1008x1504), thin maroon border,
+   small radius. The ornaments are children of the frame so their percentages
+   are measured against the photo itself and may overhang its edges. */
+.fl-couple__photoFrame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 4px;
+  border-radius: 12px;
+  background: #7a1a1a;
+  box-shadow: 0 14px 28px rgba(49, 61, 24, 0.2);
+}
+
+.fl-couple__photoFrame > img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 11px;
+}
+
+.fl-couple__stem,
+.fl-couple__sprig,
+.fl-couple__daisy,
+.fl-couple__daisyCluster,
+.fl-couple__geranium {
+  position: absolute;
+  height: auto;
+  animation: fl-sway-soft 6s ease-in-out infinite alternate;
+  transform-origin: 50% 90%;
+  pointer-events: none;
+}
+
+/* Six ornaments per side, matching the reference bands: cosmos 27%, leaf
+   sprig 43%, daisy plant 58%, cosmos 68%, daisy cluster 73%, geranium 93%. */
+.fl-couple__stem {
+  z-index: 5;
+  width: 66px;
+}
+
+.fl-couple__stem--lt { left: -56px; top: 78px; transform: rotate(-15deg); }
+.fl-couple__stem--lb { left: -58px; top: 248px; transform: rotate(15deg); }
+.fl-couple__stem--rt { right: -56px; top: 78px; transform: scaleX(-1) rotate(-15deg); }
+.fl-couple__stem--rb { right: -58px; top: 248px; transform: scaleX(-1) rotate(15deg); }
+
+.fl-couple__sprig {
+  z-index: 2;
+  width: 86px;
+  opacity: 0.95;
+  animation-duration: 7.5s;
+  animation-delay: 0.8s;
+}
+
+.fl-couple__sprig--l { left: -70px; top: 146px; transform: rotate(-38deg); }
+.fl-couple__sprig--r { right: -70px; top: 146px; transform: scaleX(-1) rotate(-38deg); }
+
+.fl-couple__daisy {
+  z-index: 4;
+  width: 84px;
+  animation-duration: 8.5s;
+  animation-delay: 1.4s;
+}
+
+.fl-couple__daisy--l { left: -52px; top: 218px; }
+.fl-couple__daisy--r { right: -52px; top: 218px; transform: scaleX(-1); }
+
+.fl-couple__daisyCluster {
+  z-index: 3;
+  width: 82px;
+  animation-duration: 7s;
+  animation-delay: 1.1s;
+}
+
+.fl-couple__daisyCluster--l { left: -62px; top: 276px; }
+.fl-couple__daisyCluster--r { right: -62px; top: 276px; transform: scaleX(-1); }
+
+.fl-couple__geranium {
+  z-index: 5;
+  width: 120px;
+  animation-duration: 8s;
+  animation-delay: 0.4s;
+}
+
+.fl-couple__geranium--l { left: -58px; bottom: -24px; }
+.fl-couple__geranium--r { right: -58px; bottom: -24px; transform: scaleX(-1); }
+
+.fl-story {
+  padding: 54px 18px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-story__cards {
+  display: grid;
+  gap: 20px;
+  max-width: 342px;
+  margin: 18px auto 0;
+}
+
+.fl-story__card {
+  padding: 18px 17px 20px;
+  border-radius: 19px;
+  background: #efe7ce;
+  box-shadow: 0 12px 26px rgba(53, 64, 28, 0.18);
+  text-align: left;
+}
+
+.fl-story__image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #d9d2bb;
+}
+
+.fl-story__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fl-story__card h3 {
+  margin: 14px 0 8px;
+  font-family: Merriweather, Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--fl-red);
+}
+
+.fl-story__card p {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-story__stream {
+  display: block;
+  width: calc(100% + 36px);
+  max-width: none;
+  margin: 24px -18px 0;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   6. Countdown / save the date.
+   --------------------------------------------------------------------------- */
+.fl-save {
+  min-height: 470px;
+  padding: 30px 18px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-save__ornaments {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fl-save__flower {
+  position: absolute;
+  width: 160px;
+  height: auto;
+}
+
+.fl-save__flower--l {
+  left: -80px;
+  top: 150px;
+}
+
+.fl-save__flower--r {
+  right: -80px;
+  top: 141px;
+  transform: scaleX(-1);
+}
+
+.fl-save__branch {
+  position: absolute;
+  height: auto;
+  opacity: 0.95;
+}
+
+.fl-save__branch--l {
+  left: -112px;
+  bottom: 70px;
+  top: auto;
+  width: 207px;
+}
+
+.fl-save__branch--r {
+  right: -101px;
+  bottom: 70px;
+  top: auto;
+  width: 195px;
+}
+
+.fl-save__grass {
+  position: absolute;
+  height: auto;
+}
+
+.fl-save__grass--l {
+  left: -29px;
+  bottom: 0;
+  top: auto;
+  width: 215px;
+}
+
+.fl-save__grass--r {
+  right: -30px;
+  bottom: 0;
+  top: auto;
+  width: 215px;
+  transform: scaleX(-1);
+}
+
+.fl-save__center {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  width: 210px;
+  max-width: 56%;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.fl-count {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 340px;
+  margin: 14px auto 0;
+}
+
+.fl-count__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 8px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #a71b1b, #7e0e0e);
+  color: #fff;
+  box-shadow: 0 8px 16px rgba(94, 13, 13, 0.2);
+}
+
+.fl-count__box b {
+  font-family: Cambo, serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.fl-count__box span {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fl-save__cta {
+  margin-top: 18px;
+  font-size: 13px;
+  padding: 12px 24px;
+}
+
+.fl-save .fl-script,
+.fl-save__intro,
+.fl-save__cta {
+  position: relative;
+  z-index: 2;
+}
+
+.fl-save__intro {
+  max-width: 320px;
+  margin: 2px auto 0;
+  text-align: center;
+  font-size: 15px;
+}
+
+/* ---------------------------------------------------------------------------
+   7. Events.
+   --------------------------------------------------------------------------- */
+.fl-events {
+  padding: 0;
+  overflow: hidden;
+}
+
+.fl-events__head {
+  position: relative;
+  z-index: 2;
+  padding: 46px 20px 0;
+  text-align: center;
+}
+
+.fl-events__kicker {
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.fl-events__list {
+  position: relative;
+  z-index: 2;
+  display: block;
+  max-width: 100%;
+  margin: 0;
+}
+
+.fl-event {
+  position: relative;
+  height: 960px;
+  overflow: visible;
+}
+
+.fl-event__branch {
+  position: absolute;
+  left: -72px;
+  top: 54px;
+  width: 261px;
+  height: auto;
+  z-index: 4;
+  transform: scaleX(-1);
+}
+
+.fl-event__tree {
+  position: absolute;
+  height: auto;
+  z-index: 2;
+}
+
+.fl-event__tree--a {
+  left: 250px;
+  top: 73px;
+  width: 312px;
+}
+
+.fl-event__tree--b {
+  left: 314px;
+  top: 184px;
+  width: 275px;
+}
+
+.fl-event__garden {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fl-event__tree5 {
+  position: absolute;
+  left: 242px;
+  top: 494px;
+  width: 273px;
+  height: auto;
+  z-index: 1;
+}
+
+.fl-event__tree9 {
+  position: absolute;
+  height: auto;
+}
+
+.fl-event__tree9--a {
+  left: 53px;
+  top: 671px;
+  width: 176px;
+}
+
+.fl-event__tree9--b {
+  left: 187px;
+  top: 651px;
+  width: 195px;
+}
+
+.fl-event__tree4 {
+  position: absolute;
+  left: -53px;
+  top: 731px;
+  width: 137px;
+  height: auto;
+}
+
+.fl-event__arch {
+  position: absolute;
+  left: -120px;
+  top: 592px;
+  width: 312px;
+  height: auto;
+  z-index: 2;
+}
+
+.fl-event__bush2 {
+  position: absolute;
+  left: 109px;
+  top: 840px;
+  width: 289px;
+  height: auto;
+  z-index: 3;
+}
+
+.fl-event__bush7 {
+  position: absolute;
+  left: 324px;
+  top: 785px;
+  width: 156px;
+  height: auto;
+  z-index: 3;
+}
+
+.fl-event__bush10 {
+  position: absolute;
+  left: 62px;
+  top: 873px;
+  width: 55px;
+  height: auto;
+  z-index: 3;
+}
+
+.fl-event__flowerbed {
+  position: absolute;
+  left: -43px;
+  top: 847px;
+  width: 117px;
+  height: auto;
+  z-index: 3;
+}
+
+.fl-event__rabbit {
+  position: absolute;
+  left: 324px;
+  top: 793px;
+  width: 39px;
+  height: auto;
+  z-index: 3;
+}
+
+.fl-event__grass {
+  position: absolute;
+  left: 0;
+  top: 786px;
+  width: 390px;
+  height: auto;
+  z-index: 1;
+}
+
+.fl-event__grassfield {
+  position: absolute;
+  left: 41px;
+  top: 886px;
+  width: 98px;
+  height: auto;
+  z-index: 2;
+}
+
+.fl-event + .fl-event {
+  margin-top: 50px;
+}
+
+.fl-event__body {
+  position: absolute;
+  left: 30px;
+  top: 220px;
+  z-index: 3;
+  width: 270px;
+}
+
+.fl-event h3 {
+  font-family: Merriweather, Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fl-red);
+}
+
+.fl-event__date {
+  margin-top: 4px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fl-event__time {
+  font-size: 15px;
+}
+
+.fl-event__rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  color: var(--fl-ink);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.fl-event__rule i {
+  flex: 1;
+  height: 1px;
+  background: rgba(33, 33, 33, 0.5);
+}
+
+.fl-event__rule span {
+  font-size: 14px;
+}
+
+.fl-event__venue {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.fl-event__address {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-event__map {
+  margin-top: 12px;
+  padding: 11px 22px;
+  font-size: 13px;
+}
+
+.fl-events__note {
+  position: relative;
+  z-index: 2;
+  max-width: 330px;
+  margin: 8px auto 0;
+  padding: 0;
+  text-align: center;
+  font-size: 15px;
+}
+
+.fl-events__scene {
+  position: relative;
+  height: 330px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.fl-events__scene img:nth-child(1) {
+  position: absolute;
+  left: -14%;
+  top: 0;
+  width: 94%;
+  max-width: 400px;
+}
+
+.fl-events__scene img:nth-child(2) {
+  position: absolute;
+  right: 8%;
+  bottom: 46px;
+  width: 72px;
+}
+
+.fl-events__scene img:nth-child(3) {
+  position: absolute;
+  inset: auto -22% -20px;
+  width: 144%;
+  max-width: none;
+}
+
+/* ---------------------------------------------------------------------------
+   8. Rundown.
+   --------------------------------------------------------------------------- */
+.fl-rundown {
+  padding: 46px 20px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-rundown .fl-label,
+.fl-rundown__kicker,
+.fl-rundown__intro {
+  position: relative;
+  z-index: 2;
+}
+
+.fl-rundown__kicker {
+  margin-top: 4px;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.fl-rundown__intro {
+  max-width: 320px;
+  margin: 8px auto 0;
+  font-size: 15px;
+}
+
+.fl-rundown__list {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 320px;
+  margin: 26px auto 0;
+  text-align: center;
+}
+
+/* Leader row: time .------ activities. The connector stays horizontal; the
+   whole list is centred on the page axis and every label is centred. */
+.fl-rundown__list li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.fl-rundown__time {
+  flex: 0 0 52px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.9;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.fl-rundown__dot {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--fl-red);
+}
+
+.fl-rundown__rule {
+  flex: 1 1 24px;
+  height: 1px;
+  background: rgba(145, 22, 22, 0.35);
+}
+
+.fl-rundown__desc {
+  /* Fixed basis so every row gets the same leader length; it may shrink on a
+     very narrow handset but never grows into the connector. */
+  flex: 0 1 190px;
+  min-width: 0;
+  max-width: 190px;
+  font-size: 15px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+   9. Dress code.
+   --------------------------------------------------------------------------- */
+.fl-dress {
+  padding: 46px 20px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-dress__bridge {
+  display: block;
+  width: calc(100% + 40px);
+  max-width: none;
+  margin: 24px -20px 0;
+  height: auto;
+}
+
+.fl-dress__title {
+  margin-top: 28px;
+  font-size: 30px;
+}
+
+.fl-dress__icon {
+  width: 116px;
+  margin: 8px auto 0;
+  height: auto;
+}
+
+.fl-dress__name {
+  margin-top: 4px;
+  font-family: "Dancing Script", cursive;
+  font-size: 30px;
+  color: var(--fl-red);
+}
+
+.fl-dress__body {
+  max-width: 320px;
+  margin: 4px auto 0;
+  font-size: 15px;
+  line-height: 2;
+}
+
+.fl-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin: 18px auto 0;
+}
+
+.fl-swatches li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.fl-swatches i {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.fl-swatches span {
+  max-width: 70px;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------------------
+   10. Turut mengundang.
+   --------------------------------------------------------------------------- */
+.fl-inviting {
+  position: relative;
+  z-index: 2;
+  margin-top: -64px;
+  padding: 120px 22px 240px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-inviting__ornaments {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fl-inviting__flower {
+  position: absolute;
+  width: 160px;
+  height: auto;
+}
+
+.fl-inviting__flower--l {
+  left: -80px;
+  top: 200px;
+}
+
+.fl-inviting__flower--r {
+  right: -80px;
+  top: 190px;
+  transform: scaleX(-1);
+}
+
+.fl-inviting__grass {
+  position: absolute;
+  bottom: 0;
+  width: 215px;
+  height: auto;
+}
+
+.fl-inviting__grass--l {
+  left: -29px;
+}
+
+.fl-inviting__grass--r {
+  right: -30px;
+  transform: scaleX(-1);
+}
+
+.fl-inviting__center {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  width: 210px;
+  max-width: 56%;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.fl-inviting .fl-script,
+.fl-inviting__intro,
+.fl-inviting__list {
+  position: relative;
+  z-index: 2;
+}
+
+.fl-inviting .fl-script {
+  margin-top: 42px;
+}
+
+.fl-inviting__intro {
+  max-width: 320px;
+  margin: 4px auto 0;
+  font-size: 15px;
+}
+
+.fl-inviting__list {
+  display: grid;
+  gap: 4px;
+  max-width: 320px;
+  margin: 18px auto 0;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* ---------------------------------------------------------------------------
+   11. Film + livestream.
+   --------------------------------------------------------------------------- */
+.fl-film {
+  padding: 50px 18px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-film__bg {
+  position: absolute;
+  left: 50%;
+  top: 110px;
+  width: 330px;
+  max-width: 88%;
+  height: auto;
+  transform: translateX(-50%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.fl-film .fl-script,
+.fl-film__intro,
+.fl-film__stage,
+.fl-live {
+  position: relative;
+  z-index: 2;
+}
+
+.fl-film__intro {
+  max-width: 320px;
+  margin: 2px auto 0;
+  font-size: 15px;
+}
+
+.fl-film__stage {
+  position: relative;
+  width: 100%;
+  max-width: 342px;
+  aspect-ratio: 16 / 9;
+  margin: 20px auto 0;
+  padding: 6px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #c33, #6d0909);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 14px 30px rgba(49, 61, 24, 0.24);
+  overflow: hidden;
+}
+
+.fl-film__stage video,
+.fl-film__stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 9px;
+  background: #000;
+}
+
+.fl-film__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 22px;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.fl-live {
+  margin: 28px auto 0;
+  max-width: 320px;
+}
+
+.fl-live p {
+  margin: 8px 0 14px;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-live .fl-btn {
+  margin-top: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   12. Gallery.
+   --------------------------------------------------------------------------- */
+.fl-gallery {
+  padding: 0 18px 56px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-gallery__cliff {
+  display: block;
+  width: calc(100% + 36px);
+  max-width: none;
+  margin: -30px -18px 0;
+  height: auto;
+}
+
+.fl-gallery .fl-script {
+  margin-top: 10px;
+}
+
+.fl-gallery__intro {
+  max-width: 330px;
+  margin: 2px auto 0;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-gallery__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.fl-gallery__main {
+  position: relative;
+  width: 100%;
+  max-width: 330px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #d9d2bb;
+  box-shadow: 0 16px 32px rgba(49, 61, 24, 0.22);
+}
+
+.fl-gallery__main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fl-gallery__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--fl-ink);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.fl-gallery__nav--prev { left: 0; }
+.fl-gallery__nav--next { right: 0; }
+
+.fl-gallery__thumbs {
+  display: flex;
+  gap: 9px;
+  max-width: 342px;
+  margin: 12px auto 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+
+.fl-gallery__thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.fl-gallery__thumbs button {
+  flex: 0 0 84px;
+  height: 62px;
+  padding: 2px;
+  border-radius: 9px;
+  opacity: 0.55;
+  transition: opacity 0.25s, outline-color 0.25s;
+}
+
+.fl-gallery__thumbs button.is-active {
+  opacity: 1;
+  outline: 1px solid var(--fl-red);
+}
+
+.fl-gallery__thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+/* ---------------------------------------------------------------------------
+   13. Gift.
+   --------------------------------------------------------------------------- */
+.fl-gift {
+  padding: 164px 20px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-gift__branch {
+  position: absolute;
+  height: auto;
+  opacity: 0.96;
+}
+
+.fl-gift__branch--l {
+  left: -65px;
+  top: 380px;
+  width: 271px;
+  transform: scaleX(-1);
+}
+
+.fl-gift__branch--r {
+  right: -65px;
+  left: auto;
+  top: 400px;
+  width: 254px;
+}
+
+.fl-gift .fl-label,
+.fl-gift__intro,
+.fl-gift__wish,
+.fl-gift__toggle,
+.fl-gift__details,
+.fl-address {
+  position: relative;
+  z-index: 2;
+}
+
+.fl-gift__intro {
+  max-width: 330px;
+  margin: 8px auto 0;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-gift__wish {
+  max-width: 320px;
+  margin: 10px auto 0;
+  font-size: 15px;
+}
+
+.fl-gift__toggle {
+  margin-top: 18px;
+}
+
+.fl-gift__details {
+  display: grid;
+  gap: 12px;
+  max-width: 330px;
+  margin: 18px auto 0;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.45s var(--fl-ease), opacity 0.35s;
+}
+
+.fl-gift__details.is-open {
+  max-height: 900px;
+  opacity: 1;
+}
+
+.fl-account,
+.fl-address {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 22px rgba(49, 61, 24, 0.14);
+  text-align: left;
+}
+
+.fl-account__provider {
+  font-family: Merriweather, Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fl-red);
+}
+
+.fl-account__number {
+  margin-top: 2px;
+  font-family: Cambo, serif;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+
+.fl-account__name {
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.fl-account__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--fl-red);
+  border-radius: 20px;
+  color: var(--fl-red);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fl-address {
+  width: 100%;
+  max-width: none;
+  margin: 18px auto 0;
+}
+
+.fl-address__name {
+  font-family: Merriweather, Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fl-red);
+}
+
+.fl-address__text {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.fl-gift__stream {
+  display: block;
+  width: calc(100% + 40px);
+  max-width: none;
+  margin: 210px -20px 0;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   14. Wishes.
+   --------------------------------------------------------------------------- */
+.fl-wishes {
+  padding: 52px 20px 32px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-wishes__branch {
+  position: absolute;
+  left: -22%;
+  top: -14px;
+  width: 118%;
+  max-width: 520px;
+  height: auto;
+  opacity: 0.96;
+}
+
+.fl-wishes__photo {
+  position: relative;
+  z-index: 2;
+  width: 250px;
+  margin: 28px auto 14px;
+  padding: 6px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #c33, #6d0909);
+}
+
+.fl-wishes__photo > img:first-child {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.fl-wishes__flower {
+  position: absolute;
+  right: -28px;
+  bottom: -10px;
+  width: 86px;
+  height: auto;
+}
+
+.fl-wishes .fl-script,
+.fl-wishes__intro {
+  position: relative;
+  z-index: 2;
+}
+
+.fl-wishes__intro {
+  max-width: 330px;
+  margin: 2px auto 18px;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-wishform {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 12px;
+  max-width: 330px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.fl-field {
+  display: grid;
+  gap: 4px;
+}
+
+.fl-field label {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.fl-field input,
+.fl-field textarea {
+  width: 100%;
+  padding: 12px 10px;
+  border: 1px solid rgba(145, 22, 22, 0.45);
+  border-radius: 4px;
+  background: #fff;
+  color: #111;
+  font-family: Cambo, serif;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.fl-field input[readonly] {
+  background: #f4efdf;
+}
+
+.fl-field__counter {
+  font-size: 11px;
+  text-align: right;
+  line-height: 1.4;
+}
+
+.fl-field__feedback {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #3c5b2b;
+}
+
+.fl-field__feedback.is-error {
+  color: var(--fl-red);
+}
+
+.fl-submit {
+  justify-self: start;
+  padding: 11px 28px;
+  border-radius: 4px;
+  background: var(--fl-red);
+  color: #fff;
+  font-family: Cambo, serif;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  transition: filter 0.2s;
+}
+
+.fl-submit:hover {
+  filter: brightness(1.1);
+}
+
+.fl-submit:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.fl-wishlist {
+  position: relative;
+  z-index: 2;
+  max-width: 330px;
+  margin: 22px auto 0;
+  text-align: left;
+}
+
+.fl-wish {
+  padding: 14px 0 12px;
+  border-top: 1px solid rgba(145, 22, 22, 0.2);
+}
+
+.fl-wish__name {
+  font-family: Cambo, serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fl-red);
+}
+
+.fl-wish__text {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fl-wish__meta {
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.fl-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+.fl-pager button {
+  color: var(--fl-ink);
+  font-size: 15px;
+}
+
+.fl-pager button:disabled {
+  opacity: 0.4;
+}
+
+.fl-pager__nums {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.fl-pager__nums button.is-active {
+  color: var(--fl-red);
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+   15. Closing + footer.
+   --------------------------------------------------------------------------- */
+.fl-closing {
+  padding: 0 20px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.fl-closing__trees {
+  position: relative;
+  height: 260px;
+  margin: 0 -20px;
+  overflow: hidden;
+}
+
+.fl-closing__trees img {
+  position: absolute;
+  top: -30px;
+  width: 371px;
+  max-width: 110%;
+  height: auto;
+}
+
+.fl-closing__trees img:first-child {
+  left: -185px;
+}
+
+.fl-closing__trees img:last-child {
+  right: -185px;
+  transform: scaleX(-1);
+}
+
+.fl-closing__message {
+  max-width: 320px;
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 2;
+  text-align: center;
+}
+
+.fl-closing__names {
+  margin-top: 14px;
+  text-align: center;
+  font-family: "Dancing Script", cursive;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--fl-red);
+}
+
+.fl-closing__date {
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.fl-closing .fl-divider {
+  margin: 0 -20px;
+}
+
+.fl-closing__waterfall {
+  display: block;
+  width: calc(100% + 40px);
+  max-width: none;
+  margin: 18px -20px 0;
+  height: auto;
+}
+
+.fl-footer {
+  position: relative;
+  width: calc(100% + 40px);
+  margin: 0 -20px;
+  padding: 30px 20px 34px;
+  background-color: #aab488;
+  background-image: linear-gradient(rgba(170, 180, 136, 0.88), rgba(170, 180, 136, 0.88)),
+    url("/templates/florea/ASET-BG-2.webp");
+  background-size: auto, 360px auto;
+  text-align: center;
+}
+
+.fl-footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fl-footer__badge {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+}
+
+.fl-footer__badge img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.fl-footer__cta {
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.fl-footer__text {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* ---------------------------------------------------------------------------
+   Music, lightbox, toast.
+   --------------------------------------------------------------------------- */
+.fl-music {
+  position: fixed;
+  right: 14px;
+  bottom: 16px;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+@media (min-width: 451px) {
+  .fl-music {
+    right: calc(390px + 14px);
+  }
+}
+
+.fl-music__pause {
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.fl-music__play {
+  margin-left: 2px;
+  font-size: 13px;
+}
+
+.fl-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.88);
+}
+
+.fl-lightbox img {
+  max-width: 100%;
+  max-height: 86vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.fl-lightbox__close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  color: #fff;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.fl-lightbox__nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-top: -21px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 26px;
+}
+
+.fl-lightbox__nav--prev { left: 14px; }
+.fl-lightbox__nav--next { right: 14px; }
+
+.fl-lightbox__count {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 13px;
+}
+
+.fl-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 1300;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 22px;
+  background: rgba(33, 33, 33, 0.92);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Centring.
+   A block with `max-width` + `margin: … auto` resolves its auto side margins
+   to 0 when `width` is auto: the max-width only clamps the box, it does not
+   re-centre it. The text inside is centred, but the box itself sits flush at
+   the section padding, so every intro paragraph reads a few pixels (or 30px,
+   for the mempelai name/parents) left of the page axis while the full-width
+   titles look right. An explicit width lets the auto margins centre the box.
+   --------------------------------------------------------------------------- */
+.fl-cover__names,
+.fl-welcome__quote,
+.fl-welcome__body,
+.fl-couple__intro,
+.fl-person__name,
+.fl-person__full,
+.fl-person__parents,
+.fl-story__cards,
+.fl-count,
+.fl-save__intro,
+.fl-events__note,
+.fl-rundown__intro,
+.fl-rundown__list,
+.fl-dress__body,
+.fl-inviting__intro,
+.fl-inviting__list,
+.fl-film__intro,
+.fl-film__stage,
+.fl-live,
+.fl-gallery__intro,
+.fl-gallery__thumbs,
+.fl-gift__intro,
+.fl-gift__wish,
+.fl-gift__details,
+.fl-wishes__intro,
+.fl-wishform,
+.fl-wishlist,
+.fl-closing__message {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   Keyframes.
+   --------------------------------------------------------------------------- */
+@keyframes fl-breathe {
+  from { transform: scale(1.03); }
+  to { transform: scale(1.09); }
+}
+
+@keyframes fl-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+@keyframes fl-sway {
+  from { transform: rotate(-2.2deg); }
+  to { transform: rotate(2.2deg); }
+}
+
+@keyframes fl-fall {
+  0% {
+    top: 8%;
+    transform: translateX(0) rotate(0);
+    opacity: 0;
+  }
+  10% { opacity: 0.9; }
+  25% { transform: translateX(42px) rotate(45deg); }
+  50% { transform: translateX(-38px) rotate(90deg); }
+  75% { transform: translateX(40px) rotate(135deg); }
+  100% {
+    top: 92%;
+    transform: translateX(-32px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.fl-ico {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  vertical-align: -2px;
+}
+
+
+@keyframes fl-sway-soft {
+  from { rotate: -1.6deg; }
+  to { rotate: 1.6deg; }
+}

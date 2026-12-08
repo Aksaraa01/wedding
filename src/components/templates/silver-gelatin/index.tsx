@@ -19,6 +19,7 @@ import {
 } from "../shared/lib"
 import Wishes from "./Wishes"
 import { copyPlainText } from "@/lib/clipboard"
+import { resolvePhotoTone } from "@/lib/photoTone"
 import "./silver-gelatin.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
 
@@ -156,6 +157,9 @@ export default function SilverGelatin(profile: TemplateProps) {
 
   const tc = profile.template_content || {}
   const gates = profile.feature_gates || {}
+  // Silver Gelatin is monochrome by design; the couple can opt into colour from
+  // the editor/ops tone control (`template_content.photo_tone`).
+  const monoPhotos = resolvePhotoTone(profile.template_content, profile.grayscale, true) === "mono"
 
   const slots = useMemo(() => flattenPhotos(profile.cover_photos), [profile.cover_photos])
   const gallery = useMemo(() => flattenPhotos(profile.gallery_photos), [profile.gallery_photos])
@@ -257,11 +261,13 @@ export default function SilverGelatin(profile: TemplateProps) {
   const rundownIntro = (tc.rundown_intro || "").trim()
   const galleryTitle = (tc.gallery_title || "").trim() || (lang === "en" ? "Moments" : "Momen")
   const galleryIntro = (tc.gallery_intro || "").trim() || (lang === "en" ? "Little snippets of our journey" : "Cuplikan kecil perjalanan kami")
-  const videoTitle = (tc.video_title || "").trim() || (lang === "en" ? "Our Film" : "Film Kami")
+  const videoTitle = (tc.video_title || "").trim() || (lang === "en" ? "Our Film" : "Video")
   const videoIntro = (tc.video_intro || "").trim()
   const giftTitle = (tc.gift_intro_title || "").trim() || t("secGift", lang)
   const giftIntro = (tc.gift_intro_description || "").trim() ||
-    "Your blessings are the most beautiful gift to us. But should you wish to give a token of love, you may do so via:"
+    (lang === "en"
+      ? "Your blessings are the most beautiful gift to us. But should you wish to give a token of love, you may do so via:"
+      : "Doa restu Anda adalah hadiah terindah bagi kami. Namun bila berkenan memberikan tanda kasih, Anda dapat melakukannya melalui:")
   const giftTransferLabel = (tc.gift_button || "").trim() || (lang === "en" ? "Direct Transfer" : "Transfer Langsung")
   const giftSendLabel = (tc.gift_send_label || "").trim() || t("sendGift", lang)
   const giftTransferNote = (tc.gift_transfer_note || "").trim() || (lang === "en" ? "Transfer directly to the account below:" : "Transfer langsung ke rekening di bawah ini:")
@@ -271,7 +277,9 @@ export default function SilverGelatin(profile: TemplateProps) {
   const wishesTitle = (tc.wishes_title || "").trim() || (lang === "en" ? "Wishes" : "Ucapan")
   const wishesIntro = (tc.wishes_intro || "").trim() || (lang === "en" ? "Write your best prayers and wishes for us." : "Tulis doa dan ucapan terbaik Anda untuk kami.")
   const closingMessage = (tc.closing_message || "").trim() ||
-    "Thank you for your prayers and presence. It is an honour for us to celebrate this day with you."
+    (lang === "en"
+      ? "Thank you for your prayers and presence. It is an honour for us to celebrate this day with you."
+      : "Terima kasih atas doa dan kehadiran Anda. Merupakan kehormatan bagi kami dapat merayakan hari ini bersama Anda.")
   const closingSee = (tc.closing_see || "").trim() || (lang === "en" ? "See you!" : "Sampai jumpa!")
   const accountToast = (tc.copy_account_toast || "").trim() || (lang === "en" ? "Account number copied" : "Nomor rekening tersalin")
   const addressToast = (tc.copy_address_toast || "").trim() || (lang === "en" ? "Address copied" : "Alamat tersalin")
@@ -436,7 +444,7 @@ export default function SilverGelatin(profile: TemplateProps) {
   const initialB = coupleInitials.charAt(1)
 
   return (
-    <div ref={rootRef} className={`sg-root${opened ? " is-open" : ""}`}>
+    <div ref={rootRef} className={`sg-root${opened ? " is-open" : ""}${monoPhotos ? "" : " sg-root--color"}`}>
       {trackUrl && <audio ref={audioRef} src={trackUrl} loop preload="metadata" data-warm-audio="" />}
 
       <div className="sg-page">
@@ -682,7 +690,7 @@ export default function SilverGelatin(profile: TemplateProps) {
               </div>
               {calendarUrl && (
                 <a className="sg-link sg-count__cal" href={calendarUrl} target="_blank" rel="noopener noreferrer" {...IN("fade", 0.1)}>
-                  Add to calendar
+                  {lang === "en" ? "Add to calendar" : "Simpan ke kalender"}
                 </a>
               )}
             </section>

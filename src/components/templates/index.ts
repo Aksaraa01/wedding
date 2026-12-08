@@ -9,6 +9,8 @@ import PastelCoastal from "./pastel-coastal-cut"
 import NiharaMist from "./nihara-mist"
 import DarkSplitRail from "./dark-split-rail"
 import Sandhya from "./sandhya"
+import SandhyaIvory from "./sandhya-ivory"
+import BritishGarden from "./british-garden"
 import Evermore from "./evermore"
 import PianoGarden from "./piano-garden"
 import AltarGarden from "./altar-garden"
@@ -49,6 +51,10 @@ import Majestic from "./majestic"
 import EmeraldHeirloom from "./emerald-heirloom"
 import SwanGarden from "./swan-garden"
 import Noir from "./noir"
+import Ayyara from "./ayyara"
+import Florea from "./florea"
+import Romano from "./romano"
+import JazzVintage from "./jazz-vintage"
 export type { TemplateProps } from "@/types/template"
 
 const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
@@ -61,6 +67,8 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   "nihara-mist": NiharaMist,
   "dark-split-rail": DarkSplitRail,
   sandhya: Sandhya,
+  "sandhya-ivory": SandhyaIvory,
+  "british-garden": BritishGarden,
   evermore: Evermore,
   "piano-garden": PianoGarden,
   "altar-garden": AltarGarden,
@@ -101,6 +109,10 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   "emerald-heirloom": EmeraldHeirloom,
   "swan-garden": SwanGarden,
   noir: Noir,
+  "jazz-vintage": JazzVintage,
+  ayyara: Ayyara,
+  romano: Romano,
+  florea: Florea,
 }
 
 export const TEMPLATE_CONFIGS: TemplateConfig[] = [
@@ -179,6 +191,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         gallery: true,
         gift: true,
       },
+      extras: true,
     },
   },
   {
@@ -212,6 +225,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         gallery: true,
         gift: true,
       },
+      extras: true,
     },
   },
   {
@@ -245,6 +259,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         gallery: true,
         gift: true,
       },
+      extras: true,
     },
   },
   {
@@ -278,6 +293,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         gallery: true,
         gift: true,
       },
+      extras: true,
     },
   },
   {
@@ -311,6 +327,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         gallery: true,
         gift: true,
       },
+      extras: true,
     },
   },
   {
@@ -344,6 +361,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         gallery: true,
         gift: true,
       },
+      extras: true,
     },
   },
   {
@@ -378,6 +396,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         gallery: true,
         gift: true,
       },
+      extras: true,
     },
   },
   {
@@ -414,6 +433,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         dresscode: true,
         livestream: true,
       },
+      extras: true,
     },
   },
   {
@@ -486,6 +506,87 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         inviting: true,
         dresscode: true,
         livestream: true,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "sandhya-ivory",
+    name: "Sandhya Ivory",
+    description: "Versi terang Sandhya dengan palet ivory dan sage, foto sinematik, tipografi anggun, galeri, hadiah, dan ucapan dalam satu alur gulir.",
+    theme: {
+      fonts: { display: "Cormorant", script: "Allura", body: "Inter" },
+      colors: {
+        surface: "#f7f3ea",
+        text: "#2f3a31",
+        accent: "#7c8d6d",
+        accentMuted: "#56684f",
+        overlay: "#f7f3ea",
+        dark: "#2f3a31",
+      },
+      ornaments: { divider: "floral", border: "minimal", frame: "square" },
+      motion: { enabled: true, duration: 0.7, stagger: 0.2 },
+    },
+    content: {
+      cover_slots: 5,
+      cover_slot_labels: ["Sampul", "Ayat / Kutipan", "Acara", "Dress Code", "Finale"],
+      groom_photo: "single",
+      bride_photo: "single",
+      sections: {
+        opening_description: true,
+        quote: true,
+        countdown: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        inviting: true,
+        dresscode: true,
+        livestream: true,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "british-garden",
+    name: "British Garden",
+    description:
+      "Undangan taman Inggris: panel foto di kiri, kertas krem bertekstur, bingkai cermin barok, ornamen bunga cat air, hitung mundur berbingkai, dan catatan cinta di kertas cokelat.",
+    theme: {
+      fonts: { display: "Playwrite US Trad", script: "Playwrite US Trad", body: "Ibarra Real Nova" },
+      colors: {
+        surface: "#fffbed",
+        text: "#4e685c",
+        accent: "#623c2a",
+        accentMuted: "#cebb9c",
+        overlay: "#fffbed",
+        dark: "#623c2a",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "arch" },
+      motion: { enabled: true, duration: 1, stagger: 0.08 },
+    },
+    content: {
+      cover_slots: 2,
+      cover_slot_labels: ["Sampul", "Panel Kiri"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: true,
+      photo_tone: false,
+      sections: {
+        opening_description: true,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: false,
+        rundown: true,
+        contacts: false,
       },
       extras: true,
     },
@@ -1309,7 +1410,9 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       bride_photo: "single",
       story_photo: true,
       sections: {
-        opening_description: true,
+        // No "Kalimat Pembuka": the welcome card is the verse, and the editor
+        // hides the accordion for this template (see templateSections.ts).
+        opening_description: false,
         quote: false,
         countdown: true,
         video: true,
@@ -1612,6 +1715,7 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       groom_photo: "single",
       bride_photo: "single",
       story_photo: true,
+      photo_tone: true,
       sections: {
         opening_description: true,
         quote: true,
@@ -2095,13 +2199,14 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       motion: { enabled: true, duration: 0.9, stagger: 0.08 },
     },
     content: {
-      cover_slots: 2,
-      cover_slot_labels: ["Sampul", "Foto Penutup"],
+      cover_slots: 4,
+      cover_slot_labels: ["Sampul", "Foto Pembuka", "Foto Kutipan", "Foto Penutup"],
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,
       story_photo: true,
       initials: false,
+      photo_tone: true,
       sections: {
         opening_description: true,
         quote: true,
@@ -2119,13 +2224,204 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       extras: true,
     },
   },
+  {
+    code: "jazz-vintage",
+    name: "Jazz Vintage",
+    description:
+      "Undangan jazz-era burgundy dan zaitun: tirai beludru dengan lampu gantung, kertas krem bertekstur, kartu musik gramofon, bingkai oval emas, renda, dan pita beludru.",
+    theme: {
+      fonts: { display: "Playfair Display", script: "Cormorant Garamond", body: "Montserrat" },
+      colors: {
+        surface: "#f2e6d2",
+        text: "#3b2a22",
+        accent: "#6a1424",
+        accentMuted: "#5d6838",
+        overlay: "#f2e6d2",
+        dark: "#4a0e19",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "arch" },
+      motion: { enabled: true, duration: 0.9, stagger: 0.08 },
+    },
+    content: {
+      // Two cover slots only: the story prints. The welcome card and the
+      // closing curtain carry no couple photo of their own.
+      cover_slots: 2,
+      cover_slot_labels: ["Foto Cerita 1", "Foto Cerita 2"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      // Story photos live in the COVER slots (Foto Cerita 1/2); the story
+      // editor no longer asks for a per-chapter image.
+      story_photo: false,
+      initials: false,
+      sections: {
+        // No "Kalimat Pembuka": the welcome card is the verse, and the editor
+        // hides the accordion for this template (see templateSections.ts).
+        opening_description: false,
+        quote: false,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: false,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
 
+  {
+    code: "ayyara",
+    name: "AADC",
+    description:
+      "Undangan dua panel bergaya poster: foto hitam-putih di kiri, sampul dengan empat pita warna di kanan, tipografi kondensasi merah di atas hitam, penekanan besar pada cerita, rundown, galeri berbingkai hitam, dan adaptasi mobile layar penuh.",
+    theme: {
+      fonts: { display: "PT Sans Narrow", script: "PT Sans Narrow", body: "Red Hat Display" },
+      colors: {
+        surface: "#141414",
+        text: "#ffffff",
+        accent: "#ec1d23",
+        accentMuted: "#971113",
+        overlay: "#141414",
+        dark: "#141414",
+      },
+      ornaments: { divider: "line", border: "minimal", frame: "square" },
+      motion: { enabled: true, duration: 0.9, stagger: 0.08 },
+    },
+    content: {
+      cover_slots: 2,
+      cover_slot_labels: ["Sampul", "Gerbang (mobile)"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: false,
+      sections: {
+        opening_description: false,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: true,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
+
+  {
+    code: "romano",
+    name: "Romano",
+    description:
+      "Undangan dua panel bergaya Roma: foto pasangan memenuhi layar kiri, kolom 450px di kanan berisi tirai beludru, lampu gantung, bingkai emas, Colosseum, hitung mundur bertahta, dan galeri bingkai emas — lengkap dengan film pembuka.",
+    theme: {
+      fonts: { display: "Newsreader", script: "Luxurious Script", body: "Newsreader" },
+      colors: {
+        surface: "#4a080f",
+        text: "#ffffff",
+        accent: "#bf8c45",
+        accentMuted: "#865412",
+        overlay: "#2a0408",
+        dark: "#2a0408",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "arch" },
+      motion: { enabled: true, duration: 2, stagger: 0.08 },
+    },
+    content: {
+      cover_slots: 6,
+      cover_slot_labels: [
+        "Sampul",
+        "Foto Latar (desktop)",
+        "Foto Kutipan",
+        "Foto Setelah Save the Date",
+        "Foto Setelah Galeri",
+        "Foto Closing",
+      ],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: false,
+      sections: {
+        opening_description: false,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: true,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "florea",
+    name: "Florea",
+    description:
+      "Undangan taman hutan: film pembuka, sampul berfoto, kertas krem bertekstur dan lumut hijau, ornamen bunga serta air terjun, potret mempelai berbingkai mutiara, hitung mundur, galeri, dan ucapan.",
+    theme: {
+      fonts: { display: "Merriweather", script: "Dancing Script", body: "Cambo" },
+      colors: {
+        surface: "#ede5ca",
+        text: "#212121",
+        accent: "#911616",
+        accentMuted: "#5e0d0d",
+        overlay: "#000000",
+        dark: "#212121",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "circle" },
+      motion: { enabled: true, duration: 0.9, stagger: 0.06 },
+    },
+    content: {
+      cover_slots: 4,
+      cover_slot_labels: [
+        "Sampul",
+        "Foto Samping (desktop)",
+        "Foto Bingkai (setelah mempelai)",
+        "Foto Ucapan (wishes)",
+      ],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: true,
+      sections: {
+        opening_description: false,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: true,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
 ]
 export function getTemplateConfig(code: string): TemplateConfig | undefined {
   return TEMPLATE_CONFIGS.find((t) => t.code === code)
 }
 
-export { hidesOpeningSection } from "@/lib/templateSections"
+export { hidesOpeningSection, hidesOpeningTitle } from "@/lib/templateSections"
 
 export function getTemplateContentSpec(code: string | null) {
   if (!code) return undefined

@@ -23,12 +23,13 @@ Mengukur performa upload foto Galeri Tamu saat 5-10 tamu upload bersamaan, untuk
 - Pastikan side effect eksternal mati di staging (`NOTIFY_GROUP_ENABLED=false`).
 
 ## Normalisasi galeri tamu (current)
-- `src/lib/storage.ts`: `GUEST_PHOTO_MAX_DIMENSION = 2100`, `GUEST_PHOTO_MAX_BYTES = 1.75MB`
-- `src/lib/imageCompress.ts`: default 2100 / 1.75MB
-- `src/components/gallery/PhotoboothCamera.tsx`, `src/components/scanner/SelfieModal.tsx`: 2100 / 1.75MB
+- `src/lib/storage.ts`: `GUEST_PHOTO_MAX_DIMENSION = 3000`, `GUEST_PHOTO_MAX_BYTES = 1.75MB`
+- `src/lib/imageCompress.ts`: default editor 2100 / 1.75MB; galeri + selfie pass 3000 / 1.75MB
+- `src/components/gallery/PhotoboothCamera.tsx`, `src/components/scanner/SelfieModal.tsx`: cap 3000 / 1.75MB, capture q0.95
 - `src/app/api/guest-photos/upload/route.ts`: raw `MAX_SIZE = 10MB`; server menormalisasi guest photo ke cap di atas.
+- **Skip re-encode**: JPEG/PNG/WebP yang sudah ≤1.75MB dan sisi terpanjang ≤3000px diupload apa adanya (tidak dikompres ulang). HEIC/HEIF dan file di atas limit tetap dikonversi/dinormalisasi.
 
-Gunakan fixture 1.75MB / width besar (mis. 2400px) untuk menguji batas normalisasi: `node scripts/loadtest/make-photo-fixture.mjs --out scripts/loadtest/fixtures/photo-1750kb.jpg --width 2400 --height 3200 --target-bytes 1835008`.
+Gunakan fixture ≤3000px dan ≤1.75MB (mis. 1920×2635 / 1.73MB) untuk membuktikan file tersimpan apa adanya. Fixture lebih besar dipakai untuk menguji normalisasi turun: `node scripts/loadtest/make-photo-fixture.mjs --out scripts/loadtest/fixtures/photo-1750kb.jpg --width 3200 --height 4000 --target-bytes 1835008`.
 
 ## Pra-syarat
 - `k6 version`
@@ -132,5 +133,5 @@ select idempotency_key, count(*) from guest_photos where wedding_profile_id = '<
 ## Kriteria lulus awal
 - 10 upload simultan: >=99% sukses, p95 < 5s, 0 5xx, 0 PM2 restart.
 - Tidak ada over-quota/cap; idempotency benar.
-- Rate-limit 20/jam/IP+token dipahami; perilaku normal venue tidak terblokir secara tidak wajar.
+- Rate-limit upload di-scope per **device_id** (12/jam, cukup untuk kuota maks 10 foto + retry) dengan **ceiling per IP 1000/jam**. Venue yang berbagi satu Wi-Fi tidak lagi memblokir tamu ke-21; uji dengan >20 upload dari satu IP untuk membuktikan.
 - Download ZIP dan Buku Kenangan berhasil dari data test.

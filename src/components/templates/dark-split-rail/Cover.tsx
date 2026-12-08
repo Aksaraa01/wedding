@@ -8,12 +8,15 @@ type Props = {
   coupleLabel: string
   guestName?: string
   dateShort?: string
+  kicker?: string
+  guestLabel?: string
+  openLabel?: string
   objectPosition?: string
   onOpen: () => void
   language?: string
 }
 
-export default function Cover({ coverUrl, coupleLabel, guestName, dateShort, objectPosition = "50% 50%", onOpen, language = "id" }: Props) {
+export default function Cover({ coverUrl, coupleLabel, guestName, dateShort, kicker, guestLabel, openLabel, objectPosition = "50% 50%", onOpen, language = "id" }: Props) {
   const lang = normalizeLanguage(language)
   return (
     <div className="fixed inset-0 z-[900] overflow-hidden">
@@ -28,8 +31,8 @@ export default function Cover({ coverUrl, coupleLabel, guestName, dateShort, obj
       <div className="absolute inset-0 bg-black/50" />
 
       <div className="relative flex h-full flex-col items-center justify-center px-8 text-center text-white">
-        <p className="text-[13px] uppercase" style={{ ...FONT_DISPLAY, letterSpacing: "3px" }}>
-          {t("theWeddingOf", lang)}
+        <p className="text-[13px] uppercase whitespace-pre-line" style={{ ...FONT_DISPLAY, letterSpacing: "3px" }}>
+          {(kicker || "").trim() || t("theWeddingOf", lang)}
         </p>
         <h1 className="mt-4 text-[34px] leading-tight" style={{ ...FONT_DISPLAY, letterSpacing: "1.5px" }}>
           {coupleLabel}
@@ -42,7 +45,7 @@ export default function Cover({ coverUrl, coupleLabel, guestName, dateShort, obj
 
         <div className="mt-10">
           <p className="text-[13px] text-white/80" style={{ ...FONT_BODY, letterSpacing: "1.5px" }}>
-            {lang === "en" ? "Dear," : "Kepada Yth."}
+            {(guestLabel || "").trim() || (lang === "en" ? "Dear," : "Kepada Yth.")}
           </p>
           <p className="mt-1 text-[17px]" style={{ ...FONT_DISPLAY, letterSpacing: "1.5px" }}>
             {guestName || t("honoredGuest", lang)}
@@ -55,7 +58,7 @@ export default function Cover({ coverUrl, coupleLabel, guestName, dateShort, obj
           className="mt-10 inline-flex items-center gap-2 rounded-full px-7 py-3 text-[12px] uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
           style={{ ...FONT_BTN, letterSpacing: "1.5px", backgroundColor: "#1B1B18", color: "#F2F1EE" }}
         >
-          <span>{t("openInvitation", lang)}</span>
+          <span>{(openLabel || "").trim() || t("openInvitation", lang)}</span>
           <span className="material-symbols-outlined text-[18px]">arrow_circle_right</span>
         </button>
       </div>

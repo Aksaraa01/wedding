@@ -155,21 +155,20 @@ export default function SelfieModal({
     const ctx = canvas.getContext("2d")
     if (!ctx) return
     ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
-    void drawSelfieFrame(ctx, canvas.width, canvas.height, coupleName, endDate).then(() => {
-      canvas.toBlob(async (b) => {
-        if (!b) return
-        // 1080x1440 is already within the dimension cap; re-encode at q0.88
-        // and fall back to the raw capture if compression cannot improve it.
-        const raw = new File([b], `selfie-${Date.now()}.jpg`, { type: "image/jpeg" })
-        const compressed = await compressImage(raw, {
-          maxDimension: 2100,
-          maxBytes: 1.75 * 1024 * 1024,
-          initialQuality: 0.88,
-        })
-        setCapturedBlob(compressed)
-        setCapturedSrc(URL.createObjectURL(compressed))
-      }, "image/jpeg", 0.9)
-    })
+    drawSelfieFrame(ctx, canvas.width, canvas.height, coupleName, endDate)
+    canvas.toBlob(async (b) => {
+      if (!b) return
+      // 1080x1440 is already within the dimension cap; re-encode at q0.95
+      // and fall back to the raw capture if compression cannot improve it.
+      const raw = new File([b], `selfie-${Date.now()}.jpg`, { type: "image/jpeg" })
+      const compressed = await compressImage(raw, {
+        maxDimension: 3000,
+        maxBytes: 1.75 * 1024 * 1024,
+        initialQuality: 0.95,
+      })
+      setCapturedBlob(compressed)
+      setCapturedSrc(URL.createObjectURL(compressed))
+    }, "image/jpeg", 0.9)
   }
 
   const beginCountdown = () => {
@@ -282,13 +281,17 @@ export default function SelfieModal({
             </p>
           </div>
         )}
-        {/* Couple name/date band (preview) */}
-        {!camError && (
-          <div className="absolute bottom-[max(96px,calc(env(safe-area-inset-bottom)+72px))] left-0 right-0 bg-black/45 backdrop-blur-sm px-4 py-2.5 flex flex-col items-center gap-0.5 z-10">
-            <span className="font-serif text-white text-sm tracking-widest" style={{ fontFamily: "Playfair Display" }}>
+        {/* Couple name/date plate (preview) */}
+        {!camError && !capturedSrc && (
+          <div
+            className="absolute bottom-[max(96px,calc(env(safe-area-inset-bottom)+72px))] left-0 right-0 px-4 py-2.5 flex flex-col items-center gap-1 z-10"
+            style={{ backgroundColor: "rgba(252,248,241,.97)", borderTop: "1px solid rgba(184,149,105,.85)", boxShadow: "0 -14px 34px rgba(20,10,8,.25)" }}
+          >
+            <span style={{ width: 4, height: 4, backgroundColor: "#b89569", transform: "rotate(45deg)" }} />
+            <span className="font-serif tracking-widest whitespace-nowrap max-w-full overflow-hidden text-ellipsis" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: "#4f1519", fontSize: "clamp(12px, 3.6vw, 16px)" }}>
               {coupleName || "Aksaraa"}
             </span>
-            <span className="text-white/70 text-[10px] tracking-widest">{endDate}</span>
+            <span className="text-[10px] tracking-widest" style={{ color: "#6b2b2d" }}>{endDate}</span>
           </div>
         )}
       </div>

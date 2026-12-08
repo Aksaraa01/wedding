@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { TemplateProps } from "@/types/template"
-import { resolveCoupleName } from "@/lib/coupleName"
+import { resolveCoupleName, resolveCoupleShortName } from "@/lib/coupleName"
 import InvitationOverlay from "@/components/InvitationOverlay"
 import { coverPhoto, flattenPhotos, initialsOf, normalizeVideoUrl, photoList } from "../shared/lib"
 import { TIBRA_CSS } from "./Atmosphere"
@@ -93,9 +93,10 @@ export default function DarkSplitRail(profile: TemplateProps) {
   }, [phase, progress, ready])
 
   const coupleLabel = resolveCoupleName(profile)
-  const shortCoupleLabel =
-    [profile.groom_name, profile.bride_name].map((n) => (n || "").trim()).filter(Boolean).join(" & ") ||
-    coupleLabel
+  const tc = profile.template_content ?? {}
+  // Splash, cover and the desktop media panel show the couple as one line, so
+  // they use the nicknames; the full names stay in the per-person sections.
+  const shortCoupleLabel = resolveCoupleShortName(profile)
   const initials =
     (profile.couple_initials || "").trim() || initialsOf(profile.groom_name, profile.bride_name) || "VF"
   const iso = (profile.estimated_wedding_date || "").slice(0, 10)
@@ -138,7 +139,7 @@ export default function DarkSplitRail(profile: TemplateProps) {
       <style>{TIBRA_CSS}</style>
       <div className="dsr-root relative w-full bg-black">
         {phase === "splash" && (
-          <Splash progress={progress} leaving={leaving} initials={initials} coupleLabel={coupleLabel} />
+          <Splash progress={progress} leaving={leaving} initials={initials} coupleLabel={shortCoupleLabel} />
         )}
 
         {/* Mounted under the splash so the "Buka Undangan" button is already
@@ -149,6 +150,9 @@ export default function DarkSplitRail(profile: TemplateProps) {
             coupleLabel={shortCoupleLabel}
             guestName={profile.guest_name}
             dateShort={coverDate}
+            kicker={tc.cover_kicker}
+            guestLabel={tc.cover_guest_label}
+            openLabel={tc.open_button}
             objectPosition={profile.template_demo ? "58% 50%" : "50% 50%"}
             onOpen={openInvitation}
             language={profile.language}
@@ -167,7 +171,7 @@ export default function DarkSplitRail(profile: TemplateProps) {
               photos={panelPhotos}
               storyImage={profile.stories?.[0]?.image_url || (profile.gallery_photos || [])[0]}
               active={media}
-              coupleLabel={coupleLabel}
+              coupleLabel={shortCoupleLabel}
             />
             <Rail
               profile={profile}
@@ -185,6 +189,11 @@ export default function DarkSplitRail(profile: TemplateProps) {
             accounts={accounts}
             giftAddress={profile.gift_address}
             giftAddressName={profile.gift_address_name}
+            intro={tc.gift_transfer_note}
+            thanks={tc.gift_popup_thanks}
+            addressTitle={tc.gift_address_title}
+            copyAccountLabel={tc.copy_account_button}
+            copyAddressLabel={tc.copy_address_button}
             onClose={() => setGiftOpen(false)}
             language={profile.language}
           />

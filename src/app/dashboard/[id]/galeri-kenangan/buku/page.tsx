@@ -1,7 +1,6 @@
 "use client"
 
-import { use, useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
+import { use, useEffect, useMemo, useState } from "react"
 import { displayCategory } from "@/lib/gallery-client"
 import { resolveCoupleName } from "@/lib/coupleName"
 import { ASSETS } from "@/lib/assets"
@@ -16,7 +15,15 @@ const GOLD = "#b89569"
 const PAPER = "#fdfbf7"
 const CREAM = "#f4ece3"
 
-type Photo = { url: string; caption: string | null; created_at: string; source: string | null }
+type Orientation = "portrait" | "landscape" | "square"
+
+type Photo = {
+  url: string
+  caption: string | null
+  created_at: string
+  source: string | null
+  orientation: Orientation
+}
 
 type Entry = {
   key: string
@@ -41,208 +48,346 @@ function initialsOf(name: string): string {
   return (String(name || "").trim()[0] || "A").toUpperCase()
 }
 
-// Explicit-fit photo: measures its frame and sets pixel dimensions from the
-// natural size, so fit never depends on object-fit (unreliable in some print
-// engines). The object-fit class stays as progressive enhancement.
-function FitPhoto({ src, alt, mode, className }: { src: string; alt: string; mode: "cover" | "contain"; className?: string }) {
-  const apply = (img: HTMLImageElement | null) => {
-    if (!img) return
-    const wrap = img.parentElement
-    if (!wrap || !img.naturalWidth || !img.naturalHeight) return
-    const bw = wrap.clientWidth
-    const bh = wrap.clientHeight
-    if (!bw || !bh) return
-    const s = mode === "cover"
-      ? Math.max(bw / img.naturalWidth, bh / img.naturalHeight)
-      : Math.min(bw / img.naturalWidth, bh / img.naturalHeight)
-    img.style.width = `${Math.max(1, Math.round(img.naturalWidth * s))}px`
-    img.style.height = `${Math.max(1, Math.round(img.naturalHeight * s))}px`
+// Orientation is measured client-side, before pages are built, so the layout
+// never crops a landscape group photo into a portrait slot (and vice versa).
+function measurePhoto(url: string): Promise<Orientation> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") return resolve("portrait")
+    const img = new window.Image()
+    const done = () => {
+      const w = img.naturalWidth || 0
+      const h = img.naturalHeight || 0
+      if (!w || !h) return resolve("portrait")
+      const ratio = w / h
+      resolve(ratio > 1.08 ? "landscape" : ratio < 0.92 ? "portrait" : "square")
+    }
+    img.onload = done
+    img.onerror = () => resolve("portrait")
+    img.src = url
+  })
+}
+
+// All-portrait entries get large 3-column pages, balanced evenly (10 photos
+// become 5 + 5, never 6 + 4). Entries with landscape photos pack each page
+// separately: a page with at most one landscape stays 3 columns (large
+// portraits), while pages with two or more landscapes use 4 columns so two
+// landscapes fit side by side. No group photo is cropped and two rows/page max.
+function packPage(photos: Photo[], start: number, cols: 3 | 4): { photos: Photo[]; next: number } {
+  const page: Photo[] = []
+  let used = 0
+  let rows = 1
+  let i = start
+  while (i < photos.length) {
+    const photo = photos[i]
+    const span = photo.orientation === "landscape" ? 2 : 1
+    if (used + span > cols) {
+      if (rows === 2) break
+      rows += 1
+      used = 0
+    }
+    page.push(photo)
+    used += span
+    i += 1
   }
+  return { photos: page, next: i }
+}
+
+function paginateEntry(entry: Entry): { photos: Photo[]; cols: 3 | 4 }[] {
+  if (entry.photos.length === 0) return []
+  const hasLandscape = entry.photos.some((p) => p.orientation === "landscape")
+  if (!hasLandscape) {
+    const totalPages = Math.ceil(entry.photos.length / 6)
+    const pages: { photos: Photo[]; cols: 3 | 4 }[] = []
+    let i = 0
+    for (let p = 0; p < totalPages; p++) {
+      const take = Math.ceil((entry.photos.length - i) / (totalPages - p))
+      pages.push({ photos: entry.photos.slice(i, i + take), cols: 3 })
+      i += take
+    }
+    return pages
+  }
+
+  const pages: { photos: Photo[]; cols: 3 | 4 }[] = []
+  let i = 0
+  while (i < entry.photos.length) {
+    const four = packPage(entry.photos, i, 4)
+    const fourLand = four.photos.filter((p) => p.orientation === "landscape").length
+    if (fourLand > 1) {
+      pages.push({ photos: four.photos, cols: 4 })
+      i = four.next
+    } else {
+      const three = packPage(entry.photos, i, 3)
+      const threeLand = three.photos.filter((p) => p.orientation === "landscape").length
+      const leavesOnePortrait =
+        three.next === entry.photos.length - 1 &&
+        threeLand === 1 &&
+        entry.photos[three.next]?.orientation !== "landscape" &&
+        four.next === entry.photos.length
+      if (threeLand > 1 || leavesOnePortrait) {
+        pages.push({ photos: four.photos, cols: 4 })
+        i = four.next
+      } else {
+        pages.push({ photos: three.photos, cols: 3 })
+        i = three.next
+      }
+    }
+    if (pages[pages.length - 1].photos.length === 0) {
+      pages.push({ photos: [entry.photos[i]], cols: 4 })
+      i += 1
+    }
+  }
+  return pages
+}
+
+function PageFrame({ dark = false }: { dark?: boolean }) {
+  const outer = dark ? "rgba(90,62,40,.38)" : "rgba(79,21,25,.10)"
+  const inner = dark ? "rgba(150,110,70,.55)" : "rgba(184,149,105,.38)"
+  const dot = dark ? "#a97f4f" : GOLD
+  const corner = (style: React.CSSProperties) => (
+    <span className="absolute pointer-events-none" style={{ width: 5, height: 5, background: dot, transform: "rotate(45deg)", zIndex: 4, ...style }} />
+  )
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      ref={apply}
-      src={src}
-      alt={alt}
-      onLoad={(e) => apply(e.currentTarget)}
-      className={`${className || ""} ${mode === "cover" ? "object-cover" : "object-contain"}`}
-      loading="lazy"
-    />
+    <>
+      <div className="absolute pointer-events-none" style={{ inset: 14, border: `1px solid ${outer}`, zIndex: 3 }} />
+      <div className="absolute pointer-events-none" style={{ inset: 26, border: `1px solid ${inner}`, zIndex: 3 }} />
+      {corner({ left: 23.5, top: 23.5 })}
+      {corner({ right: 23.5, top: 23.5 })}
+      {corner({ left: 23.5, bottom: 23.5 })}
+      {corner({ right: 23.5, bottom: 23.5 })}
+    </>
+  )
+}
+
+function Brand({ light = false }: { light?: boolean }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span
+        className="rounded-full flex items-center justify-center shrink-0 overflow-hidden"
+        style={{
+          width: 26,
+          height: 26,
+          padding: 2,
+          background: light ? "rgba(255,255,255,.96)" : "#fff",
+          border: `1px solid ${light ? "rgba(255,255,255,.6)" : "#e4d7cb"}`,
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa" className="w-full h-full object-contain rounded-full" />
+      </span>
+      <span
+        className="text-[10px] uppercase"
+        style={{ ...SANS, letterSpacing: ".24em", fontWeight: 500, color: light ? "rgba(251,247,239,.88)" : "#735955" }}
+      >
+        Aksaraa Official
+      </span>
+    </span>
   )
 }
 
 function Folio({ right }: { right: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between border-b border-[#e6dcce] pb-3">
-      <span className="flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: MAROON }} />
-        <span className="text-[11px] tracking-[0.22em] uppercase" style={{ ...SANS, color: "#735955" }}>Aksaraa Official Wedding Keepsake</span>
+      <Brand />
+      <span className="flex items-center gap-1.5 font-medium text-[10.5px] uppercase" style={{ ...SANS, letterSpacing: ".22em", color: MAROON }}>
+        {right}
       </span>
-      <span className="flex items-center gap-1.5 font-medium text-[11px] tracking-[0.22em] uppercase" style={{ ...SANS, color: MAROON }}>{right}</span>
     </div>
   )
 }
 
 function Emblem({ size, mono }: { size: number; mono: string }) {
   return (
-    <div className="relative rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ width: size, height: size, backgroundColor: CREAM, border: "1px solid #e4d7cb" }}>
-      <span className="font-semibold" style={{ ...SERIF, fontSize: Math.round(size * 0.32), color: INK }}>{mono}</span>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img alt="Aksaraa Wedding Emblem" src={ASSETS.galeriEnvelope.aksaraaMonogram} className="absolute inset-0 w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).remove() }} />
+    <div
+      className="rounded-full flex items-center justify-center shrink-0"
+      style={{ width: size, height: size, backgroundColor: CREAM, border: "1px solid #cbb08a" }}
+    >
+      <span style={{ ...SERIF, fontSize: Math.round(size * 0.32), color: INK, fontWeight: 600, letterSpacing: ".06em" }}>{mono}</span>
     </div>
   )
 }
 
 function Divider({ width = 192 }: { width?: number }) {
   return (
-    <div className="flex items-center justify-center gap-3 opacity-75 mx-auto" style={{ width }}>
-      <span className="h-[1px] flex-1" style={{ background: "linear-gradient(to right, transparent, #b89569)" }} />
-      <span style={{ ...BODY, color: MAROON, fontSize: 19, lineHeight: 1 }}>❦</span>
-      <span className="h-[1px] flex-1" style={{ background: "linear-gradient(to left, transparent, #b89569)" }} />
+    <div className="flex items-center justify-center gap-3 mx-auto" style={{ width }}>
+      <span className="h-px flex-1" style={{ background: "linear-gradient(to right, transparent, #b89569)" }} />
+      <span style={{ width: 5, height: 5, background: GOLD, transform: "rotate(45deg)" }} />
+      <span className="h-px flex-1" style={{ background: "linear-gradient(to left, transparent, #b89569)" }} />
     </div>
   )
 }
 
 function BottomBar({ couple, right }: { couple: string; right?: string }) {
   return (
-    <div className="flex items-center justify-between text-[11px] tracking-[0.22em] uppercase border-t border-[#eee5dc] pt-3" style={{ ...SANS, color: "#85706c" }}>
-      <span>Album Cetak Edisi Terbatas — {couple}</span>
+    <div
+      className="flex items-center justify-between text-[10px] uppercase border-t border-[#eee5dc] pt-2.5"
+      style={{ ...SANS, letterSpacing: ".2em", color: "#85706c" }}
+    >
+      <span>Album Cetak Edisi Terbatas &mdash; {couple}</span>
       {right && <span className="font-semibold" style={{ color: MAROON }}>{right}</span>}
     </div>
-  )
-}
-
-function Art({ tl, br, tr }: { tl: string; br: string; tr: string }) {
-  return (
-    <>
-      <div className="absolute pointer-events-none select-none" style={{ left: -28, top: -28, width: 224, opacity: 0.9, transform: "rotate(-8deg)", zIndex: 0 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" src={tl} className="w-full h-auto object-contain" />
-      </div>
-      <div className="absolute pointer-events-none select-none" style={{ right: -32, bottom: -32, width: 208, opacity: 0.85, transform: "rotate(12deg)", zIndex: 0 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" src={br} className="w-full h-auto object-contain" />
-      </div>
-      <div className="absolute pointer-events-none select-none" style={{ right: 8, top: 8, width: 144, opacity: 0.45, zIndex: 0 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" src={tr} className="w-full h-auto object-contain" />
-      </div>
-    </>
   )
 }
 
 function CoverPage({ couple }: { couple: Couple }) {
   const [n1, n2] = couple.coupleName.split("&").map((s) => s.trim())
   return (
-    <div className="kb-page relative overflow-hidden flex flex-col justify-between text-center" style={{ backgroundColor: PAPER, border: "1px solid #e8dfd5", padding: 56, minHeight: 1020 }}>
-      <div className="absolute pointer-events-none border border-[#e4d7cb]/80 rounded-[2px]" style={{ inset: 14 }} />
-      <div className="absolute pointer-events-none border border-[#b89569]/30 rounded-[1px]" style={{ inset: 22 }} />
-      <Art tl={ASSETS.galeriEnvelope.botanicalTopLeft} br={ASSETS.galeriEnvelope.flowerBottomRight} tr={ASSETS.galeriEnvelope.previewFloralTopRight} />
-      <div className="relative" style={{ zIndex: 10 }}>
-        <Folio right={<span>Buku Kenangan Tamu</span>} />
+    <div className="kb-page relative overflow-hidden" style={{ backgroundColor: "#1a100c", padding: 0, minHeight: 1122 }}>
+      {couple.coverUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img alt="" src={couple.coverUrl} className="absolute inset-0 w-full h-full object-cover" />
+      )}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(16,9,7,.74) 0%, rgba(16,9,7,.14) 34%, rgba(16,9,7,.05) 56%, rgba(16,9,7,.45) 100%)",
+          zIndex: 1,
+        }}
+      />
+      <PageFrame dark />
+
+      <div
+        className="absolute flex items-center justify-between"
+        style={{ top: 52, left: 56, right: 56, paddingBottom: 11, borderBottom: "1px solid rgba(255,255,255,.3)", zIndex: 4 }}
+      >
+        <Brand light />
+        <span className="uppercase font-semibold" style={{ ...SANS, fontSize: 10.5, letterSpacing: ".22em", color: "rgba(251,247,239,.82)" }}>
+          Buku Kenangan Tamu
+        </span>
       </div>
-      <header className="relative flex flex-col items-center pt-5 pb-3" style={{ zIndex: 10 }}>
-        <Emblem size={64} mono={initialsOf(couple.coupleName)} />
-        <p className="text-[11px] tracking-[0.3em] uppercase font-semibold mt-2.5" style={{ ...SANS, color: MAROON }}>The Wedding of</p>
-        <h1 className="mt-1 leading-tight" style={{ ...SERIF, fontSize: 44, color: INK }}>
-          {n1 || couple.coupleName}{n1 && n2 && (<> <span className="italic font-normal" style={{ color: "#cea374" }}>&amp;</span> {n2}</>)}
+
+      <div
+        className="absolute text-center"
+        style={{
+          left: "50%",
+          bottom: 64,
+          transform: "translateX(-50%)",
+          width: 640,
+          padding: "32px 46px 28px",
+          background: "#fcf8f1",
+          border: "1px solid rgba(184,149,105,.55)",
+          boxShadow: "0 32px 84px rgba(20,10,8,.46)",
+          zIndex: 5,
+        }}
+      >
+        <div className="absolute pointer-events-none" style={{ inset: 8, border: "1px solid rgba(184,149,105,.26)" }} />
+        <span className="block mx-auto mb-3" style={{ width: 5, height: 5, background: GOLD, transform: "rotate(45deg)" }} />
+        <p className="text-[9.5px] uppercase font-semibold" style={{ ...SANS, letterSpacing: ".4em", color: MAROON }}>The Wedding of</p>
+        <h1 className="mt-2 leading-tight" style={{ ...SERIF, fontSize: 40, color: INK, fontWeight: 500 }}>
+          {n1 || couple.coupleName}
+          {n1 && n2 && (<> <span style={{ fontStyle: "italic", color: GOLD, fontWeight: 400, padding: "0 3px" }}>&amp;</span> {n2}</>)}
         </h1>
-        <div className="mt-3"><Divider /></div>
-      </header>
-      <section className="relative flex justify-center my-2" style={{ zIndex: 10 }}>
-        <div className="relative bg-white p-3.5 w-full shadow-[0_12px_32px_rgba(79,21,25,0.14)] border border-[#ede3d8]" style={{ maxWidth: 512, borderRadius: 2 }}>
-          <span className="absolute w-4 h-4 border-t-2 border-l-2 pointer-events-none" style={{ top: 8, left: 8, borderColor: GOLD }} />
-          <span className="absolute w-4 h-4 border-t-2 border-r-2 pointer-events-none" style={{ top: 8, right: 8, borderColor: GOLD }} />
-          <span className="absolute w-4 h-4 border-b-2 border-l-2 pointer-events-none" style={{ bottom: 8, left: 8, borderColor: GOLD }} />
-          <span className="absolute w-4 h-4 border-b-2 border-r-2 pointer-events-none" style={{ bottom: 8, right: 8, borderColor: GOLD }} />
-          <div className="relative overflow-hidden w-full bg-[#f4ece3] border border-[#e8ddcf] flex items-center justify-center" style={{ aspectRatio: "4 / 3" }}>
-            {couple.coverUrl ? (
-              <FitPhoto src={couple.coverUrl} alt={`Momen ${couple.coupleName}`} mode="contain" className="flex-shrink-0" />
-            ) : (
-              <div className="flex items-center justify-center h-full italic text-[17px]" style={{ ...BODY, color: MAROON }}>Foto menyusul</div>
-            )}
-          </div>
-          {couple.coverUrl && (
-            <div className="absolute text-white text-[11px] tracking-wider uppercase px-2.5 py-1" style={{ right: 24, bottom: 24, background: "rgba(0,0,0,0.55)", borderRadius: 2 }}>
-              Aksaraa Moments
-            </div>
-          )}
-        </div>
-      </section>
-      <section className="relative mx-auto w-full my-1 text-center" style={{ zIndex: 10, maxWidth: 560 }}>
-        <div className="flex items-center justify-center mb-1" style={{ color: GOLD, fontSize: 11, letterSpacing: "0.3em" }}>✦ ✦ ✦</div>
-        {couple.dateLabel && <p className="font-medium" style={{ ...SERIF, fontSize: 20, color: INK }}>{couple.dateLabel}</p>}
-        {couple.timeLabel && <p className="text-[12px] tracking-[0.22em] uppercase font-semibold mt-0.5" style={{ ...SANS, color: MAROON }}>{couple.timeLabel}</p>}
+        <div className="mt-[15px]"><Divider width={182} /></div>
+        {couple.dateLabel && <p className="mt-[15px]" style={{ ...SERIF, fontSize: 20, color: INK }}>{couple.dateLabel}</p>}
+        {couple.timeLabel && <p className="mt-1.5 text-[9.5px] uppercase font-semibold" style={{ ...SANS, letterSpacing: ".28em", color: MAROON }}>{couple.timeLabel}</p>}
         {couple.venue && (
-          <div className="flex items-center justify-center gap-2 mx-auto mt-2 pt-2 border-t border-[#e8ddcf]" style={{ maxWidth: 340, color: "#735955" }}>
-            <span style={{ color: GOLD, fontSize: 9 }}>◆</span>
-            <span style={{ ...BODY, fontSize: 17 }}>{couple.venue}</span>
+          <div className="mt-2.5 flex items-center justify-center gap-2.5" style={{ color: "#735955" }}>
+            <span style={{ width: 4, height: 4, background: GOLD, transform: "rotate(45deg)" }} />
+            <span style={{ ...BODY, fontSize: 15.5 }}>{couple.venue}</span>
+            <span style={{ width: 4, height: 4, background: GOLD, transform: "rotate(45deg)" }} />
           </div>
         )}
-      </section>
-      <div className="relative" style={{ zIndex: 10 }}>
-        <BottomBar couple={couple.coupleName || "Mempelai"} />
       </div>
     </div>
   )
 }
 
-function EntryChunk({ entry, pageNo, pageTotal, coupleName, photosPerGuest }: { entry: Omit<Entry, "photos"> & { photos: (Photo | null)[] }; pageNo: number; pageTotal: number; coupleName: string; photosPerGuest: number }) {
+function EntryPage({
+  entry,
+  pageNo,
+  pageTotal,
+  coupleName,
+  photos,
+  cols,
+}: {
+  entry: Entry
+  pageNo: number
+  pageTotal: number
+  coupleName: string
+  photos: Photo[]
+  cols: 3 | 4
+}) {
+  const layoutCols = photos.length === 1 ? 1 : photos.length === 2 ? 2 : cols
+  const singleMax = photos.length === 1 ? (photos[0].orientation === "landscape" ? 640 : 440) : undefined
+  const pad = photos.length <= 2 ? 10 : cols === 4 ? 7 : 8
   return (
-    <div className="kb-page relative overflow-hidden flex flex-col text-center" style={{ backgroundColor: PAPER, border: "1px solid #e8dfd5", padding: "40px 40px", minHeight: 1020 }}>
-      <div className="absolute pointer-events-none border border-[#e4d7cb]/80 rounded-[2px]" style={{ inset: 12 }} />
-      <div className="absolute pointer-events-none border border-[#b89569]/30 rounded-[1px]" style={{ inset: 22 }} />
-      <Art tl={ASSETS.galeriEnvelope.flowerTopLeft} br={ASSETS.galeriEnvelope.botanicalBottomRight} tr={ASSETS.galeriEnvelope.previewFloralTopRight} />
+    <div className="kb-page relative overflow-hidden flex flex-col text-center" style={{ backgroundColor: PAPER, border: "1px solid #e8dfd5", padding: "40px 40px", minHeight: 1122 }}>
+      <PageFrame />
+
       <div className="relative" style={{ zIndex: 10 }}>
-        <Folio right={<span>Halaman {String(pageNo).padStart(2, "0")} <span style={{ color: GOLD }}>•</span> Buku Kenangan Tamu</span>} />
+        <Folio
+          right={
+            <span>
+              Halaman {String(pageNo).padStart(2, "0")} <span style={{ color: GOLD }}>&bull;</span> Buku Kenangan Tamu
+            </span>
+          }
+        />
       </div>
+
       <header className="relative flex flex-col items-center pt-[18px] pb-2.5" style={{ zIndex: 10 }}>
-        <Emblem size={56} mono={initialsOf(coupleName)} />
-        <div className="mt-1.5 mb-3"><Divider width={176} /></div>
-        <div className="w-full flex items-center justify-between gap-3 text-left p-2.5 px-4" style={{ maxWidth: 600, backgroundColor: CREAM, border: "1px solid #ede3d8", borderRadius: 2 }}>
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white font-semibold" style={{ backgroundColor: MAROON, ...SERIF, fontSize: 15 }}>
-              {(entry.name.trim()[0] || "T").toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[9px] uppercase font-semibold" style={{ ...SANS, color: "#85706c", letterSpacing: "0.2em" }}>Koleksi Kenangan Oleh</p>
-              <p className="font-semibold leading-snug truncate" style={{ ...SERIF, fontSize: 16, color: INK }}>{entry.name}</p>
-              {entry.message && (
-                <p className="italic leading-snug line-clamp-3" style={{ ...BODY, fontSize: 12, color: "#665452" }}>&ldquo;{entry.message}&rdquo;</p>
-              )}
-            </div>
+        <Emblem size={48} mono={initialsOf(coupleName)} />
+        <div className="mt-2.5 mb-3.5"><Divider width={150} /></div>
+        <div
+          className="w-full flex items-center gap-3.5 text-left p-3 px-4"
+          style={{ backgroundColor: CREAM, border: "1px solid #ede3d8", borderRadius: 2 }}
+        >
+          <div
+            className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 text-white font-semibold"
+            style={{ backgroundColor: MAROON, ...SERIF, fontSize: 15 }}
+          >
+            {(entry.name.trim()[0] || "T").toUpperCase()}
           </div>
-          <div className="text-right shrink-0 border-l pl-3 ml-3" style={{ borderColor: "#e4d7cb" }}>
-            <span className="block text-[9px] font-bold uppercase" style={{ ...SANS, color: GOLD }}>{displayCategory(entry.category) || "Tamu"}</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[8px] uppercase font-semibold" style={{ ...SANS, color: "#85706c", letterSpacing: ".2em" }}>Koleksi Kenangan Oleh</p>
+            <p className="font-semibold leading-snug truncate" style={{ ...SERIF, fontSize: 16, color: INK }}>{entry.name}</p>
+            {entry.message && (
+              <p className="italic leading-snug line-clamp-2" style={{ ...BODY, fontSize: 12.5, color: "#665452" }}>&ldquo;{entry.message}&rdquo;</p>
+            )}
+          </div>
+          <div className="self-stretch flex items-center pl-3.5 border-l" style={{ borderColor: "#e4d7cb" }}>
+            <span className="text-[8px] uppercase font-bold" style={{ ...SANS, color: GOLD, letterSpacing: ".16em" }}>
+              {displayCategory(entry.category) || "Tamu"}
+            </span>
           </div>
         </div>
       </header>
-      <section className="relative my-1" style={{ zIndex: 10 }}>
-        <div className="grid gap-3.5 mx-auto items-start text-center w-full" style={{ gridTemplateColumns: `repeat(3, minmax(0,1fr))` }}>
-          {entry.photos.map((photo, i) => {
-            if (photo === null) {
-              return (
-                <div key={i} className="bg-white/40 p-2 border border-dashed border-[#e4d7cb]" style={{ borderRadius: 2 }}>
-                  <div className="w-full bg-[#f2efe9]/50 border border-[#ede3d8] flex items-center justify-center" style={{ aspectRatio: "4 / 3", borderRadius: 1 }} />
-                </div>
-              )
-            }
+
+      <section className="relative mt-1" style={{ zIndex: 10 }}>
+        <div
+          className="grid items-start w-full"
+          style={{
+            gridTemplateColumns: `repeat(${layoutCols}, minmax(0, 1fr))`,
+            gap: layoutCols === 4 ? 14 : layoutCols === 2 ? 20 : layoutCols === 1 ? 0 : 16,
+            maxWidth: singleMax,
+            margin: singleMax ? "0 auto" : undefined,
+          }}
+        >
+          {photos.map((photo, i) => {
+            const span = layoutCols <= 2 ? 1 : photo.orientation === "landscape" ? 2 : 1
+            const ratio = photo.orientation === "landscape" ? "3 / 2" : photo.orientation === "square" ? "1 / 1" : "3 / 4"
             return (
-            <div key={i} className="bg-white p-2 border border-[#e4d7cb]" style={{ borderRadius: 2 }}>
-              <div className="w-full overflow-hidden bg-[#f2efe9] border border-[#ede3d8] flex items-center justify-center relative" style={{ aspectRatio: "4 / 3", borderRadius: 1 }}>
-                <FitPhoto src={photo.url} alt={`Kenangan ${entry.name}`} mode="contain" className="flex-shrink-0" />
-                {photo.source === "selfie" && (
-                  <span className="absolute top-1 left-1 px-1.5 py-px rounded-full text-[8px] uppercase tracking-wider font-bold text-white" style={{ backgroundColor: "#4f1519" }}>Check-in</span>
-                )}
-              </div>
-              {photo.caption?.trim() && (
-                <p className="mt-1.5 font-medium leading-snug line-clamp-3" style={{ ...SERIF, fontSize: 12, color: INK }}>{photo.caption.trim()}</p>
-              )}
-            </div>
+              <figure key={`${photo.url}-${i}`} className="m-0 min-w-0" style={{ gridColumn: `span ${span}` }}>
+                <div className="bg-white border border-[#e4d7cb]" style={{ padding: pad, borderRadius: 2 }}>
+                  <div
+                    className="relative w-full overflow-hidden bg-[#f2efe9] border border-[#ece2d4]"
+                    style={{ aspectRatio: ratio, borderRadius: 1 }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo.url} alt={`Kenangan ${entry.name}`} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                  </div>
+                  {photo.source === "selfie" && (
+                    <p className="mt-1.5 uppercase font-bold text-left" style={{ ...SANS, fontSize: 6.5, letterSpacing: ".22em", color: GOLD }}>Check-in</p>
+                  )}
+                  {photo.caption?.trim() && (
+                    <p className="mt-1 leading-snug line-clamp-2 text-left" style={{ ...BODY, fontSize: 11.5, color: INK }}>{photo.caption.trim()}</p>
+                  )}
+                </div>
+              </figure>
             )
           })}
         </div>
       </section>
+
       <div className="relative mt-auto pt-2" style={{ zIndex: 10 }}>
         <BottomBar couple={coupleName} right={`Halaman ${String(pageNo).padStart(2, "0")} dari ${String(pageTotal).padStart(2, "0")}`} />
       </div>
@@ -250,9 +395,9 @@ function EntryChunk({ entry, pageNo, pageTotal, coupleName, photosPerGuest }: { 
   )
 }
 
-// Printable keepsake album: one page per guest quota of photos. Opened in
-// a tab from the dashboard ("Buku Kenangan"); the couple prints to PDF via
-// the browser dialog — zero server cost, fully async, no frozen tab.
+// Printable keepsake album: full-bleed cover + one landscape-aware page per
+// batch of guest photos. Opened in a tab from the dashboard ("Buku Kenangan");
+// the couple prints to PDF via the browser dialog — zero server cost.
 export default function BukuPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const [couple, setCouple] = useState<Couple | null>(null)
@@ -260,7 +405,18 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
   const [loading, setLoading] = useState(true)
   const [fontsReady, setFontsReady] = useState(false)
   const [error, setError] = useState("")
-  const [photosPerGuest, setPhotosPerGuest] = useState<number>(10)
+
+  // The book is a fixed desktop layout (820px) printed page-per-page. Phones
+  // must not reflow it into a mobile column, so force a desktop viewport for
+  // this route only; the root viewport is restored when the tab is left.
+  useEffect(() => {
+    if (typeof document === "undefined") return
+    const meta = document.querySelector('meta[name="viewport"]')
+    if (!meta) return
+    const previous = meta.getAttribute("content") || ""
+    meta.setAttribute("content", "width=900")
+    return () => { meta.setAttribute("content", previous) }
+  }, [])
 
   useEffect(() => {
     let dead = false
@@ -284,7 +440,7 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
           pageNo += 1
         }
         const usable = all.filter((p) => p.image_url)
-        const buckets = new Map<string, Entry & { photos: Photo[] }>()
+        const buckets = new Map<string, Entry>()
         for (const p of usable) {
           const key = p.guest_id ? `g:${p.guest_id}` : `d:${p.device_id || ""}`
           const name = p.uploader_name || p.guests?.name || "Tamu"
@@ -294,7 +450,13 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
           const bk = buckets.get(key)!
           const rsvpMsg = (p.guests?.rsvp_message || "").trim()
           if (!bk.message && rsvpMsg) bk.message = rsvpMsg
-          bk.photos.push({ url: p.image_url, caption: p.caption || null, created_at: p.created_at, source: p.source || null })
+          bk.photos.push({
+            url: p.image_url,
+            caption: p.caption || null,
+            created_at: p.created_at,
+            source: p.source || null,
+            orientation: "portrait",
+          })
         }
         const list = [...buckets.values()]
           .map((b) => ({ ...b, photos: [...b.photos].sort((a, c) => a.created_at.localeCompare(c.created_at)) }))
@@ -305,7 +467,7 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
           return
         }
 
-        let setup: { gallery_couple_name?: string; date_label?: string; start_label?: string; end_label?: string; gallery_photo_url?: string; galeri_photos_per_guest?: number } | null = null
+        let setup: { gallery_couple_name?: string; date_label?: string; start_label?: string; end_label?: string; gallery_photo_url?: string } | null = null
         let dashProfile: { bride_name?: string; groom_name?: string; bride_full_name?: string | null; groom_full_name?: string | null; sessions?: { venue?: string }[] | null } | null = null
         try {
           const [sres, dres] = await Promise.all([
@@ -315,8 +477,18 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
           if (sres.ok) setup = (await sres.json()).setup || null
           if (dres.ok) dashProfile = (await dres.json()).profile || null
         } catch {}
-if (dead) return
-      setPhotosPerGuest(setup?.galeri_photos_per_guest || 10)
+
+        // Measure every photo before building pages so the grid can choose
+        // portrait/landscape slots without ever cropping a group photo.
+        await Promise.all(
+          list.flatMap((entry) =>
+            entry.photos.map(async (photo) => {
+              photo.orientation = await measurePhoto(photo.url)
+            })
+          )
+        )
+        if (dead) return
+
         // Cover photo follows the same fallback as the invitation and the
         // dashboard box: stored upload, then editor cover, then the default
         // couple image (local public asset — never an empty frame).
@@ -356,20 +528,10 @@ if (dead) return
     return () => { dead = true }
   }, [id])
 
-  // One album page per guest: slots per page follow the couple's photo
-  // quota (photosPerGuest). Short pages are padded with placeholders.
-  const perPage = Math.max(1, photosPerGuest)
-  const chunks: { entry: Entry; photos: (Photo | null)[] }[] = []
-  for (const entry of entries) {
-    for (let i = 0; i < entry.photos.length; i += perPage) {
-      const pagePhotos: (Photo | null)[] = entry.photos.slice(i, i + perPage)
-      // Pad with null placeholders to always fill the quota slots.
-      while (pagePhotos.length < perPage) {
-        pagePhotos.push(null)
-      }
-      chunks.push({ entry, photos: pagePhotos })
-    }
-  }
+  const chunks = useMemo(
+    () => entries.flatMap((entry) => paginateEntry(entry).map((page) => ({ entry, ...page }))),
+    [entries]
+  )
   const pageTotal = chunks.length + 1
 
   if (loading) {
@@ -389,13 +551,13 @@ if (dead) return
           .kb-outer { overflow: visible !important; padding: 0 !important; background: #fff !important; min-height: 0 !important; }
           .kb-book { width: 100% !important; min-width: 0 !important; max-width: 100% !important; padding: 0 !important; gap: 0 !important; }
           .kb-book > div { break-after: auto !important; break-inside: avoid !important; }
-          .kb-page { box-shadow: none !important; margin: 0 auto !important; width: 820px !important; max-width: 820px !important; min-width: 820px !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; page-break-after: always; zoom: 0.875; }
+          .kb-page { box-shadow: none !important; margin: 0 auto !important; width: 793px !important; max-width: 793px !important; min-width: 793px !important; min-height: 1122px !important; overflow: hidden !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; page-break-after: always; zoom: 1; }
           .kb-book > div:last-child .kb-page { page-break-after: auto !important; break-after: auto !important; }
         }
-        @page { size: A4 portrait; margin: 6mm; }
+        @page { size: A4 portrait; margin: 0; }
       `}</style>
 
-      <div className="no-print w-[820px] min-w-[820px] max-w-[820px] mx-auto px-6 mb-6 flex items-center justify-between gap-3">
+      <div className="no-print w-[793px] min-w-[793px] max-w-[793px] mx-auto px-6 mb-6 flex items-center justify-between gap-3">
         <button
           onClick={() => window.history.back()}
           className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-widest text-[#6b2b2d]"
@@ -405,8 +567,11 @@ if (dead) return
         </button>
         <div className="flex items-center gap-2">
           {couple && (
-            <span className="text-[12px] text-[#444841]">
-              {couple.coupleName} • {chunks.reduce((s, c) => s + c.photos.length, 0)} foto • {pageTotal} halaman
+            <span className="flex flex-col items-end">
+              <span className="text-[12px] text-[#444841]">
+                {couple.coupleName} • {chunks.reduce((s, c) => s + c.photos.length, 0)} foto • {pageTotal} halaman
+              </span>
+              <span className="text-[9px] text-[#85706c]">Di dialog cetak: Margin None · Header/footer off</span>
             </span>
           )}
           <button
@@ -425,13 +590,20 @@ if (dead) return
         <p className="text-center text-sm text-[#444841] px-6">{error || "Belum ada foto untuk dibukukan"}</p>
       ) : (
         couple && (
-          <div className="kb-book mx-auto flex flex-col gap-10 items-center px-6 pb-10" style={{ width: 820, minWidth: 820, maxWidth: 820 }}>
+          <div className="kb-book mx-auto flex flex-col gap-10 items-center pb-10" style={{ width: 793, minWidth: 793, maxWidth: 793 }}>
             <div className="w-full" style={{ breakInside: "avoid", breakAfter: "page" }}>
               <CoverPage couple={couple} />
             </div>
             {chunks.map((c, i) => (
               <div key={`${c.entry.key}-${i}`} className="w-full" style={{ breakInside: "avoid", breakAfter: i === chunks.length - 1 ? "auto" : "page" }}>
-                <EntryChunk entry={{ ...c.entry, photos: c.photos }} pageNo={i + 2} pageTotal={pageTotal} coupleName={couple.coupleName} photosPerGuest={photosPerGuest} />
+                <EntryPage
+                  entry={c.entry}
+                  pageNo={i + 2}
+                  pageTotal={pageTotal}
+                  coupleName={couple.coupleName}
+                  photos={c.photos}
+                  cols={c.cols}
+                />
               </div>
             ))}
           </div>

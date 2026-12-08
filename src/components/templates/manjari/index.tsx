@@ -13,6 +13,7 @@ import {
 } from "../shared/lib"
 import Wishes from "./Wishes"
 import InvitationOverlay from "@/components/InvitationOverlay"
+import AmbientFilm from "../shared/AmbientFilm"
 import { resolveBankLogo } from "@/lib/bankList"
 import "./manjari.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
@@ -22,6 +23,8 @@ const A = (name: string) => `/templates/manjari/${name}`
 const DEMO_TRACK = "/templates/manjari/lee-hi-only.mp3"
 const DEFAULT_CLOSING =
   "Thank you for being part of our story. Your presence, prayers, and warm wishes mean more to us than words can express."
+const DEFAULT_CLOSING_ID =
+  "Terima kasih telah menjadi bagian dari kisah kami. Kehadiran, doa, dan ucapan hangat Anda berarti lebih dari yang dapat kami ungkapkan."
 
 function useCountdown(iso?: string, sessions?: TemplateProps["sessions"]) {
   const target = useMemo(() => countdownTarget(sessions, iso), [sessions, iso])
@@ -45,13 +48,6 @@ function useCountdown(iso?: string, sessions?: TemplateProps["sessions"]) {
 
 function isDirectVideo(url: string): boolean {
   return /\.(mp4|webm|mov)(\?|#|$)/i.test(url)
-}
-
-function youtubeBackground(url: string): string {
-  const id = url.match(/\/embed\/([^?&/]+)/)?.[1] || url.match(/[?&]v=([^&]+)/)?.[1] || ""
-  if (!id) return url
-  const base = url.split("?")[0]
-  return `${base}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&iv_load_policy=3&rel=0&playsinline=1`
 }
 
 export default function Manjari(profile: TemplateProps) {
@@ -85,6 +81,7 @@ export default function Manjari(profile: TemplateProps) {
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? profile.gift_address || "" : ""
   const hasGift = profile.gift_section_visible !== false && (accounts.length > 0 || !!giftAddress)
   const videoEmbed = normalizeVideoUrl(profile.video_url)
+  const verseVideoId = videoEmbed.match(/\/embed\/([^?&/]+)/)?.[1] || videoEmbed.match(/[?&]v=([^&]+)/)?.[1] || ""
   const directVideo = isDirectVideo(profile.video_url || "")
   const hasVideo = gates.video !== false && profile.video_section_visible !== false && !!videoEmbed
   const hasGallery = photos.length > 0 || hasVideo
@@ -95,7 +92,7 @@ export default function Manjari(profile: TemplateProps) {
   const dateLong = formatDate(profile.estimated_wedding_date || "", lang)
   const countdown = useCountdown(profile.estimated_wedding_date, profile.sessions)
   const calendarUrl = gcalLink(events[0], profile.groom_name || "", profile.bride_name || "")
-  const closingMessage = tc.closing_message || DEFAULT_CLOSING
+  const closingMessage = tc.closing_message || (lang === "en" ? DEFAULT_CLOSING : DEFAULT_CLOSING_ID)
   const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`
 
   // Shared floating dock (RSVP modal + guest QR). Same rule as the other
@@ -162,8 +159,8 @@ export default function Manjari(profile: TemplateProps) {
             <div className="pointer-events-none absolute inset-0 z-0">
               {opened && directVideo ? (
                 <video className="manjari-verse-media" src={profile.video_url} autoPlay muted loop playsInline aria-hidden="true" />
-              ) : opened && videoEmbed ? (
-                <iframe className="manjari-verse-media" src={youtubeBackground(videoEmbed)} title="" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" aria-hidden="true" />
+              ) : opened && verseVideoId ? (
+                <AmbientFilm videoId={verseVideoId} poster={cover} clean title="" className="manjari-verse-media" />
               ) : null}
             </div>
             <div className="manjari-verse-shade" />
@@ -211,7 +208,7 @@ export default function Manjari(profile: TemplateProps) {
           </section>
 
           <section className="love-story ivory" data-section="love-story">
-            <h2 className="reveal">{tc.love_story_title || "A Love Written in Time"}</h2>
+            <h2 className="reveal">{tc.love_story_title || t("secStory", lang)}</h2>
             <div className="story-stage reveal">
               <div className="story-carousel" aria-label={`${coupleLabel}'s story gallery`}>
                 {loveStoryPhotos.slice(0, 4).map((src, index) => (
@@ -296,7 +293,7 @@ export default function Manjari(profile: TemplateProps) {
               )}
               {(tc.gallery_quote || profile.display_name) && (
                 <figure className="gallery__quote reveal">
-                  <blockquote>“{tc.gallery_quote || "A lifetime with you is the most beautiful story I could ever choose."}”</blockquote>
+                  <blockquote>“{tc.gallery_quote || (lang === "en" ? "A lifetime with you is the most beautiful story I could ever choose." : "Hidup bersamamu adalah kisah terindah yang pernah kupilih.")}”</blockquote>
                   <figcaption>, {coupleLabel}</figcaption>
                 </figure>
               )}

@@ -4,7 +4,7 @@ import { useState, useEffect, use, useRef, useCallback, useMemo, ComponentType }
 import { useRouter, useSearchParams } from "next/navigation"
 import PageTheme from "@/components/PageTheme"
 import { profileView } from "@/lib/profileView"
-import { getTemplateComponent, getTemplateContentSpec, hidesOpeningSection } from "@/components/templates"
+import { getTemplateComponent, getTemplateContentSpec, hidesOpeningSection, hidesOpeningTitle } from "@/components/templates"
 import { visibleCoverSlotIndexes } from "@/lib/coverSlots"
 import { getTemplateExtraFields, groupExtraFields, templateExtrasLabel } from "@/lib/templateExtras"
 import type { RowGates } from "@/lib/featureGates"
@@ -20,6 +20,8 @@ import { waLink } from "@/lib/contact"
 import { resolveCoupleName } from "@/lib/coupleName"
 import { coupleUrl } from "@/lib/coupleUrl"
 import { MAX_CHILDREN, parseChildren, readChildren, resolveChildren, type InvitationChild } from "@/lib/children"
+import { LANGUAGE_OPTIONS, normalizeLanguage } from "@/lib/i18n"
+import { resolvePhotoTone, templateDefaultsToMono, type PhotoTone } from "@/lib/photoTone"
 
 type Profile = {
   id: string
@@ -70,7 +72,7 @@ type Profile = {
   rundown_visible?: boolean
   contacts_visible?: boolean
   template_content?: Record<string, string> | null
-  language?: "id" | "en" | null
+  language?: "default" | "id" | "en" | null
 }
 
 type RundownItem = {
@@ -265,7 +267,7 @@ function EditorInner({ id }: { id: string }) {
     cover_photos: [],
     inviting_families: [],
     template_content: {},
-    language: "id",
+    language: "id" as "default" | "id" | "en",
   })
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "error">("saved")
   const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">("idle")
@@ -393,7 +395,7 @@ function EditorInner({ id }: { id: string }) {
         setData(prev => ({
           ...prev,
           ...p,
-          language: p.language === "en" ? "en" : "id",
+          language: normalizeLanguage(p.language),
           display_name: p.display_name || "",
           link_thumbnail_url: p.link_thumbnail_url || "",
           link_thumbnail_disabled: p.link_thumbnail_disabled === true,
@@ -510,8 +512,17 @@ function EditorInner({ id }: { id: string }) {
   const isInhouse = template?.source_type === "inhouse" ||
     (!!template?.code && !!getTemplateComponent(template.code) && !template?.wp_master_slug)
   const contentSpec = template?.code ? getTemplateContentSpec(template.code) : undefined
+  // Photo tone is offered only by templates whose spec opts in (currently
+  // Silver Gelatin). The legacy grayscale boolean still drives templates that
+  // do not expose the choice.
+  const photoTone = resolvePhotoTone(data.template_content, data.grayscale, templateDefaultsToMono(template?.code))
+  const monoPhotos = contentSpec?.photo_tone ? photoTone === "mono" : false
   const extraFields = getTemplateExtraFields(template?.code, data.language === "en" ? "en" : "id")
   const extrasLabel = templateExtrasLabel(template?.name, data.language === "en" ? "en" : "id")
+  // Bilingual UI is opt-in per environment. The i18n engine stays; this only
+  // hides the couple-facing switcher where the feature is not released.
+  // An already-English profile still gets the control so it can switch back.
+  const languageUiEnabled = process.env.NEXT_PUBLIC_LANGUAGE_UI === "true"
   // Tanpa-photo template: photo fields (cover slots, person photos, gallery,
   // story images) are hidden in editor + ops and excluded from completeness.
   // Stored photos are kept so switching back to a with-photo template restores
@@ -706,6 +717,15 @@ function EditorInner({ id }: { id: string }) {
       scheduleSave()
       return { ...prev, ...updates }
     })
+  }
+
+  // The tone choice lives in template_content (template-scoped) and mirrors the
+  // legacy grayscale column so ops, previews and any future template agree.
+  const setPhotoTone = (tone: PhotoTone) => {
+    applyFields(prev => ({
+      grayscale: tone === "mono",
+      template_content: { ...(prev.template_content || {}), photo_tone: tone },
+    }))
   }
 
   const firstCoverUrl = (covers: any[]): string => {
@@ -1660,6 +1680,7 @@ function EditorInner({ id }: { id: string }) {
         gallery_photos={galleryPhotos.length > 0 ? galleryPhotos : undefined}
         couple_illustration_url={data.couple_illustration_url || undefined}
         grayscale={data.grayscale}
+        template_content={data.template_content || undefined}
         groom_full_name={data.groom_full_name || undefined}
         bride_full_name={data.bride_full_name || undefined}
         groom_photo_url={data.groom_photo_url || undefined}
@@ -1684,8 +1705,8 @@ function EditorInner({ id }: { id: string }) {
         rsvp_max_pax={data.rsvp_max_pax ?? 2}
         event_type={data.event_type || profile?.event_type || "wedding"}
         subject_gender={data.subject_gender || profile?.subject_gender || undefined}
-        language={data.language === "en" ? "en" : "id"}
-        event_labels={profileView({ ...data, event_type: data.event_type || profile?.event_type, subject_gender: data.subject_gender || profile?.subject_gender, language: data.language }).labels}
+        language={normalizeLanguage(data.language)}
+        event_labels={profileView({ ...data, event_type: data.event_type || profile?.event_type, subject_gender: data.subject_gender || profile?.subject_gender, language: normalizeLanguage(data.language) }).labels}
         feature_gates={{
           story: gates.story.included,
           gift_address: gates.gift_address.included,
@@ -1914,25 +1935,29 @@ function EditorInner({ id }: { id: string }) {
                 <SidebarShimmer />
               ) : (
                 <>
-              {renderSection("bahasa", "language", "BAHASA UNDANGAN",
+              {(isInhouse && (languageUiEnabled || data.language === "en")) && renderSection("bahasa", "language", "BAHASA UNDANGAN",
                 <div className="mt-6 space-y-4">
                   <div>
                     <label className="block font-label-md text-[10px] tracking-widest text-on-surface-variant mb-2">BAHASA UNDANGAN</label>
                     <div className="relative">
                       <select
                         className="input-editorial w-full font-body-md text-[14px] cursor-pointer appearance-none pr-10 bg-white"
-                        value={data.language === "en" ? "en" : "id"}
-                        onChange={(e) => updateField("language", e.target.value === "en" ? "en" : "id")}
+                        value={normalizeLanguage(data.language)}
+                        onChange={(e) => updateField("language", normalizeLanguage(e.target.value))}
                         disabled={isPublished || reviewMode}
                       >
-                        <option value="id">Bahasa Indonesia</option>
-                        <option value="en">English</option>
+                        {LANGUAGE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
                       </select>
                       <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant pointer-events-none">expand_more</span>
                     </div>
                   </div>
                   <p className="font-body-md text-[12px] text-on-surface-variant leading-relaxed">
                     Seluruh undangan akan tampil dalam bahasa ini untuk semua tamu.
+                    {data.language === "default" && (
+                      <> Template ini akan tampil dalam <strong>{normalizeLanguage("default") === "en" ? "English" : "Bahasa Indonesia"}</strong>.</>
+                    )}
                   </p>
                 </div>
               )}
@@ -1968,7 +1993,7 @@ function EditorInner({ id }: { id: string }) {
                                   }
                                   return url ? (
                                     <div key={s} className="relative aspect-video bg-surface-dim border border-outline-variant overflow-hidden group">
-                                      <div className={`absolute inset-0 bg-cover bg-center ${data.grayscale ? "grayscale" : ""}`} style={{ backgroundImage: `url(${url})` }} />
+                                      <div className={`absolute inset-0 bg-cover bg-center ${monoPhotos ? "grayscale" : ""}`} style={{ backgroundImage: `url(${url})` }} />
                                       <span className="absolute top-1 left-1 w-6 h-6 bg-black/60 text-white rounded-sm flex items-center justify-center text-[11px] font-bold">{i + 1}.{s === 0 ? "a" : "b"}</span>
                                       <button onClick={() => { setCoverSlideTarget({ slot: i, slide: s }); coverSlideRef.current?.click() }} className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100" title="Ganti foto">
                                         <span className="material-symbols-outlined text-white text-[24px] drop-shadow-md">edit</span>
@@ -1998,7 +2023,7 @@ function EditorInner({ id }: { id: string }) {
                         if (url) {
                           return (
                             <div key={i} className="relative aspect-video bg-surface-dim border border-outline-variant overflow-hidden group">
-                              <div className={`absolute inset-0 bg-cover bg-center ${data.grayscale ? "grayscale" : ""}`} style={{ backgroundImage: `url(${url})` }} />
+                              <div className={`absolute inset-0 bg-cover bg-center ${monoPhotos ? "grayscale" : ""}`} style={{ backgroundImage: `url(${url})` }} />
                               <span className="absolute top-1 left-1 w-6 h-6 bg-black/60 text-white rounded-sm flex items-center justify-center text-[11px] font-bold">{i + 1}</span>
                               <span className="absolute bottom-1 left-1 right-1 bg-black/55 text-white text-[9px] px-1 py-0.5 rounded-sm truncate">{coverSlotLabel(i)}</span>
                               <button
@@ -2135,43 +2160,75 @@ function EditorInner({ id }: { id: string }) {
                 </div>
               )}
 
+              {contentSpec?.photo_tone && renderSection("tone", "palette", "TONE FOTO",
+                <div className="mt-6 space-y-3">
+                  <p className="text-[11px] text-on-surface-variant italic">
+                    Pilih tampilan semua foto undangan. Bawaan template ini hitam putih.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([
+                      { tone: "mono" as const, label: "Hitam Putih", hint: "Grayscale" },
+                      { tone: "color" as const, label: "Berwarna", hint: "Normal" },
+                    ]).map((opt) => {
+                      const active = photoTone === opt.tone
+                      return (
+                        <button
+                          key={opt.tone}
+                          type="button"
+                          onClick={() => setPhotoTone(opt.tone)}
+                          disabled={data.is_published === true}
+                          className={`rounded-lg border px-3 py-3 text-left transition-colors disabled:opacity-50 ${active ? "border-[#B34E3F] bg-[#B34E3F]/5" : "border-outline-variant hover:border-[#B34E3F]"}`}
+                        >
+                          <span className={`block font-label-md text-[11px] uppercase tracking-widest ${active ? "text-[#B34E3F]" : "text-on-surface"}`}>{opt.label}</span>
+                          <span className="block text-[10px] text-on-surface-variant mt-1">{opt.hint}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
               {!hidesOpeningSection(template?.code) && renderSection("pembuka", "chat_bubble", "KALIMAT PEMBUKA",
                 <div className="mt-6 space-y-4">
-                  <div className="space-y-2">
-                    <label className="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Judul</label>
-                    <select
-                      className="input-editorial w-full font-body-md text-[14px] cursor-pointer"
-                      value={openingSelectValue}
-                      onChange={e => {
-                        const value = e.target.value
-                        if (value === "" || value === OPENING_CUSTOM) {
-                          setOpeningCustomMode(true)
-                          return
-                        }
-                        const preset = matchOpeningPreset(value)
-                        if (!preset) return
-                        setOpeningCustomMode(false)
-                        updateField("opening_title", preset.title)
-                        updateField("opening_description", preset.description)
-                      }}
-                    >
-                      <option value="">-- Pilih Judul --</option>
-                      {OPENING_PRESETS.map(p => (
-                        <option key={p.title} value={p.title}>{p.title}</option>
-                      ))}
-                      <option value={OPENING_CUSTOM}>{OPENING_CUSTOM}</option>
-                    </select>
-                  </div>
-                  {isOpeningCustom && (
-                    <div className="space-y-2">
-                      <label className="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Judul Custom</label>
-                      <AutoTextarea className="input-editorial w-full font-headline-md text-[18px] resize-none overflow-hidden" value={data.opening_title || ""} onChange={v => updateField("opening_title", v)} placeholder="Perkenankanlah kami mengundang" />
-                    </div>
+                  {!hidesOpeningTitle(template?.code) && (
+                    <>
+                      <div className="space-y-2">
+                        <label className="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Judul</label>
+                        <select
+                          className="input-editorial w-full font-body-md text-[14px] cursor-pointer"
+                          value={openingSelectValue}
+                          onChange={e => {
+                            const value = e.target.value
+                            if (value === "" || value === OPENING_CUSTOM) {
+                              setOpeningCustomMode(true)
+                              return
+                            }
+                            const preset = matchOpeningPreset(value)
+                            if (!preset) return
+                            setOpeningCustomMode(false)
+                            updateField("opening_title", preset.title)
+                            updateField("opening_description", preset.description)
+                          }}
+                        >
+                          <option value="">-- Pilih Judul --</option>
+                          {OPENING_PRESETS.map(p => (
+                            <option key={p.title} value={p.title}>{p.title}</option>
+                          ))}
+                          <option value={OPENING_CUSTOM}>{OPENING_CUSTOM}</option>
+                        </select>
+                      </div>
+                      {isOpeningCustom && (
+                        <div className="space-y-2">
+                          <label className="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Judul Custom</label>
+                          <AutoTextarea className="input-editorial w-full font-headline-md text-[18px] resize-none overflow-hidden" value={data.opening_title || ""} onChange={v => updateField("opening_title", v)} placeholder="Perkenankanlah kami mengundang" />
+                        </div>
+                      )}
+                    </>
                   )}
                   <div className="space-y-2">
                     <label className="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Deskripsi</label>
-                    <AutoTextarea className="input-editorial w-full font-body-md text-[14px] resize-none disabled:opacity-60 overflow-hidden" value={data.opening_description || ""} onChange={v => updateField("opening_description", v)} placeholder="Merupakan suatu kehormatan dan kebahagiaan bagi kami…" disabled={!isOpeningCustom} minRows={3} />
-                    {!template?.wp_manifest?.opening_description && (
+                    <AutoTextarea className="input-editorial w-full font-body-md text-[14px] resize-none disabled:opacity-60 overflow-hidden" value={data.opening_description || ""} onChange={v => updateField("opening_description", v)} placeholder="Merupakan suatu kehormatan dan kebahagiaan bagi kami…" disabled={!hidesOpeningTitle(template?.code) && !isOpeningCustom} minRows={3} />
+                    {!hidesOpeningTitle(template?.code) && !template?.wp_manifest?.opening_description && (
                       <p className="text-[11px] text-on-surface-variant/70 mt-1 italic">Catatan: Template ini hanya menampilkan Judul. Deskripsi tidak akan tampil di undangan.</p>
                     )}
                   </div>
@@ -3086,7 +3143,7 @@ function EditorInner({ id }: { id: string }) {
                   </div>
                 </div>
               </>)}
-              {contentSpec?.extras && renderSection("extras", "auto_awesome", extrasLabel, (
+              {extraFields.length > 0 && renderSection("extras", "auto_awesome", extrasLabel, (
                 <div className="mt-6 space-y-4">
                   <p className="text-[11px] text-on-surface-variant italic">
                     Copy khusus template {template?.name}. Kosongkan untuk memakai teks bawaan.
@@ -3114,8 +3171,16 @@ function EditorInner({ id }: { id: string }) {
                                   onChange={(v) => updateTemplateContent(field.key, v)}
                                   placeholder={field.placeholder}
                                   minRows={field.rows ?? 1}
+                                  maxLength={field.maxLength}
                                   disabled={data.is_published === true}
                                 />
+                                {field.maxLength ? (
+                                  <div className="flex justify-end">
+                                    <span className="text-[10px] text-on-surface-variant/70">
+                                      {(data.template_content?.[field.key] || "").length}/{field.maxLength}
+                                    </span>
+                                  </div>
+                                ) : null}
                               </div>
                             ))}
                           </div>

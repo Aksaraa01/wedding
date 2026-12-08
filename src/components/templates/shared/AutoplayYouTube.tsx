@@ -10,6 +10,9 @@ type Props = {
   // Background loops want to start muted on mount; a "watch the film" player
   // must wait for the guest's click so it can start with sound.
   autoplay?: boolean
+  // Background films must never carry the viewer's caption preference;
+  // unloadModule is the only reliable way (cc_load_policy is just a default).
+  clean?: boolean
   onPlay?: () => void
 }
 
@@ -19,6 +22,8 @@ type YTPlayer = {
   mute?: () => void
   playVideo?: () => void
   seekTo?: (seconds: number, allowSeekAhead: boolean) => void
+  unloadModule?: (name: string) => void
+  setOption?: (module: string, option: string, value: unknown) => void
 }
 
 let apiPromise: Promise<any> | null = null
@@ -60,7 +65,7 @@ function loadYouTubeApi(): Promise<any> {
 // Off-screen embeds often ignore autoplay=1. Building the player through the
 // IFrame API lets us explicitly mute + play on ready and whenever the frame
 // re-enters the viewport, which works on mobile Safari too.
-export default function AutoplayYouTube({ videoId, title = "Video", controls = false, signal = 0, autoplay = true, onPlay }: Props) {
+export default function AutoplayYouTube({ videoId, title = "Video", controls = false, signal = 0, autoplay = true, clean = false, onPlay }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null)
   // The player (≈470 KB of YouTube JS plus the video itself) used to be created
   // on mount, so a film section below the fold cost ~1.5 MB before the guest ever
@@ -131,6 +136,10 @@ export default function AutoplayYouTube({ videoId, title = "Video", controls = f
           events: {
             onReady: (event: { target: YTPlayer }) => {
               const player = event.target
+              if (clean) {
+                try { player.unloadModule?.("captions") } catch { /* ignore */ }
+                try { player.setOption?.("captions", "track", {}) } catch { /* ignore */ }
+              }
               if (!autoplay) return
               try {
                 player.mute?.()
@@ -184,7 +193,7 @@ export default function AutoplayYouTube({ videoId, title = "Video", controls = f
       }
       playerRef.current = null
     }
-  }, [active, videoId, controls, autoplay])
+  }, [active, videoId, controls, autoplay, clean])
 
   useEffect(() => {
     if (!autoplay) return

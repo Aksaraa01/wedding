@@ -191,6 +191,8 @@ export default function Sandhya(profile: TemplateProps) {
   const themeValue = SANDHYA_THEMES.find((t) => t.id === themeId)?.value || SANDHYA_THEMES[0].value
   const coverApology = tc.cover_apology || (lang === "en" ? "We apologize for any error in the writing of names & titles" : "Kami memohon maaf atas segala kekeliruan penulisan nama dan gelar.")
   const galleryQuote = tc.gallery_quote || (lang === "en" ? "Every love story is beautiful, but ours is my favorite." : "Setiap kisah cinta itu indah, tetapi kisah kita adalah favoritku.")
+  const galleryTitle = tc.gallery_title || t("secGallery", lang)
+  const galleryIntro = (tc.gallery_intro || "").trim()
   const giftIntroTitle = tc.gift_intro_title || t("secGift", lang)
   const giftIntroDescription = tc.gift_intro_description || (lang === "en" ? "Your presence is the greatest gift. If you would like to send a token of love, the details are available below." : "Kehadiran Anda adalah hadiah terindah. Jika Anda ingin mengirimkan tanda kasih, detailnya tersedia di bawah ini.")
   const closingMessage = tc.closing_message || (lang === "en" ? "It is an honor and a joy for us if you would be pleased to attend and give your blessing on our wedding day." : "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir dan memberikan restu pada hari pernikahan kami.")
@@ -491,7 +493,7 @@ export default function Sandhya(profile: TemplateProps) {
 
       {hasVideo && videoEmbed && opened && (
         createPortal(
-          <BackgroundVideo embed={videoEmbed} poster={cover} signal={scene === "finale" ? 1 : 0} />,
+          <BackgroundVideo embed={videoEmbed} poster={cover} signal={scene === "finale" ? 1 : 0} clean />,
           document.body
         )
       )}
@@ -544,7 +546,9 @@ export default function Sandhya(profile: TemplateProps) {
             <header className="cover__top">
               <p className="label reveal" style={{ "--d": ".2s" } as React.CSSProperties}>{t("theWeddingOf", lang)}</p>
               <h1 className="cover__names display reveal" style={{ "--d": ".45s" } as React.CSSProperties}>
-                {groomShort} <em aria-hidden="true">&</em><br />{brideShort}
+                {groomShort && <span className="cover__names__row">{groomShort}</span>}
+                {groomShort && brideShort && <em className="cover__names__amp" aria-hidden="true">&amp;</em>}
+                {brideShort && <span className="cover__names__row">{brideShort}</span>}
               </h1>
               {dateLong && <p className="meta cover__date reveal" style={{ "--d": ".7s" } as React.CSSProperties}>{dateLong}</p>}
             </header>
@@ -719,13 +723,13 @@ export default function Sandhya(profile: TemplateProps) {
             <div className="finale__hero">
               <h2 className="display finale__std reveal">{tc.countdown_title || t("secCountdown", lang)}</h2>
               <div className="countdown reveal">
-                <div className="countdown__cell"><b>{countdown?.d ?? "00"}</b><span>{t("days", lang)}</span></div>
+                <div className="countdown__cell"><b>{countdown?.d ?? "00"}</b><span>{tc.countdown_days || t("days", lang)}</span></div>
                 <i />
-                <div className="countdown__cell"><b>{countdown?.h ?? "00"}</b><span>{t("hours", lang)}</span></div>
+                <div className="countdown__cell"><b>{countdown?.h ?? "00"}</b><span>{tc.countdown_hours || t("hours", lang)}</span></div>
                 <i />
-                <div className="countdown__cell"><b>{countdown?.m ?? "00"}</b><span>{t("minutes", lang)}</span></div>
+                <div className="countdown__cell"><b>{countdown?.m ?? "00"}</b><span>{tc.countdown_minutes || t("minutes", lang)}</span></div>
                 <i />
-                <div className="countdown__cell"><b>{countdown?.s ?? "00"}</b><span>{t("seconds", lang)}</span></div>
+                <div className="countdown__cell"><b>{countdown?.s ?? "00"}</b><span>{tc.countdown_seconds || t("seconds", lang)}</span></div>
               </div>
               {calUrl && (
                 <a className="btn-open finale__cal reveal" href={calUrl} target="_blank" rel="noopener noreferrer">
@@ -739,10 +743,66 @@ export default function Sandhya(profile: TemplateProps) {
             </div>
             <div className="sheet">
               <section className="sheet__section sheet__section--opening" data-io>
-                <p className="label opening__eyebrow">{tc.opening_kicker || (lang === "en" ? "With Joy" : "Dengan Sukacita")}</p>
                 <h3 className="opening__title">{openingTitle}</h3>
                 <p className="opening__text serif-i">{openingDescription}</p>
-                <img className="opening__flower" src="/templates/sandhya/flower-1.webp" alt="" aria-hidden="true" />
+                <svg className="opening__rings" viewBox="0 0 200 150" fill="none" aria-hidden="true" focusable="false">
+                  <defs>
+                    <radialGradient id="sd-gold" cx="0.36" cy="0.26" r="0.86">
+                      <stop offset="0" stopColor="#fff7d8" />
+                      <stop offset="0.18" stopColor="#f6dd9c" />
+                      <stop offset="0.38" stopColor="#dcb25a" />
+                      <stop offset="0.58" stopColor="#b0832e" />
+                      <stop offset="0.78" stopColor="#7d5a17" />
+                      <stop offset="0.92" stopColor="#c79a3f" />
+                      <stop offset="1" stopColor="#6a4a12" />
+                    </radialGradient>
+                    <linearGradient id="sd-dia" x1="0" y1="0" x2="0.6" y2="1">
+                      <stop offset="0" stopColor="#ffffff" />
+                      <stop offset="0.4" stopColor="#fdf4dc" />
+                      <stop offset="0.75" stopColor="#e9d3a2" />
+                      <stop offset="1" stopColor="#c6a768" />
+                    </linearGradient>
+                    <filter id="sd-sh" x="-50%" y="-50%" width="200%" height="200%">
+                      <feDropShadow dx="0" dy="2.6" stdDeviation="2.2" floodColor="#2b1f0c" floodOpacity="0.38" />
+                    </filter>
+                    <filter id="sd-soft" x="-60%" y="-60%" width="220%" height="220%">
+                      <feGaussianBlur stdDeviation="0.45" />
+                    </filter>
+                    <filter id="sd-blur" x="-60%" y="-60%" width="220%" height="220%">
+                      <feGaussianBlur stdDeviation="3" />
+                    </filter>
+                  </defs>
+                  <ellipse cx="100" cy="130" rx="44" ry="5.5" fill="#2b1f0c" opacity="0.22" filter="url(#sd-blur)" />
+                  <g filter="url(#sd-sh)">
+                    <circle cx="112" cy="82" r="38" stroke="url(#sd-gold)" strokeWidth="8.2" />
+                    <circle cx="112" cy="82" r="42.1" stroke="#2b1f0c" strokeWidth="0.8" opacity="0.16" />
+                    <circle cx="112" cy="82" r="33.9" stroke="#2b1f0c" strokeWidth="0.8" opacity="0.14" />
+                    <circle cx="112" cy="82" r="34.8" stroke="#ffffff" strokeWidth="0.8" opacity="0.28" />
+                    <circle cx="88" cy="82" r="38" stroke="url(#sd-gold)" strokeWidth="8.2" />
+                    <circle cx="88" cy="82" r="42.1" stroke="#2b1f0c" strokeWidth="0.8" opacity="0.16" />
+                    <circle cx="88" cy="82" r="33.9" stroke="#2b1f0c" strokeWidth="0.8" opacity="0.14" />
+                    <circle cx="88" cy="82" r="34.8" stroke="#ffffff" strokeWidth="0.8" opacity="0.28" />
+                    <path d="M 76.28 69.08 A 38 38 0 0 1 105.16 44.76" stroke="#fff8dd" strokeWidth="2.4" strokeLinecap="round" opacity="0.75" filter="url(#sd-soft)" />
+                    <path d="M 131.76 113.92 A 38 38 0 0 1 146.96 94.92" stroke="#fff8dd" strokeWidth="1.1" strokeLinecap="round" opacity="0.35" />
+                    <path d="M 52.28 69.08 A 38 38 0 0 1 81.16 44.76" stroke="#fff8dd" strokeWidth="2.4" strokeLinecap="round" opacity="0.75" filter="url(#sd-soft)" />
+                    <path d="M 107.76 113.92 A 38 38 0 0 1 122.96 94.92" stroke="#fff8dd" strokeWidth="1.1" strokeLinecap="round" opacity="0.35" />
+                    <path d="M 108.5 118.4 A 38 38 0 0 1 92.5 113.2" stroke="url(#sd-gold)" strokeWidth="8.2" strokeLinecap="butt" />
+                    <g fill="#fff3cf" opacity="0.9">
+                      <circle cx="62" cy="104" r="1.4" />
+                      <circle cx="72" cy="113" r="1.4" />
+                      <circle cx="138" cy="104" r="1.4" />
+                      <circle cx="128" cy="113" r="1.4" />
+                    </g>
+                    <path d="M 79 12 L 97 12 L 102 22 L 74 22 Z" fill="url(#sd-dia)" stroke="#9fb3c0" strokeWidth="0.6" />
+                    <path d="M 74 22 L 88 35 L 102 22 Z" fill="url(#sd-dia)" stroke="#9fb3c0" strokeWidth="0.6" />
+                    <path d="M 79 12 L 88 22 L 97 12 M 88 12 L 88 35 M 74 22 L 88 22 M 102 22 L 88 22" stroke="#ffffff" strokeWidth="0.55" opacity="0.9" />
+                    <path d="M 82 15 L 88 13 L 94 15" stroke="#ffffff" strokeWidth="1" opacity="0.95" />
+                    <path d="M 75 23 L 80 46 M 101 23 L 96 46" stroke="url(#sd-gold)" strokeWidth="2.3" strokeLinecap="round" />
+                    <path d="M 81 45 Q 88 41 95 45" stroke="url(#sd-gold)" strokeWidth="2.1" />
+                  </g>
+                  <path d="M 58 7 l 2.24 4.76 4.76 2.24 -4.76 2.24 -2.24 4.76 -2.24 -4.76 -4.76 -2.24 4.76 -2.24 Z" fill="#ffffff" opacity="0.95" />
+                  <path d="M 122 17 l 1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6 -3.4 -3.4 -1.6 3.4 -1.6 Z" fill="#ffffff" opacity="0.75" />
+                </svg>
               </section>
 
               {stories.length > 0 && (
@@ -768,7 +828,8 @@ export default function Sandhya(profile: TemplateProps) {
 
               {hasGallery && (
                 <section className="sheet__section sheet__section--gallery" data-io>
-                  <h3 className="display gallery__title">{t("secGallery", lang)}</h3>
+                  <h3 className="display gallery__title">{galleryTitle}</h3>
+                  {galleryIntro && <p className="gallery__intro serif-i">{galleryIntro}</p>}
                   {gallery.length > 0 && (
                     <div className="car-row">
                       <div className="car-track" style={{ "--dur": `${Math.max(36, gallery.length * 8)}s` } as React.CSSProperties}>
@@ -783,7 +844,6 @@ export default function Sandhya(profile: TemplateProps) {
                     </div>
                   )}
                   <div className="gallery__quote-wrap">
-                    <span className="gallery__quote-mark" aria-hidden="true">"</span>
                     <p className="gallery__quote serif-i">{galleryQuote}</p>
                     <p className="gallery__quote-sign hand">{coupleLabel}</p>
                   </div>

@@ -10,17 +10,27 @@ type Props = {
   videoEmbed?: string
   photos: string[]
   language?: string
+  title?: string
+  intro?: string
+  countLabel?: string
 }
 
-export default function Portrait({ videoEmbed, photos, language }: Props) {
+export default function Portrait({ videoEmbed, photos, language, title, intro, countLabel }: Props) {
   const lang = normalizeLanguage(language)
   const gallery = photos.filter(Boolean)
   if (!videoEmbed && gallery.length === 0) return null
+  const resolvedTitle = (title || "").trim() || t("secGallery", lang)
+  const resolvedIntro = (intro || "").trim()
 
   return (
     <Section id="portrait" className="bg-black/[0.06]">
       <div className="text-center text-white">
-        <SectionHeading>{lang === "en" ? "Portrait of Us" : "Potret Kami"}</SectionHeading>
+        <SectionHeading>{resolvedTitle}</SectionHeading>
+        {resolvedIntro && (
+          <p className="mx-auto mt-5 max-w-[340px] text-[14px] leading-relaxed whitespace-pre-line" style={{ ...FONT_BODY, color: "rgba(255,255,255,0.85)" }}>
+            {resolvedIntro}
+          </p>
+        )}
 
         {videoEmbed && (
           <div className="mt-6">
@@ -45,7 +55,7 @@ export default function Portrait({ videoEmbed, photos, language }: Props) {
         )}
 
         <p className="mt-4 text-[12px] text-white/60" style={FONT_BODY}>
-          {gallery.length} {lang === "en" ? "Memories" : "Kenangan"}
+          {gallery.length} {(countLabel || "").trim() || (lang === "en" ? "Memories" : "Kenangan")}
         </p>
       </div>
     </Section>

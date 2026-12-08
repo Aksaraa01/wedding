@@ -4,6 +4,7 @@ import { requireOpsEmployee } from "@/lib/ops-auth"
 import { resolveDerivedStatus } from "@/lib/opsStatus"
 import { hasVipQuotaBase } from "@/lib/packages"
 import { getFeatureIncluded } from "@/lib/featureGates"
+import { normalizeLanguage } from "@/lib/i18n"
 
 export async function GET(
   _req: Request,
@@ -34,6 +35,7 @@ export async function GET(
           groom_full_name,
           display_name,
           slug,
+          user_id,
           whatsapp_number,
           estimated_wedding_date,
           sessions,
@@ -77,6 +79,20 @@ export async function GET(
     const wp = Array.isArray(queueItem.wedding_profiles)
       ? queueItem.wedding_profiles[0]
       : queueItem.wedding_profiles
+
+    // Registration PIN lives on the account (users.pin), not on the profile:
+    // wedding_profiles.scanner_pin is the kiosk PIN generated later and is
+    // usually empty. Profiles copied to staging without a user_id simply show
+    // no PIN instead of a fabricated one.
+    let registrationPin: string | null = null
+    if ((wp as any).user_id) {
+      const { data: account } = await supabaseAdmin
+        .from("users")
+        .select("pin")
+        .eq("id", (wp as any).user_id)
+        .maybeSingle()
+      registrationPin = (account as any)?.pin || null
+    }
 
     const { data: featureActions } = await supabaseAdmin
       .from("feature_actions")
@@ -233,11 +249,12 @@ export async function GET(
         groom_name: wp.groom_name,
         event_type: (wp as any).event_type || "wedding",
         subject_gender: (wp as any).subject_gender || null,
-        language: (wp as any).language === "en" ? "en" : "id",
+        language: normalizeLanguage((wp as any).language),
         bride_full_name: (wp as any).bride_full_name || null,
         groom_full_name: (wp as any).groom_full_name || null,
         display_name: wp.display_name,
         slug: wp.slug,
+        registration_pin: registrationPin,
         whatsapp_number: wp.whatsapp_number,
         estimated_wedding_date: wp.estimated_wedding_date,
         sessions: wp.sessions,

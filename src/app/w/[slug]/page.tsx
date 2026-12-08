@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase"
 import { notFound, redirect } from "next/navigation"
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import type { Metadata } from "next"
 import { getTemplateComponent, getTemplateContentSpec } from "@/components/templates"
 import InvitationOverlay from "@/components/InvitationOverlay"
@@ -10,7 +10,13 @@ import { getRowGates, getFeatureIncluded } from "@/lib/featureGates"
 import { getWpPostAlive } from "@/lib/wpPostCache"
 import { cachedRead } from "@/lib/refCache"
 import { ASSETS } from "@/lib/assets"
-import { thumbUrl, thumbStoryImages } from "@/lib/storageUrl"
+import {
+  thumbUrl,
+  thumbStoryImages,
+  portraitCropUrl,
+  coverFullUrl,
+  usesHighQualityMedia,
+} from "@/lib/storageUrl"
 import { childFullNamesLine, resolveChildren, thumbChildren } from "@/lib/children"
 import { toOgImageUrl } from "@/lib/storage"
 import { prettifyGuestSlug, FALLBACK_GUEST_NAME, findGuestForTo, guestToFromParams } from "@/lib/guest-link"
@@ -19,7 +25,11 @@ import { resolveCoupleName } from "@/lib/coupleName"
 import { profileView } from "@/lib/profileView"
 import { normalizeLanguage } from "@/lib/i18n"
 import InvitationExpired from "@/components/InvitationExpired"
+import InvitationAccessClosed from "@/components/InvitationAccessClosed"
+import InvitationDeviceLocked from "@/components/InvitationDeviceLocked"
+import { GUEST_DEVICE_COOKIE, guestDeviceKey, hasActiveDevice } from "@/lib/guestDevice"
 import { coupleUrl } from "@/lib/coupleUrl"
+import { templateContentWithDefaults } from "@/lib/templateExtras"
 
 export const revalidate = 60
 
@@ -66,7 +76,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("slug, display_name, bride_name, groom_name, bride_full_name, groom_full_name, estimated_wedding_date, selected_template_id, couple_illustration_url, link_thumbnail_url, link_thumbnail_disabled, cover_photos, og_image_url, og_image_width, og_image_height, event_type, subject_gender, children")
+    .select("slug, display_name, bride_name, groom_name, bride_full_name, groom_full_name, estimated_wedding_date, selected_template_id, couple_illustration_url, link_thumbnail_url, link_thumbnail_disabled, cover_photos, og_image_url, og_image_width, og_image_height, event_type, subject_gender, children, language")
     .ilike("slug", slug)
     .single()
 
@@ -75,9 +85,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const name1 = (profile.groom_full_name || profile.groom_name || "").trim()
   const name2 = (profile.bride_full_name || profile.bride_name || "").trim()
 
-  // Ceriavite (kids) shares carry the rite and the child's name, not a wedding
-  // title. Absolute title so the root layout does not append "| Aksaraa Wedding".
-  const view = profileView(profile)
+  // Template code decides what `language = "default"` resolves to, so it must be
+  // known before any copy is chosen.
+  let noCoverSlots = false
+  let metaTemplateCode: string | null = null
+  if ((profile as any).selected_template_id) {
+    const { data: tplRow } = await supabaseAdmin
+      .from("web_templates")
+      .select("code, no_photo, wp_manifest")
+      .eq("id", (profile as any).selected_template_id)
+      .maybeSingle()
+    metaTemplateCode = (tplRow as any)?.code || null
+    const specSlots = getTemplateContentSpec((tplRow as any)?.code || null)?.cover_slots
+    const manifestSlots = Array.isArray((tplRow as any)?.wp_manifest?.cover_photos)
+      ? (tplRow as any).wp_manifest.cover_photos.length
+      : 0
+    noCoverSlots = (tplRow as any)?.no_photo === true || (specSlots ?? manifestSlots) === 0
+  }
+  const lang = normalizeLanguage(profile.language)
+  const view = profileView({ ...profile, language: lang })
   const kids = view.kids
   const labels = view.labels
   // One ceremony can introduce several ananda (siblings). The share card names
@@ -86,7 +112,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const kidsNames = kids ? childFullNamesLine(resolveChildren(profile)) || name1 : ""
   const title: Metadata["title"] = kids
     ? { absolute: `${labels.eventKicker} ${kidsNames} | ${labels.brand}` }
-    : `The Wedding of ${name1}-${name2}`
+    : lang === "en"
+      ? `The Wedding of ${name1} & ${name2}`
+      : `Pernikahan ${name1} & ${name2}`
 
   const tagline = kids
     ? kidsNames
@@ -95,8 +123,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ? new Date(profile.estimated_wedding_date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
     : ""
   const description = kids
-    ? [tagline, date, `Undangan ${labels.eventNoun.toLowerCase()}. Detail acara dan konfirmasi kehadiran tersedia di tautan ini.`].filter(Boolean).join(" • ")
-    : [tagline, date, "Mohon doa restu atas pernikahan kami; detail acara dan konfirmasi kehadiran tersedia di tautan undangan."].filter(Boolean).join(" • ")
+    ? [tagline, date, lang === "en" ? `Invitation to the ${labels.eventNoun.toLowerCase()}. Event details and RSVP are available in this link.` : `Undangan ${labels.eventNoun.toLowerCase()}. Detail acara dan konfirmasi kehadiran tersedia di tautan ini.`].filter(Boolean).join(" • ")
+    : [tagline, date, lang === "en" ? "Thank you for your prayers and blessings; event details and RSVP are in this invitation." : "Mohon doa restu atas pernikahan kami; detail acara dan konfirmasi kehadiran tersedia di tautan undangan."].filter(Boolean).join(" • ")
 
   let covers: string[] = []
   if (Array.isArray(profile.cover_photos)) covers = profile.cover_photos.filter((c: unknown) => typeof c === "string" && c.trim())
@@ -121,19 +149,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // A design with no cover slot must never fall back to the couple's stored
   // cover/illustration (those are hidden by the template). Only the uploaded
   // link thumbnail is valid there; otherwise the generic default is used.
-  let noCoverSlots = false
-  if ((profile as any).selected_template_id) {
-    const { data: tplRow } = await supabaseAdmin
-      .from("web_templates")
-      .select("code, no_photo, wp_manifest")
-      .eq("id", (profile as any).selected_template_id)
-      .maybeSingle()
-    const specSlots = getTemplateContentSpec((tplRow as any)?.code || null)?.cover_slots
-    const manifestSlots = Array.isArray((tplRow as any)?.wp_manifest?.cover_photos)
-      ? (tplRow as any).wp_manifest.cover_photos.length
-      : 0
-    noCoverSlots = (tplRow as any)?.no_photo === true || (specSlots ?? manifestSlots) === 0
-  }
   // "Tanpa foto thumbnail": the couple opted out of a personal photo entirely.
   // That means NO og:image at all (title + description only) — never the couple
   // portrait and not a stock placeholder either.
@@ -261,7 +276,7 @@ export default async function WeddingInvitation({
   // case-insensitively (the stored slug is camel: "RafiNamu-NoviKamu").
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, active_wp_post_id, active_wp_post_url, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, guest_link_strict, invitation_disabled_at, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language")
+    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, active_wp_post_id, active_wp_post_url, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, guest_link_strict, invitation_disabled_at, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, device_limit, device_access_closed_at")
     .ilike("slug", slug)
     .single()
 
@@ -274,6 +289,10 @@ export default async function WeddingInvitation({
   }
 
   const canonicalSlug = profile.slug || slug
+  // Canary: couples on the high-quality media path get the 9:16 portrait crop
+  // (full-bleed scenes) and the 2100px full-width cover (panning scenes)
+  // instead of the 800/1200 thumbnails. Everyone else is unchanged.
+  const hqMedia = usesHighQualityMedia(canonicalSlug)
 
   // Reference data (package gates/features) is shared across couples and
   // changes rarely — cache per package type so repeat views skip these reads.
@@ -283,6 +302,22 @@ export default async function WeddingInvitation({
     cachedRead(`gates:${packageType}`, 10 * 60_000, () => getRowGates(packageType)),
     cachedRead(`features:${packageType}`, 10 * 60_000, () => getFeatureIncluded(packageType)),
   ])
+
+  // Terbatas (default): a provided ?to= must resolve to a real guest of this
+  // couple — otherwise 404. Fleksibel: any ?to= renders.
+  const linkStrict = profile.guest_link_strict !== false
+
+  // "Kunci Perangkat" only ever applies to Terbatas links: a Fleksibel link is
+  // one URL for many guests, so a per-guest device cap would lock the list out.
+  const deviceLockIncluded = featureSet.has("device_lock")
+  const deviceLimit = Number((profile as { device_limit?: number | null }).device_limit) || 0
+  const lockActive = deviceLockIncluded && linkStrict
+
+  // Couple pressed "Tutup semua akses": every guest link is closed until they
+  // reopen, regardless of device.
+  if (lockActive && (profile as { device_access_closed_at?: string | null }).device_access_closed_at) {
+    return <InvitationAccessClosed coupleName={resolveCoupleName(profile)} />
+  }
 
   const guestContext = await (async () => {
     const fields = "id, name, slug, table_number, qr_token, rsvp_status, rsvp_pax_count, rsvp_message, invitation_opened_at, invited_session_indexes"
@@ -314,8 +349,57 @@ export default async function WeddingInvitation({
 
   // Terbatas (default): a provided ?to= must resolve to a real guest of
   // this couple — otherwise 404. Fleksibel: any ?to= renders.
-  const linkStrict = profile.guest_link_strict !== false
   if (to && !guestContext && !qr_token && linkStrict) notFound()
+
+  // Kunci Perangkat gate. Runs before markInvitationOpened and before any gift,
+  // template or WP read, so a locked-out browser never sees invitation content
+  // and never marks the guest as "dibuka". The cookie itself can only be written
+  // from a route handler, hence the claim redirect.
+  if (lockActive && deviceLimit > 0 && guestContext?.id) {
+    const flag = (key: string) => {
+      const raw = query[key]
+      const value = Array.isArray(raw) ? raw[0] : raw
+      return !!value && value !== "0"
+    }
+    const deviceCookie = (await cookies()).get(GUEST_DEVICE_COOKIE)?.value
+    const claimQuery = new URLSearchParams({ slug: canonicalSlug })
+    if (to) claimQuery.set("to", to)
+    if (qr_token) claimQuery.set("qr_token", qr_token)
+    const claimPath = `/api/guest-device/claim?${claimQuery.toString()}`
+    const allowed = await hasActiveDevice(profile.id, guestDeviceKey(guestContext.id), deviceCookie)
+    if (allowed) {
+      // First open lands here with ?aks_claim=1 after the claim; drop the marker
+      // so the address bar (and any copy of the link) stays clean.
+      if (flag("aks_claim")) {
+        const clean = new URLSearchParams()
+        if (to) clean.set("to", to)
+        if (qr_token) clean.set("qr_token", qr_token)
+        const qs = clean.toString()
+        redirect(`/w/${canonicalSlug}${qs ? `?${qs}` : ""}`)
+      }
+    } else if (flag("aks_device")) {
+      return (
+        <InvitationDeviceLocked
+          coupleName={resolveCoupleName(profile)}
+          guestName={guestContext.name}
+        />
+      )
+    } else if (flag("aks_claim")) {
+      // The claim ran but the cookie did not stick (cookies disabled/blocked).
+      // Rendering instead of redirecting is what stops an endless loop; the
+      // button retries the claim once the guest has allowed cookies.
+      return (
+        <InvitationDeviceLocked
+          coupleName={resolveCoupleName(profile)}
+          guestName={guestContext.name}
+          variant="cookie"
+          retryHref={claimPath}
+        />
+      )
+    } else {
+      redirect(claimPath)
+    }
+  }
 
   // Server-side "dibuka" backup: link loaded for a resolved guest. Runs per
   // request (this route reads searchParams, so it is never statically
@@ -331,7 +415,6 @@ export default async function WeddingInvitation({
     }
   }
 
-  const guestName = guestContext?.name || prettifyGuestSlug(to) || (linkStrict ? "Tamu Undangan" : FALLBACK_GUEST_NAME)
   const visibleSessions = filterSessionsByScope(
     (profile.sessions as any[] | null) || [],
     guestContext?.invited_session_indexes ?? null,
@@ -381,6 +464,8 @@ export default async function WeddingInvitation({
       templateDemoUrl = tmpl.demo_url
     }
   }
+  const lang = normalizeLanguage(profile.language)
+  const guestName = guestContext?.name || prettifyGuestSlug(to) || (lang === "en" ? "Guest" : linkStrict ? "Tamu Undangan" : FALLBACK_GUEST_NAME)
 
   // In-house templates default to "An Everlasting Love" when the couple has not
   // picked a track yet (they can override it in the editor music section).
@@ -431,7 +516,7 @@ export default async function WeddingInvitation({
             guestRsvpMessage={guestContext?.rsvp_message}
             rsvpMaxPax={profile.rsvp_max_pax ?? 2}
             qrEnabled={featureSet.has("qr_code_book")}
-            language={normalizeLanguage(profile.language)}
+            language={lang}
           />
         )}
       </>
@@ -465,7 +550,7 @@ export default async function WeddingInvitation({
             guestRsvpMessage={guestContext?.rsvp_message}
             rsvpMaxPax={profile.rsvp_max_pax ?? 2}
             qrEnabled={featureSet.has("qr_code_book")}
-            language={normalizeLanguage(profile.language)}
+            language={lang}
           />
         )}
       </>
@@ -484,14 +569,14 @@ export default async function WeddingInvitation({
         slug={canonicalSlug}
         guest_name={guestName}
         couple_illustration_url={(thumbUrl(profile.couple_illustration_url, 800) as string) || undefined}
-        cover_photos={(thumbUrl(profile.cover_photos, 1200) as typeof profile.cover_photos) || undefined}
+        cover_photos={((hqMedia ? coverFullUrl(profile.cover_photos) : thumbUrl(profile.cover_photos, 1200)) as typeof profile.cover_photos) || undefined}
         couple_initials={profile.couple_initials || undefined}
         display_name={profile.display_name || undefined}
         grayscale={profile.grayscale || undefined}
         groom_full_name={profile.groom_full_name || undefined}
         bride_full_name={profile.bride_full_name || undefined}
-        groom_photo_url={(thumbUrl(profile.groom_photo_url, 800) as typeof profile.groom_photo_url) || undefined}
-        bride_photo_url={(thumbUrl(profile.bride_photo_url, 800) as typeof profile.bride_photo_url) || undefined}
+        groom_photo_url={((hqMedia ? portraitCropUrl(profile.groom_photo_url) : thumbUrl(profile.groom_photo_url, 800)) as typeof profile.groom_photo_url) || undefined}
+        bride_photo_url={((hqMedia ? portraitCropUrl(profile.bride_photo_url) : thumbUrl(profile.bride_photo_url, 800)) as typeof profile.bride_photo_url) || undefined}
         groom_parents={profile.groom_parents || undefined}
         bride_parents={profile.bride_parents || undefined}
         groom_instagram={profile.groom_instagram || undefined}
@@ -500,7 +585,7 @@ export default async function WeddingInvitation({
         video_url={profile.video_url || undefined}
         opening_title={profile.opening_title || undefined}
         opening_description={profile.opening_description || undefined}
-        template_content={(profile.template_content as Record<string, string>) || undefined}
+        template_content={templateContentWithDefaults(templateCode, lang, profile.template_content as Record<string, string> | null)}
         dresscode={(profile.dresscode as any) || undefined}
         livestream={(profile.livestream as any) || undefined}
         dresscode_visible={(profile as any).dresscode_visible !== false}
@@ -526,8 +611,8 @@ export default async function WeddingInvitation({
         wedding_profile_id={profile.id}
         event_type={profile.event_type || "wedding"}
         subject_gender={profile.subject_gender || undefined}
-        language={normalizeLanguage(profile.language)}
-        event_labels={profileView(profile).labels}
+        language={lang}
+        event_labels={profileView({ ...profile, language: lang }).labels}
         guest_id={guestContext?.id}
         guest_link_strict={linkStrict}
         guest_slug={to || undefined}
@@ -596,7 +681,7 @@ feature_gates={{
         color: "#444748",
         marginBottom: "32px",
       }}>
-        Kepada Yth. {guestName}
+        {lang === "en" ? "Dear" : "Kepada Yth."} {guestName}
       </p>
       {weddingDate && (
         <p style={{

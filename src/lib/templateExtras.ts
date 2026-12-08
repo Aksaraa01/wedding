@@ -1,3 +1,103 @@
+import { EXTRA_DEFAULTS } from "./templateExtraDefaults"
+import { I18N } from "./i18n"
+import { EXTRA_HINTS } from "./extraHints/index"
+
+// Templates that render nothing when a field is empty still need a locator in
+// the extras accordion, so those few fields get an explicit example in both
+// languages. The map itself marks them as examples: `localizeExtraField` sets
+// `example: true`, `templateContentWithDefaults` never merges them, and the
+// hint text carries no "Contoh"/"e.g." label. Only fields with no template
+// default belong here; anything the template itself prints is covered by
+// EXTRA_DEFAULTS.
+const EXTRA_EXAMPLE_HINTS: Record<string, Record<string, { id: string; en: string }>> = {
+  "altar-garden": { countdown_title: { id: "Menuju Hari Bahagia", en: "Counting Down" } },
+  "piano-garden": { countdown_title: { id: "Menuju Hari Bahagia", en: "Counting Down" } },
+  evermore: {
+    events_intro: {
+      id: "Kami menantikan kehadiran Anda di acara kami.",
+      en: "We look forward to celebrating with you.",
+    },
+  },
+  "film-roll": {
+    dresscode_note: { id: "Mohon hindari warna putih.", en: "Please avoid white." },
+  },
+  iris: {
+    cover_apology: {
+      id: "Mohon maaf bila ada kesalahan penulisan nama atau gelar Anda.",
+      en: "We apologize for any misspelling of your name or title.",
+    },
+    events_intro: {
+      id: "Dengan hormat, berikut waktu dan tempat acara kami.",
+      en: "With due respect, here are the details of our event.",
+    },
+    inviting_intro: {
+      id: "Kami turut mengundang keluarga dan sahabat tercinta.",
+      en: "We also invite our beloved family and friends.",
+    },
+    rundown_intro: {
+      id: "Berikut susunan acara di hari bahagia kami.",
+      en: "Here is the order of events on our big day.",
+    },
+    gallery_intro: {
+      id: "Sekilas momen kebersamaan kami.",
+      en: "A glimpse of our moments together.",
+    },
+    video_intro: { id: "Video singkat kisah kami.", en: "A short video of our story." },
+    dresscode_intro: {
+      id: "Kami akan senang bila Anda hadir dengan palet warna di bawah ini.",
+      en: "We would be delighted if you joined us in the palette below.",
+    },
+    gift_intro_description: {
+      id: "Doa restu Anda adalah hadiah terindah bagi kami.",
+      en: "Your blessings are the most beautiful gift to us.",
+    },
+    wishes_title: { id: "Ucapan & Doa", en: "Wishes & Prayers" },
+    wishes_intro: {
+      id: "Kirimkan ucapan dan doa terbaik Anda untuk kami.",
+      en: "Send us your warmest wishes and prayers.",
+    },
+  },
+  "love-line": {
+    person_one_label: { id: "Mempelai Wanita", en: "The Bride" },
+    person_two_label: { id: "Mempelai Pria", en: "The Groom" },
+    parents_label_male: { id: "Putra dari Bapak & Ibu", en: "Son of Mr. & Mrs." },
+    parents_label_female: { id: "Putri dari Bapak & Ibu", en: "Daughter of Mr. & Mrs." },
+  },
+  noir: {
+    gallery_intro: {
+      id: "Sekilas momen kebersamaan kami.",
+      en: "A glimpse of our moments together.",
+    },
+    video_caption: { id: "Video singkat kisah kami.", en: "A short video of our story." },
+  },
+  sandhya: {
+    gallery_intro: {
+      id: "Bingkai-bingkai kecil dari perjalanan kami.",
+      en: "A few frames from the days that led us here.",
+    },
+    wishes_intro: {
+      id: "Tinggalkan pesan cinta dan doa untuk kedua mempelai.",
+      en: "Leave a message of love and a prayer for the couple.",
+    },
+  },
+  // Ceriavite: the child labels are derived from `subject_gender` ("Putra" vs
+  // "Putri"), so a static default would be wrong for half the invitations.
+  // Example-only hints keep the field editable while letting the component
+  // resolve the correct gender copy.
+  "ubin-ottoman": {
+    ananda_kicker: { id: "Putra/Putri Kami", en: "Our Child" },
+    parents_label: { id: "Putra/Putri dari", en: "Child of" },
+  },
+  "lentera-zamrud": {
+    ananda_kicker: { id: "Putra/Putri Kami", en: "Our Child" },
+    parents_label: { id: "Putra/Putri dari", en: "Child of" },
+  },
+  "songket-marun": {
+    ananda_kicker: { id: "Putra/Putri Kami", en: "Our Child" },
+    parents_label: { id: "Putra/Putri dari", en: "Child of" },
+  },
+}
+
 export interface TemplateExtraField {
   key: string
   label: string
@@ -11,7 +111,14 @@ export interface TemplateExtraField {
   order?: number
   multiline?: boolean
   rows?: number
+  /** Hard character limit for the editor textarea. */
+  maxLength?: number
   placeholder?: string
+  /**
+   * Editor-only locator: the field is never merged into the rendered
+   * invitation copy. The hint text itself is plain copy (no "Contoh"/"e.g.").
+   */
+  example?: boolean
   /** English placeholder when language is en. */
   placeholderEn?: string
   // Per-template placeholder override. Resolved by getTemplateExtraFields so a
@@ -35,6 +142,7 @@ export const TEMPLATE_EXTRA_SECTIONS: { key: string; label: string }[] = [
   { key: "galeri", label: "GALERI" },
   { key: "kutipan", label: "KUTIPAN" },
   { key: "video", label: "VIDEO" },
+  { key: "livestream", label: "LIVE STREAMING" },
   { key: "dresscode", label: "DRESS CODE" },
   { key: "gift", label: "HADIAH" },
   { key: "wishes", label: "UCAPAN & DOA" },
@@ -89,8 +197,9 @@ export const TEMPLATE_EXTRA_SECTION_OF: Record<string, string> = {
   video_intro: "video",
   video_caption: "video",
   video_kicker: "video",
-  livestream_title: "video",
-  livestream_cta: "video",
+  livestream_title: "livestream",
+  livestream_intro: "livestream",
+  livestream_cta: "livestream",
   dresscode_title: "dresscode",
   dresscode_intro: "dresscode",
   dresscode_kicker: "dresscode",
@@ -221,6 +330,27 @@ export const TEMPLATE_EXTRA_ORDER_OF: Record<string, number> = {
 }
 
 export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
+  {
+    key: "gift_popup_intro",
+    label: "Pengantar Panel Hadiah",
+    section: "gift",
+    order: 62.5,
+    multiline: true,
+    rows: 3,
+    placeholder: "Anda dapat mengirimkan tanda kasih melalui rekening, dompet digital, atau alamat pengiriman berikut:",
+    templates: ["romano"],
+  },
+  {
+    key: "livestream_intro",
+    label: "Pengantar Siaran Langsung",
+    section: "livestream",
+    order: 79.4,
+    multiline: true,
+    rows: 3,
+    placeholder: "Bagi Anda yang tidak dapat hadir secara langsung, kami mengundang Anda untuk turut menyaksikan momen istimewa kami melalui siaran langsung berikut:",
+    templates: ["romano"],
+  },
+
 
   {
     key: "gate_hint",
@@ -236,7 +366,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     section: "closing",
     order: 63,
     placeholder: "Terima Kasih",
-    templates: ["majestic"],
+    templates: ["majestic", "romano"],
   },
   {
     key: "countdown_days",
@@ -279,9 +409,23 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       teatro: "Together with our families, we invite you to this important moment",
       "ivory-lace": "Dear Family & Friends",
       "lunar-blossom": "Anda diundang untuk merayakan pernikahan",
-      "embroidered-garden": "You are invited to the wedding of",
       lace: "Together with their families", "emerald-heirloom": "We're getting married." },
-    templates: ["lunar-blossom", "embroidered-garden", "lace", "ivory-lace", "teatro", "emerald-heirloom"],
+    templates: ["lunar-blossom", "lace", "ivory-lace", "teatro", "emerald-heirloom"],
+  },
+  {
+    // Embroidered Garden's cover kicker is short by design ("Our Wedding"),
+    // so it is edited as a one-row field with a hard character limit.
+    key: "welcome_invite",
+    label: "Teks Kecil Sampul",
+    labelEn: "Cover Kicker",
+    section: "sampul",
+    order: 8,
+    multiline: true,
+    rows: 1,
+    maxLength: 40,
+    placeholders: { "embroidered-garden": "Our Wedding" },
+    placeholdersEn: { "embroidered-garden": "Our Wedding" },
+    templates: ["embroidered-garden"],
   },
   {
     key: "events_intro",
@@ -321,7 +465,22 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Dear",
       teatro: "The Wedding of",
       "cinnabar-seal": "The Wedding Of", "ivory-lace": "The Wedding Of", lace: "The Wedding Of", "n-film": "#AlbarnFayeForever" , "boarding-pass": "#AlbarnFayeForever" },
-    templates: ["silver-gelatin", "evermore", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "evermore", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
+  },
+  {
+    // Embroidered Garden's gate kicker (the line above the names on the
+    // curtain). Keep it one short row; long copy wraps in the clipped band.
+    key: "cover_kicker",
+    label: "Teks Pembuka Sampul",
+    labelEn: "Cover Kicker",
+    section: "sampul",
+    order: 1,
+    multiline: true,
+    rows: 1,
+    maxLength: 32,
+    placeholders: { "embroidered-garden": "The Wedding Of" },
+    placeholdersEn: { "embroidered-garden": "The Wedding Of" },
+    templates: ["embroidered-garden"],
   },
   {
     key: "cover_title",
@@ -337,7 +496,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Open Invitation",
       teatro: "Tap to continue",
       "cinnabar-seal": "Open Invitation", "n-film": "Start the Film" },
-    templates: ["silver-gelatin", "n-film", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "n-film", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "hero_badge",
@@ -376,14 +535,13 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "adat-bali": "Kami mohon maaf apabila terdapat kesalahan dalam penulisan nama dan gelar.",
       "manjari": "We apologize for any misspelling of your name.",
       "still-ever": "We apologize for any misspelling of your name or title.",
-      "embroidered-garden": "We apologize for any misspelling of your name or title.",
       imagine: "We apologize for any misspelling of your name.",
     
       "n-film": "We apologize for any misspelling of your name or title.",
     
       "boarding-pass": "Tunjukkan tiket ini dengan senyuman.",
     },
-    templates: ["silver-gelatin", "sandhya", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "nihara-mist"],
+    templates: ["silver-gelatin", "sandhya", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "nihara-mist"],
   },
   {
     key: "quote_title",
@@ -392,7 +550,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       teatro: "Prologue",
       "still-ever": "A Word From Us",
     },
-    templates: ["still-ever", "teatro"],
+    templates: ["still-ever", "teatro", "romano"],
   },
   {
     key: "profiles_intro",
@@ -415,7 +573,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "adat-jawa": "Dengan memohon rahmat dan ridho Allah SWT, kami dipertemukan untuk melangkah bersama dalam kasih dan keharmonisan.",
       "adat-bali": "Dengan memohon rahmat dan ridho Allah SWT, kami dipertemukan untuk melangkah bersama dalam kasih dan keharmonisan.",
     },
-    templates: ["evermore", "lace", "ivory-lace", "iris", "teatro", "adat-melayu", "adat-batak", "adat-bugis", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali"],
+    templates: ["evermore", "lace", "ivory-lace", "iris", "teatro", "adat-melayu", "adat-batak", "adat-bugis", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "romano"],
   },
   {
     key: "story_intro",
@@ -439,13 +597,11 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     multiline: true,
     rows: 3,
     placeholders: {
-      "film-roll": "The stills we keep closest.",
+      "film-roll": "Setiap kisah cinta itu indah, tapi kisah kami adalah favorit kami.",
       "silver-gelatin": "Little snippets of our journey",
       teatro: "Scenes from the days that led us here, kept like programmes from a favourite show.",
       "cinnabar-seal": "Bingkai kecil dari perjalanan kami, disimpan untuk dikenang bersama.",
       "ivory-lace": "A few frames from the days that led us here, the quiet ones we keep closest.",
-      "embroidered-garden":
-        "The frames we keep closest, an afternoon in the garden, a table we shared, and the walk that led us here.",
       lace: "A few frames from the days that led us here, the quiet ones we keep closest.",
       evermore: "Beberapa bingkai yang telah kami lalui bersama, tersimpan seperti foto lama di album keluarga.",
       "piano-garden": "Momen yang kami simpan erat, seperti kenangan dalam album keluarga.",
@@ -466,7 +622,8 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Oleh-oleh dari perjalanan kami, bingkai yang paling kami simpan.",
     },
-    templates: ["silver-gelatin", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "nihara-mist", "sandhya", "dark-split-rail"],
+    placeholdersEn: { "film-roll": "Every love story is beautiful, but ours is our favourite." },
+    templates: ["silver-gelatin", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "nihara-mist", "sandhya", "dark-split-rail"],
   },
   {
     key: "gallery_quote",
@@ -497,7 +654,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "manjari": "A lifetime with you is the most beautiful story I could ever choose.",
       "still-ever": "A lifetime with you is the story I would choose again and again.",
     },
-    templates: ["sandhya", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "ivory-lace", "teatro", "film-roll"],
+    templates: ["sandhya", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "ivory-lace", "teatro", "film-roll", "romano"],
   },
   {
     key: "video_title",
@@ -507,7 +664,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Our Film",
       teatro: "The Film",
       "cinnabar-seal": "The Wedding Film", "ivory-lace": "Our Film", "embroidered-garden": "Our Wedding Film", lace: "Our Film" },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll"],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "romano"],
   },
   {
     key: "video_intro",
@@ -523,7 +680,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "embroidered-garden": "The day as it happened, kept in motion.",
       lace: "The day as it happened, kept in motion.",
     },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll"],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "romano"],
   },
   {
     key: "video_caption",
@@ -535,7 +692,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "embroidered-garden": "Press play to hear it again",
       lace: "Filmed on the day, from the first look to the last dance.",
     },
-    templates: ["embroidered-garden", "lace", "ivory-lace"],
+    templates: ["embroidered-garden", "lace", "ivory-lace", "romano"],
   },
   {
     key: "gift_intro_title",
@@ -572,7 +729,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Tanda Kasih",
     },
-    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "embroidered-garden", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "embroidered-garden", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "hero_tagline",
@@ -614,7 +771,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "boarding-pass":
         "Kami akan senang bila Anda hadir dengan nuansa warna berikut, agar setiap bingkai dari hari itu terasa satu cerita.",
     },
-    templates: ["silver-gelatin", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line"],
+    templates: ["silver-gelatin", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "romano"],
   },
   {
     key: "gift_intro_description",
@@ -622,7 +779,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     multiline: true,
     rows: 3,
     placeholders: { "ubin-ottoman": "Doa dan kehadiran Anda sudah lebih dari cukup. Bila ingin memberi tanda kasih, dapat melalui:", "love-line": "Your blessings are more than enough. If you'd like to give more, we'll receive it with deep gratitude.",
-      "film-roll": "Your blessings are the most beautiful gift to us. Should you wish to give a token of love, you may do so here.",
+      "film-roll": "Doa restu Anda adalah hadiah terindah bagi kami. Bila berkenan memberikan tanda kasih, Anda dapat melakukannya di sini.",
       "silver-gelatin": "Your blessings are the most beautiful gift to us. But should you wish to give a token of love, you may do so via:",
       teatro: "Your presence is the greatest gift. Should you wish to send a token of love, the details are below.",
       "cinnabar-seal": "Doa restu Anda adalah hadiah terindah. Bila ingin memberi lebih, kami menerimanya dengan penuh syukur.",
@@ -656,7 +813,8 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Doa restu Anda adalah bekal terbaik untuk perjalanan kami. Bila ingin memberi lebih, kami menerimanya dengan penuh syukur.",
     },
-    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "lunar-blossom", "adat-jawa-2", "adat-jawa", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    placeholdersEn: { "film-roll": "Your blessings are the most beautiful gift to us. Should you wish to give a token of love, you may do so here." },
+    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "lunar-blossom", "adat-jawa-2", "adat-jawa", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "wishes_intro",
@@ -693,7 +851,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Titipkan pesan dan doa terbaik untuk perjalanan baru kami.",
     },
-    templates: ["silver-gelatin", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "sandhya", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "evermore", "piano-garden", "altar-garden", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-jawa", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "sandhya", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "contacts_title",
@@ -701,7 +859,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     section: "kontak",
     order: 1,
     placeholder: "Hubungi Kami",
-    templates: ["adat-bali","adat-banjar","adat-batak","adat-betawi","adat-bugis","adat-dayak","adat-jawa","adat-jawa-2","adat-melayu","adat-minang","adat-palembang","minang-royal","traditional-bugis-pinishi","love-line","film-roll","teatro","cinnabar-seal","ivory-lace","embroidered-garden","lace","silver-gelatin","iris","n-film","boarding-pass","evermore","imagine","still-ever","manjari","sandhya","piano-garden","altar-garden","fresco","olan","majestic","lunar-blossom","lentera-zamrud","songket-marun","ubin-ottoman","nihara-mist","emerald-heirloom","swan-garden","skyline-penthouse","pastel-coastal-cut","pastel-dream-cathedral","impasto-mosque","dark-split-rail"],
+    templates: ["adat-bali","adat-banjar","adat-batak","adat-betawi","adat-bugis","adat-dayak","adat-jawa","adat-jawa-2","adat-melayu","adat-minang","adat-palembang","minang-royal","traditional-bugis-pinishi","love-line","film-roll","teatro","cinnabar-seal","ivory-lace","lace","silver-gelatin","iris","n-film","boarding-pass","evermore","imagine","still-ever","manjari","sandhya","piano-garden","altar-garden","fresco","olan","majestic","lunar-blossom","lentera-zamrud","songket-marun","ubin-ottoman","nihara-mist","emerald-heirloom","swan-garden","skyline-penthouse","pastel-coastal-cut","pastel-dream-cathedral","impasto-mosque","dark-split-rail"],
   },
   {
     key: "closing_message",
@@ -742,7 +900,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Terima kasih telah menjadi bagian dari perjalanan kami.",
     },
-    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "lunar-blossom", "adat-jawa-2", "adat-jawa", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "sandhya", "evermore", "piano-garden", "altar-garden", "lunar-blossom", "adat-jawa-2", "adat-jawa", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-dayak", "adat-banjar", "adat-minang", "adat-palembang", "adat-betawi", "adat-bali", "manjari", "imagine", "still-ever", "embroidered-garden", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "nihara-mist", "minang-royal", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "couple_description",
@@ -787,7 +945,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     
       "boarding-pass": "Dengan penuh rasa syukur, kami mengundang Anda untuk ikut dalam perjalanan ini bersama keluarga kami.",
     },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line"],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "n-film", "ivory-lace", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "romano"],
   },
   {
     key: "rundown_title",
@@ -797,7 +955,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Order of the Day",
       teatro: "Order of the Day",
       "cinnabar-seal": "Rangkaian Acara", "ivory-lace": "Wedding Time Line", "embroidered-garden": "Order of the Day", lace: "The Day", "adat-melayu": "Rundown Acara", "adat-batak": "Rundown Acara", "adat-bugis": "Rundown Acara", "traditional-bugis-pinishi": "Rundown Acara", },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-bali", "manjari", "minang-royal",],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "adat-melayu", "adat-batak", "adat-bugis", "traditional-bugis-pinishi", "adat-bali", "manjari", "minang-royal", "romano"],
   },
   {
     key: "rundown_intro",
@@ -813,7 +971,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "embroidered-garden": "Our ceremony will be followed by an apéritif, dinner and dancing.",
       lace: "Our ceremony will be followed by an apéritif, dinner and dancing.",
     },
-    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line"],
+    templates: ["silver-gelatin", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "romano"],
   },
   {
     key: "love_story_title",
@@ -823,7 +981,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "silver-gelatin": "Our Story",
       teatro: "Our Story",
       "cinnabar-seal": "Love Story", "ivory-lace": "Our Love Story", lace: "How Our Story Began", manjari: "A Love Written in Time", "still-ever": "How Our Story Began", imagine: "Our Love Story", "embroidered-garden": "Our Story", "adat-melayu": "Love Story", "adat-batak": "Love Story", "adat-bugis": "Love Story", sandhya: "Love Story", evermore: "Love Story", },
-    templates: ["silver-gelatin", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "adat-melayu", "adat-batak", "adat-bugis", "sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "adat-melayu", "adat-batak", "adat-bugis", "sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "gallery_title",
@@ -840,14 +998,14 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
       "embroidered-garden": "Our Moments",
       lace: "Our Moments", "adat-melayu": "Our Gallery", "adat-batak": "Our Gallery", "adat-bugis": "Our Gallery", evermore: "Captured Moments",
     },
-    templates: ["silver-gelatin", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "evermore", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "manjari", "imagine", "still-ever", "embroidered-garden", "lace", "ivory-lace", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "evermore", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "opening_kicker",
     label: "Label Bagian Pembuka",
     placeholders: { "love-line": "with grateful hearts", "film-roll": "Prologue", teatro: "Prologue", "emerald-heirloom": "A Word of Welcome" },
     placeholder: "With Blessings",
-    templates: ["cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "emerald-heirloom", "sandhya", "piano-garden", "altar-garden", "dark-split-rail"],
+    templates: ["cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "emerald-heirloom", "piano-garden", "altar-garden", "dark-split-rail"],
   },
   {
     key: "mempelai_kicker",
@@ -857,11 +1015,25 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "evermore"],
   },
   {
+    // Embroidered Garden prints this as a section heading above the portraits,
+    // so it is labelled as a title rather than a kicker.
+    key: "mempelai_kicker",
+    label: "Judul Mempelai",
+    labelEn: "Couple Heading",
+    multiline: true,
+    rows: 1,
+    maxLength: 32,
+    placeholders: { "embroidered-garden": "Bride & Groom" },
+    placeholdersEn: { "embroidered-garden": "Bride & Groom" },
+    placeholder: "Bride & Groom",
+    templates: ["embroidered-garden"],
+  },
+  {
     key: "parents_label",
     label: "Label Orang Tua",
     placeholders: { "ubin-ottoman": "Putra dari", "film-roll": "With the blessing of", teatro: "Blessed By" , "silver-gelatin": "Putra/Putri dari" },
     placeholder: "Anak dari",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "ubin-ottoman", "lentera-zamrud", "songket-marun"],
   },
   {
     key: "story_kicker",
@@ -875,7 +1047,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Label Kecil Acara",
     placeholders: { "ubin-ottoman": "Insya Allah dilaksanakan pada", "love-line": "details of our big day", "film-roll": "Save the Date", teatro: "The celebration will take place at" , "silver-gelatin": "The celebration will take place on" },
     placeholder: "Save the Date",
-    templates: ["silver-gelatin", "cinnabar-seal", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "teatro", "film-roll", "love-line", "ubin-ottoman", "embroidered-garden"],
   },
   {
     key: "events_title",
@@ -889,7 +1061,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Teks Tombol Lokasi",
     placeholders: { "ubin-ottoman": "Lihat Lokasi", "love-line": "Open Map", "film-roll": "Open Map", teatro: "View location" , "silver-gelatin": "View Location" },
     placeholder: "Lihat Lokasi",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano", "embroidered-garden"],
   },
   {
     key: "inviting_kicker",
@@ -903,7 +1075,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Judul Turut Mengundang",
     placeholders: { "ubin-ottoman": "Keluarga & Kerabat", "love-line": "Turut Mengundang", teatro: "Our Families" , "silver-gelatin": "Our Families", "adat-melayu": "Turut Mengundang", "adat-batak": "Turut Mengundang", "adat-bugis": "Turut Mengundang", sandhya: "With Honour", },
     placeholder: "Keluarga & Sahabat",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "sandhya", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "sandhya", "piano-garden", "altar-garden", "adat-bali", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "rundown_kicker",
@@ -952,7 +1124,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Judul Ucapan",
     placeholders: { "ubin-ottoman": "Titip doa untuk ananda", "love-line": "Prayers & Wishes", "film-roll": "Wishes", teatro: "Curtain Call" , "silver-gelatin": "Wishes", "adat-melayu": "Wishes", "adat-batak": "Wishes", "adat-bugis": "Wishes", evermore: "Wishes & Prayers", },
     placeholder: "Wishes",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "evermore", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "adat-bali", "manjari", "embroidered-garden", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "adat-melayu", "adat-batak", "adat-bugis", "evermore", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "adat-bali", "manjari", "embroidered-garden", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "closing_kicker",
@@ -966,42 +1138,42 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Label Kolom Nama",
     placeholders: { "ubin-ottoman": "Nama Anda", "love-line": "Your name", "film-roll": "Name", teatro: "Name" , "silver-gelatin": "Name" },
     placeholder: "Nama",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_name_placeholder",
     label: "Placeholder Nama",
     placeholders: { "ubin-ottoman": "Tulis nama Anda", "love-line": "Your full name", "film-roll": "Your full name", teatro: "Your full name" , "silver-gelatin": "Your full name" },
     placeholder: "Nama lengkap",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_message_label",
     label: "Label Kolom Ucapan",
     placeholders: { "ubin-ottoman": "Doa dan ucapan", "love-line": "Your wish", "film-roll": "Message", teatro: "Message" , "silver-gelatin": "Message" },
     placeholder: "Ucapan & Doa",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_message_placeholder",
     label: "Placeholder Ucapan",
     placeholders: { "ubin-ottoman": "Tulis doa dan ucapan", "love-line": "ex. congrats for this event", "film-roll": "Leave a wish for the couple", teatro: "Leave a wish for the couple" , "silver-gelatin": "Leave a wish for the couple" },
     placeholder: "Titipkan pesan dan doa terbaik",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_submit",
     label: "Teks Tombol Kirim Ucapan",
     placeholders: { "ubin-ottoman": "Kirim Ucapan", "love-line": "Submit now", "film-roll": "Send wishes", teatro: "Send wishes" , "silver-gelatin": "Submit now" },
     placeholder: "Kirim Ucapan",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "wishes_empty",
     label: "Teks Saat Belum Ada Ucapan",
     placeholders: { "ubin-ottoman": "Belum ada ucapan. Jadilah yang pertama.", "love-line": "No wishes yet. Be the first.", "film-roll": "No wishes yet. Be the first.", teatro: "No wishes yet. Be the first." , "silver-gelatin": "No wishes yet. Be the first." },
     placeholder: "Belum ada ucapan. Jadilah yang pertama.",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "film-roll", "love-line", "ubin-ottoman", "romano"],
   },
   {
     key: "copy_account_toast",
@@ -1029,7 +1201,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Teks Save the Date",
     placeholders: { "film-roll": "Save the Date", teatro: "Save the Date", "adat-melayu": "Save The Date", "adat-batak": "Save The Date", "adat-bugis": "Save The Date", },
     placeholder: "Save the Date",
-    templates: ["cinnabar-seal", "iris", "teatro", "film-roll", "adat-melayu", "adat-batak", "adat-bugis", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "evermore", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["cinnabar-seal", "iris", "teatro", "film-roll", "adat-melayu", "adat-batak", "adat-bugis", "nihara-mist", "sandhya", "piano-garden", "altar-garden", "evermore", "dark-split-rail", "impasto-mosque", "pastel-dream-cathedral", "pastel-coastal-cut", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
   },
   {
     key: "copy_address_button",
@@ -1044,7 +1216,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Teks Tombol Hadiah",
     placeholders: { "love-line": "Direct Transfer", teatro: "Open the registry" , "silver-gelatin": "Direct Transfer" },
     placeholder: "Make a Gift Now",
-    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line"],
+    templates: ["silver-gelatin", "cinnabar-seal", "iris", "teatro", "love-line", "romano"],
   },
 
   {
@@ -1068,13 +1240,14 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Keterangan Tab Kirim Hadiah",
     placeholders: { "love-line": "Send your gift to the address below:", "silver-gelatin": "Send your gift to the address below:" },
     placeholder: "Kirim hadiah Anda ke alamat di bawah ini:",
-    templates: ["silver-gelatin", "love-line"],
+    templates: ["silver-gelatin", "love-line", "romano"],
   },
 
   {
     key: "closing_see",
     label: "Teks Perpisahan Penutup",
-    placeholders: { "film-roll": "See you at the pictures.", teatro: "See you on our wedding day!" , "silver-gelatin": "See you!" },
+    placeholders: { "film-roll": "Sampai jumpa di sana.", teatro: "See you on our wedding day!" , "silver-gelatin": "See you!" },
+    placeholdersEn: { "film-roll": "See you at the pictures." },
     placeholder: "See you on our wedding day!",
     templates: ["silver-gelatin", "iris", "teatro", "film-roll"],
   },
@@ -1116,7 +1289,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Catatan Dress Code",
     multiline: true,
     rows: 2,
-    placeholders: { "film-roll": "Please avoid white and bright patterns.", teatro: "Please avoid white and burgundy, reserved for the couple." , "silver-gelatin": "Please avoid white and bright patterns." },
+    placeholders: { teatro: "Please avoid white and burgundy, reserved for the couple." , "silver-gelatin": "Please avoid white and bright patterns." },
     templates: ["silver-gelatin", "teatro", "film-roll"],
   },
   {
@@ -1140,7 +1313,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     order: 2,
     placeholder: "The Couple",
     placeholders: { "emerald-heirloom": "Bride & Groom" },
-    templates: ["love-line", "emerald-heirloom"],
+    templates: ["love-line", "emerald-heirloom", "romano"],
   },
   {
     key: "person_one_label",
@@ -1209,7 +1382,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
   {
     key: "countdown_title",
     label: "Judul Hitung Mundur",
-    templates: ["sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "manjari",],
+    templates: ["sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "manjari", "romano"],
     placeholders: { sandhya: "Counting the Days", evermore: "Counting Down To Forever", },
   },
   {
@@ -1389,7 +1562,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
   {
     key: "dresscode_title",
     label: "Label Dress Code",
-    templates: ["adat-melayu", "adat-batak", "adat-bugis", "sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "manjari", "embroidered-garden", "lace", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["adat-melayu", "adat-batak", "adat-bugis", "sandhya", "evermore", "nihara-mist", "piano-garden", "altar-garden", "adat-bali", "manjari", "embroidered-garden", "lace", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
     placeholders: { "adat-melayu": "Dress Code", "adat-batak": "Dress Code", "adat-bugis": "Dress Code", sandhya: "Dress Code", evermore: "Dress Code",},
   },
   {
@@ -1513,9 +1686,13 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     label: "Permohonan Maaf Sampul",
     multiline: true,
     rows: 2,
-    templates: ["fresco", "majestic", "emerald-heirloom"],
+    templates: ["fresco", "majestic", "emerald-heirloom", "embroidered-garden"],
     placeholders: {
+      "embroidered-garden": "Kami memohon maaf atas segala kekeliruan penulisan nama dan gelar.",
       majestic: "Mohon maaf apabila ada kekurangan dalam penyambutan kami.", fresco: "We apologize for any misspelling of your name or title.", "emerald-heirloom": "We apologize for any misspelling of your name or title." },
+    placeholdersEn: {
+      "embroidered-garden": "We apologize for any misspelling of your name or title.",
+    },
   },
 
   {
@@ -1608,7 +1785,7 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     key: "inviting_kicker",
     label: "Label Turut Mengundang (opsional)",
     templates: ["fresco"],
-    placeholders: { fresco: "Optional — e.g. With the blessing of" },
+    placeholders: { fresco: "Optional — With the blessing of" },
   },
 
   {
@@ -1862,13 +2039,13 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
   {
     key: "livestream_title",
     label: "Judul Live Streaming",
-    templates: ["evermore", "skyline-penthouse", "pixel-paradise", "pixel-quest"],
+    templates: ["evermore", "skyline-penthouse", "pixel-paradise", "pixel-quest", "romano"],
     placeholders: { evermore: "Join Us Online" },
   },
   {
     key: "livestream_cta",
     label: "Teks Tombol Live Streaming",
-    templates: ["emerald-heirloom"],
+    templates: ["emerald-heirloom", "romano"],
     placeholders: { "emerald-heirloom": "Join Live" },
   },
 ]
@@ -1910,6 +2087,75 @@ const EXTRA_SECTION_LABEL_ID: Record<string, string> = {
 }
 
 const EXTRA_LABEL_EN: Record<string, string> = {
+  countdown_title: "Countdown Title",
+  couple_description: "Couple Section Description",
+  cover_syukur: "Cover Gratitude Line",
+  doa_blessing: "Closing Prayer Line",
+  events_intro: "Event Intro",
+  gift_signature: "Gift Section Signature",
+  gift_transfer_note: "Transfer Note",
+  gift_wish: "Flower Board Gift Message",
+  mempelai_intro: "Couple Intro",
+  countdown_days: "Days Label",
+  countdown_hours: "Hours Label",
+  countdown_minutes: "Minutes Label",
+  countdown_seconds: "Seconds Label",
+  agenda_kicker: "Order of Events Kicker",
+  calendar_button: "Calendar Button Text",
+  closing_family: "Closing Family Name",
+  closing_kicker: "Closing Kicker",
+  closing_see: "Closing Farewell Text",
+  closing_thanks: "Closing Thank You",
+  copy_account_button: "Copy Account Button",
+  copy_address_button: "Copy Address Button",
+  copy_label: "Copy Button Text",
+  cover_apology: "Cover Apology Note",
+  cover_guest_label: "Cover Guest Label",
+  doa_arabic: "Prayer (Arabic text)",
+  events_kicker: "Event Kicker",
+  events_note: "Event Note",
+  gallery_kicker: "Gallery Kicker",
+  gate_hint: "Open Invitation Hint",
+  gift_account_label: "Account Number Label",
+  gift_button: "Gift Button Text",
+  gift_name_label: "Account Holder Label",
+  gift_send_label: "Send Gift Tab Label",
+  hero_badge: "Badge Label",
+  inviting_kicker: "Inviting Kicker",
+  livestream_cta: "Live Stream Button Text",
+  maps_label: "Map Button Text",
+  mempelai_kicker: "Couple Kicker",
+  parents_label: "Parents Label",
+  parents_label_female: "Bride's Parents Label",
+  parents_label_male: "Groom's Parents Label",
+  person_one_label: "First Person Label",
+  person_two_label: "Second Person Label",
+  story_kicker: "Love Story Kicker",
+  welcome_invite: "Cover Invitation Text",
+  welcome_message: "Welcome Message",
+  wishes_empty: "Empty Wishes Text",
+  wishes_kicker: "Wishes Kicker",
+  wishes_message_label: "Wishes Message Field Label",
+  wishes_more: "Load More Wishes Text",
+  wishes_name_label: "Name Field Label",
+  wishes_submit: "Send Button Text",
+  basmalah: "Basmalah (Arabic text)",
+  board_footer: "Boarding Board Note",
+  copied_label: "Text After Copying",
+  dresscode_kicker: "Dress Code Kicker",
+  dresscode_note: "Dress Code Note",
+  dresscode_title: "Dress Code Title",
+  gift_kicker: "Gift Kicker",
+  hero_meta: "Poster Meta Line",
+  reveal_scratch_hint: "Scratch Hint (Hand Icon)",
+  rundown_kicker: "Rundown Kicker",
+  save_date_kicker: "Save the Date Kicker",
+  save_date_label: "Save the Date Button Text",
+  scroll_label: "Scroll Prompt",
+  seat_class: "Seat Class",
+  video_kicker: "Video Kicker",
+  wishes_loading: "Loading Text",
+  wishes_name_placeholder: "Name Placeholder",
   inviting_intro: "Inviting Introduction",
   inviting_title: "Inviting Title",
   contacts_title: "Contact Title",
@@ -1926,6 +2172,25 @@ const EXTRA_LABEL_EN: Record<string, string> = {
 }
 
 const EXTRA_PLACEHOLDER_ID: Record<string, string> = {
+  "The Wedding Day": "Hari Pernikahan",
+  "The Celebration": "Rangkaian Acara",
+  "The Wedding Gift": "Hadiah Pernikahan",
+  "Gallery of Us": "Galeri Kami",
+  "The Film": "Video",
+  "With Blessings": "Dengan Restu",
+  "With Honour": "Dengan Hormat",
+  "Counting the Days": "Menghitung Hari",
+  "Counting Down To Forever": "Menuju Selamanya",
+  "Order of the Day": "Susunan Acara",
+  "Join Us Online": "Saksikan Daring",
+  "We Are Getting Married": "Kami Akan Menikah",
+  "Welcome to our wedding": "Selamat datang di pernikahan kami",
+  "You are invited to the wedding of": "Anda diundang ke pernikahan",
+  "Press play to hear it again": "Tekan putar untuk mendengarnya lagi",
+  "Tap to continue": "Ketuk untuk melanjutkan",
+  "Scratch all three circles to continue": "Gosok ketiga lingkaran untuk melanjutkan",
+  "Save to calendar": "Simpan ke Kalender",
+  "Tap to open": "Ketuk untuk membuka",
   "Countdown": "Hitung Mundur",
   "Save the Date": "Simpan Tanggal",
   "Days": "Hari",
@@ -1972,30 +2237,38 @@ const EXTRA_PLACEHOLDER_ID: Record<string, string> = {
   "Together with the families who make this day possible.": "Bersama keluarga yang membuat hari ini terwujud.",
 }
 
-const EXTRA_LABEL_EN_RE: Array<[RegExp, string]> = [
-  [/^Judul Hitung Mundur$/i, "Countdown Title"],
-  [/^Label Hari$/i, "Days Label"],
-  [/^Label Jam$/i, "Hours Label"],
-  [/^Label Menit$/i, "Minutes Label"],
-  [/^Label Detik$/i, "Seconds Label"],
-  [/^Teks Tombol /i, "Button Text: "],
-  [/^Judul /i, "Title: "],
-  [/^Label /i, "Label: "],
-  [/^Pengantar /i, "Intro: "],
-  [/^Kalimat Pengantar /i, "Intro Text: "],
-  [/^Deskripsi /i, "Description: "],
-  [/^Keterangan /i, "Caption: "],
-  [/^Sapaan /i, "Greeting: "],
-  [/^Notifikasi /i, "Toast: "],
-  [/^Pesan /i, "Message: "],
-  [/^Placeholder /i, "Placeholder: "],
-  [/^Teks /i, "Text: "],
-  [/^Nama /i, "Name: "],
-]
+// Reverse of EXTRA_PLACEHOLDER_ID: Indonesian label -> English source. Used to
+// keep an English placeholder in `en` mode and to detect Indonesian prose that
+// has no English counterpart (those are dropped rather than shown mixed).
+const EN_PLACEHOLDER_RE = /\b(the|your|our|and|with|for|you|we|will|welcome|dear|guest|love|story|wedding|gift|wishes|please|join|us|of|in|on|is|are|before|after|every|day|days|first|look|lights|come|up|there)\b/i
+const ID_PLACEHOLDER_RE = /\b(dan|yang|dengan|untuk|kami|anda|nama|tanggal|acara|hadiah|ucapan|undangan|mempelai|tamu|kirim|tulis|salin|lihat|buka|simpan|kasih|doa|cerita|galeri|foto|hari|keluarga|besar)\b/i
+
+const EXTRA_PLACEHOLDER_EN_FROM_ID = new Map(
+  Object.entries(EXTRA_PLACEHOLDER_ID).map(([en, id]) => [id, en]),
+)
 
 function translateExtraLabelToEn(label: string): string {
+  // Indonesian puts the head noun first ("Judul Galeri", "Bagian Ayat",
+  // "Kartu Doa", "Sesi Rundown"); English puts it last ("Gallery Title",
+  // "Verse Section", "Prayer Card", "Rundown Session").
   let out = label
+  let suffix = ""
+  const judul = out.match(/^Judul\s+(.*)$/i)
+  if (judul) {
+    out = judul[1]
+    suffix = " Title"
+  }
+  const bagian = out.match(/^Bagian\s+(.*)$/i)
+  if (bagian) out = `${bagian[1]} Section`
+  const kartu = out.match(/^Kartu\s+(.*)$/i)
+  if (kartu) out = `${kartu[1]} Card`
+  const sesi = out.match(/^Sesi\s+(.*)$/i)
+  if (sesi) out = `${sesi[1]} Session`
   const replacements: Array<[RegExp, string]> = [
+    [/\bDoa & Ucapan\b/gi, "Prayers & Wishes"],
+    [/\bAlamat Hadiah\b/gi, "Gift Address"],
+    [/\bKirim Hadiah\b/gi, "Send Gift"],
+    [/\bLive Streaming\b/gi, "Live Stream"],
     [/\bHitung Mundur\b/gi, "Countdown"],
     [/\bSimpan Tanggal\b/gi, "Save the Date"],
     [/\bSiaran Langsung\b/gi, "Live Stream"],
@@ -2036,6 +2309,8 @@ function translateExtraLabelToEn(label: string): string {
     [/\bPesan\b/gi, "Message"],
     [/\bTamu\b/gi, "Guest"],
     [/\bWaktu\b/gi, "Time"],
+    [/\bTempat\b/gi, "Place"],
+    [/\bAyat\b/gi, "Verse"],
     [/\bTanggal\b/gi, "Date"],
     [/\bFoto\b/gi, "Photo"],
     [/\bVideo\b/gi, "Video"],
@@ -2044,35 +2319,100 @@ function translateExtraLabelToEn(label: string): string {
     [/\bWarna\b/gi, "Color"],
   ]
   for (const [re, rep] of replacements) out = out.replace(re, rep)
+  if (suffix) out = `${out}${suffix}`
   out = out.replace(/\s+/g, " ").trim()
   return out
 }
 
+const EXAMPLE_PREFIX_RE = /^(?:Contoh\s*:|Example\s*:|e\.g\.)\s*/i
+
+function isExampleHintText(text: string | null | undefined): boolean {
+  return !!text && EXAMPLE_PREFIX_RE.test(text.trim())
+}
+
+function stripExamplePrefix(text: string | undefined): string | undefined {
+  if (!text) return text
+  const stripped = text.replace(EXAMPLE_PREFIX_RE, "").trim()
+  return stripped || text
+}
+
 function localizeExtraField(field: TemplateExtraField, code: string, lang: "id" | "en"): TemplateExtraField {
+  // Hint precedence: the copy the template actually prints (generated from its
+  // source), then a hand-written per-template placeholder, then the shared
+  // legacy placeholder. A default that only exists in the other language must
+  // not leak into this one — better no hint than copy the guest will not see.
+  const generated = EXTRA_DEFAULTS[code]?.[field.key]
+  const example = EXTRA_EXAMPLE_HINTS[code]?.[field.key]
+  const authoredHint = EXTRA_HINTS[code]?.[field.key]
+  const override = lang === "en" ? field.placeholdersEn?.[code] : field.placeholders?.[code]
+  // An empty string is "no hint", not an override.
+  const explicit = override && override.trim() ? override : undefined
+  const hasTemplateDefault = !!(generated || example)
+  const legacyPlaceholder = hasTemplateDefault ? undefined : field.placeholder
   const base = {
     ...field,
     section: TEMPLATE_EXTRA_SECTION_OF[field.key] ?? field.section,
     order: TEMPLATE_EXTRA_ORDER_OF[field.key] ?? field.order,
-    placeholder: field.placeholders?.[code] ?? field.placeholder,
   }
   if (lang !== "en") {
-    if (base.placeholder && EXTRA_PLACEHOLDER_ID[base.placeholder]) {
-      return { ...base, placeholder: EXTRA_PLACEHOLDER_ID[base.placeholder] }
+    const gloss = KEY_TO_GLOSS[field.key]
+    // Track the source so an example hint never becomes rendered copy. The
+    // legacy "Contoh:"/"e.g." marker is stripped if an old row still has one.
+    const source =
+      generated?.id != null
+        ? { text: generated.id, example: false }
+        : example?.id != null
+          ? { text: example.id, example: true }
+          : explicit != null
+            ? { text: explicit, example: (!!authoredHint?.example && explicit === authoredHint.id) || isExampleHintText(explicit) }
+            : legacyPlaceholder != null
+              ? { text: legacyPlaceholder, example: isExampleHintText(legacyPlaceholder) }
+              : gloss
+                ? { text: I18N[gloss].id, example: false }
+                : undefined
+    const mapped = source?.text && EXTRA_PLACEHOLDER_ID[source.text] ? EXTRA_PLACEHOLDER_ID[source.text] : source?.text
+    // No Indonesian default for this key (template ships a COPY object the
+    // generator cannot read): hide an English-only hint rather than show the
+    // couple copy the invitation will not print in their language.
+    const hasIdDefault = !!(generated?.id || example?.id)
+    if (mapped && !hasIdDefault && EN_PLACEHOLDER_RE.test(mapped) && !ID_PLACEHOLDER_RE.test(mapped)) {
+      return { ...base, placeholder: undefined, example: false }
     }
-    return base
+    return { ...base, placeholder: stripExamplePrefix(mapped), example: source?.example ?? false }
   }
-  const enPlaceholder = field.placeholdersEn?.[code] ?? field.placeholderEn ?? base.placeholder
+  let legacyEn: string | undefined
+  if (legacyPlaceholder) {
+    legacyEn =
+      EXTRA_PLACEHOLDER_EN_FROM_ID.get(legacyPlaceholder) ??
+      (EXTRA_PLACEHOLDER_ID[legacyPlaceholder] ? legacyPlaceholder : undefined)
+  }
+  const source =
+    explicit != null
+      ? { text: explicit, example: (!!authoredHint?.example && explicit === authoredHint.en) || isExampleHintText(explicit) }
+      : generated?.en != null
+        ? { text: generated.en, example: false }
+        : example?.en != null
+          ? { text: example.en, example: true }
+          : field.placeholderEn != null
+            ? { text: field.placeholderEn, example: isExampleHintText(field.placeholderEn) }
+            : KEY_TO_GLOSS[field.key]
+              ? { text: I18N[KEY_TO_GLOSS[field.key]].en, example: false }
+              : legacyEn != null
+                ? { text: legacyEn, example: isExampleHintText(legacyEn) }
+                : undefined
   const enLabel = field.labelEn ?? EXTRA_LABEL_EN[field.key] ?? translateExtraLabelToEn(base.label)
   return {
     ...base,
     label: enLabel,
-    placeholder: enPlaceholder,
+    placeholder: stripExamplePrefix(source?.text),
+    example: source?.example ?? false,
   }
 }
 
 export function getTemplateExtraFields(templateCode: string | null | undefined, lang: "id" | "en" = "id"): TemplateExtraField[] {
   if (!templateCode) return []
-  const code = templateCode.toLowerCase()
+  const raw = templateCode.toLowerCase()
+  const code = EXTRA_ALIASES[raw] ?? raw
   const sectionOrder = new Map(TEMPLATE_EXTRA_SECTIONS.map((s, i) => [s.key, i]))
   return TEMPLATE_EXTRA_FIELDS
     .filter((field) => field.templates.includes(code))
@@ -2174,6 +2514,17 @@ TEMPLATE_EXTRA_FIELDS.push(
     order: 41,
     templates: ["ubin-ottoman"],
     placeholders: { "ubin-ottoman": "kepada yang terhormat" },
+  },
+  {
+    key: "basmalah",
+    label: "Basmalah (teks Arab)",
+    section: "pembuka",
+    order: 9,
+    multiline: true,
+    rows: 2,
+    templates: ["ubin-ottoman"],
+    placeholders: { "ubin-ottoman": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" },
+    placeholdersEn: { "ubin-ottoman": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" },
   },
   {
     key: "opening_salam",
@@ -2900,6 +3251,81 @@ TEMPLATE_EXTRA_FIELDS.push(
 
 )
 
+// Ceriavite shared copy: the ananda section label, the countdown unit labels
+// and the "copied" toasts are visible strings in all three kids designs. The
+// kicker/parent labels are example-only hints (see EXTRA_EXAMPLE_HINTS) so the
+// component keeps resolving "Putra"/"Putri" from subject_gender.
+TEMPLATE_EXTRA_FIELDS.push(
+  {
+    key: "ananda_kicker",
+    label: "Label Bagian Ananda",
+    labelEn: "Ananda Section Label",
+    section: "mempelai",
+    order: 10,
+    templates: ["ubin-ottoman", "lentera-zamrud", "songket-marun"],
+  },
+  {
+    key: "countdown_days",
+    label: "Label Hitung Mundur — Hari",
+    labelEn: "Countdown Label — Days",
+    section: "acara",
+    order: 71,
+    templates: ["ubin-ottoman", "lentera-zamrud", "songket-marun"],
+    placeholder: "Hari",
+    placeholderEn: "Days",
+  },
+  {
+    key: "countdown_hours",
+    label: "Label Hitung Mundur — Jam",
+    labelEn: "Countdown Label — Hours",
+    section: "acara",
+    order: 72,
+    templates: ["ubin-ottoman", "lentera-zamrud", "songket-marun"],
+    placeholder: "Jam",
+    placeholderEn: "Hours",
+  },
+  {
+    key: "countdown_minutes",
+    label: "Label Hitung Mundur — Menit",
+    labelEn: "Countdown Label — Minutes",
+    section: "acara",
+    order: 73,
+    templates: ["ubin-ottoman", "lentera-zamrud", "songket-marun"],
+    placeholder: "Menit",
+    placeholderEn: "Minutes",
+  },
+  {
+    key: "countdown_seconds",
+    label: "Label Hitung Mundur — Detik",
+    labelEn: "Countdown Label — Seconds",
+    section: "acara",
+    order: 74,
+    templates: ["ubin-ottoman", "lentera-zamrud", "songket-marun"],
+    placeholder: "Detik",
+    placeholderEn: "Seconds",
+  },
+  {
+    key: "copy_account_toast",
+    label: "Notifikasi Salin Rekening",
+    labelEn: "Copy Account Toast",
+    section: "gift",
+    order: 64,
+    templates: ["ubin-ottoman", "lentera-zamrud", "songket-marun"],
+    placeholder: "Nomor rekening disalin",
+    placeholderEn: "Account number copied",
+  },
+  {
+    key: "copy_address_toast",
+    label: "Notifikasi Salin Alamat",
+    labelEn: "Copy Address Toast",
+    section: "gift",
+    order: 65,
+    templates: ["ubin-ottoman", "lentera-zamrud", "songket-marun"],
+    placeholder: "Alamat disalin",
+    placeholderEn: "Address copied",
+  },
+)
+
 // Olan — the classical split-screen invitation. English sample copy (the
 // reference's own language) so the editor hints match the rendered defaults.
 TEMPLATE_EXTRA_FIELDS.push(
@@ -2984,52 +3410,500 @@ TEMPLATE_EXTRA_FIELDS.push(
   { key: "closing_message", label: "Pesan Penutup", section: "closing", order: 20, multiline: true, rows: 4, templates: ["swan-garden"], placeholders: { "swan-garden": "From the bottom of our hearts we just want to thank you for being part of our big day." } },
 )
 
-// Noir — the black poster invitation. English sample copy mirroring the
-// component's defaults, so the editor hint is the rendered page.
+// Noir — the black poster invitation. Hints follow the language of the couple:
+// the ID hint is what the component renders in Bahasa, the EN hint what it
+// renders in English, so an empty field never surprises the editor.
 TEMPLATE_EXTRA_FIELDS.push(
-  { key: "cover_kicker", label: "Label Kecil Sampul", labelEn: "Cover Kicker", section: "sampul", order: 10, templates: ["noir"], placeholders: { noir: "Wedding Invitation" }, placeholdersEn: { noir: "Wedding Invitation" } },
-  { key: "cover_guest_label", label: "Sapaan Tamu", labelEn: "Guest Greeting", section: "sampul", order: 11, templates: ["noir"], placeholders: { noir: "Dear" }, placeholdersEn: { noir: "Dear" } },
-  { key: "open_button", label: "Teks Tombol Buka", labelEn: "Open Button", section: "sampul", order: 12, templates: ["noir"], placeholders: { noir: "Open Invitation" }, placeholdersEn: { noir: "Open Invitation" } },
-  { key: "welcome_note", label: "Kalimat Sambutan", labelEn: "Welcome Note", section: "pembuka", order: 10, multiline: true, rows: 3, templates: ["noir"], placeholders: { noir: "With great joy we invite you to share the day we begin our forever." }, placeholdersEn: { noir: "With great joy we invite you to share the day we begin our forever." } },
-  { key: "mempelai_title", label: "Judul Mempelai", labelEn: "Couple Heading", section: "mempelai", order: 10, templates: ["noir"], placeholders: { noir: "The Bride & Groom" }, placeholdersEn: { noir: "The Bride & Groom" } },
-  { key: "mempelai_intro", label: "Pengantar Mempelai", labelEn: "Couple Intro", section: "mempelai", order: 20, multiline: true, rows: 2, templates: ["noir"], placeholders: { noir: "Two families, one celebration — with love, we introduce ourselves." }, placeholdersEn: { noir: "Two families, one celebration — with love, we introduce ourselves." } },
-  { key: "agenda_title", label: "Judul Acara", labelEn: "Event Heading", section: "acara", order: 20, templates: ["noir"], placeholders: { noir: "The Celebration" }, placeholdersEn: { noir: "The Celebration" } },
-  { key: "events_intro", label: "Kalimat Pengantar Acara", labelEn: "Event Intro", section: "acara", order: 30, multiline: true, rows: 3, templates: ["noir"], placeholders: { noir: "With the blessing of our families, we invite you to celebrate the beginning of our life together." }, placeholdersEn: { noir: "With the blessing of our families, we invite you to celebrate the beginning of our life together." } },
-  { key: "maps_label", label: "Teks Tautan Peta", labelEn: "Maps Link", section: "acara", order: 40, templates: ["noir"], placeholders: { noir: "View Maps" }, placeholdersEn: { noir: "View Maps" } },
-  { key: "countdown_title", label: "Judul Hitung Mundur", labelEn: "Countdown Heading", section: "acara", order: 10, templates: ["noir"], placeholders: { noir: "Counting Down" }, placeholdersEn: { noir: "Counting Down" } },
-  { key: "countdown_days", label: "Label Hari", labelEn: "Days Label", section: "acara", order: 11, templates: ["noir"], placeholders: { noir: "Days" }, placeholdersEn: { noir: "Days" } },
-  { key: "countdown_hours", label: "Label Jam", labelEn: "Hours Label", section: "acara", order: 12, templates: ["noir"], placeholders: { noir: "Hours" }, placeholdersEn: { noir: "Hours" } },
-  { key: "countdown_minutes", label: "Label Menit", labelEn: "Minutes Label", section: "acara", order: 13, templates: ["noir"], placeholders: { noir: "Minutes" }, placeholdersEn: { noir: "Minutes" } },
-  { key: "countdown_seconds", label: "Label Detik", labelEn: "Seconds Label", section: "acara", order: 14, templates: ["noir"], placeholders: { noir: "Seconds" }, placeholdersEn: { noir: "Seconds" } },
-  { key: "calendar_button", label: "Teks Tombol Kalender", labelEn: "Calendar Button", section: "acara", order: 15, templates: ["noir"], placeholders: { noir: "Add to Calendar" }, placeholdersEn: { noir: "Add to Calendar" } },
-  { key: "love_story_title", label: "Judul Cerita Cinta", labelEn: "Story Heading", section: "cerita", order: 10, templates: ["noir"], placeholders: { noir: "Our Story" }, placeholdersEn: { noir: "Our Story" } },
-  { key: "rundown_title", label: "Judul Rundown", labelEn: "Rundown Heading", section: "rundown", order: 10, templates: ["noir"], placeholders: { noir: "Order of Events" }, placeholdersEn: { noir: "Order of Events" } },
-  { key: "gallery_title", label: "Judul Galeri", labelEn: "Gallery Heading", section: "galeri", order: 10, templates: ["noir"], placeholders: { noir: "Moments" }, placeholdersEn: { noir: "Moments" } },
-  { key: "gallery_intro", label: "Pengantar Galeri", labelEn: "Gallery Intro", section: "galeri", order: 20, multiline: true, rows: 2, templates: ["noir"], placeholders: { noir: "" }, placeholdersEn: { noir: "" } },
-  { key: "video_title", label: "Judul Video", labelEn: "Video Heading", section: "video", order: 10, templates: ["noir"], placeholders: { noir: "Our Film" }, placeholdersEn: { noir: "Our Film" } },
-  { key: "video_caption", label: "Keterangan Video", labelEn: "Video Caption", section: "video", order: 20, templates: ["noir"], placeholders: { noir: "The days before the wedding" }, placeholdersEn: { noir: "The days before the wedding" } },
-  { key: "gift_intro_title", label: "Judul Hadiah", labelEn: "Gift Heading", section: "gift", order: 10, templates: ["noir"], placeholders: { noir: "Wedding Gift" }, placeholdersEn: { noir: "Wedding Gift" } },
-  { key: "gift_intro_description", label: "Pengantar Hadiah", labelEn: "Gift Intro", section: "gift", order: 20, multiline: true, rows: 3, templates: ["noir"], placeholders: { noir: "Your presence and your prayers are the greatest gift." }, placeholdersEn: { noir: "Your presence and your prayers are the greatest gift." } },
-  { key: "copy_account_button", label: "Teks Tombol Salin Rekening", labelEn: "Copy Number Button", section: "gift", order: 30, templates: ["noir"], placeholders: { noir: "Copy Number" }, placeholdersEn: { noir: "Copy Number" } },
-  { key: "gift_address_title", label: "Judul Kirim Hadiah", labelEn: "Gift Address Heading", section: "gift", order: 40, templates: ["noir"], placeholders: { noir: "Send a Gift" }, placeholdersEn: { noir: "Send a Gift" } },
-  { key: "copy_address_button", label: "Teks Tombol Salin Alamat", labelEn: "Copy Address Button", section: "gift", order: 50, templates: ["noir"], placeholders: { noir: "Copy Address" }, placeholdersEn: { noir: "Copy Address" } },
-  { key: "copy_account_toast", label: "Notifikasi Salin Rekening", labelEn: "Copy Number Toast", section: "gift", order: 60, templates: ["noir"], placeholders: { noir: "Account number copied" }, placeholdersEn: { noir: "Account number copied" } },
-  { key: "copy_address_toast", label: "Notifikasi Salin Alamat", labelEn: "Copy Address Toast", section: "gift", order: 70, templates: ["noir"], placeholders: { noir: "Address copied" }, placeholdersEn: { noir: "Address copied" } },
-  { key: "dresscode_title", label: "Judul Dress Code", labelEn: "Dress Code Heading", section: "dresscode", order: 10, templates: ["noir"], placeholders: { noir: "Dress Code" }, placeholdersEn: { noir: "Dress Code" } },
-  { key: "dresscode_intro", label: "Pengantar Dress Code", labelEn: "Dress Code Intro", section: "dresscode", order: 20, multiline: true, rows: 2, templates: ["noir"], placeholders: { noir: "Black tie in warm neutrals — please leave white for the couple." }, placeholdersEn: { noir: "Black tie in warm neutrals — please leave white for the couple." } },
-  { key: "wishes_title", label: "Judul Ucapan", labelEn: "Wishes Heading", section: "wishes", order: 10, templates: ["noir"], placeholders: { noir: "Wishes & Prayers" }, placeholdersEn: { noir: "Wishes & Prayers" } },
-  { key: "wishes_intro", label: "Pengantar Ucapan", labelEn: "Wishes Intro", section: "wishes", order: 20, multiline: true, rows: 2, templates: ["noir"], placeholders: { noir: "Leave a wish or a prayer for us to keep." }, placeholdersEn: { noir: "Leave a wish or a prayer for us to keep." } },
-  { key: "wishes_name_label", label: "Label Nama Pengirim", labelEn: "Name Label", section: "wishes", order: 30, templates: ["noir"], placeholders: { noir: "Name" }, placeholdersEn: { noir: "Name" } },
-  { key: "wishes_name_placeholder", label: "Placeholder Nama", labelEn: "Name Placeholder", section: "wishes", order: 40, templates: ["noir"], placeholders: { noir: "Your name" }, placeholdersEn: { noir: "Your name" } },
-  { key: "wishes_message_label", label: "Label Pesan", labelEn: "Message Label", section: "wishes", order: 50, templates: ["noir"], placeholders: { noir: "Message" }, placeholdersEn: { noir: "Message" } },
-  { key: "wishes_message_placeholder", label: "Placeholder Pesan", labelEn: "Message Placeholder", section: "wishes", order: 60, templates: ["noir"], placeholders: { noir: "Write your wish..." }, placeholdersEn: { noir: "Write your wish..." } },
-  { key: "wishes_submit", label: "Teks Tombol Kirim", labelEn: "Submit Button", section: "wishes", order: 70, templates: ["noir"], placeholders: { noir: "Send" }, placeholdersEn: { noir: "Send" } },
-  { key: "wishes_empty", label: "Teks Ucapan Kosong", labelEn: "Empty Wishes", section: "wishes", order: 80, templates: ["noir"], placeholders: { noir: "Be the first to leave a wish." }, placeholdersEn: { noir: "Be the first to leave a wish." } },
-  { key: "wishes_more", label: "Teks Muat Ucapan Lain", labelEn: "Load More", section: "wishes", order: 90, templates: ["noir"], placeholders: { noir: "Show more wishes" }, placeholdersEn: { noir: "Show more wishes" } },
-  { key: "wishes_loading", label: "Teks Memuat", labelEn: "Loading", section: "wishes", order: 100, templates: ["noir"], placeholders: { noir: "Loading wishes" }, placeholdersEn: { noir: "Loading wishes" } },
-  { key: "inviting_title", label: "Judul Turut Mengundang", labelEn: "Inviting Heading", section: "inviting", order: 10, templates: ["noir"], placeholders: { noir: "With Honor" }, placeholdersEn: { noir: "With Honor" } },
-  { key: "inviting_intro", label: "Pengantar Turut Mengundang", labelEn: "Inviting Intro", section: "inviting", order: 20, multiline: true, rows: 2, templates: ["noir"], placeholders: { noir: "We also present the families who extend this invitation alongside us." }, placeholdersEn: { noir: "We also present the families who extend this invitation alongside us." } },
-  { key: "closing_title", label: "Judul Penutup", labelEn: "Closing Heading", section: "closing", order: 10, templates: ["noir"], placeholders: { noir: "Thank You" }, placeholdersEn: { noir: "Thank You" } },
-  { key: "closing_message", label: "Pesan Penutup", labelEn: "Closing Message", section: "closing", order: 20, multiline: true, rows: 4, templates: ["noir"], placeholders: { noir: "From the bottom of our hearts, thank you for being part of our day." }, placeholdersEn: { noir: "From the bottom of our hearts, thank you for being part of our day." } },
-  { key: "closing_brand", label: "Baris Merek di Penutup", labelEn: "Closing Brand Line", section: "closing", order: 30, templates: ["noir"], placeholders: { noir: "Aksaraa — Digital Wedding Invitation" }, placeholdersEn: { noir: "Aksaraa — Digital Wedding Invitation" } },
+  { key: "cover_kicker", label: "Label Kecil Sampul", labelEn: "Cover Kicker", section: "sampul", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Undangan Pernikahan", ayyara: "Undangan Pernikahan" }, placeholdersEn: { noir: "Wedding Invitation", ayyara: "Wedding Invitation" } },
+  { key: "cover_guest_label", label: "Sapaan Tamu", labelEn: "Guest Greeting", section: "sampul", order: 11, templates: ["noir", "ayyara"], placeholders: { noir: "Kepada Bapak/Ibu/Saudara/i", ayyara: "Kepada Bapak/Ibu/Saudara/i" }, placeholdersEn: { noir: "Dear", ayyara: "Dear" } },
+  { key: "open_button", label: "Teks Tombol Buka", labelEn: "Open Button", section: "sampul", order: 12, templates: ["noir", "ayyara"], placeholders: { noir: "Buka Undangan", ayyara: "Buka Undangan" }, placeholdersEn: { noir: "Open Invitation", ayyara: "Open Invitation" } },
+  { key: "groom_label", label: "Label Mempelai Pria", labelEn: "Groom Label", section: "mempelai", order: 5, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Mempelai Pria" }, placeholdersEn: { "dark-split-rail": "The Groom" } },
+  { key: "bride_label", label: "Label Mempelai Wanita", labelEn: "Bride Label", section: "mempelai", order: 6, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Mempelai Wanita" }, placeholdersEn: { "dark-split-rail": "The Bride" } },
+  { key: "mempelai_title", label: "Judul Mempelai", labelEn: "Couple Heading", section: "mempelai", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "The Couple", ayyara: "The Wedding Of" }, placeholdersEn: { noir: "The Couple", ayyara: "The Wedding Of" } },
+  { key: "agenda_title", label: "Judul Acara", labelEn: "Event Heading", section: "acara", order: 20, templates: ["noir", "ayyara"], placeholders: { noir: "Rangkaian Acara", ayyara: "Wedding Day" }, placeholdersEn: { noir: "The Celebration", ayyara: "Wedding Day" } },
+  { key: "events_intro", label: "Kalimat Pengantar Acara", labelEn: "Event Intro", section: "acara", order: 30, multiline: true, rows: 3, templates: ["noir", "ayyara"], placeholders: { noir: "Dengan restu keluarga, kami mengundang Anda untuk merayakan awal perjalanan hidup kami bersama.", ayyara: "Dengan restu keluarga, kami mengundang Anda untuk merayakan awal perjalanan hidup kami bersama." }, placeholdersEn: { noir: "With the blessing of our families, we invite you to celebrate the beginning of our life together.", ayyara: "With the blessing of our families, we invite you to celebrate the beginning of our life together." } },
+  { key: "maps_label", label: "Teks Tautan Peta", labelEn: "Maps Link", section: "acara", order: 40, templates: ["noir", "ayyara"], placeholders: { noir: "Lihat Lokasi", ayyara: "Lihat Lokasi" }, placeholdersEn: { noir: "View Maps", ayyara: "View Maps" } },
+  { key: "countdown_days", label: "Label Hari", labelEn: "Days Label", section: "acara", order: 11, templates: ["noir", "ayyara"], placeholders: { noir: "Hari", ayyara: "Hari" }, placeholdersEn: { noir: "Days", ayyara: "Days" } },
+  { key: "countdown_hours", label: "Label Jam", labelEn: "Hours Label", section: "acara", order: 12, templates: ["noir", "ayyara"], placeholders: { noir: "Jam", ayyara: "Jam" }, placeholdersEn: { noir: "Hours", ayyara: "Hours" } },
+  { key: "countdown_minutes", label: "Label Menit", labelEn: "Minutes Label", section: "acara", order: 13, templates: ["noir", "ayyara"], placeholders: { noir: "Menit", ayyara: "Menit" }, placeholdersEn: { noir: "Minutes", ayyara: "Minutes" } },
+  { key: "countdown_seconds", label: "Label Detik", labelEn: "Seconds Label", section: "acara", order: 14, templates: ["noir", "ayyara"], placeholders: { noir: "Detik", ayyara: "Detik" }, placeholdersEn: { noir: "Seconds", ayyara: "Seconds" } },
+  { key: "calendar_button", label: "Teks Tombol Kalender", labelEn: "Calendar Button", section: "acara", order: 15, templates: ["noir", "ayyara"], placeholders: { noir: "Simpan ke Kalender", ayyara: "Simpan ke Kalender" }, placeholdersEn: { noir: "Add to Calendar", ayyara: "Add to Calendar" } },
+  { key: "love_story_title", label: "Judul Cerita Cinta", labelEn: "Story Heading", section: "cerita", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Perjalanan Cinta", ayyara: "Our Love Story" }, placeholdersEn: { noir: "Our Story", ayyara: "Our Love Story" } },
+  { key: "rundown_title", label: "Judul Rundown", labelEn: "Rundown Heading", section: "rundown", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Rundown", ayyara: "Rundown" }, placeholdersEn: { noir: "Rundown", ayyara: "Rundown" } },
+  { key: "gallery_title", label: "Judul Galeri", labelEn: "Gallery Heading", section: "galeri", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Momen Kami", ayyara: "Our Gallery" }, placeholdersEn: { noir: "Moments", ayyara: "Our Gallery" } },
+  { key: "gallery_intro", label: "Pengantar Galeri", labelEn: "Gallery Intro", section: "galeri", order: 20, multiline: true, rows: 2, templates: ["noir", "ayyara"], placeholders: { noir: "Sekilas momen kebersamaan kami.", ayyara: "Sekilas momen kebersamaan kami." }, placeholdersEn: { noir: "A glimpse of our moments together.", ayyara: "A glimpse of our moments together." } },
+  { key: "video_title", label: "Judul Video", labelEn: "Video Heading", section: "video", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Film Kami", ayyara: "Our Footage" }, placeholdersEn: { noir: "Our Film", ayyara: "Our Footage" } },
+  { key: "video_caption", label: "Keterangan Video", labelEn: "Video Caption", section: "video", order: 20, templates: ["noir", "ayyara"], placeholders: { noir: "Momen menjelang hari bahagia kami.", ayyara: "" }, placeholdersEn: { noir: "The days before our big day.", ayyara: "" } },
+  { key: "gift_section_title", label: "Judul Section Hadiah", labelEn: "Gift Section Heading", section: "gift", order: 5, templates: ["noir", "ayyara"], placeholders: { noir: "Tanda Kasih", ayyara: "Tanda Kasih" }, placeholdersEn: { noir: "Wedding Gift", ayyara: "Wedding Gift" } },
+  { key: "gift_intro_title", label: "Judul Hadiah", labelEn: "Gift Heading", section: "gift", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Tanda Kasih", ayyara: "Tanda Kasih" }, placeholdersEn: { noir: "Wedding Gift", ayyara: "Wedding Gift" } },
+  { key: "gift_intro_description", label: "Pengantar Hadiah", labelEn: "Gift Intro", section: "gift", order: 20, multiline: true, rows: 3, templates: ["noir", "ayyara"], placeholders: { noir: "Kehadiran dan doa Anda adalah hadiah terbesar bagi kami. Bila Anda ingin memberi tanda kasih, kami menyiapkan amplop digital di bawah ini.", ayyara: "Your presence and prayers are the greatest gift. If you wish to send a token of love, our digital envelope is below." }, placeholdersEn: { noir: "Your presence and your prayers are the greatest gift. If you wish to send a token of love, we have prepared a digital envelope below.", ayyara: "Your presence and prayers are the greatest gift. If you wish to send a token of love, our digital envelope is below." } },
+  { key: "copy_account_button", label: "Teks Tombol Salin Rekening", labelEn: "Copy Number Button", section: "gift", order: 30, templates: ["noir", "ayyara"], placeholders: { noir: "Salin Nomor", ayyara: "Salin Nomor" }, placeholdersEn: { noir: "Copy Number", ayyara: "Copy Number" } },
+  { key: "gift_address_title", label: "Judul Kirim Hadiah", labelEn: "Gift Address Heading", section: "gift", order: 40, templates: ["noir", "ayyara"], placeholders: { noir: "Kirim Hadiah", ayyara: "Kirim Hadiah" }, placeholdersEn: { noir: "Send a Gift", ayyara: "Send a Gift" } },
+  { key: "copy_address_button", label: "Teks Tombol Salin Alamat", labelEn: "Copy Address Button", section: "gift", order: 50, templates: ["noir", "ayyara"], placeholders: { noir: "Salin Alamat", ayyara: "Salin Alamat" }, placeholdersEn: { noir: "Copy Address", ayyara: "Copy Address" } },
+  { key: "copy_account_toast", label: "Notifikasi Salin Rekening", labelEn: "Copy Number Toast", section: "gift", order: 60, templates: ["noir", "ayyara"], placeholders: { noir: "Nomor rekening tersalin", ayyara: "Nomor rekening tersalin" }, placeholdersEn: { noir: "Account number copied", ayyara: "Account number copied" } },
+  { key: "copy_address_toast", label: "Notifikasi Salin Alamat", labelEn: "Copy Address Toast", section: "gift", order: 70, templates: ["noir", "ayyara"], placeholders: { noir: "Alamat tersalin", ayyara: "Alamat tersalin" }, placeholdersEn: { noir: "Address copied", ayyara: "Address copied" } },
+  { key: "dresscode_title", label: "Judul Dress Code", labelEn: "Dress Code Heading", section: "dresscode", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Tema Busana", ayyara: "Tema Busana" }, placeholdersEn: { noir: "Dress Code", ayyara: "Dress Code" } },
+  { key: "dresscode_intro", label: "Pengantar Dress Code", labelEn: "Dress Code Intro", section: "dresscode", order: 20, multiline: true, rows: 2, templates: ["noir", "ayyara"], placeholders: { noir: "Busana formal dalam nuansa netral hangat — mohon sisakan warna putih untuk kedua mempelai.", ayyara: "Formal in deep tones — please leave white for the couple." }, placeholdersEn: { noir: "Black tie in warm neutrals — please leave white for the couple.", ayyara: "Formal in deep tones — please leave white for the couple." } },
+  { key: "wishes_title", label: "Judul Ucapan", labelEn: "Wishes Heading", section: "wishes", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Ucapan & Doa", ayyara: "Wedding Wish" }, placeholdersEn: { noir: "Wishes & Prayers", ayyara: "Wedding Wish" } },
+  { key: "wishes_intro", label: "Pengantar Ucapan", labelEn: "Wishes Intro", section: "wishes", order: 20, multiline: true, rows: 2, templates: ["noir", "ayyara"], placeholders: { noir: "Tinggalkan ucapan atau doa untuk kami simpan.", ayyara: "Tinggalkan ucapan atau doa untuk kami simpan." }, placeholdersEn: { noir: "Leave a wish or a prayer for us to keep.", ayyara: "Leave a wish or a prayer for us to keep." } },
+  { key: "wishes_name_label", label: "Label Nama Pengirim", labelEn: "Name Label", section: "wishes", order: 30, templates: ["noir", "ayyara"], placeholders: { noir: "Nama", ayyara: "Nama" }, placeholdersEn: { noir: "Name", ayyara: "Name" } },
+  { key: "wishes_name_placeholder", label: "Placeholder Nama", labelEn: "Name Placeholder", section: "wishes", order: 40, templates: ["noir", "ayyara"], placeholders: { noir: "Nama Anda", ayyara: "Nama Anda" }, placeholdersEn: { noir: "Your name", ayyara: "Your name" } },
+  { key: "wishes_message_label", label: "Label Pesan", labelEn: "Message Label", section: "wishes", order: 50, templates: ["noir", "ayyara"], placeholders: { noir: "Pesan", ayyara: "Pesan" }, placeholdersEn: { noir: "Message", ayyara: "Message" } },
+  { key: "wishes_message_placeholder", label: "Placeholder Pesan", labelEn: "Message Placeholder", section: "wishes", order: 60, templates: ["noir", "ayyara"], placeholders: { noir: "Tulis ucapan Anda...", ayyara: "Tulis ucapan Anda..." }, placeholdersEn: { noir: "Write your wish...", ayyara: "Write your wish..." } },
+  { key: "wishes_submit", label: "Teks Tombol Kirim", labelEn: "Submit Button", section: "wishes", order: 70, templates: ["noir", "ayyara"], placeholders: { noir: "Kirim Ucapan", ayyara: "Kirim Ucapan" }, placeholdersEn: { noir: "Send", ayyara: "Send" } },
+  { key: "wishes_empty", label: "Teks Ucapan Kosong", labelEn: "Empty Wishes", section: "wishes", order: 80, templates: ["noir", "ayyara"], placeholders: { noir: "Belum ada ucapan. Jadilah yang pertama.", ayyara: "Belum ada ucapan. Jadilah yang pertama." }, placeholdersEn: { noir: "Be the first to leave a wish.", ayyara: "Be the first to leave a wish." } },
+  { key: "wishes_more", label: "Teks Muat Ucapan Lain", labelEn: "Load More", section: "wishes", order: 90, templates: ["noir", "ayyara"], placeholders: { noir: "Tampilkan ucapan lainnya", ayyara: "Show More Comments" }, placeholdersEn: { noir: "Show more wishes", ayyara: "Show More Comments" } },
+  { key: "wishes_loading", label: "Teks Memuat", labelEn: "Loading", section: "wishes", order: 100, templates: ["noir", "ayyara"], placeholders: { noir: "Memuat ucapan…", ayyara: "Loading" }, placeholdersEn: { noir: "Loading wishes", ayyara: "Loading" } },
+  { key: "inviting_title", label: "Judul Turut Mengundang", labelEn: "Inviting Heading", section: "inviting", order: 10, templates: ["noir", "ayyara"], placeholders: { noir: "Turut Mengundang", ayyara: "With Honour" }, placeholdersEn: { noir: "With Honor", ayyara: "With Honour" } },
+  { key: "inviting_intro", label: "Pengantar Turut Mengundang", labelEn: "Inviting Intro", section: "inviting", order: 20, multiline: true, rows: 2, templates: ["noir", "ayyara"], placeholders: { noir: "Kami turut menghadirkan keluarga yang menyertai undangan ini.", ayyara: "Kami turut menghadirkan keluarga yang menyertai undangan ini." }, placeholdersEn: { noir: "We also present the families who extend this invitation alongside us.", ayyara: "We also present the families who extend this invitation alongside us." } },
+  { key: "closing_title", label: "Judul Penutup", labelEn: "Closing Heading", section: "closing", order: 10, templates: ["noir"], placeholders: { noir: "Terima Kasih" }, placeholdersEn: { noir: "Thank You" } },
+  { key: "closing_message", label: "Pesan Penutup", labelEn: "Closing Message", section: "closing", order: 20, multiline: true, rows: 4, templates: ["noir"], placeholders: { noir: "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami." }, placeholdersEn: { noir: "It is a joy and an honour for us if you would join us to offer your blessings." } },
+)
+
+// Dark Split Rail — copy the split-rail sections print when a slot is empty.
+// Registered here (not in the shared table) so labels and hints match exactly
+// what this template renders in both languages; `audit:extras` ties every key
+// below to a `tc.<key>` read in the component.
+TEMPLATE_EXTRA_FIELDS.push(
+  { key: "cover_guest_label", label: "Sapaan Tamu", labelEn: "Guest Greeting", section: "sampul", order: 11, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Kepada Yth." }, placeholdersEn: { "dark-split-rail": "Dear," } },
+  { key: "open_button", label: "Teks Tombol Buka", labelEn: "Open Button", section: "sampul", order: 12, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Buka Undangan" }, placeholdersEn: { "dark-split-rail": "Open Invitation" } },
+  { key: "gift_button", label: "Teks Tombol Hadiah", labelEn: "Gift Button", section: "gift", order: 25, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Klik Disini" }, placeholdersEn: { "dark-split-rail": "Click Here" } },
+  { key: "gift_transfer_note", label: "Kalimat di Atas Rekening", labelEn: "Gift Popup Intro", section: "gift", order: 30, multiline: true, rows: 2, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Tanpa mengurangi rasa hormat, bagi Anda yang ingin memberikan tanda kasih untuk kami, dapat melalui:" }, placeholdersEn: { "dark-split-rail": "If you wish to send a gift, you may do so through:" } },
+  { key: "gift_address_title", label: "Judul Kirim Hadiah", labelEn: "Gift Address Heading", section: "gift", order: 40, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Kirim Hadiah" }, placeholdersEn: { "dark-split-rail": "Send Gift" } },
+  { key: "copy_account_button", label: "Teks Tombol Salin Rekening", labelEn: "Copy Account Button", section: "gift", order: 50, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Salin Rekening" }, placeholdersEn: { "dark-split-rail": "Copy Account" } },
+  { key: "copy_address_button", label: "Teks Tombol Salin Alamat", labelEn: "Copy Address Button", section: "gift", order: 60, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Salin Alamat" }, placeholdersEn: { "dark-split-rail": "Copy Address" } },
+  { key: "gift_popup_thanks", label: "Ucapan Terima Kasih Popup Hadiah", labelEn: "Gift Popup Thanks", section: "gift", order: 70, multiline: true, rows: 2, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Terima kasih atas doa restu & tanda kasih Anda." }, placeholdersEn: { "dark-split-rail": "Thank you for your prayers and gifts." } },
+  { key: "wishes_name_label", label: "Label Nama Pengirim", labelEn: "Name Label", section: "wishes", order: 30, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Nama" }, placeholdersEn: { "dark-split-rail": "Name" } },
+  { key: "wishes_name_placeholder", label: "Placeholder Nama", labelEn: "Name Placeholder", section: "wishes", order: 40, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Nama Anda" }, placeholdersEn: { "dark-split-rail": "Your name" } },
+  { key: "wishes_message_label", label: "Label Pesan", labelEn: "Message Label", section: "wishes", order: 50, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Ucapan & Doa" }, placeholdersEn: { "dark-split-rail": "Wishes & Prayers" } },
+  { key: "wishes_message_placeholder", label: "Placeholder Pesan", labelEn: "Message Placeholder", section: "wishes", order: 60, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Tulis Ucapan" }, placeholdersEn: { "dark-split-rail": "Write a Wish" } },
+  { key: "wishes_submit", label: "Teks Tombol Kirim", labelEn: "Submit Button", section: "wishes", order: 70, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Kirim Ucapan" }, placeholdersEn: { "dark-split-rail": "Send Wishes" } },
+  { key: "wishes_empty", label: "Teks Ucapan Kosong", labelEn: "Empty Wishes", section: "wishes", order: 80, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Belum ada doa & ucapan. Jadilah yang pertama!" }, placeholdersEn: { "dark-split-rail": "No wishes yet. Be the first!" } },
+  { key: "wishes_loading", label: "Teks Memuat", labelEn: "Loading", section: "wishes", order: 100, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Memuat doa & ucapan…" }, placeholdersEn: { "dark-split-rail": "Loading wishes & prayers…" } },
+  { key: "gallery_count_label", label: "Label Hitungan Foto Galeri", labelEn: "Gallery Count Label", section: "galeri", order: 30, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Kenangan" }, placeholdersEn: { "dark-split-rail": "Memories" } },
+  { key: "closing_title", label: "Judul Penutup", labelEn: "Closing Heading", section: "closing", order: 10, templates: ["dark-split-rail"], placeholders: { "dark-split-rail": "Terima Kasih" }, placeholdersEn: { "dark-split-rail": "Thank You" } },
+)
+
+// Headings that individual ports render but the shared table never declared.
+TEMPLATE_EXTRA_FIELDS.push(
+  { key: "hero_kicker", label: "Label Kecil Hero", labelEn: "Hero Kicker", section: "sampul", order: 11, templates: [] },
+  { key: "couple_title", label: "Judul Mempelai", labelEn: "Couple Heading", section: "mempelai", order: 10, templates: [] },
+  { key: "gallery_caption", label: "Keterangan Galeri", labelEn: "Gallery Caption", section: "galeri", order: 30, multiline: true, rows: 2, templates: [] },
+)
+
+// Section headings have a locked sentence in the glossary. When a template's
+// own default cannot be extracted (constants, COPY maps, helper returns), use
+// the glossary value so the field still shows the copy the page prints in that
+// language — generic for every template and every future one.
+const KEY_TO_GLOSS: Record<string, keyof typeof I18N> = {
+  gallery_title: "secGallery", gallery_kicker: "secGallery", gallery_caption: "secGallery",
+  love_story_title: "secStory", story_title: "secStory", story_kicker: "secStory",
+  wishes_title: "secWishes", wishes_kicker: "secWishes",
+  events_title: "secEvent", events_kicker: "secEvent", agenda_kicker: "secEvent",
+  dresscode_title: "secDresscode",
+  rundown_title: "secRundown",
+  video_title: "secVideo",
+  livestream_title: "secLivestream",
+  inviting_title: "secInviting", inviting_kicker: "secInviting",
+  opening_kicker: "secOpening",
+  mempelai_title: "secCouple", couple_title: "secCouple",
+  closing_title: "thankYou",
+  quote_title: "secQuote",
+  countdown_title: "secCountdown",
+  save_date_label: "saveTheDate",
+  cover_kicker: "weddingInvitation",
+  open_button: "openInvitation",
+  contacts_title: "secContact",
+}
+
+// Swan Garden keeps copy in COPY_EN/COPY_ID, which the generator cannot
+// attribute; pin the printed copy so the accordion is never blank.
+const SWAN_GARDEN_HINTS: Record<string, { id: string; en: string }> = {
+  cover_kicker: { id: "Undangan Pernikahan", en: "Wedding Invitation" },
+  open_button: { id: "Buka Undangan", en: "Open Invitation" },
+  mempelai_title: { id: "Pernikahan", en: "The Wedding Of" },
+  mempelai_intro: { id: "Dengan hormat kami mengundang Anda untuk merayakan pernikahan kami", en: "We cordially invite you to celebrate our wedding" },
+  countdown_title: { id: "Simpan Tanggal", en: "Save the Date" },
+  save_date_label: { id: "Simpan ke Kalender", en: "Add to Calendar" },
+  events_title: { id: "Hari Pernikahan", en: "The Wedding Day" },
+  maps_label: { id: "Lihat Lokasi", en: "View Maps" },
+  dresscode_title: { id: "Dresscode", en: "Dresscode" },
+  dresscode_note: { id: "Kami mohon tamu hadir dengan pakaian yang selaras dengan warna pernikahan kami.", en: "We kindly ask that guests please attend wearing our wedding colors." },
+  rundown_title: { id: "Susunan Acara", en: "Rundown" },
+  rundown_event_title: { id: "Resepsi", en: "Reception" },
+  inviting_title: { id: "Turut Mengundang", en: "With Honor" },
+  inviting_intro: { id: "Bersama keluarga yang mewujudkan hari ini.", en: "Together with the families who make this day possible." },
+  live_title: { id: "Siaran Langsung", en: "Live Streaming" },
+  live_button: { id: "Buka Tautan", en: "Open Link" },
+  gallery_title: { id: "Potret Kami", en: "Portraits of Us" },
+  video_title: { id: "Video Kami", en: "Our Footage" },
+  video_intro: { id: "Film singkat dari hari-hari sebelum pernikahan.", en: "A short film from the days before the wedding." },
+  video_caption: { id: "Video", en: "The Film" },
+  story_title: { id: "Kisah Kami", en: "Our Story" },
+  gift_title: { id: "Hadiah Pernikahan", en: "Wedding Gift" },
+  gift_intro: { id: "Doa restu dan kehadiran Anda sudah lebih dari cukup bagi kami. Namun jika ingin memberi hadiah, kami menyediakan amplop digital untuk memudahkan Anda. Terima kasih.", en: "Your blessing and coming to our wedding are enough for us. However, if you want to give a gift we provide a Digital Envelope to make it easier for you. Thank you." },
+  gift_address_title: { id: "Kirim Hadiah", en: "Send a Gift" },
+  copy_label: { id: "Salin", en: "Copy" },
+  copied_label: { id: "Tersalin", en: "Copied" },
+  wishes_title: { id: "Ucapan & Doa", en: "Wedding Wish" },
+  wishes_intro: { id: "Tinggalkan ucapan atau doa untuk kami.", en: "Leave a wish or a prayer for us to keep." },
+  wishes_name_placeholder: { id: "Nama", en: "Name" },
+  wishes_message_placeholder: { id: "Tulis ucapan Anda", en: "Give your wish" },
+  wishes_submit: { id: "Kirim", en: "Send" },
+  wishes_empty: { id: "Jadilah yang pertama mengirim ucapan.", en: "Be the first to send a wish." },
+  closing_title: { id: "Terima Kasih", en: "Thank You" },
+  closing_message: { id: "Dari lubuk hati kami, terima kasih telah menjadi bagian dari hari bahagia kami. Kami sangat bersyukur memiliki Anda dalam hidup kami dan merasa terhormat Anda dapat hadir bersama kami.", en: "From the bottom of our hearts we just want to thank you for being part of our big day. We are extremely lucky to have each of you in our lives and honored you could be here with us." },
+  live_description: { id: "Ikuti upacara kami dari mana pun Anda berada.", en: "Join our ceremony from wherever you are." },
+}
+for (const field of TEMPLATE_EXTRA_FIELDS) {
+  if (!field.templates.includes("swan-garden")) continue
+  const hint = SWAN_GARDEN_HINTS[field.key]
+  if (!hint) continue
+  field.placeholders = { ...(field.placeholders || {}), "swan-garden": hint.id }
+  field.placeholdersEn = { ...(field.placeholdersEn || {}), "swan-garden": hint.en }
+}
+
+// Ayyara keeps its own welcome / couple-intro / countdown / closing-brand
+// copy — the reference's section names are part of the design.
+TEMPLATE_EXTRA_FIELDS.push(
+  { key: "mempelai_intro", label: "Pengantar Mempelai", labelEn: "Couple Intro", section: "mempelai", order: 20, multiline: true, rows: 2, templates: ["ayyara"], placeholders: { ayyara: "Two families, one celebration — with love, we introduce ourselves." }, placeholdersEn: { ayyara: "Two families, one celebration — with love, we introduce ourselves." } },
+  { key: "countdown_title", label: "Judul Hitung Mundur", labelEn: "Countdown Heading", section: "acara", order: 10, templates: ["ayyara"], placeholders: { ayyara: "Menuju Hari Bahagia" }, placeholdersEn: { ayyara: "Counting Down" } },
+  { key: "closing_brand", label: "Baris Merek di Penutup", labelEn: "Closing Brand Line", section: "closing", order: 30, templates: ["ayyara"], placeholders: { ayyara: "Aksaraa — Digital Wedding Invitation" }, placeholdersEn: { ayyara: "Aksaraa — Digital Wedding Invitation" } },
+)
+
+// Sandhya Ivory keeps the gallery introduction optional, matching Sandhya's
+// empty default instead of inheriting another template's sample sentence.
+TEMPLATE_EXTRA_FIELDS.push(
+  { key: "gallery_intro", label: "Pengantar Galeri", labelEn: "Gallery Introduction", section: "galeri", order: 20, multiline: true, rows: 2, templates: ["sandhya-ivory"], placeholder: "" },
+)
+
+// British Garden: every heading/CTA below is read by the component as
+// `tc.<key> || <shipped default>`, so the couple can edit the exact copy they
+// see in the invitation. Placeholders mirror demoProps (English) and the
+// Indonesian defaults the component falls back to via i18n.
+TEMPLATE_EXTRA_FIELDS.push(
+  { key: "cover_guest_label", label: "Sapaan Tamu", labelEn: "Guest Greeting", section: "sampul", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Kepada" }, placeholdersEn: { "british-garden": "Dear" } },
+  { key: "cover_kicker", label: "Label Kecil Sampul", labelEn: "Cover Kicker", section: "sampul", order: 11, templates: ["british-garden"], placeholders: { "british-garden": "Pernikahan" }, placeholdersEn: { "british-garden": "The Wedding of" } },
+  { key: "open_button", label: "Teks Tombol Buka", labelEn: "Open Button", section: "sampul", order: 12, templates: ["british-garden"], placeholders: { "british-garden": "Buka Undangan" }, placeholdersEn: { "british-garden": "Open Invitation" } },
+  { key: "mempelai_title", label: "Judul Mempelai", labelEn: "Couple Heading", section: "mempelai", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Kedua Mempelai" }, placeholdersEn: { "british-garden": "The Bride & Groom" } },
+  { key: "mempelai_intro", label: "Pengantar Mempelai", labelEn: "Couple Intro", section: "mempelai", order: 20, multiline: true, rows: 2, templates: ["british-garden"], placeholders: { "british-garden": "Dengan penuh sukacita kami mengundang Anda di hari pernikahan kami" }, placeholdersEn: { "british-garden": "We cordially invite you to our wedding" } },
+  { key: "agenda_title", label: "Judul Acara", labelEn: "Event Heading", section: "acara", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Hari Bahagia" }, placeholdersEn: { "british-garden": "The Day Is!" } },
+  { key: "events_intro", label: "Pengantar Acara", labelEn: "Event Intro", section: "acara", order: 15, multiline: true, rows: 2, templates: ["british-garden"], placeholders: { "british-garden": "" }, placeholdersEn: { "british-garden": "" } },
+  { key: "maps_label", label: "Teks Tautan Peta", labelEn: "Maps Link", section: "acara", order: 20, templates: ["british-garden"], placeholders: { "british-garden": "Lihat Lokasi" }, placeholdersEn: { "british-garden": "View Maps" } },
+  { key: "countdown_title", label: "Judul Hitung Mundur", labelEn: "Countdown Heading", section: "acara", order: 30, templates: ["british-garden"], placeholders: { "british-garden": "Simpan Tanggal" }, placeholdersEn: { "british-garden": "Save the Date" } },
+  { key: "countdown_days", label: "Label Hari", labelEn: "Days Label", section: "acara", order: 31, templates: ["british-garden"], placeholders: { "british-garden": "Hari" }, placeholdersEn: { "british-garden": "Days" } },
+  { key: "countdown_hours", label: "Label Jam", labelEn: "Hours Label", section: "acara", order: 32, templates: ["british-garden"], placeholders: { "british-garden": "Jam" }, placeholdersEn: { "british-garden": "Hours" } },
+  { key: "countdown_minutes", label: "Label Menit", labelEn: "Minutes Label", section: "acara", order: 33, templates: ["british-garden"], placeholders: { "british-garden": "Menit" }, placeholdersEn: { "british-garden": "Minutes" } },
+  { key: "countdown_seconds", label: "Label Detik", labelEn: "Seconds Label", section: "acara", order: 34, templates: ["british-garden"], placeholders: { "british-garden": "Detik" }, placeholdersEn: { "british-garden": "Seconds" } },
+  { key: "calendar_button", label: "Teks Tombol Kalender", labelEn: "Calendar Button", section: "acara", order: 35, templates: ["british-garden"], placeholders: { "british-garden": "Simpan ke Kalender" }, placeholdersEn: { "british-garden": "Add to Calendar" } },
+  { key: "love_story_title", label: "Judul Cerita Cinta", labelEn: "Story Heading", section: "cerita", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Perjalanan Cinta" }, placeholdersEn: { "british-garden": "The First Chapter" } },
+  { key: "rundown_title", label: "Judul Rundown", labelEn: "Rundown Heading", section: "rundown", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Susunan Acara" }, placeholdersEn: { "british-garden": "Rundown" } },
+  { key: "gallery_title", label: "Judul Galeri", labelEn: "Gallery Heading", section: "galeri", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Galeri" }, placeholdersEn: { "british-garden": "Portraits of Us" } },
+  { key: "gallery_intro", label: "Pengantar Galeri", labelEn: "Gallery Intro", section: "galeri", order: 20, multiline: true, rows: 2, templates: ["british-garden"], placeholders: { "british-garden": "" }, placeholdersEn: { "british-garden": "" } },
+  { key: "video_title", label: "Judul Video", labelEn: "Video Heading", section: "video", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Video" }, placeholdersEn: { "british-garden": "The Footage" } },
+  { key: "video_caption", label: "Keterangan Video", labelEn: "Video Caption", section: "video", order: 20, templates: ["british-garden"], placeholders: { "british-garden": "" }, placeholdersEn: { "british-garden": "Our Prewedding Film" } },
+  { key: "gift_intro_title", label: "Judul Hadiah", labelEn: "Gift Heading", section: "gift", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Tanda Kasih" }, placeholdersEn: { "british-garden": "Wedding Gift" } },
+  { key: "gift_intro_description", label: "Pengantar Hadiah", labelEn: "Gift Intro", section: "gift", order: 20, multiline: true, rows: 3, templates: ["british-garden"], placeholders: { "british-garden": "Doa dan kehadiran Anda adalah hadiah terindah bagi kami." }, placeholdersEn: { "british-garden": "Your blessing and your presence at our wedding are enough for us." } },
+  { key: "gift_account_label", label: "Label Nomor Rekening", labelEn: "Account Number Label", section: "gift", order: 30, templates: ["british-garden"], placeholders: { "british-garden": "Nomor Rekening" }, placeholdersEn: { "british-garden": "Account Number" } },
+  { key: "gift_name_label", label: "Label Nama Pemilik Rekening", labelEn: "Account Name Label", section: "gift", order: 40, templates: ["british-garden"], placeholders: { "british-garden": "Nama Pemilik Rekening" }, placeholdersEn: { "british-garden": "Account Name" } },
+  { key: "gift_address_title", label: "Judul Kirim Hadiah", labelEn: "Gift Address Heading", section: "gift", order: 50, templates: ["british-garden"], placeholders: { "british-garden": "Kirim Hadiah" }, placeholdersEn: { "british-garden": "Send a Gift" } },
+  { key: "copy_account_button", label: "Teks Tombol Salin Rekening", labelEn: "Copy Account Button", section: "gift", order: 60, templates: ["british-garden"], placeholders: { "british-garden": "Salin" }, placeholdersEn: { "british-garden": "Copy" } },
+  { key: "copy_address_button", label: "Teks Tombol Salin Alamat", labelEn: "Copy Address Button", section: "gift", order: 70, templates: ["british-garden"], placeholders: { "british-garden": "Salin Alamat" }, placeholdersEn: { "british-garden": "Copy Address" } },
+  { key: "copy_account_toast", label: "Notifikasi Salin Rekening", labelEn: "Account Copied Toast", section: "gift", order: 80, templates: ["british-garden"], placeholders: { "british-garden": "Nomor rekening tersalin" }, placeholdersEn: { "british-garden": "Account number copied" } },
+  { key: "copy_address_toast", label: "Notifikasi Salin Alamat", labelEn: "Address Copied Toast", section: "gift", order: 90, templates: ["british-garden"], placeholders: { "british-garden": "Alamat tersalin" }, placeholdersEn: { "british-garden": "Address copied" } },
+  { key: "dresscode_title", label: "Judul Dress Code", labelEn: "Dress Code Heading", section: "dresscode", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Tema Busana" }, placeholdersEn: { "british-garden": "Dress Code" } },
+  { key: "dresscode_intro", label: "Pengantar Dress Code", labelEn: "Dress Code Intro", section: "dresscode", order: 20, multiline: true, rows: 2, templates: ["british-garden"], placeholders: { "british-garden": "Catatan: garden party — siapkan cardigan bila udara dingin." }, placeholdersEn: { "british-garden": "Notes: Garden party — bring a cardigan in case the evening turns cool." } },
+  { key: "wishes_title", label: "Judul Ucapan", labelEn: "Wishes Heading", section: "wishes", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Ucapan & Doa" }, placeholdersEn: { "british-garden": "Love Notes" } },
+  { key: "wishes_intro", label: "Pengantar Ucapan", labelEn: "Wishes Intro", section: "wishes", order: 20, multiline: true, rows: 2, templates: ["british-garden"], placeholders: { "british-garden": "Tinggalkan ucapan atau doa untuk kami simpan." }, placeholdersEn: { "british-garden": "Leave a note of love and a prayer for us to keep." } },
+  { key: "wishes_name_label", label: "Label Nama Pengirim", labelEn: "Wish Name Label", section: "wishes", order: 30, templates: ["british-garden"], placeholders: { "british-garden": "Nama" }, placeholdersEn: { "british-garden": "Name" } },
+  { key: "wishes_name_placeholder", label: "Placeholder Nama", labelEn: "Wish Name Placeholder", section: "wishes", order: 40, templates: ["british-garden"], placeholders: { "british-garden": "Nama Anda" }, placeholdersEn: { "british-garden": "Your name" } },
+  { key: "wishes_message_label", label: "Label Pesan", labelEn: "Wish Message Label", section: "wishes", order: 50, templates: ["british-garden"], placeholders: { "british-garden": "Ucapan Anda" }, placeholdersEn: { "british-garden": "Your Love Note" } },
+  { key: "wishes_message_placeholder", label: "Placeholder Pesan", labelEn: "Wish Message Placeholder", section: "wishes", order: 60, templates: ["british-garden"], placeholders: { "british-garden": "Tulis doa atau ucapan Anda" }, placeholdersEn: { "british-garden": "Give us your wish…" } },
+  { key: "wishes_submit", label: "Teks Tombol Kirim", labelEn: "Wish Submit", section: "wishes", order: 70, templates: ["british-garden"], placeholders: { "british-garden": "Kirim" }, placeholdersEn: { "british-garden": "Send" } },
+  { key: "wishes_empty", label: "Teks Ucapan Kosong", labelEn: "Empty Wishes Text", section: "wishes", order: 80, templates: ["british-garden"], placeholders: { "british-garden": "Belum ada ucapan. Jadilah yang pertama." }, placeholdersEn: { "british-garden": "Be the first to leave a love note." } },
+  { key: "wishes_more", label: "Teks Muat Ucapan Lain", labelEn: "More Wishes Text", section: "wishes", order: 90, templates: ["british-garden"], placeholders: { "british-garden": "Tampilkan Lebih Banyak" }, placeholdersEn: { "british-garden": "Show More Comments" } },
+  { key: "inviting_title", label: "Judul Turut Mengundang", labelEn: "Inviting Heading", section: "inviting", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Turut Mengundang" }, placeholdersEn: { "british-garden": "With Honor" } },
+  { key: "inviting_intro", label: "Pengantar Turut Mengundang", labelEn: "Inviting Intro", section: "inviting", order: 20, multiline: true, rows: 2, templates: ["british-garden"], placeholders: { "british-garden": "Kami turut menghadirkan keluarga yang menyertai undangan ini." }, placeholdersEn: { "british-garden": "We also present the families who extend this invitation alongside us." } },
+  { key: "closing_title", label: "Judul Penutup", labelEn: "Closing Heading", section: "closing", order: 10, templates: ["british-garden"], placeholders: { "british-garden": "Terima Kasih" }, placeholdersEn: { "british-garden": "Thank You!" } },
+  { key: "closing_message", label: "Pesan Penutup", labelEn: "Closing Message", section: "closing", order: 20, multiline: true, rows: 4, templates: ["british-garden"], placeholders: { "british-garden": "Dengan hati penuh syukur, kami berterima kasih atas kehadiran, doa, dan ucapan baik Anda." }, placeholdersEn: { "british-garden": "With hearts full of gratitude, we thank you for your presence, prayers, and kind wishes." } },
+)
+
+// ── Per-template registration reconciliation ──────────────────────────────
+// The table above lists, per field, the templates that render it. These maps
+// are the audited delta between that table and what each component actually
+// reads (`tc.<key>`). `npm run audit:extras` fails if either side drifts:
+//   • ADD  = key a component reads but no field is registered for → uneditable
+//   • DROP = field registered for a template that never reads it → dead input
+// Code aliases cover the two templates whose map code differs from the folder
+// that holds their extras (and their generated defaults).
+export const EXTRA_ALIASES: Record<string, string> = {
+  "impasto-mosque-dark-gold": "impasto-mosque",
+  pixel_quest: "pixel-quest",
+}
+
+// Fields that exist for other templates but were never registered here.
+const EXTRA_ADD_TEMPLATES: Record<string, string[]> = {
+  "sandhya-ivory": ["cover_apology", "gallery_quote", "gallery_title", "gift_intro_title", "gift_intro_description", "closing_message", "dresscode_title", "countdown_title", "countdown_days", "countdown_hours", "countdown_minutes", "countdown_seconds", "save_date_label", "love_story_title", "inviting_title", "wishes_title", "wishes_intro"],
+  "adat-banjar": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],
+  "adat-betawi": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],
+  "adat-dayak": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],
+  "adat-jawa": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],
+  "adat-jawa-2": ["closing_title", "cover_kicker", "gallery_title", "gift_title", "hero_kicker", "inviting_title", "love_story_title", "video_title", "wishes_title"],
+  "adat-minang": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],
+  "adat-palembang": ["dresscode_title", "gallery_title", "livestream_title", "love_story_title", "rundown_title", "wishes_title", "inviting_title", "save_date_label"],
+  "boarding-pass": ["dresscode_title", "wishes_title"],
+  "imagine": ["rundown_title", "wishes_title", "closing_title"],
+  "ivory-lace": ["inviting_title", "dresscode_title", "wishes_title"],
+  "lace": ["inviting_title", "wishes_title"],
+  "lunar-blossom": ["closing_title", "countdown_title", "couple_title", "events_title", "gallery_caption", "gallery_title", "gift_title", "hero_kicker", "inviting_title", "love_story_title", "rsvp_title", "wishes_title"],
+  "minang-royal": ["cover_apology", "dresscode_note", "gallery_intro", "wishes_intro", "gallery_title", "video_title", "wishes_title", "closing_title"],
+  "n-film": ["rundown_title", "gallery_title", "wishes_title"],
+  "still-ever": ["events_title", "rundown_title", "livestream_title", "wishes_title", "closing_title"],
+  "traditional-bugis-pinishi": ["events_intro", "love_story_title", "gallery_title", "save_date_label", "wishes_title"],
+}
+
+// Registered but never rendered by the template: the couple would edit a field
+// that changes nothing. Contact headings are read by the 11 adat templates,
+// not by the rest.
+const CONTACT_TITLE_READERS = new Set([
+  "adat-bali", "adat-banjar", "adat-batak", "adat-betawi", "adat-bugis", "adat-dayak",
+  "adat-jawa", "adat-melayu", "adat-minang", "adat-palembang", "traditional-bugis-pinishi",
+])
+const EXTRA_DROP_TEMPLATES: Record<string, string[]> = {
+  evermore: ["countdown_days", "countdown_hours", "countdown_minutes", "countdown_seconds", "events_intro", "events_title"],
+  "altar-garden": ["inviting_kicker", "opening_kicker"],
+  "piano-garden": ["inviting_kicker", "opening_kicker"],
+  noir: ["mempelai_intro"],
+  "adat-jawa-2": ["contacts_title"],
+}
+
+for (const [code, keys] of Object.entries(EXTRA_ADD_TEMPLATES)) {
+  for (const key of keys) {
+    const fields = TEMPLATE_EXTRA_FIELDS.filter((f) => f.key === key)
+    // Register on the shared field when one exists, else on the first override.
+    const target = fields.find((f) => !f.templates.includes(code))
+    if (target) target.templates.push(code)
+  }
+}
+for (const [code, keys] of Object.entries(EXTRA_DROP_TEMPLATES)) {
+  for (const key of keys) {
+    for (const field of TEMPLATE_EXTRA_FIELDS) {
+      if (field.key !== key) continue
+      field.templates = field.templates.filter((t) => t !== code)
+    }
+  }
+}
+for (const field of TEMPLATE_EXTRA_FIELDS) {
+  if (field.key !== "contacts_title") continue
+  const drop = field.templates.filter((code) => !CONTACT_TITLE_READERS.has(code))
+  if (drop.length) field.templates = field.templates.filter((code) => CONTACT_TITLE_READERS.has(code))
+}
+
+// Templates whose copy lives in constants/COPY objects: pin the printed text so
+// every EKSTRA slot shows that copy in the couple's language.
+const EXTRA_HINT_PINS: Record<string, Record<string, { id: string; en: string }>> = {
+  "sandhya-ivory": {
+    wishes_intro: { id: "Tinggalkan pesan cinta dan doa untuk kami.", en: "Leave a message of love and a prayer for us." },
+  },
+  "silver-gelatin": {
+    story_intro: { id: "Bab-bab kecil yang membawa kami sampai ke hari ini.", en: "The small chapters that brought us to this day." },
+    events_note: { id: "Kami menantikan kehadiran Anda.", en: "We look forward to celebrating with you." },
+    inviting_intro: { id: "Dengan penuh rasa syukur, kami turut mengundang keluarga besar kami.", en: "With gratitude, we also invite our extended families." },
+    rundown_intro: { id: "Bagaimana hari itu akan berjalan.", en: "How the day will unfold." },
+    video_intro: { id: "Film singkat tentang kisah kami.", en: "A short film about our story." },
+    dresscode_intro: { id: "Kami akan senang bila Anda mengenakan busana senada dengan palet warna kami.", en: "We would love it if you dressed in our colour palette." },
+    dresscode_note: { id: "Mohon hindari warna putih, ya.", en: "Please reserve white for the couple." },
+    gift_signature: { id: "Dengan penuh kasih,", en: "With love," },
+  },
+  "pastel-dream-cathedral": {
+    love_story_title: { id: "Perjalanan Cinta", en: "Our Love Story" },
+    gallery_title: { id: "Galeri", en: "Gallery" },
+    gift_intro_description: { id: "Doa restu Anda sudah lebih dari cukup bagi kami.", en: "Your blessing is more than enough for us." },
+    wishes_title: { id: "Ucapan & Doa", en: "Wishes & Prayers" },
+    wishes_intro: { id: "Tinggalkan ucapan dan doa terbaik untuk kami.", en: "Leave your warmest wishes and prayers for us." },
+  },
+  "pastel-coastal-cut": {
+    love_story_title: { id: "Perjalanan Cinta", en: "Our Love Story" },
+    gallery_title: { id: "Galeri", en: "Gallery" },
+    gift_intro_description: { id: "Doa restu Anda sudah lebih dari cukup bagi kami.", en: "Your blessing is more than enough for us." },
+    wishes_title: { id: "Ucapan & Doa", en: "Wishes & Prayers" },
+    wishes_intro: { id: "Tinggalkan ucapan dan doa terbaik untuk kami.", en: "Leave your warmest wishes and prayers for us." },
+  },
+  "olan": {
+    dresscode_intro: { id: "Busana formal dengan nuansa warna hangat.", en: "Formal attire in warm earth tones." },
+    gift_intro_description: { id: "Doa restu dan kehadiran Anda sudah cukup bagi kami.", en: "Your blessing and presence are enough for us." },
+  },
+  "teatro": {
+    events_title: { id: "Acara", en: "Event" },
+    dresscode_note: { id: "Mohon kenakan busana senada dengan palet kami.", en: "Please dress in our colour palette." },
+  },
+  "pixel-quest": {
+    dresscode_title: { id: "Dress Code", en: "Dress Code" },
+    wishes_intro: { id: "Tinggalkan ucapan untuk kami.", en: "Leave a wish for us." },
+  },
+  "nihara-mist": {
+    gallery_intro: { id: "Sekilas momen kebersamaan kami.", en: "A glimpse of our moments together." },
+  },
+  "skyline-penthouse": {
+    wishes_intro: { id: "Tinggalkan ucapan untuk kami.", en: "Leave a wish for us." },
+  },
+  "pixel-paradise": {
+    wishes_intro: { id: "Tinggalkan ucapan untuk kami.", en: "Leave a wish for us." },
+  },
+  "still-ever": {
+    closing_message: { id: "Terima kasih telah menjadi bagian dari kisah kami.", en: "Thank you for being part of our story." },
+  },
+  "traditional-bugis-pinishi": {
+    events_intro: { id: "Dengan penuh syukur kami mengundang Anda untuk hadir.", en: "With gratitude we invite you to celebrate with us." },
+  },
+}
+for (const field of TEMPLATE_EXTRA_FIELDS) {
+  for (const raw of field.templates) {
+    const code = EXTRA_ALIASES[raw] ?? raw
+    const hint = EXTRA_HINT_PINS[code]?.[field.key]
+    if (!hint) continue
+    field.placeholders = { ...(field.placeholders || {}), [raw]: hint.id }
+    field.placeholdersEn = { ...(field.placeholdersEn || {}), [raw]: hint.en }
+  }
+}
+
+// Authored hints (body copy the generator cannot attribute). Applied last so an
+// explicit pin wins over a glossary fallback; every entry carries both
+// languages, matching the guard's rule for generated defaults.
+for (const field of TEMPLATE_EXTRA_FIELDS) {
+  for (const raw of field.templates) {
+    const code = EXTRA_ALIASES[raw] ?? raw
+    const hint = EXTRA_HINTS[code]?.[field.key]
+    if (!hint) continue
+    if (hint.id) field.placeholders = { ...(field.placeholders || {}), [raw]: hint.id }
+    if (hint.en) field.placeholdersEn = { ...(field.placeholdersEn || {}), [raw]: hint.en }
+  }
+}
+
+// "Contoh:" / "e.g." hints are editor locators for fields the template renders
+// nothing for; merging one into the invitation would print the word "Contoh:"
+// to guests. They stay in the accordion, never in the rendered copy.
+/**
+ * The copy a template prints when the couple has not filled a field: the same
+ * text the editor shows as its hint. Merging this under the stored content
+ * makes "extra exists ⇒ the invitation shows the hint until it is changed"
+ * true for every template, without threading defaults through each component.
+ *
+ * Example hints are editor locators only: they are never merged, and a stored
+ * value still carrying a legacy "Contoh:"/"e.g." marker is ignored as well, so
+ * neither the example sentence nor the marker can reach a guest.
+ */
+export function templateContentWithDefaults(
+  templateCode: string | null | undefined,
+  lang: "id" | "en",
+  content: Record<string, string> | null | undefined,
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const field of getTemplateExtraFields(templateCode, lang)) {
+    if (!field.example && field.placeholder) out[field.key] = field.placeholder
+  }
+  // A stored empty string is "the couple cleared the field", not "use this".
+  // Saving the editor writes "" for untouched inputs, so treating it as a value
+  // would suppress the hint that is supposed to render as the default.
+  for (const [key, value] of Object.entries(content || {})) {
+    if (typeof value !== "string" || value.trim() === "" || isExampleHintText(value)) continue
+    out[key] = value
+  }
+  return out
+}
+
+// Jazz Vintage — the burgundy-and-olive jazz-age invitation. Hints follow the
+// copy the component ships in each language, so an empty field never surprises
+// the editor.
+TEMPLATE_EXTRA_FIELDS.push(
+  { key: "cover_guest_label", label: "Sapaan Tamu", labelEn: "Guest Greeting", section: "sampul", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Dear" }, placeholdersEn: { "jazz-vintage": "Dear" } },
+  { key: "open_button", label: "Teks Tombol Buka", labelEn: "Open Button", section: "sampul", order: 20, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Buka Undangan" }, placeholdersEn: { "jazz-vintage": "Open Invitation" } },
+  { key: "music_label", label: "Teks Kartu Musik", labelEn: "Music Card Label", section: "pembuka", order: 5, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Putar Musik" }, placeholdersEn: { "jazz-vintage": "Play Music" } },
+  { key: "wedding_of_label", label: "Teks “The Wedding Of”", labelEn: "Wedding Of Label", section: "pembuka", order: 8, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Pernikahan" }, placeholdersEn: { "jazz-vintage": "The Wedding Of" } },
+  { key: "mempelai_title", label: "Judul Mempelai", labelEn: "Couple Heading", section: "mempelai", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Kedua Mempelai" }, placeholdersEn: { "jazz-vintage": "The Couple" } },
+  { key: "mempelai_intro", label: "Pengantar Mempelai", labelEn: "Couple Intro", section: "mempelai", order: 20, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Dua keluarga, satu panggung, dan satu malam yang kami nantikan." }, placeholdersEn: { "jazz-vintage": "Two families, one stage, and one night we have been waiting for." } },
+  { key: "events_title", label: "Judul Acara", labelEn: "Event Heading", section: "acara", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Rangkaian Acara" }, placeholdersEn: { "jazz-vintage": "The Celebration" } },
+  { key: "events_intro", label: "Pengantar Acara", labelEn: "Event Intro", section: "acara", order: 20, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Kami menantikan kehadiran Anda di hari bahagia kami." }, placeholdersEn: { "jazz-vintage": "We look forward to your presence on our happiest day." } },
+  { key: "maps_label", label: "Teks Tautan Peta", labelEn: "Maps Link", section: "acara", order: 30, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Buka Peta" }, placeholdersEn: { "jazz-vintage": "Open Map" } },
+  { key: "calendar_button", label: "Teks Tombol Kalender", labelEn: "Calendar Button", section: "acara", order: 40, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Simpan ke Kalender" }, placeholdersEn: { "jazz-vintage": "Save to Calendar" } },
+  { key: "save_date_note", label: "Keterangan Simpan Tanggal", labelEn: "Save-the-Date Note", section: "acara", order: 45, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Tambahkan ke kalender Anda agar tidak lupa." }, placeholdersEn: { "jazz-vintage": "Add it to your calendar so you do not miss it." } },
+  { key: "countdown_title", label: "Judul Hitung Mundur", labelEn: "Countdown Heading", section: "acara", order: 50, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Kami Menanti Anda" }, placeholdersEn: { "jazz-vintage": "We Are Waiting For You" } },
+  { key: "love_story_title", label: "Judul Cerita Cinta", labelEn: "Story Heading", section: "cerita", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Cerita Kami" }, placeholdersEn: { "jazz-vintage": "Our Story" } },
+  { key: "love_story_intro", label: "Pengantar Cerita Cinta", labelEn: "Story Intro", section: "cerita", order: 20, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Potongan kecil perjalanan cinta kami." }, placeholdersEn: { "jazz-vintage": "A few chapters from the story that brought us here." } },
+  { key: "rundown_title", label: "Judul Rundown", labelEn: "Rundown Heading", section: "rundown", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Susunan Acara" }, placeholdersEn: { "jazz-vintage": "Order of Events" } },
+  { key: "rundown_intro", label: "Pengantar Rundown", labelEn: "Rundown Intro", section: "rundown", order: 20, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Susunan acara di hari pernikahan kami." }, placeholdersEn: { "jazz-vintage": "The order of our wedding day." } },
+  { key: "gallery_title", label: "Judul Galeri", labelEn: "Gallery Heading", section: "galeri", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Galeri Kenangan" }, placeholdersEn: { "jazz-vintage": "Gallery of Memories" } },
+  { key: "gallery_intro", label: "Pengantar Galeri", labelEn: "Gallery Intro", section: "galeri", order: 20, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Potongan kecil perjalanan cinta kami." }, placeholdersEn: { "jazz-vintage": "Small pieces of the journey that brought us here." } },
+  { key: "gallery_quote", label: "Kutipan Galeri", labelEn: "Gallery Quote", section: "galeri", order: 30, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Setiap momen adalah kenangan yang kami simpan." }, placeholdersEn: { "jazz-vintage": "Every moment is a memory we keep." } },
+  { key: "video_title", label: "Judul Video", labelEn: "Video Heading", section: "video", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Film Kami" }, placeholdersEn: { "jazz-vintage": "Our Film" } },
+  { key: "video_intro", label: "Pengantar Video", labelEn: "Video Intro", section: "video", order: 20, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Hari itu, dalam gambar bergerak." }, placeholdersEn: { "jazz-vintage": "The day itself, kept in motion." } },
+  { key: "video_caption", label: "Keterangan Video", labelEn: "Video Caption", section: "video", order: 30, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Momen yang kami simpan untuk Anda" }, placeholdersEn: { "jazz-vintage": "A moment we kept for you" } },
+  { key: "gift_title", label: "Judul Hadiah", labelEn: "Gift Heading", section: "gift", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Tanda Kasih" }, placeholdersEn: { "jazz-vintage": "Wedding Gift" } },
+  { key: "gift_intro", label: "Pengantar Hadiah", labelEn: "Gift Intro", section: "gift", order: 20, multiline: true, rows: 3, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Doa dan kehadiran Anda adalah hadiah terindah bagi kami." }, placeholdersEn: { "jazz-vintage": "Your prayers and presence are the greatest gift to us." } },
+  { key: "gift_transfer_tab", label: "Tab Transfer", labelEn: "Transfer Tab", section: "gift", order: 30, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Transfer Bank" }, placeholdersEn: { "jazz-vintage": "Bank Transfer" } },
+  { key: "gift_address_tab", label: "Tab Kirim Hadiah", labelEn: "Address Tab", section: "gift", order: 40, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Kirim Hadiah" }, placeholdersEn: { "jazz-vintage": "Send a Gift" } },
+  { key: "gift_transfer_lead", label: "Pengantar Transfer", labelEn: "Transfer Lead", section: "gift", order: 50, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Silakan transfer ke rekening berikut:" }, placeholdersEn: { "jazz-vintage": "Please transfer to the account below:" } },
+  { key: "gift_address_lead", label: "Pengantar Alamat Hadiah", labelEn: "Address Lead", section: "gift", order: 60, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Anda juga dapat mengirim hadiah ke alamat berikut:" }, placeholdersEn: { "jazz-vintage": "You may also send a gift to this address:" } },
+  { key: "copy_address_button", label: "Teks Tombol Salin Alamat", labelEn: "Copy Address Button", section: "gift", order: 70, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Salin Alamat" }, placeholdersEn: { "jazz-vintage": "Copy Address" } },
+  { key: "dresscode_title", label: "Judul Dress Code", labelEn: "Dress Code Heading", section: "dresscode", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Tema Busana" }, placeholdersEn: { "jazz-vintage": "Dress Code" } },
+  { key: "dresscode_kicker", label: "Label Kecil Dress Code", labelEn: "Dress Code Kicker", section: "dresscode", order: 20, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Black tie, warna hangat" }, placeholdersEn: { "jazz-vintage": "Black tie, warm tones" } },
+  { key: "wishes_title", label: "Judul Ucapan", labelEn: "Wishes Heading", section: "wishes", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Doa & Ucapan" }, placeholdersEn: { "jazz-vintage": "Wishes & Prayers" } },
+  { key: "wishes_intro", label: "Pengantar Ucapan", labelEn: "Wishes Intro", section: "wishes", order: 20, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Tuliskan doa dan ucapan terbaik Anda untuk kami." }, placeholdersEn: { "jazz-vintage": "Leave your best prayers and wishes for us." } },
+  { key: "wishes_name_label", label: "Label Nama", labelEn: "Name Label", section: "wishes", order: 30, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Nama" }, placeholdersEn: { "jazz-vintage": "Name" } },
+  { key: "wishes_name_placeholder", label: "Placeholder Nama", labelEn: "Name Placeholder", section: "wishes", order: 40, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Nama lengkap" }, placeholdersEn: { "jazz-vintage": "Full name" } },
+  { key: "wishes_message_label", label: "Label Ucapan", labelEn: "Message Label", section: "wishes", order: 50, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Ucapan" }, placeholdersEn: { "jazz-vintage": "Message" } },
+  { key: "wishes_message_placeholder", label: "Placeholder Ucapan", labelEn: "Message Placeholder", section: "wishes", order: 60, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Tulis doa atau ucapan Anda" }, placeholdersEn: { "jazz-vintage": "Write your prayer or wish" } },
+  { key: "wishes_submit", label: "Teks Tombol Kirim Ucapan", labelEn: "Wishes Submit", section: "wishes", order: 70, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Kirim Ucapan" }, placeholdersEn: { "jazz-vintage": "Send Wishes" } },
+  { key: "wishes_empty", label: "Teks Saat Belum Ada Ucapan", labelEn: "Empty Wishes", section: "wishes", order: 80, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Belum ada ucapan. Jadilah yang pertama." }, placeholdersEn: { "jazz-vintage": "No wishes yet. Be the first." } },
+  { key: "inviting_title", label: "Judul Turut Mengundang", labelEn: "Inviting Heading", section: "inviting", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Turut Mengundang" }, placeholdersEn: { "jazz-vintage": "With the Blessing of" } },
+  { key: "inviting_intro", label: "Pengantar Turut Mengundang", labelEn: "Inviting Intro", section: "inviting", order: 20, multiline: true, rows: 2, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Kami juga menghadirkan keluarga yang turut mengundang:" }, placeholdersEn: { "jazz-vintage": "We also present the families who extend this invitation with us:" } },
+  { key: "closing_kicker", label: "Sapaan Penutup", labelEn: "Closing Kicker", section: "closing", order: 10, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Terima Kasih" }, placeholdersEn: { "jazz-vintage": "Thank You" } },
+  { key: "closing_message", label: "Kalimat Penutup", labelEn: "Closing Message", section: "closing", order: 20, multiline: true, rows: 3, templates: ["jazz-vintage"], placeholders: { "jazz-vintage": "Merupakan kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir dan memberikan doa restu." }, placeholdersEn: { "jazz-vintage": "It is an honour and a joy for us that you would come and give us your blessing." } }
+)
+
+// Florea — the forest-garden invitation. English sample copy matches the
+// component's defaults so the editor hint is exactly what the guest sees.
+TEMPLATE_EXTRA_FIELDS.push(
+  { key: "cover_kicker", label: "Label Kecil Sampul", labelEn: "Cover Kicker", section: "sampul", order: 10, templates: ["florea"], placeholders: { florea: "Pernikahan" }, placeholdersEn: { florea: "The Wedding Of" } },
+  { key: "cover_guest_label", label: "Sapaan Tamu", labelEn: "Guest Greeting", section: "sampul", order: 11, templates: ["florea"], placeholders: { florea: "Kepada," }, placeholdersEn: { florea: "Dear," } },
+  { key: "open_button", label: "Teks Tombol Buka", labelEn: "Open Button", section: "sampul", order: 20, templates: ["florea"], placeholders: { florea: "Buka Undangan" }, placeholdersEn: { florea: "Open Invitation" } },
+  { key: "countdown_title", label: "Judul Hitung Mundur", labelEn: "Countdown Heading", section: "acara", order: 10, templates: ["florea"], placeholders: { florea: "Simpan Tanggal" }, placeholdersEn: { florea: "Save the Date" } },
+  { key: "countdown_intro", label: "Pengantar Hitung Mundur", labelEn: "Countdown Intro", section: "acara", order: 11, templates: ["florea"], placeholders: { florea: "Menuju hari bahagia" }, placeholdersEn: { florea: "Until the day" } },
+  { key: "save_date_label", label: "Teks Tombol Simpan Tanggal", labelEn: "Save the Date Button", section: "acara", order: 12, templates: ["florea"], placeholders: { florea: "Simpan ke Kalender" }, placeholdersEn: { florea: "Add to Calendar" } },
+  { key: "mempelai_kicker", label: "Judul Mempelai", labelEn: "Couple Heading", section: "mempelai", order: 10, templates: ["florea"], placeholders: { florea: "Kedua Mempelai" }, placeholdersEn: { florea: "Groom & Bride" } },
+  { key: "profiles_intro", label: "Pengantar Mempelai", labelEn: "Couple Intro", section: "mempelai", order: 20, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Dengan penuh sukacita, kami mengundang Anda untuk menyaksikan pernikahan kami" }, placeholdersEn: { florea: "The pleasure of your company is requested at the marriage of" } },
+  { key: "love_story_title", label: "Judul Cerita Cinta", labelEn: "Love Story Heading", section: "cerita", order: 10, templates: ["florea"], placeholders: { florea: "Kisah Cinta Kami" }, placeholdersEn: { florea: "Our Love Story" } },
+  { key: "events_title", label: "Judul Acara", labelEn: "Events Heading", section: "acara", order: 20, templates: ["florea"], placeholders: { florea: "Rangkaian Acara" }, placeholdersEn: { florea: "The Celebration" } },
+  { key: "events_kicker", label: "Label Acara", labelEn: "Events Kicker", section: "acara", order: 21, templates: ["florea"], placeholders: { florea: "Sabtu, 26 Juni 2027" }, placeholdersEn: { florea: "Saturday, 26 June 2027" } },
+  { key: "events_note", label: "Catatan Acara", labelEn: "Events Note", section: "acara", order: 22, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Kami menantikan kehadiran dan doa restu Anda." }, placeholdersEn: { florea: "We look forward to celebrating with you." } },
+  { key: "maps_label", label: "Teks Tombol Peta", labelEn: "Maps Button", section: "acara", order: 23, templates: ["florea"], placeholders: { florea: "Lihat Lokasi" }, placeholdersEn: { florea: "View Location" } },
+  { key: "inviting_title", label: "Judul Turut Mengundang", labelEn: "Inviting Heading", section: "inviting", order: 10, templates: ["florea"], placeholders: { florea: "Turut Mengundang" }, placeholdersEn: { florea: "With Honour" } },
+  { key: "inviting_intro", label: "Pengantar Turut Mengundang", labelEn: "Inviting Intro", section: "inviting", order: 20, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Bersama keluarga-keluarga yang turut mengundang dalam hari bahagia kami." }, placeholdersEn: { florea: "Together with the families who extend this invitation alongside us." } },
+  { key: "rundown_title", label: "Judul Rundown", labelEn: "Rundown Heading", section: "rundown", order: 10, templates: ["florea"], placeholders: { florea: "Susunan Acara" }, placeholdersEn: { florea: "The Day" } },
+  { key: "rundown_kicker", label: "Label Rundown", labelEn: "Rundown Kicker", section: "rundown", order: 20, templates: ["florea"], placeholders: { florea: "Program Acara" }, placeholdersEn: { florea: "Program" } },
+  { key: "rundown_intro", label: "Pengantar Rundown", labelEn: "Rundown Intro", section: "rundown", order: 30, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Urutan perayaan kami, dari kedatangan pertama hingga tarian terakhir." }, placeholdersEn: { florea: "The order of our celebration, from the first arrival to the last dance." } },
+  { key: "dresscode_title", label: "Judul Dress Code", labelEn: "Dress Code Heading", section: "dresscode", order: 10, templates: ["florea"], placeholders: { florea: "Tema Busana" }, placeholdersEn: { florea: "Dresscode" } },
+  { key: "dresscode_intro", label: "Pengantar Dress Code", labelEn: "Dress Code Intro", section: "dresscode", order: 20, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Kami dengan senang hati meminta Anda mengenakan palet warna kami di hari bahagia kami." }, placeholdersEn: { florea: "We kindly request our favourite people to dress in our colour palette on our special day." } },
+  { key: "video_title", label: "Judul Video", labelEn: "Video Heading", section: "video", order: 10, templates: ["florea"], placeholders: { florea: "Video Prewedding" }, placeholdersEn: { florea: "Prewedding Video" } },
+  { key: "video_intro", label: "Pengantar Video", labelEn: "Video Intro", section: "video", order: 20, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Film singkat dari hari-hari sebelum pernikahan kami." }, placeholdersEn: { florea: "A short film from the days before the wedding." } },
+  { key: "livestream_title", label: "Judul Siaran Langsung", labelEn: "Livestream Heading", section: "video", order: 30, templates: ["florea"], placeholders: { florea: "Siaran Langsung" }, placeholdersEn: { florea: "Live Streaming" } },
+  { key: "livestream_cta", label: "Teks Tombol Siaran Langsung", labelEn: "Livestream Button", section: "video", order: 40, templates: ["florea"], placeholders: { florea: "Siaran Langsung" }, placeholdersEn: { florea: "Live Streaming" } },
+  { key: "gallery_title", label: "Judul Galeri", labelEn: "Gallery Heading", section: "galeri", order: 10, templates: ["florea"], placeholders: { florea: "Momen Kami" }, placeholdersEn: { florea: "Our Moments" } },
+  { key: "gallery_intro", label: "Pengantar Galeri", labelEn: "Gallery Intro", section: "galeri", order: 20, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Pernikahan yang bahagia dimulai ketika kita menikah dengan orang yang kita cintai." }, placeholdersEn: { florea: "Happy marriages begin when we marry the ones we love." } },
+  { key: "gift_intro_title", label: "Judul Hadiah", labelEn: "Gift Heading", section: "gift", order: 10, templates: ["florea"], placeholders: { florea: "Tanda Kasih" }, placeholdersEn: { florea: "Wedding Gift" } },
+  { key: "gift_intro_description", label: "Pengantar Hadiah", labelEn: "Gift Intro", section: "gift", order: 20, multiline: true, rows: 3, templates: ["florea"], placeholders: { florea: "Kehadiran Anda adalah hadiah terbesar bagi kami. Namun jika Anda ingin memberikan tanda kasih, silakan gunakan detail di bawah ini." }, placeholdersEn: { florea: "Your presence is a present in itself. But if you do wish to give us something else, please use the details below." } },
+  { key: "gift_wish", label: "Kalimat Kasih Hadiah", labelEn: "Gift Wish", section: "gift", order: 30, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Terima kasih atas kasih dan doa yang Anda berikan." }, placeholdersEn: { florea: "Thank you for your love and prayers." } },
+  { key: "copy_account_button", label: "Teks Tombol Salin Rekening", labelEn: "Copy Number Button", section: "gift", order: 40, templates: ["florea"], placeholders: { florea: "Salin" }, placeholdersEn: { florea: "Copy" } },
+  { key: "copy_address_button", label: "Teks Tombol Salin Alamat", labelEn: "Copy Address Button", section: "gift", order: 50, templates: ["florea"], placeholders: { florea: "Salin" }, placeholdersEn: { florea: "Copy" } },
+  { key: "copy_account_toast", label: "Notifikasi Salin Rekening", labelEn: "Copy Number Toast", section: "gift", order: 60, templates: ["florea"], placeholders: { florea: "Nomor rekening tersalin" }, placeholdersEn: { florea: "Account number copied" } },
+  { key: "copy_address_toast", label: "Notifikasi Salin Alamat", labelEn: "Copy Address Toast", section: "gift", order: 70, templates: ["florea"], placeholders: { florea: "Alamat tersalin" }, placeholdersEn: { florea: "Address copied" } },
+  { key: "wishes_title", label: "Judul Ucapan", labelEn: "Wishes Heading", section: "wishes", order: 10, templates: ["florea"], placeholders: { florea: "Ucapan Terbaik" }, placeholdersEn: { florea: "Best Wishes" } },
+  { key: "wishes_intro", label: "Pengantar Ucapan", labelEn: "Wishes Intro", section: "wishes", order: 20, multiline: true, rows: 2, templates: ["florea"], placeholders: { florea: "Tinggalkan ucapan dan doa terbaik Anda di sini." }, placeholdersEn: { florea: "Leave us your beautiful wishes and most sincere prayers here." } },
+  { key: "wishes_name_label", label: "Label Nama Pengirim", labelEn: "Name Label", section: "wishes", order: 30, templates: ["florea"], placeholders: { florea: "Nama" }, placeholdersEn: { florea: "Name" } },
+  { key: "wishes_name_placeholder", label: "Placeholder Nama", labelEn: "Name Placeholder", section: "wishes", order: 40, templates: ["florea"], placeholders: { florea: "Nama Anda" }, placeholdersEn: { florea: "Your name" } },
+  { key: "wishes_message_label", label: "Label Pesan", labelEn: "Message Label", section: "wishes", order: 50, templates: ["florea"], placeholders: { florea: "Ucapan Terbaik Anda" }, placeholdersEn: { florea: "Your Best Wishes" } },
+  { key: "wishes_message_placeholder", label: "Placeholder Pesan", labelEn: "Message Placeholder", section: "wishes", order: 60, templates: ["florea"], placeholders: { florea: "Tulis ucapan Anda…" }, placeholdersEn: { florea: "Write your wish…" } },
+  { key: "wishes_submit", label: "Teks Tombol Kirim", labelEn: "Submit Button", section: "wishes", order: 70, templates: ["florea"], placeholders: { florea: "Kirim Ucapan" }, placeholdersEn: { florea: "Send Wishes" } },
+  { key: "wishes_empty", label: "Teks Ucapan Kosong", labelEn: "Empty Wishes", section: "wishes", order: 80, templates: ["florea"], placeholders: { florea: "Belum ada ucapan. Jadilah yang pertama." }, placeholdersEn: { florea: "Be the first to leave a wish." } },
+  { key: "closing_message", label: "Pesan Penutup", labelEn: "Closing Message", section: "closing", order: 20, multiline: true, rows: 4, templates: ["florea"], placeholders: { florea: "Merupakan kebahagiaan terbesar bagi kami jika Anda hadir dan membawa restu dalam babak baru ini." }, placeholdersEn: { florea: "It would be our greatest joy to have you with us as we begin this new chapter." } },
 )

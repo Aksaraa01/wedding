@@ -2,18 +2,46 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { getTemplateComponent } from "@/components/templates"
-import { thumbUrl, thumbStoryImages } from "@/lib/storageUrl"
+import {
+  thumbUrl,
+  thumbStoryImages,
+  portraitCropUrl,
+  coverFullUrl,
+  usesHighQualityMedia,
+} from "@/lib/storageUrl"
 import { resolveChildren, thumbChildren } from "@/lib/children"
 import { getRowGates, getFeatureIncluded } from "@/lib/featureGates"
 import { cachedRead } from "@/lib/refCache"
 import { ASSETS } from "@/lib/assets"
 import { eventLabels } from "@/lib/eventType"
 import { normalizeLanguage } from "@/lib/i18n"
+import { templateContentWithDefaults } from "@/lib/templateExtras"
 
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const { data } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select("bride_name, groom_name, language, selected_template_id")
+    .eq("id", id)
+    .single()
+  let metaCode: string | null = null
+  if (data?.selected_template_id) {
+    const { data: tpl } = await supabaseAdmin
+      .from("web_templates")
+      .select("code")
+      .eq("id", data.selected_template_id)
+      .maybeSingle()
+    metaCode = tpl?.code || null
+  }
+  const lang = normalizeLanguage(data?.language)
+  const couple = [data?.groom_name, data?.bride_name].filter(Boolean).join(" & ")
+  return {
+    title: lang === "en" ? `Invitation Preview — ${couple}` : `Pratinjau Undangan — ${couple}`,
+    description: lang === "en" ? "Private preview of your invitation." : "Pratinjau undangan Anda.",
+    robots: { index: false, follow: false },
+  }
 }
 
 // GET /preview/[id] — couple preview of an IN-HOUSE invitation, rendered from
@@ -68,6 +96,8 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
   const giftAddress = (giftAddrRes.data as any)?.full_address || undefined
   const giftAddressName = (giftAddrRes.data as any)?.recipient_name || undefined
   const trackUrl = (trackRes.data as any)?.audio_url || ASSETS.defaultMusic
+  // Canary: keep the couple's own preview identical to what guests receive.
+  const hqMedia = usesHighQualityMedia(profile.slug)
 
   return (
     <Template
@@ -75,16 +105,16 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
       groom_name={profile.groom_name}
       estimated_wedding_date={profile.estimated_wedding_date}
       slug={profile.slug || ""}
-      guest_name="Tamu Undangan"
+      guest_name={normalizeLanguage(profile.language) === "en" ? "Guest" : "Tamu Undangan"}
       couple_illustration_url={(thumbUrl(profile.couple_illustration_url, 800) as string) || undefined}
-      cover_photos={(thumbUrl(profile.cover_photos, 1200) as typeof profile.cover_photos) || undefined}
+      cover_photos={((hqMedia ? coverFullUrl(profile.cover_photos) : thumbUrl(profile.cover_photos, 1200)) as typeof profile.cover_photos) || undefined}
       couple_initials={profile.couple_initials || undefined}
       display_name={profile.display_name || undefined}
       grayscale={profile.grayscale || undefined}
       groom_full_name={profile.groom_full_name || undefined}
       bride_full_name={profile.bride_full_name || undefined}
-      groom_photo_url={(thumbUrl(profile.groom_photo_url, 800) as typeof profile.groom_photo_url) || undefined}
-      bride_photo_url={(thumbUrl(profile.bride_photo_url, 800) as typeof profile.bride_photo_url) || undefined}
+      groom_photo_url={((hqMedia ? portraitCropUrl(profile.groom_photo_url) : thumbUrl(profile.groom_photo_url, 800)) as typeof profile.groom_photo_url) || undefined}
+      bride_photo_url={((hqMedia ? portraitCropUrl(profile.bride_photo_url) : thumbUrl(profile.bride_photo_url, 800)) as typeof profile.bride_photo_url) || undefined}
       groom_parents={profile.groom_parents || undefined}
       bride_parents={profile.bride_parents || undefined}
       groom_instagram={profile.groom_instagram || undefined}
@@ -93,7 +123,7 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
       video_url={profile.video_url || undefined}
       opening_title={profile.opening_title || undefined}
       opening_description={profile.opening_description || undefined}
-      template_content={(profile.template_content as Record<string, string>) || undefined}
+      template_content={templateContentWithDefaults(templateCode, normalizeLanguage(profile.language), profile.template_content as Record<string, string> | null)}
       preview_mode
       dresscode={(profile.dresscode as any) || undefined}
       livestream={(profile.livestream as any) || undefined}
