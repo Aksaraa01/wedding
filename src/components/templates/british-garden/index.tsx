@@ -645,7 +645,7 @@ export default function BritishGarden(profile: TemplateProps) {
 
           {/* opening words — between the event and the countdown */}
           {hasOpening ? (
-            <section className="quote-wrap" aria-label={t("secOpening", lang)}>
+            <section className="quote-wrap bg-opening-moved" aria-label={t("secOpening", lang)}>
               <Ornaments nodes={ORNS["quote-wrap"]} />
               <div className="p-relative quote-frame-wrap">
                 <h2 className="bg-opening__title" data-aos="fade-up" data-aos-duration="1100">
