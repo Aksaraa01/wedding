@@ -165,7 +165,6 @@ export default function BritishGarden(profile: TemplateProps) {
   const openingDescription = (profile.opening_description || "").trim()
   const quoteText = (profile.quote_text || "").trim()
   const quoteSource = (profile.quote_source || "").trim()
-  const hasOpening = !!openingDescription || !!quoteText
 
   const mempelaiTitle = tc.mempelai_title || t("theBrideAndGroom", lang)
   const mempelaiIntro = tc.mempelai_intro || t("coupleInviteLine", lang)
@@ -466,6 +465,21 @@ export default function BritishGarden(profile: TemplateProps) {
             </div>
           </section>
 
+          {/* quote — the reference keeps it directly after the welcome */}
+          {quoteText ? (
+            <section className="quote-wrap" aria-label={t("secOpening", lang)}>
+              <Ornaments nodes={ORNS["quote-wrap"]} />
+              <div className="p-relative quote-frame-wrap">
+                <div className="quote" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="120">
+                  <p className="quote-caption">
+                    “{quoteText}”
+                    <span className="bg-quote__source">— {quoteSource || coupleShort} —</span>
+                  </p>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
           {/* 5. mempelai */}
           <section className="couple-wrap" aria-label={t("secCouple", lang)}>
             <div className="couple">
@@ -643,29 +657,18 @@ export default function BritishGarden(profile: TemplateProps) {
             </section>
           ) : null}
 
-          {/* opening words — between the event and the countdown */}
-          {hasOpening ? (
-            <section className="quote-wrap bg-opening-moved" aria-label={t("secOpening", lang)}>
-              <Ornaments nodes={ORNS["quote-wrap"]} />
-              <div className="p-relative quote-frame-wrap">
+          {/* opening words — the owner wants this pair between the event and Save the Date */}
+          {openingDescription || (profile.opening_title || "").trim() ? (
+            <section className="bg-opening-words" aria-label={t("secOpening", lang)}>
+              <div className="bg-opening-words__inner">
                 <h2 className="bg-opening__title" data-aos="fade-up" data-aos-duration="1100">
                   {openingTitle}
                 </h2>
-                <div className="quote" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="120">
-                  <p className="quote-caption">
-                    {quoteText ? <>“{quoteText}”</> : openingDescription}
-                    {quoteText && quoteSource ? (
-                      <span className="bg-quote__source">— {quoteSource} —</span>
-                    ) : quoteText ? (
-                      <span className="bg-quote__source">— {coupleShort} —</span>
-                    ) : null}
+                {openingDescription ? (
+                  <p className="bg-opening__desc" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="120">
+                    {openingDescription}
                   </p>
-                  {quoteText && openingDescription ? (
-                    <p className="bg-opening__desc" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="220">
-                      {openingDescription}
-                    </p>
-                  ) : null}
-                </div>
+                ) : null}
               </div>
             </section>
           ) : null}

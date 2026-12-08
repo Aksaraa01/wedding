@@ -444,32 +444,17 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 }
 .british-garden-root section.cover > .inner{position:relative;z-index:1}
 
-/* Opening words moved between the event and the countdown: keep the reference
-   garden stage, but anchor the copy at its foot so it sits directly above
-   "Save the Date" (the owner's requested position) instead of at the top with
-   the stage's empty tail below it. */
-.british-garden-root .bg-opening-moved{
-  display:flex;flex-direction:column;justify-content:flex-end;
-  padding:6% 15.4% 5%;
-  min-height:620px;
+/* ── opening words (opening_title + opening_description) ────────────────── */
+.british-garden-root .bg-opening-words{
+  position:relative;padding:8% 24px 6%;text-align:center;
+  background:var(--background-primary);
 }
-.british-garden-root .bg-opening-moved .quote-frame-wrap{margin:0 auto;width:100%}
-@media only screen and (min-width:961px){
-  .british-garden-root .bg-opening-moved{min-height:720px;padding:6% 15.4% 5%}
+.british-garden-root .bg-opening-words__inner{
+  display:flex;flex-direction:column;align-items:center;
+  gap:clamp(14px,2.2vh,24px);max-width:640px;margin:0 auto;
 }
-@media only screen and (max-width:960px){
-  .british-garden-root .bg-opening-moved{min-height:560px;padding:12% 24px 8%}
-}
-
-/* keep the moved opening copy readable over the garden stage */
-.british-garden-root .bg-opening-moved .quote-frame-wrap{position:relative;z-index:2}
-.british-garden-root .bg-opening-moved .quote-frame-wrap::before{
-  content:"";position:absolute;inset:-14% -10%;z-index:-1;pointer-events:none;
-  background:radial-gradient(62% 68% at 50% 50%, rgba(255,251,237,.96) 0%, rgba(255,251,237,.86) 46%, rgba(255,251,237,0) 100%);
-}
-
-/* keep the garden art as a band above the moved copy, leaving the cream area
-   the owner pointed at for the greeting itself */
-.british-garden-root .bg-opening-moved > .ornaments-wrapper{
-  top:0;bottom:auto;height:54%;overflow:hidden;
+.british-garden-root .bg-opening-words .bg-opening__title{margin:0}
+.british-garden-root .bg-opening-words .bg-opening__desc{margin:0}
+@media only screen and (max-width:560px){
+  .british-garden-root .bg-opening-words{padding:10% 24px 8%}
 }
