@@ -10,7 +10,7 @@ reference 1:1 instead of being re-skinned.
   (`index.tsx`, `Wishes.tsx`, `OrnTree.tsx`, `ornaments.ts`, `assets.ts`,
   `british-garden.css` = scoped reference CSS, `british-garden-extra.css` =
   authored layer)
-- Assets: `public/templates/british-garden/` — 79 files, **3.8 MB** (the
+- Assets: `public/templates/british-garden/` — 80 files, **4.0 MB** (the
   reference ships 6.4 MB of PNG). All ornaments converted to webp (quality
   78–89, alpha kept); the two opaque background plates are jpg.
 - Row: `web_templates.code = 'british-garden'`, tier `Baru`, category
