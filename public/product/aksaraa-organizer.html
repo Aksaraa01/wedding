@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aksaraa Organizer · Product Document</title>
+<meta name="description" content="Platform white-label untuk wedding organizer, salon, dan photography: website, portal klien, back office, dan undangan digital." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --cream:#FBF8F3;
+    --paper:#FFFDF9;
+    --ink:#1A1817;
+    --slate:#6B6259;
+    --line:#E4DACD;
+    --terra:#B34E3F;
+    --terra-dark:#943D30;
+    --gold:#B89058;
+    --sage:#7C8B72;
+    --radius:26px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  .serif{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+  .eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--terra);font-weight:600}
+  .muted{color:var(--slate)}
+  .tiny{font-size:11px}
+
+  /* Top bar */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    background:rgba(251,248,243,.92);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+  .brand .mark{width:30px;height:30px;border-radius:9px;background:var(--terra);color:#fff;display:grid;place-items:center;font-family:"Playfair Display",serif;font-size:14px}
+  .topnav{display:flex;gap:20px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--slate)}
+  .topnav a{text-decoration:none}
+  .topnav a:hover{color:var(--terra)}
+  .top-cta{background:var(--terra);color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;white-space:nowrap}
+  .top-cta:hover{background:var(--terra-dark)}
+
+  /* Hero */
+  .hero{padding:64px 0 40px;position:relative;overflow:hidden}
+  .hero:before{
+    content:"";position:absolute;inset:-20% -10% auto -10%;height:70%;
+    background:radial-gradient(60% 60% at 70% 20%, rgba(184,144,88,.16), transparent 70%),
+               radial-gradient(45% 45% at 15% 30%, rgba(179,78,63,.10), transparent 70%);
+    pointer-events:none;
+  }
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:46px;align-items:center}
+  h1{font-family:"Playfair Display",serif;font-size:clamp(38px,5vw,62px);line-height:1.02;font-weight:600;margin:14px 0 0}
+  .hero p.lead{font-size:16px;max-width:46ch;color:#4B443D;margin:20px 0 0}
+  .hero .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;padding:13px 20px;border-radius:999px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+  .btn-primary{background:var(--terra);color:#fff}
+  .btn-primary:hover{background:var(--terra-dark)}
+  .btn-ghost{border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:30px;max-width:470px}
+  .stat{border:1px solid var(--line);background:rgba(255,255,255,.6);border-radius:16px;padding:12px 14px}
+  .stat b{display:block;font-family:"Playfair Display",serif;font-size:24px;line-height:1}
+  .stat span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
+
+  .shot{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:8px;box-shadow:0 24px 60px rgba(58,42,30,.14)}
+  .shot img{border-radius:20px;width:100%;height:auto}
+  .shot.phone img{height:auto;aspect-ratio:9/19;object-fit:cover;object-position:top}
+  .shot .dots{display:flex;gap:5px;padding:2px 4px 9px}
+  .shot .dots i{width:7px;height:7px;border-radius:50%;background:#E3D6C7;display:block}
+  .caption{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);margin-top:10px}
+  .phone{max-width:300px;margin:0 auto}
+
+  /* AIDA sections */
+  section.block{padding:64px 0}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:26px;flex-wrap:wrap}
+  .section-head h2{font-family:"Playfair Display",serif;font-size:clamp(28px,3.4vw,42px);line-height:1.08;margin:8px 0 0;font-weight:600}
+  .section-head p{max-width:52ch;color:var(--slate);margin:8px 0 0;font-size:14px}
+  .aida{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600}
+
+  .interest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .interest-grid figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:10px}
+  .interest-grid img{width:100%;height:auto;border-radius:16px;aspect-ratio:9/16;object-fit:cover;object-position:top}
+  .interest-grid figcaption{padding:10px 4px 2px;font-size:12px;color:var(--slate)}
+
+  .feature-row{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;padding:38px 0;border-top:1px solid var(--line)}
+  .feature-row:first-of-type{border-top:0}
+  .feature-row.flip .copy{order:2}
+  .feature-row.flip .visual{order:1}
+  .feature-row.wide-visual{grid-template-columns:1fr 1.45fr}
+  .feature-row h3{font-family:"Playfair Display",serif;font-size:28px;line-height:1.12;margin:10px 0 10px;font-weight:600}
+  .feature-row p{color:var(--slate);font-size:14px;max-width:46ch;margin:0 0 14px}
+  .mini-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+  .mini-list li{font-size:12.5px;color:#3F3933;display:flex;gap:8px;align-items:flex-start}
+  .mini-list li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--terra);margin-top:7px;flex:none}
+  .visual-stack{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .visual-stack.phones img{height:auto;aspect-ratio:9/19;object-fit:cover;object-position:top}
+  .flow-shots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .flow-shots .shot{padding:6px;box-shadow:0 16px 40px rgba(58,42,30,.12)}
+  .flow-shots img{height:auto;aspect-ratio:9/19;object-fit:cover;object-position:top}
+  .visual-stack .shot{padding:6px;box-shadow:0 16px 40px rgba(58,42,30,.12)}
+  .visual-stack .phone{max-width:none}
+
+  .feature-board{background:var(--paper);border-block:1px solid var(--line);padding:52px 0}
+  .board-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .board-card{border:1px solid var(--line);background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+  .board-thumb{aspect-ratio:4/3;overflow:hidden;background:#F2EBE1;border-bottom:1px solid var(--line)}
+  .board-thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .board-body{padding:15px 16px 17px}
+  .board-body h3{font-family:"Playfair Display",serif;font-size:18px;line-height:1.15;margin:0 0 9px;font-weight:600}
+  .board-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}
+  .board-list li{font-size:10.5px;line-height:1.35;color:#4B443D;display:flex;gap:6px;align-items:flex-start}
+  .board-list li:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--gold);margin-top:5px;flex:none}
+
+  /* Flows */
+  .flow-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .flow{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:24px}
+  .flow h3{font-family:"Playfair Display",serif;font-size:24px;margin:0 0 4px}
+  .flow .who{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:step}
+  .steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+  .steps li:before{
+    counter-increment:step;content:counter(step,decimal-leading-zero);
+    font-family:"Playfair Display",serif;font-size:13px;color:var(--terra);
+    border:1px solid rgba(179,78,63,.35);background:rgba(179,78,63,.06);
+    width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;
+  }
+  .steps b{display:block;font-size:13px}
+  .steps span{display:block;font-size:11.5px;color:var(--slate);margin-top:1px}
+
+  /* Price cards */
+  .price-band{padding:0 0 40px}
+  .price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .price{border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:16px 16px 14px}
+  .price small{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--slate)}
+  .price b{display:block;font-family:"Playfair Display",serif;font-size:24px;margin-top:6px;line-height:1}
+  .price span{display:block;font-size:10.5px;color:var(--slate);margin-top:6px}
+  .price.hot{border-color:rgba(179,78,63,.35);background:rgba(179,78,63,.05)}
+
+  /* Commission */
+  .money{background:#1E1B19;color:#F8F2E9;border-radius:30px;padding:38px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+  .money h2{font-family:"Playfair Display",serif;font-size:34px;line-height:1.1;margin:8px 0 12px}
+  .money p{color:rgba(248,242,233,.72);font-size:13.5px;max-width:44ch;margin:0}
+  .money .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+  .money .cell{border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px}
+  .money .cell small{display:block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,242,233,.55)}
+  .money .cell b{font-family:"Playfair Display",serif;font-size:20px;display:block;margin-top:5px}
+  .money .cell b.terra{color:#E7A090}
+  .money .note{font-size:10px;color:rgba(248,242,233,.5);margin-top:14px}
+
+  /* CTA */
+  .cta{padding:66px 0;text-align:center}
+  .cta h2{font-family:"Playfair Display",serif;font-size:clamp(30px,4vw,48px);line-height:1.05;margin:0 auto;max-width:18ch}
+  .cta p{color:var(--slate);font-size:14px;margin:14px auto 0;max-width:48ch}
+  .cta .cta-row{justify-content:center;margin-top:24px}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--slate);font-size:10.5px;letter-spacing:.04em}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media (max-width:900px){
+    .price-grid{grid-template-columns:1fr 1fr}
+    .flow-shots{grid-template-columns:1fr 1fr}
+    .hero-grid,.feature-row,.money{grid-template-columns:1fr}
+    .feature-row.flip .copy,.feature-row.flip .visual{order:initial}
+    .interest-grid{grid-template-columns:1fr}
+    .flow-wrap{grid-template-columns:1fr}
+    .phone{max-width:260px}
+    .hero{padding-top:36px}
+    .topnav{display:none}
+  }
+  @media (max-width:520px){
+    .stat-row{grid-template-columns:1fr 1fr}
+    .visual-stack{grid-template-columns:1fr}
+    .money .row{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="mark">A</span> Aksaraa Organizer</div>
+    <nav class="topnav">
+      <a href="#masalah">Masalah</a>
+      <a href="#produk">Produk</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#alur">Alur</a>
+      <a href="#komisi">Komisi</a>
+    </nav>
+    <a class="top-cta" href="/organizer/login">Masuk back office</a>
+  </div>
+</header>
+
+<!-- A: ATTENTION -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Aksaraa Organizer · untuk wedding organizer, salon, dan studio foto</p>
+      <h1>Undangan klien Anda bisa jadi pemasukan baru.</h1>
+      <p class="lead">
+        Website organizer, portal klien, back office, dan undangan digital dalam satu platform.
+        Semua pakai brand Anda. Jual undangan dengan harga resmi, komisinya untuk Anda.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/organizer">Jadwalkan demo</a>
+        <a class="btn btn-ghost" href="/organizer/app">Lihat back office</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><b>3</b><span>Tema website</span></div>
+        <div class="stat"><b>20%</b><span>Dari harga resmi</span></div>
+        <div class="stat"><b>100%</b><span>White-label</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="shot">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <img width="1440" height="900" src="img/organizer-dashboard.jpg" alt="Dashboard back office organizer" fetchpriority="high" />
+      </div>
+      <p class="caption">Back office organizer · ringkasan bisnis dan proyek</p>
+    </div>
+  </div>
+</section>
+
+<!-- I: INTEREST -->
+<section class="block" id="masalah">
+  <div class="wrap">
+    <p class="aida">01 · Masalah</p>
+    <div class="section-head">
+      <div>
+        <h2>Kabar proyek tercecer di banyak chat.</h2>
+      </div>
+      <p>
+        Update tim, file dari klien, progres acara, dan status pembayaran sering tersebar.
+        Portal klien menyatukan semuanya, jadi komunikasi tetap rapi dan klien bisa cek sendiri.
+      </p>
+    </div>
+    <div class="interest-grid">
+      <figure>
+        <img width="780" height="1688" src="img/portal-client.jpg" alt="Portal klien di mobile" loading="lazy" />
+        <figcaption>Klien lihat progres dan paket kapan saja.</figcaption>
+      </figure>
+      <figure>
+        <img width="780" height="1688" src="img/organizer-project-mobile.jpg" alt="Detail proyek organizer di mobile" loading="lazy" />
+        <figcaption>Update, tugas, dan file tersimpan di satu proyek.</figcaption>
+      </figure>
+      <figure>
+        <img width="780" height="1688" src="img/client-dashboard-mobile.jpg" alt="Dashboard undangan klien di mobile" loading="lazy" />
+        <figcaption>Undangan klien tetap terhubung ke proyek.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- D: DESIRE -->
+<section class="block" id="produk" style="padding-top:10px">
+  <div class="wrap">
+    <p class="aida">02 · Solusi</p>
+    <div class="section-head">
+      <div><h2>Satu platform, tiga hal yang Anda pakai tiap hari.</h2></div>
+      <p>Yang dilihat calon klien, yang dipakai tim Anda, dan yang dibuka klien setelah deal.</p>
+    </div>
+
+    <div class="feature-row">
+      <div class="copy">
+        <p class="eyebrow">Website organizer</p>
+        <h3>Website yang siap jualan, bukan template kosong.</h3>
+        <p>Tiga tema siap pakai. Tinggal pasang logo, warna, dan konten Anda.</p>
+        <ul class="mini-list">
+          <li>Edit per bagian, nyaman di HP</li>
+          <li>Portfolio, paket, layanan, testimoni, kontak</li>
+          <li>Form lead langsung masuk ke dashboard</li>
+          <li>Alamat web sendiri: nama-organizer.aksaraa.com</li>
+        </ul>
+      </div>
+      <div class="visual visual-stack phones">
+        <div class="shot phone"><img width="780" height="1688" src="img/tenant-garden.jpg" alt="Tema Garden Romantic" loading="lazy" /></div>
+        <div class="shot phone"><img width="780" height="1688" src="img/tenant-studio.jpg" alt="Tema Modern Studio" loading="lazy" /></div>
+      </div>
+    </div>
+
+    <div class="feature-row flip">
+      <div class="copy">
+        <p class="eyebrow">Back office</p>
+        <h3>Semua proyek kelihatan, tidak ada yang kelewat.</h3>
+        <p>Dari lead sampai hari-H, tim Anda kerja di satu tempat.</p>
+        <ul class="mini-list">
+          <li>Ringkasan bisnis, lead, dan pembayaran</li>
+          <li>Timeline, tahap sendiri, tugas, dan update</li>
+          <li>Lampiran foto, video, PDF, dan DOCX</li>
+          <li>Tim dengan hak akses berbeda</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <div class="shot"><img width="1440" height="1000" src="img/organizer-project.jpg" alt="Detail proyek organizer" loading="lazy" /></div>
+        <p class="caption">Detail proyek · paket, timeline, task, akses klien</p>
+      </div>
+    </div>
+
+    <div class="feature-row">
+      <div class="copy">
+        <p class="eyebrow">Portal klien</p>
+        <h3>Klien tenang karena tahu progresnya.</h3>
+        <p>Progres proyek, tugas yang perlu disiapkan, dan link ke dashboard undangan.</p>
+        <ul class="mini-list">
+          <li>Progres, hitung mundur, dan paket</li>
+          <li>Tugas dengan lampiran wajib</li>
+          <li>Notifikasi per organizer</li>
+          <li>Satu PIN per proyek, akun lama tetap aman</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <div class="shot phone"><img width="780" height="1688" src="img/portal-client.jpg" alt="Portal klien" loading="lazy" /></div>
+      </div>
+    </div>
+
+    <div class="feature-row flip">
+      <div class="copy">
+        <p class="eyebrow">Undangan digital</p>
+        <h3>Undangan dibuat sekali, klien bisa atur sendiri.</h3>
+        <p>Klien pilih desain, isi nama, tanggal, cerita, dan foto, lalu publish sendiri.</p>
+        <ul class="mini-list">
+          <li>Template bawaan dan template WordPress</li>
+          <li>RSVP, buku tamu QR, dinding ucapan, galeri tamu</li>
+          <li>Amplop digital, dress code, live streaming</li>
+          <li>White-label: nama dan logo Anda, bukan Aksaraa</li>
+        </ul>
+      </div>
+      <div class="visual visual-stack phones">
+        <div class="shot phone"><img width="780" height="1688" src="img/invitation-aadc.jpg" alt="Template undangan AADC" loading="lazy" /></div>
+        <div class="shot phone"><img width="780" height="1688" src="img/client-dashboard-mobile.jpg" alt="Dashboard undangan klien" loading="lazy" /></div>
+      </div>
+    </div>
+
+    <div class="feature-row wide-visual">
+      <div class="copy">
+        <p class="eyebrow">Katalog & komisi</p>
+        <h3>Jual undangan, buku tamu, dan galeri tanpa ubah harga.</h3>
+        <p>Anda tagih klien, setor neto ke Aksaraa, dan komisi Anda otomatis tercatat.</p>
+        <ul class="mini-list">
+          <li>Harga resmi, sama seperti di Aksaraa</li>
+          <li>Komisi 20% dengan batas maksimum per produk</li>
+          <li>Komisi bisa diatur khusus per organizer</li>
+          <li>Order, catatan komisi, dan setoran lewat ops</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <div class="shot"><img width="1440" height="1000" src="img/organizer-catalogue.jpg" alt="Katalog Aksaraa" loading="lazy" /></div>
+        <p class="caption">Katalog · komisi, harga resmi, dan paket dalam satu layar</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Feature breakdown -->
+<section class="feature-board" id="fitur">
+  <div class="wrap">
+    <p class="aida">Fitur lengkap</p>
+    <div class="section-head">
+      <div><h2>Fitur yang sudah bisa dipakai.</h2></div>
+      <p>Bukan rencana. Semua ini sudah jalan di platform.</p>
+    </div>
+    <div class="board-grid">
+      <article class="board-card">
+        <div class="board-thumb"><img width="780" height="1688" src="img/tenant-studio.jpg" alt="" loading="lazy" /></div>
+        <div class="board-body">
+          <h3>Website organizer</h3>
+          <ul class="board-list"><li>3 tema siap pakai</li><li>Edit per bagian</li><li>Portofolio</li><li>Paket & harga</li><li>Form lead</li><li>Testimoni</li><li>FAQ</li><li>Alamat web sendiri</li><li>Logo & warna brand</li></ul>
+        </div>
+      </article>
+      <article class="board-card">
+        <div class="board-thumb"><img width="1440" height="900" src="img/organizer-dashboard.jpg" alt="" loading="lazy" /></div>
+        <div class="board-body">
+          <h3>Back office</h3>
+          <ul class="board-list"><li>Ringkasan bisnis</li><li>Lead</li><li>Proyek</li><li>Tahap sendiri</li><li>Tugas</li><li>Update + lampiran</li><li>Riwayat aktivitas</li><li>Tim & hak akses</li><li>Paket organizer</li><li>DP & pelunasan</li><li>Notifikasi</li><li>Bisa dipasang di HP</li></ul>
+        </div>
+      </article>
+      <article class="board-card">
+        <div class="board-thumb"><img width="780" height="1688" src="img/portal-client.jpg" alt="" loading="lazy" /></div>
+        <div class="board-body">
+          <h3>Portal klien</h3>
+          <ul class="board-list"><li>Link klaim</li><li>PIN per proyek</li><li>Progres proyek</li><li>Tugas + upload</li><li>Pembayaran</li><li>Dashboard undangan</li><li>Notifikasi</li><li>Akses dari organizer</li></ul>
+        </div>
+      </article>
+      <article class="board-card">
+        <div class="board-thumb"><img width="780" height="1688" src="img/invitation-aadc.jpg" alt="" loading="lazy" /></div>
+        <div class="board-body">
+          <h3>Undangan digital</h3>
+          <ul class="board-list"><li>Template bawaan</li><li>Template WordPress</li><li>RSVP</li><li>Amplop digital</li><li>Voucher & diskon</li><li>Audio & musik</li><li>Peta lokasi</li><li>Dress code</li><li>Live streaming</li><li>Bahasa ID / EN</li></ul>
+        </div>
+      </article>
+      <article class="board-card">
+        <div class="board-thumb"><img width="780" height="1688" src="img/client-dashboard-mobile.jpg" alt="" loading="lazy" /></div>
+        <div class="board-body">
+          <h3>Tamu & acara</h3>
+          <ul class="board-list"><li>Buku tamu QR</li><li>Dinding ucapan</li><li>Galeri tamu</li><li>Tamu VIP</li><li>Pengingat WhatsApp</li><li>Scan QR tamu</li><li>Sambutan di LED</li><li>Check-in</li><li>Preview link dengan logo Anda</li></ul>
+        </div>
+      </article>
+      <article class="board-card">
+        <div class="board-thumb"><img width="1440" height="1000" src="img/organizer-catalogue.jpg" alt="" loading="lazy" /></div>
+        <div class="board-body">
+          <h3>Penjualan & white-label</h3>
+          <ul class="board-list"><li>Katalog Aksaraa</li><li>Komisi per organizer</li><li>Order & catatan komisi</li><li>Setor lewat ops</li><li>Harga resmi</li><li>Logo di portal</li><li>Logo di template</li><li>Tanpa brand Aksaraa</li><li>Data tiap organizer terpisah</li><li>Riwayat akses</li></ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- A: ACTION / flows -->
+<section class="block" id="alur">
+  <div class="wrap">
+    <p class="aida">03 · Alur</p>
+    <div class="section-head">
+      <div><h2>Alurnya simpel, dari dua sisi.</h2></div>
+      <p>Yang organizer kerjakan, dan yang klien lakukan.</p>
+    </div>
+
+    <div class="flow-wrap">
+      <div class="flow">
+        <p class="who">Dari sisi organizer</p>
+        <h3>Alur kerja organizer</h3>
+        <ol class="steps">
+          <li><div><b>Atur brand</b><span>Pilih tema, pasang logo dan warna, lalu tentukan paket jual.</span></div></li>
+          <li><div><b>Terima lead</b><span>Isian form website langsung masuk dashboard. Follow up dari satu tempat.</span></div></li>
+          <li><div><b>Buat proyek</b><span>Isi data pasangan, paket, dan pembayaran, lalu kirim link klaim.</span></div></li>
+          <li><div><b>Kelola persiapan</b><span>Timeline, tugas, update, dan lampiran ada di satu proyek.</span></div></li>
+          <li><div><b>Jual undangan</b><span>Pilih undangan, buku tamu, atau galeri. Order dan komisi otomatis tercatat.</span></div></li>
+          <li><div><b>Pantau dan serahkan</b><span>Buka dashboard klien, cek undangan, lalu bagikan ke tamu.</span></div></li>
+        </ol>
+      </div>
+
+      <div class="flow">
+        <p class="who">Dari sisi klien</p>
+        <h3>Alur klien</h3>
+        <ol class="steps">
+          <li><div><b>Terima link</b><span>Klaim proyek dari WhatsApp, buat PIN 6 digit.</span></div></li>
+          <li><div><b>Buka portal</b><span>Lihat progres, hitung mundur, paket, dan pembayaran.</span></div></li>
+          <li><div><b>Siapkan berkas</b><span>Ikuti checklist, unggah foto atau dokumen yang diminta.</span></div></li>
+          <li><div><b>Isi undangan</b><span>Pilih desain, isi nama, tanggal, cerita, dan foto.</span></div></li>
+          <li><div><b>Bagikan dan pantau</b><span>Kirim link ke tamu, lihat RSVP, ucapan, dan check-in.</span></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="flow-shots" style="margin-top:22px">
+      <div class="shot"><img width="780" height="1688" src="img/organizer-project-mobile.jpg" alt="Proyek organizer di ponsel" loading="lazy" /></div>
+      <div class="shot"><img width="780" height="1688" src="img/portal-client.jpg" alt="Portal klien" loading="lazy" /></div>
+      <div class="shot"><img width="780" height="1688" src="img/invitation-aadc.jpg" alt="Undangan" loading="lazy" /></div>
+      <div class="shot"><img width="780" height="1688" src="img/client-dashboard-mobile.jpg" alt="Dashboard undangan" loading="lazy" /></div>
+    </div>
+  </div>
+</section>
+
+<!-- Commission -->
+<section class="block price-band" id="komisi" style="padding-top:0">
+  <div class="wrap">
+    <p class="aida">Harga resmi, sama untuk semua organizer</p>
+    <div class="section-head" style="margin-bottom:18px">
+      <div><h2 style="font-size:clamp(24px,3vw,34px)">Empat paket, satu daftar harga.</h2></div>
+      <p>Harga tetap sama. Komisi dihitung dari harga ini.</p>
+    </div>
+    <div class="price-grid">
+      <div class="price"><small>Essential</small><b>Rp199.000</b><span>Undangan digital dasar</span></div>
+      <div class="price hot"><small>Signature</small><b>Rp299.000</b><span>Paling sering dipilih</span></div>
+      <div class="price"><small>Prestige</small><b>Rp499.000</b><span>Fitur lengkap</span></div>
+      <div class="price"><small>Elite</small><b>Rp599.000</b><span>Untuk acara besar</span></div>
+    </div>
+    <p class="tiny muted" style="margin:12px 0 0">Buku tamu digital dan galeri tamu dihitung terpisah, sesuai kebutuhan acara.</p>
+  </div>
+</section>
+
+<section class="block" id="komisi-detail" style="padding-top:0">
+  <div class="wrap">
+    <div class="money">
+      <div>
+        <p class="aida" style="color:#D8A98F">Komisi transparan</p>
+        <h2>Harga tetap, komisi Anda jelas.</h2>
+        <p>
+          Anda jual pakai harga resmi. Komisi dihitung otomatis dan dicatat per order.
+          Ada batas maksimum supaya tetap sehat.
+        </p>
+        <div class="row">
+          <div class="cell"><small>Harga resmi</small><b>Rp299.000</b></div>
+          <div class="cell"><small>Komisi 20%</small><b class="terra">Rp59.800</b></div>
+          <div class="cell"><small>Setor neto</small><b>Rp239.200</b></div>
+        </div>
+        <p class="note">Contoh paket Signature. Komisi dan batasnya bisa diatur khusus untuk organizer Anda.</p>
+      </div>
+      <div class="shot" style="box-shadow:0 24px 60px rgba(0,0,0,.3)">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <img width="1440" height="1000" src="img/organizer-catalogue.jpg" alt="Katalog dengan komisi" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section class="cta">
+  <div class="wrap">
+    <p class="aida">04 · Mulai</p>
+    <h2>Bawa brand Anda, platformnya kami siapkan.</h2>
+    <p>Website, portal klien, back office, dan undangan dengan brand Anda. Cukup satu demo untuk lihat semuanya.</p>
+    <div class="cta-row" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px">
+      <a class="btn btn-primary" href="/organizer">Jadwalkan demo</a>
+      <a class="btn btn-ghost" href="/organizer/login">Masuk back office</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Aksaraa Organizer · dokumen komunikasi klien</span>
+    <span><a href="/product/aksaraa-organizer-bisnis.html">Lihat versi bisnis</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Aksaraa Organizer",
+  "short_name": "Aksaraa WO",
+  "description": "Website, client portal, dan notifikasi proyek untuk wedding organizer, salon, dan photography.",
+  "start_url": "/organizer/app",
+  "scope": "/organizer/",
+  "display": "standalone",
+  "background_color": "#FBF8F3",
+  "theme_color": "#8D4D39",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

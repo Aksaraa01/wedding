@@ -1,0 +1,325 @@
+// WO website themes. Pure and client-safe: the public renderer, the organizer
+// editor, and the ops preview all share this registry and content normalizer.
+
+export type WoThemeId = "editorial" | "garden" | "studio"
+
+export type WoSiteSectionId =
+  | "hero"
+  | "about"
+  | "services"
+  | "packages"
+  | "portfolio"
+  | "process"
+  | "testimonials"
+  | "faq"
+  | "contact"
+
+export type WoHero = {
+  eyebrow: string
+  headline: string
+  subheadline: string
+  imageUrl: string
+  ctaLabel: string
+}
+
+export type WoAbout = {
+  heading: string
+  body: string
+  imageUrl: string
+  stats: { value: string; label: string }[]
+}
+
+export type WoService = { title: string; description: string }
+export type WoPortfolioItem = { title: string; venue: string; imageUrl: string; packageName?: string; gallery?: string[] }
+export type WoProcessStep = { title: string; description: string }
+export type WoTestimonial = { quote: string; author: string; event: string }
+
+export type WoSiteContent = {
+  hero: WoHero
+  about: WoAbout
+  services: { heading: string; intro: string; items: WoService[] }
+  packages: { heading: string; intro: string; note: string }
+  portfolio: { heading: string; intro: string; items: WoPortfolioItem[] }
+  process: { heading: string; intro: string; steps: WoProcessStep[] }
+  testimonials: { heading: string; items: WoTestimonial[] }
+  faq: { heading: string; items: { question: string; answer: string }[] }
+  contact: { heading: string; whatsapp: string; email: string; address: string; instagram: string }
+  sectionOrder: WoSiteSectionId[]
+  hiddenSections: WoSiteSectionId[]
+}
+
+export type WoTheme = {
+  id: WoThemeId
+  name: string
+  description: string
+  previewImage: string
+  /** Semantic hints used by the renderer, not arbitrary CSS. */
+  mood: "editorial" | "romantic" | "modern"
+  defaultOrder: WoSiteSectionId[]
+}
+
+export const WO_THEMES: Record<WoThemeId, WoTheme> = {
+  editorial: {
+    id: "editorial",
+    name: "Editorial Ivory",
+    description: "Tipografi serif besar, foto full-bleed, dan whitespace lapang. Cocok untuk WO luxury dan destination.",
+    previewImage: "/templates/evermore/assets/kalyana-gallery-1.webp",
+    mood: "editorial",
+    defaultOrder: ["hero", "portfolio", "about", "services", "process", "testimonials", "faq", "packages", "contact"],
+  },
+  garden: {
+    id: "garden",
+    name: "Garden Romantic",
+    description: "Palet hangat, sentuhan script, kartu paket, dan alur yang lembut. Cocok untuk WO boutique dan garden wedding.",
+    previewImage: "/templates/piano-garden/gallery-05.webp",
+    mood: "romantic",
+    defaultOrder: ["hero", "about", "packages", "process", "portfolio", "testimonials", "faq", "contact"],
+  },
+  studio: {
+    id: "studio",
+    name: "Modern Studio",
+    description: "Tipografi tegas, blok warna, grid portfolio, dan proses kerja yang jelas. Cocok untuk WO modern.",
+    previewImage: "/templates/evermore/assets/kalyana-gallery-7.webp",
+    mood: "modern",
+    defaultOrder: ["hero", "about", "services", "portfolio", "process", "testimonials", "packages", "faq", "contact"],
+  },
+}
+
+export const WO_THEME_IDS = Object.keys(WO_THEMES) as WoThemeId[]
+
+export function isWoThemeId(value: unknown): value is WoThemeId {
+  return typeof value === "string" && value in WO_THEMES
+}
+
+export type OrgVertical = "wedding" | "salon" | "photography" | "event" | "other"
+
+export function normalizeVertical(value: unknown): OrgVertical {
+  return value === "salon" || value === "photography" || value === "event" || value === "other" ? value : "wedding"
+}
+
+export function verticalCopy(vertical: unknown) {
+  switch (normalizeVertical(vertical)) {
+    case "salon":
+      return { organizer: "Beauty Salon", event: "perawatan", client: "klien", portfolio: "Hasil Karya" }
+    case "photography":
+      return { organizer: "Photography Studio", event: "sesi foto", client: "klien", portfolio: "Portfolio Foto" }
+    case "event":
+      return { organizer: "Event Organizer", event: "acara", client: "klien", portfolio: "Portfolio Acara" }
+    case "other":
+      return { organizer: "Organizer", event: "layanan", client: "klien", portfolio: "Portfolio" }
+    default:
+      return { organizer: "Wedding Organizer", event: "pernikahan", client: "pasangan", portfolio: "Selected Weddings" }
+  }
+}
+
+export type WoOrgBrand = {
+  name: string
+  vertical?: string | null
+  tagline?: string | null
+  description?: string | null
+  logo_url?: string | null
+  primary_color?: string | null
+  accent_color?: string | null
+  city?: string | null
+  service_area?: string | null
+  whatsapp?: string | null
+  email?: string | null
+  instagram?: string | null
+}
+
+const ALL_SECTIONS: WoSiteSectionId[] = [
+  "hero",
+  "about",
+  "services",
+  "packages",
+  "portfolio",
+  "process",
+  "testimonials",
+  "faq",
+  "contact",
+]
+
+export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
+  const city = (org.city || org.service_area || "Indonesia").trim()
+  const name = org.name || verticalCopy(org.vertical).organizer
+  const labels = verticalCopy(org.vertical)
+  const services =
+    normalizeVertical(org.vertical) === "salon"
+      ? [
+          { title: "Hair & Makeup", description: "Look natural hingga glamour untuk acara Anda." },
+          { title: "Bridal Styling", description: "Konsultasi look pengantin, trial, dan hari-H." },
+          { title: "Hair Treatment", description: "Perawatan rambut dan kulit sebelum acara." },
+          { title: "Makeup Class", description: "Kelas makeup personal atau grup." },
+        ]
+      : normalizeVertical(org.vertical) === "photography"
+        ? [
+            { title: "Wedding Photography", description: "Dokumentasi akad, resepsi, dan momen keluarga." },
+            { title: "Pre-wedding Session", description: "Sesi foto konsep di studio atau luar ruang." },
+            { title: "Event Coverage", description: "Foto dan video untuk acara perusahaan atau pribadi." },
+            { title: "Product Photography", description: "Foto produk untuk brand dan katalog online." },
+          ]
+        : [
+            { title: "Full Wedding Planning", description: "Dari konsep, venue, vendor, undangan, hingga koordinasi hari-H." },
+            { title: "Partial Planning", description: "Bantuan untuk bagian tertentu: dekorasi, vendor, rundown, atau undangan." },
+            { title: "Day-of Coordination", description: "Tim profesional yang memastikan hari acara berjalan sesuai rencana." },
+            { title: "Destination Wedding", description: "Perencanaan acara di luar kota dengan koordinasi vendor lokal." },
+          ]
+  return {
+    hero: {
+      eyebrow: `${labels.organizer} · ${city}`,
+      headline: org.tagline?.trim() || `${name}, merancang hari yang tak terlupakan.`,
+      subheadline:
+        org.description?.trim() ||
+        `Kami mendampingi setiap detail ${labels.event}, dari konsep dan vendor hingga hari-H, agar Anda dan keluarga bisa menikmati momennya.`,
+      imageUrl: "/templates/evermore/assets/kalyana-gallery-1.webp",
+      ctaLabel: "Konsultasi via WhatsApp",
+    },
+    about: {
+      heading: "Perencanaan yang tenang, hasil yang personal.",
+      body:
+        org.description?.trim() ||
+        `${name} percaya bahwa ${labels.event} yang indah lahir dari detail yang terencana. Kami bekerja dekat dengan ${labels.client} untuk memastikan setiap momen terasa utuh.`,
+      imageUrl: "/templates/evermore/assets/kalyana-gallery-7.webp",
+      stats: [
+        { value: "120+", label: "Acara terselenggara" },
+        { value: "8", label: "Tahun pengalaman" },
+        { value: "98%", label: "Klien merekomendasikan" },
+      ],
+    },
+    services: {
+      heading: "Layanan",
+      intro: "Pilih layanan yang paling sesuai dengan kebutuhan Anda.",
+      items: services,
+    },
+    packages: {
+      heading: "Paket",
+      intro: "Harga transparan, disesuaikan dengan skala dan kebutuhan acara.",
+      note: "Semua paket dapat disesuaikan. Hubungi kami untuk penawaran lengkap.",
+    },
+    portfolio: {
+      heading: labels.portfolio,
+      intro: "Sebagian karya dan acara yang kami dampingi.",
+      items: [
+        { title: "Alya & Dimas", venue: "The Langham, Jakarta", imageUrl: "/templates/love-line/gallery-1.webp" },
+        { title: "Nadia & Raka", venue: "Plataran, Bogor", imageUrl: "/templates/evermore/assets/kalyana-gallery-3.webp" },
+        { title: "Sinta & Bima", venue: "Katamama, Bali", imageUrl: "/templates/evermore/assets/kalyana-gallery-12.webp" },
+      ],
+    },
+    process: {
+      heading: "Cara Kami Bekerja",
+      intro: "Empat tahap yang membuat persiapan terasa lebih ringan.",
+      steps: [
+        { title: "01. Konsultasi", description: "Kami mendengar visi, budget, dan prioritas Anda." },
+        { title: "02. Konsep & Vendor", description: "Moodboard, rekomendasi vendor, dan rencana biaya." },
+        { title: "03. Persiapan", description: "Koordinasi detail, undangan, tamu, dan gladi." },
+        { title: "04. Hari-H", description: "Tim kami hadir penuh agar Anda hanya perlu menikmati acara." },
+      ],
+    },
+    testimonials: {
+      heading: "Kata Klien",
+      items: [
+        { quote: "Semua terasa tenang. Kami benar-benar bisa menikmati hari pernikahan tanpa khawatir.", author: "Alya & Dimas", event: "Jakarta, 2026" },
+        { quote: "Detailnya rapi, komunikasinya jelas, dan timnya sangat membantu keluarga kami.", author: "Nadia & Raka", event: "Bogor, 2026" },
+      ],
+    },
+    faq: {
+      heading: "Pertanyaan yang Sering Diajukan",
+      items: [
+        { question: "Berapa lama sebelumnya sebaiknya menghubungi WO?", answer: "Idealnya 6–12 bulan sebelum hari-H, tetapi kami juga menerima proyek dengan waktu lebih singkat." },
+        { question: "Apakah bisa hanya menggunakan jasa koordinasi hari-H?", answer: "Bisa. Kami menyediakan paket koordinasi hari-H untuk pasangan yang sudah menyiapkan acara sendiri." },
+        { question: "Apakah undangan digital sudah termasuk?", answer: "Paket tertentu sudah termasuk undangan digital Aksaraa. Detailnya bisa dilihat di daftar paket." },
+      ],
+    },
+    contact: {
+      heading: "Daftar / konsultasi",
+      whatsapp: org.whatsapp || "",
+      email: org.email || "",
+      address: org.service_area || city,
+      instagram: org.instagram || "",
+    },
+    sectionOrder: [...WO_THEMES.editorial.defaultOrder],
+    hiddenSections: [],
+  }
+}
+
+function asString(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() ? value : fallback
+}
+
+function asArray<T>(value: unknown, fallback: T[]): T[] {
+  return Array.isArray(value) && value.length > 0 ? (value as T[]) : fallback
+}
+
+/** Merge a stored JSONB blob over the defaults so old rows never crash a page. */
+export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteContent {
+  const base = buildDefaultSiteContent(org)
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base
+  const r = raw as Record<string, any>
+
+  const hero = { ...base.hero, ...(r.hero && typeof r.hero === "object" ? r.hero : {}) }
+  const about = { ...base.about, ...(r.about && typeof r.about === "object" ? r.about : {}) }
+  about.stats = asArray(about.stats, base.about.stats)
+
+  const services = { ...base.services, ...(r.services && typeof r.services === "object" ? r.services : {}) }
+  services.items = asArray(services.items, base.services.items)
+
+  const packages = { ...base.packages, ...(r.packages && typeof r.packages === "object" ? r.packages : {}) }
+  const portfolio = { ...base.portfolio, ...(r.portfolio && typeof r.portfolio === "object" ? r.portfolio : {}) }
+  portfolio.items = asArray(portfolio.items, base.portfolio.items)
+
+  const process = { ...base.process, ...(r.process && typeof r.process === "object" ? r.process : {}) }
+  process.steps = asArray(process.steps, base.process.steps)
+
+  const testimonials = { ...base.testimonials, ...(r.testimonials && typeof r.testimonials === "object" ? r.testimonials : {}) }
+  testimonials.items = asArray(testimonials.items, base.testimonials.items)
+
+  const faq = { ...base.faq, ...(r.faq && typeof r.faq === "object" ? r.faq : {}) }
+  faq.items = asArray(faq.items, base.faq.items)
+
+  const contact = { ...base.contact, ...(r.contact && typeof r.contact === "object" ? r.contact : {}) }
+
+  const order = Array.isArray(r.sectionOrder)
+    ? r.sectionOrder.filter((s: unknown): s is WoSiteSectionId => ALL_SECTIONS.includes(s as WoSiteSectionId))
+    : []
+  const sectionOrder = order.length > 0 ? order : [...base.sectionOrder]
+  for (const s of ALL_SECTIONS) if (!sectionOrder.includes(s)) sectionOrder.push(s)
+
+  const hiddenSections = Array.isArray(r.hiddenSections)
+    ? r.hiddenSections.filter((s: unknown): s is WoSiteSectionId => ALL_SECTIONS.includes(s as WoSiteSectionId))
+    : []
+
+  return {
+    hero: {
+      eyebrow: asString(hero.eyebrow, base.hero.eyebrow),
+      headline: asString(hero.headline, base.hero.headline),
+      subheadline: asString(hero.subheadline, base.hero.subheadline),
+      imageUrl: asString(hero.imageUrl, base.hero.imageUrl),
+      ctaLabel: asString(hero.ctaLabel, base.hero.ctaLabel),
+    },
+    about: {
+      heading: asString(about.heading, base.about.heading),
+      body: asString(about.body, base.about.body),
+      imageUrl: asString(about.imageUrl, base.about.imageUrl),
+      stats: about.stats,
+    },
+    services: { heading: asString(services.heading, base.services.heading), intro: asString(services.intro, base.services.intro), items: services.items },
+    packages,
+    portfolio: { heading: asString(portfolio.heading, base.portfolio.heading), intro: asString(portfolio.intro, base.portfolio.intro), items: portfolio.items },
+    process: { heading: asString(process.heading, base.process.heading), intro: asString(process.intro, base.process.intro), steps: process.steps },
+    testimonials: { heading: asString(testimonials.heading, base.testimonials.heading), items: testimonials.items },
+    faq: { heading: asString(faq.heading, base.faq.heading), items: faq.items },
+    contact: {
+      heading: asString(contact.heading, base.contact.heading),
+      whatsapp: asString(contact.whatsapp, base.contact.whatsapp),
+      email: asString(contact.email, base.contact.email),
+      address: asString(contact.address, base.contact.address),
+      instagram: asString(contact.instagram, base.contact.instagram),
+    },
+    sectionOrder,
+    hiddenSections,
+  }
+}
+
+export function visibleSections(content: WoSiteContent): WoSiteSectionId[] {
+  return content.sectionOrder.filter((s) => !content.hiddenSections.includes(s))
+}

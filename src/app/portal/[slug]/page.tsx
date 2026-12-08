@@ -1,0 +1,66 @@
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+import Link from "next/link"
+import { supabaseAdmin } from "@/lib/supabase"
+import PortalLoginForm from "@/components/portal/PortalLoginForm"
+import { getOrganizationOg } from "@/lib/orgOg"
+
+export const dynamic = "force-dynamic"
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const brand = await getOrganizationOg(slug)
+  const title = `Portal Klien | ${brand?.name || "Organizer"}`
+  const description = `Pantau persiapan, pembayaran, dan undangan Anda bersama ${brand?.name || "organizer"}.`
+  return {
+    title: { absolute: title },
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: brand?.name,
+      images: brand?.image ? [{ url: brand.image }] : undefined,
+    },
+  }
+}
+
+export default async function PortalLoginPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const { data: org } = await supabaseAdmin
+    .from("organizations")
+    .select("id, slug, name, logo_url, primary_color, accent_color, status, is_active")
+    .eq("slug", slug)
+    .maybeSingle()
+
+  if (!org || !org.is_active || org.status === "suspended") notFound()
+
+  const accent = org.primary_color || "#8D4D39"
+
+  return (
+    <main className="min-h-screen bg-[#FBF8F3] text-[#1A1817] flex items-center justify-center px-5 py-12">
+      <div className="w-full max-w-md">
+        <Link href={`/o/${org.slug}`} className="inline-flex items-center gap-2 mb-8">
+          {org.logo_url ? (
+            <img src={org.logo_url} alt="" className="h-9 w-9 object-cover" />
+          ) : (
+            <span className="w-9 h-9 flex items-center justify-center text-white text-sm" style={{ backgroundColor: accent }}>{org.name.slice(0, 1)}</span>
+          )}
+          <span className="font-label-md text-[11px] uppercase tracking-[0.18em]">{org.name}</span>
+        </Link>
+
+        <p className="font-label-md text-[10px] uppercase tracking-[0.22em] mb-3" style={{ color: accent }}>Portal klien</p>
+        <h1 className="font-headline-md text-3xl">Pantau persiapan pernikahan Anda.</h1>
+        <p className="mt-2 text-sm text-[#6b6259]">Masuk dengan nomor WhatsApp dan PIN yang diberikan organizer.</p>
+
+        <div className="mt-8 bg-white border border-black/10 p-5">
+          <PortalLoginForm slug={org.slug} orgName={org.name} accent={accent} />
+        </div>
+
+        <p className="mt-5 text-[11px] text-[#6b6259]">
+          Lupa PIN? Hubungi organizer Anda. Halaman ini hanya untuk klien {org.name}.
+        </p>
+        <Link href={`/o/${org.slug}`} className="mt-5 inline-block text-[10px] font-label-md uppercase tracking-[0.14em] text-[#6b6259]">← Kembali ke website</Link>
+      </div>
+    </main>
+  )
+}

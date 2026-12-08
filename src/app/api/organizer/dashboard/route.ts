@@ -1,0 +1,157 @@
+import { NextResponse } from "next/server"
+import { supabaseAdmin } from "@/lib/supabase"
+import { requireWoMember } from "@/lib/woAuth"
+import { getOrganizationStages } from "@/lib/woStagesServer"
+import { woStageLabel } from "@/lib/woStages"
+
+export const dynamic = "force-dynamic"
+
+function iso(d = new Date()): string {
+  return d.toISOString().slice(0, 10)
+}
+
+function daysBetween(fromIso: string, toIso: string): number {
+  const a = Date.parse(`${fromIso}T00:00:00Z`)
+  const b = Date.parse(`${toIso}T00:00:00Z`)
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0
+  return Math.round((b - a) / 86_400_000)
+}
+
+export async function GET(req: Request) {
+  const guard = await requireWoMember(req)
+  if (!guard.ok) return guard.res
+  const orgId = guard.member.organization_id
+
+  const [projectsRes, tasksRes, leadsRes, stages] = await Promise.all([
+    supabaseAdmin
+      .from("wedding_profiles")
+      .select(
+        "id, bride_name, groom_name, estimated_wedding_date, wo_stage, wo_progress, wo_project_price, payment_status, is_published, updated_at, created_at, wo_packages (name)",
+      )
+      .eq("organization_id", orgId)
+      .eq("wo_archived", false)
+      .order("estimated_wedding_date", { ascending: true }),
+    supabaseAdmin
+      .from("project_tasks")
+      .select("id, wedding_profile_id, title, status, due_date, client_visible")
+      .eq("organization_id", orgId),
+    supabaseAdmin
+      .from("organization_leads")
+      .select("id, name, phone, wedding_date, guest_count, package_interest, status, created_at")
+      .eq("organization_id", orgId)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    getOrganizationStages(orgId),
+  ])
+
+  const projects = projectsRes.data || []
+  const tasks = tasksRes.data || []
+  const leads = leadsRes.data || []
+  const today = iso()
+  const in30 = iso(new Date(Date.now() + 30 * 86_400_000))
+  const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString()
+
+  const packageName = (p: (typeof projects)[number]) => {
+    const row = Array.isArray(p.wo_packages) ? p.wo_packages[0] : p.wo_packages
+    return row?.name || "Tanpa paket"
+  }
+
+  const upcoming = projects
+    .filter((p) => p.estimated_wedding_date && p.estimated_wedding_date >= today)
+    .map((p) => ({
+      id: p.id,
+      couple: `${p.bride_name} & ${p.groom_name}`,
+      date: p.estimated_wedding_date,
+      days_left: daysBetween(today, p.estimated_wedding_date),
+      stage: woStageLabel(p.wo_stage, stages),
+      progress: p.wo_progress || 0,
+      package_name: packageName(p),
+      payment_status: p.payment_status,
+      is_published: p.is_published,
+    }))
+
+  const pendingTasks = tasks.filter((t) => t.status !== "done")
+  const overdueTasks = pendingTasks.filter((t) => t.due_date && t.due_date < today)
+  const unpaid = projects.filter((p) => p.payment_status === "UNPAID")
+  const draftInvitations = projects.filter((p) => !p.is_published)
+  const staleProjects = projects.filter((p) => p.updated_at && p.updated_at < weekAgo)
+  const newLeads = leads.filter((l) => l.status === "new")
+  const pipeline = projects.reduce((sum, p) => sum + (Number(p.wo_project_price) || 0), 0)
+
+  const projectName = new Map(projects.map((p) => [p.id, `${p.bride_name} & ${p.groom_name}`]))
+  const overdueByProject = new Map<string, number>()
+  for (const task of overdueTasks) {
+    if (!task.wedding_profile_id) continue
+    overdueByProject.set(task.wedding_profile_id, (overdueByProject.get(task.wedding_profile_id) || 0) + 1)
+  }
+
+  const attention: { kind: string; title: string; detail: string; href: string }[] = []
+  for (const [projectId, count] of overdueByProject) {
+    attention.push({
+      kind: "overdue",
+      title: `${count} task terlambat`,
+      detail: projectName.get(projectId) || "Proyek",
+      href: `/organizer/app/projects/${projectId}`,
+    })
+  }
+  for (const project of staleProjects.slice(0, 3)) {
+    attention.push({
+      kind: "stale",
+      title: "Belum ada update 7+ hari",
+      detail: `${project.bride_name} & ${project.groom_name}`,
+      href: `/organizer/app/projects/${project.id}`,
+    })
+  }
+  for (const project of unpaid.slice(0, 3)) {
+    attention.push({
+      kind: "payment",
+      title: "Pembayaran belum masuk",
+      detail: `${project.bride_name} & ${project.groom_name} · ${packageName(project)}`,
+      href: `/organizer/app/projects/${project.id}`,
+    })
+  }
+  for (const project of draftInvitations.slice(0, 3)) {
+    attention.push({
+      kind: "invitation",
+      title: "Undangan belum dipublish",
+      detail: `${project.bride_name} & ${project.groom_name}`,
+      href: `/organizer/app/projects/${project.id}`,
+    })
+  }
+
+  const packageCounts = new Map<string, number>()
+  for (const project of projects) {
+    const name = packageName(project)
+    packageCounts.set(name, (packageCounts.get(name) || 0) + 1)
+  }
+  const packageMix = [...packageCounts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4)
+
+  const tasksDone = tasks.filter((t) => t.status === "done").length
+
+  return NextResponse.json({
+    kpis: {
+      active_projects: projects.length,
+      upcoming_30: upcoming.filter((p) => p.date <= in30).length,
+      overdue_tasks: overdueTasks.length,
+      pending_tasks: pendingTasks.length,
+      new_leads: newLeads.length,
+      pipeline_value: pipeline,
+      draft_invitations: draftInvitations.length,
+      unpaid_projects: unpaid.length,
+      tasks_done: tasksDone,
+      tasks_total: tasks.length,
+    },
+    upcoming: upcoming.slice(0, 6),
+    leads: leads.slice(0, 5),
+    attention: attention.slice(0, 8),
+    package_mix: packageMix,
+    payments: {
+      unpaid: unpaid.length,
+      partial: projects.filter((p) => p.payment_status === "PARTIAL_DP").length,
+      paid: projects.filter((p) => p.payment_status === "FULLY_PAID").length,
+    },
+  })
+}

@@ -1,0 +1,232 @@
+# Aksaraa Organizer platform
+
+The B2B product: tenant websites, a white-label client portal, an organizer back
+office, project/payment tracking, and the Aksaraa catalogue with reseller margin.
+This document is the single source of truth for architecture, data, hosts,
+branding, and known gaps.
+
+Related: [organizer identity and claim](./ORGANIZER_IDENTITY_CLAIM.md).
+
+## Routes
+
+| Surface | Main host | Organizer host (`{org}.aksaraa.com`) |
+|---|---|---|
+| Organizer marketing | `/organizer` | — |
+| WO login | `/organizer/login` | `/app/login` |
+| WO back office | `/organizer/app` | `/app` |
+| Tenant website | `/o/{org}` | `/` |
+| Client portal login | `/portal/{org}` | `/portal` |
+| Client portal project | `/portal/{org}/{profileId}` | `/portal/{profileId}` |
+| Couple invitation | `/w/{coupleSlug}` and `{couple}.wedding.aksaraa.com` | `/w/{coupleSlug}` |
+| Couple dashboard | `/dashboard/{profileId}` | `/dashboard/{profileId}` |
+| Claim link | `/claim/{token}` | `/claim/{token}` |
+| Ops commission settings | `/ops/commissions` | main host only |
+| Ops console | `/ops/*` | main host only |
+
+## Hosts and sessions
+
+- Organizer hosts are resolved from `WO_HOST_SLUGS` (comma separated) today.
+  Production must replace this with the domain table plus an edge cache.
+- `src/proxy.ts` maps organizer hosts to clean paths and 308-redirects old
+  platform paths (`/o/{org}`, `/portal/{org}`, `/organizer/app`).
+- It also sets a non-HttpOnly `wo_host` cookie so client components can build
+  clean URLs without duplicating the tenant list.
+- Cookies are host-scoped by design. The client and WO sessions are separate
+  (`aksaraa_session`, `aksaraa_wo`), so an organizer and a couple can be signed
+  in on the same host.
+- Never branch on `nextUrl.hostname` in production; it is the bind host in the
+  standalone runtime. Use the `Host` header or Caddy mapping.
+
+## Data model (organizer additions)
+
+| Table / column | Purpose |
+|---|---|
+| `organizations` | Tenant identity, brand, plan, status, quota |
+| `organization_members` | Staff accounts (email + password), roles, notification prefs |
+| `organization_sites` | Website theme, content, publish status |
+| `organization_stages` | Per-org project stages |
+| `wo_packages` | Organizer's commercial packages; `included_package_codes` holds one Aksaraa product |
+| `organization_leads` | Leads from the tenant website |
+| `client_notifications`, `client_push_subscriptions` | Couple notifications and web push |
+| `organization_notifications`, `organization_push_subscriptions` | Staff notifications and web push |
+| `wedding_profiles` | Projects; `organization_id`, `wo_stage`, payment fields |
+| `wedding_profiles.access_pin` | Per-project client PIN (never the global PIN) |
+| `wedding_profiles.claim_*` | One-time claim token hash, expiry, sent/claimed timestamps |
+| `package_commissions` | Default reseller percent + cap per Aksaraa product |
+| `organization_commissions` | Per-organizer override of percent/cap/active |
+| `organizer_orders` | Reseller order snapshot (price, commission, net, status) |
+| `organizer_commissions` | Ledger row per paid order (`accrued`/`paid`/`void`) |
+| `organizer_payouts` | Payout records (table exists, UI not built) |
+| `project_products` | Product entitlement attached to a project after payment |
+| `client_catalogue_requests` | Dormant: retained for history after the portal upsell UI was removed |
+
+Identity is global (`users.phone_number`). Projects do not auto-link to an
+existing account: they start unclaimed and are linked only after the couple
+opens the claim link and sets a project PIN.
+
+## Identity and claim
+
+1. Organizer creates a project: no user is created, `user_id` is null, claim
+   token generated (7 days).
+2. Organizer sends the claim link via WhatsApp (copy button in project detail).
+3. Couple opens `/claim/{token}`, sets a 6-digit PIN.
+4. Server validates the token, finds or creates `users`, links `user_id`, stores
+   `access_pin`, clears the token, signs a couple session.
+5. Portal login with `org_slug` verifies `access_pin`; the main host keeps using
+   `users.pin`. Existing projects were migrated with `access_pin = users.pin`.
+
+## Payments
+
+- Captured at project creation: `payment_status`, `dp_amount`, `payment_method`,
+  `paid_at`, `payment_note`.
+- This is the client-to-organizer flow. Organizer-to-Aksaraa remittance for
+  catalogue products is a separate future ledger.
+
+## Catalogue and margin
+
+- Prices come from `packages` + `product_price_tiers` via `getPriceBook()`.
+- `package_commissions` stores the platform default `percent` (20) and
+  `max_amount`. `organization_commissions` overrides it per organizer; the
+  organizer margin is `min(price * percent, max)` using the override first.
+- `/organizer/app/catalogue` renders the same `/customize` page in an embedded
+  iframe (`?embed=organizer`), with a margin strip above it.
+- A WO package selects exactly one Aksaraa product (radio). The API caps
+  `included_package_codes` to one code and mirrors an invitation tier into
+  `entitlement_package_code`.
+- Orders: `organizer_orders` snapshots price, commission, and net at creation.
+  Statuses: `pending_payment` -> `paid` / `cancelled` (refund is not implemented).
+- Paying an order writes `project_products` (the entitlement) and an
+  `organizer_commissions` row with status `accrued`.
+- Invitation products are exclusive: paying a new tier marks the previous one
+  `replaced` and updates `wedding_profiles.package_type`.
+- `GET /api/organizer/commissions` returns accrued/paid totals for the portal.
+- Ops commission settings live at `/ops/commissions`: choose "Default semua
+  organizer" or a specific organizer, edit percent/cap/active, and reset an
+  override back to the default. The organizer catalogue shows accrued/paid
+  totals and their own effective commission.
+- Ops package changes are propagated end to end: `wedding_profiles` (package,
+  add-ons, total, voucher), `feature_actions`, `project_products` (entitlement),
+  a client-visible `project_updates` entry, plus organizer and client
+  notifications. Historical orders and commissions are never rewritten. A
+  template that the new tier cannot use produces a warning for ops.
+- Invitation content is never reset by a package change. Names, dates, stories,
+  gallery, template content, and guests stay in the database. Features the new
+  package does not include are hidden by the feature gates and come back when the
+  package is raised again. Only add-on configuration that is invalid for the new
+  package (WA tier, express, galeri slider) is dropped; no media or guest data is
+  deleted.
+- Settlement uses the existing ops queue. Creating an organizer project enqueues
+  it (`belum_bayar`), and ops marks it `sudah_bayar` when the organizer has
+  settled. Queue cards and detail show the organizer name, so ops knows which
+  tenant an item belongs to. No separate organizer payout/settlement table is
+  needed for the reseller model.
+- `organizer_payouts` remains reserved for a future model where Aksaraa collects
+  the client payment and pays the commission out.
+- Not yet: settlement between organizer and Aksaraa (see below), refunds, and
+  wiring DGB/galeri entitlements into their feature gates.
+- `organizer_payouts` is reserved for the future model where Aksaraa collects
+  payment and pays commission out. In the current reseller model the organizer
+  collects, keeps the commission, and owes Aksaraa the net amount; that needs an
+  `organizer_settlements` flow (period total of `net_amount`, status, reference).
+
+## Branding
+
+- `getOrgBrandById()` (`src/lib/orgBrand.ts`) is cached for 10 minutes and is the
+  single source of name, logo, WhatsApp, website, and hero image.
+- `toTemplateBrand()` feeds in-house templates through `TemplateProps.brand`.
+- `withBrandLabels()` overrides `event_labels.brand` and `.site`.
+- In-house templates use the organizer name and logo in their footer; the
+  Aksaraa logo is hidden for organizer clients. If no logo is uploaded, the mark
+  is omitted and only the name shows.
+- `/preview/{id}` (editor preview in the dashboard) receives the same brand.
+- OG: invitation falls back to the organizer hero then logo when the couple has
+  no usable photo. Portal and claim pages publish organizer OG metadata.
+- Not yet: generated OG cards, template gate/header logos, WP/Elementor
+  templates, per-organizer favicon/PWA.
+
+## Notifications
+
+- Staff and couple notifications are org/profile scoped.
+- Web Push uses VAPID keys from the runtime env. Without keys, in-app
+  notifications still work and push is skipped.
+- Browser notifications while a tab is open use polling; service worker push
+  covers closed tabs once subscribed.
+
+## Environment
+
+Names only; never commit values.
+
+- Core: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY`.
+- Sessions: `AUTH_SESSION_SECRET` (fallbacks documented in `sessionToken.ts`).
+- Push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
+- Hosts: `WO_HOST_SLUGS` (temporary organizer host list).
+- Site: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_ENV`.
+
+## Local testing
+
+- Main host: `http://localhost:3000`.
+- Organizer host: `http://ever-after.localhost:3000` (Chrome/Firefox resolve
+  `*.localhost` to loopback). Also `taman-saraswati.localhost`,
+  `studio-lumen.localhost`.
+- Demo WO users: `owner@everafter.test`, `owner@saraswati.test`,
+  `owner@lumen.test`, password `demo12345`.
+- Demo clients: Alya `+628111111111` / `123456`, Sinta `+628155555555` /
+  `123456`, Nadia `+628133333333` / `123456`.
+- Ops: `08123456789` / `123456`.
+
+## Scalability notes
+
+- Brand reads are cached; keep them out of the per-view query fan-out.
+- Host resolution must move from the env list to a `organization_domains` table
+  with an edge/in-memory cache before many tenants exist.
+- Catalogue embed is an iframe because the wedding package page is the source of
+  truth. If it becomes a bottleneck, extract a shared catalogue component.
+- Prefer CSS variables for tenant colors; avoid per-tenant JS bundles.
+- One brand query per request maximum; metadata and page share the cache.
+- Proxy should stay database-free; resolve hosts in Caddy/edge or a cached map.
+
+## Known gaps / next phases
+
+1. Production hosts: wildcard DNS, Caddy mapping, certificates, domain table,
+   canonical redirects from old links.
+2. Commerce: order ledger, commission accrual/payout, ops commission UI,
+   applying DGB/galeri entitlements.
+3. Branding: generated OG cards, gate/header logo, per-org favicon/PWA, WP
+   template patching.
+4. Auth: PIN reset, project chooser for multiple projects per org, ops handoff
+   across hosts.
+5. Payments: edit details after creation, receipts.
+6. Ops: deploy migrations, build, smoke tests on Linux.
+
+## Conventions
+
+- Server-only modules must not be imported into client components.
+- Organization identity always comes from the signed session or the host, never
+  from a request body.
+- API handlers validate ownership by `organization_id` before writes.
+- Keep demo data and migrations additive; never drop a column used by a live
+  release.
+- Document new tables and env vars here when adding a phase.
+
+## Product documents (organizer-facing)
+
+Two AIDA documents share the same visual system, assets, and feature breakdown,
+each opening from a different problem so an organizer sees the one that matches
+their pain:
+
+- `public/product/aksaraa-organizer.html` opens from **client communication**:
+  project news scattered across chats, solved by the client portal and one
+  shared progress timeline.
+- `public/product/aksaraa-organizer-bisnis.html` opens from **business
+  visibility**: leads in chat, manual payment notes, and invisible commission,
+  solved by the dashboard, back office, and commission ledger.
+
+Both live at `/product/aksaraa-organizer*.html` and use screenshots from
+`public/product/img/`. The feature inventory is a six-card breakdown (Website,
+Back office, Portal klien, Undangan digital, Tamu & acara, Penjualan &
+white-label), each with a thumbnail and a short feature list. Do not turn it
+back into a chip wall.
+
+Rules: recapture a screenshot when its surface changes, keep prices aligned with
+the price book, no em dashes, no black action buttons (terracotta only).

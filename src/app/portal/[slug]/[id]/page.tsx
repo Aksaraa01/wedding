@@ -1,0 +1,370 @@
+import { cookies } from "next/headers"
+import type { Metadata } from "next"
+import { notFound, redirect } from "next/navigation"
+import Link from "next/link"
+import { supabaseAdmin } from "@/lib/supabase"
+import { canAccessProfile } from "@/lib/requireProfileAccess"
+import { coupleUrl } from "@/lib/coupleUrl"
+import { formatIdDate } from "@/lib/formatDate"
+import { woStageLabel } from "@/lib/woStages"
+import { getOrganizationStages } from "@/lib/woStagesServer"
+import { normalizeAttachments } from "@/lib/attachments"
+import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
+import PortalTaskList from "@/components/portal/PortalTaskList"
+import PortalNotificationsBell from "@/components/portal/PortalNotificationsBell"
+import { getOrganizationOg } from "@/lib/orgOg"
+import TransitionLink from "@/components/TransitionLink"
+
+export const dynamic = "force-dynamic"
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; id: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const brand = await getOrganizationOg(slug)
+  const title = `Portal Klien | ${brand?.name || "Organizer"}`
+  const description = `Pantau persiapan, pembayaran, dan undangan Anda bersama ${brand?.name || "organizer"}.`
+  return {
+    title: { absolute: title },
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: brand?.name,
+      images: brand?.image ? [{ url: brand.image }] : undefined,
+    },
+  }
+}
+
+function when(iso: string) {
+  return new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+}
+
+function rupiah(n: number) {
+  return `Rp${Math.round(Number(n) || 0).toLocaleString("id-ID")}`
+}
+
+export default async function PortalProjectPage({ params }: { params: Promise<{ slug: string; id: string }> }) {
+  const { slug, id } = await params
+
+  const { data: org } = await supabaseAdmin
+    .from("organizations")
+    .select("id, slug, name, logo_url, primary_color, accent_color, whatsapp, email, instagram, status, is_active")
+    .eq("slug", slug)
+    .maybeSingle()
+  if (!org || !org.is_active || org.status === "suspended") notFound()
+
+  const { data: profile } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select(
+      "id, bride_name, groom_name, slug, event_type, estimated_wedding_date, estimated_guest_count, is_published, wo_stage, wo_progress, wo_project_price, payment_status, package_type, organization_id, wo_packages (name, price, inclusions, cover_url, media)",
+    )
+    .eq("id", id)
+    .eq("organization_id", org.id)
+    .maybeSingle()
+  if (!profile) notFound()
+
+  const store = await cookies()
+  const cookieHeader = store.getAll().map((c) => `${c.name}=${c.value}`).join("; ")
+  const allowed = await canAccessProfile(
+    new Request("http://internal/portal", { headers: { cookie: cookieHeader } }),
+    profile.id,
+  )
+  if (!allowed) redirect(`/portal/${slug}`)
+
+  const [updates, tasks, guests, pkgRow, stages] = await Promise.all([
+    supabaseAdmin
+      .from("project_updates")
+      .select("id, stage_code, title, body, progress, attachments, created_at")
+      .eq("wedding_profile_id", profile.id)
+      .eq("visibility", "client")
+      .order("created_at", { ascending: false })
+      .limit(30),
+    supabaseAdmin
+      .from("project_tasks")
+      .select("id, title, due_date, status, client_can_complete, requires_attachment, attachment_prompt, client_note, client_attachments, completed_by, client_completed_at")
+      .eq("wedding_profile_id", profile.id)
+      .eq("client_visible", true)
+      .order("sort_order", { ascending: true }),
+    supabaseAdmin.from("guests").select("rsvp_status, is_checked_in").eq("wedding_profile_id", profile.id),
+    profile.wo_packages,
+    getOrganizationStages(org.id),
+  ])
+
+  const pkg = Array.isArray(pkgRow) ? pkgRow[0] : pkgRow
+  const guestRows = guests.data || []
+  const rsvpHadir = guestRows.filter((g) => g.rsvp_status === "HADIR").length
+  const checkedIn = guestRows.filter((g) => g.is_checked_in).length
+  const accent = org.primary_color || "#8D4D39"
+  const currentIndex = stages.findIndex((s) => s.code === profile.wo_stage)
+  const taskRows = tasks.data || []
+  const tasksDone = taskRows.filter((t) => t.status === "done").length
+  const tasksTotal = taskRows.length
+  const daysLeft = Math.ceil((Date.parse(`${profile.estimated_wedding_date}T00:00:00Z`) - Date.now()) / 86_400_000)
+  const countdown = daysLeft > 0 ? `H-${daysLeft}` : profile.wo_stage === "completed" ? "Selesai" : "Hari-H"
+  const stageItems = stages.slice(0, 12).map((s, i) => {
+    const done = currentIndex >= 0 && i <= currentIndex
+    return (
+      <div key={s.code} className="flex items-start gap-2">
+        <span className="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0" style={done ? { backgroundColor: accent, borderColor: accent } : { borderColor: "rgba(0,0,0,0.2)" }}>
+          {done && <span className="material-symbols-outlined text-[11px] text-white">check</span>}
+        </span>
+        <div>
+          <p className={`text-[11px] font-semibold ${done ? "" : "text-[#6b6259]"}`}>{s.label}</p>
+          <p className="text-[10px] text-[#6b6259] leading-snug">{s.description}</p>
+        </div>
+      </div>
+    )
+  })
+  const invitationUrl = coupleUrl(profile.slug, "", profile.event_type)
+  const waDigits = String(org.whatsapp || "").replace(/\D/g, "").replace(/^0/, "62")
+
+  return (
+    <main className="min-h-screen bg-[#FBF8F3] text-[#1A1817]">
+      <header className="border-b border-black/10 bg-[#FBF8F3]/95 backdrop-blur sticky top-0 z-30">
+        <div className="max-w-5xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-2">
+          <Link href={`/o/${org.slug}`} className="flex items-center gap-2 min-w-0 flex-1">
+            {org.logo_url ? (
+              <img src={org.logo_url} alt="" className="h-8 w-8 object-cover shrink-0" />
+            ) : (
+              <span className="w-8 h-8 flex items-center justify-center text-white text-sm shrink-0" style={{ backgroundColor: accent }}>{org.name.slice(0, 1)}</span>
+            )}
+            <span className="font-label-md text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.16em] leading-tight line-clamp-2 max-w-[150px] sm:max-w-none">
+              {org.name}
+            </span>
+          </Link>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <PortalNotificationsBell profileId={profile.id} accent={accent} />
+            {waDigits && (
+              <a
+                href={`https://wa.me/${waDigits}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Hubungi WO via WhatsApp"
+                className="w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 border border-black/15 flex items-center justify-center gap-1 text-[10px] font-label-md uppercase tracking-[0.14em]"
+              >
+                <span className="material-symbols-outlined text-[18px] sm:hidden">chat</span>
+                <span className="hidden sm:inline">Hubungi WO</span>
+              </a>
+            )}
+            <PortalLogoutButton slug={org.slug} />
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-8 md:py-12 pb-32 md:pb-12 space-y-8">
+        <section id="overview" className="scroll-mt-24 space-y-3">
+          <div className="border border-black/10 bg-white p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[9px] font-label-md uppercase tracking-[0.22em] mb-2" style={{ color: accent }}>Portal klien</p>
+                <h1 className="font-headline-md text-2xl sm:text-3xl leading-tight">{profile.bride_name} & {profile.groom_name}</h1>
+                <p className="mt-1.5 text-[12px] text-[#6b6259]">{formatIdDate(profile.estimated_wedding_date)} · {profile.estimated_guest_count} tamu</p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Hitung mundur</p>
+                <p className="font-headline-md text-3xl leading-none mt-1" style={{ color: accent }}>{countdown}</p>
+              </div>
+            </div>
+            <div className="mt-4">
+              <div className="flex items-center justify-between gap-2 text-[10px] font-label-md uppercase tracking-widest text-[#6b6259]">
+                <span className="truncate">{woStageLabel(profile.wo_stage, stages)}</span>
+                <span className="shrink-0">{profile.wo_progress}%</span>
+              </div>
+              <div className="mt-1.5 h-2 bg-black/5"><div className="h-full" style={{ width: `${profile.wo_progress}%`, backgroundColor: accent }} /></div>
+            </div>
+            <p className="mt-2 text-[10px] text-[#6b6259] truncate">{pkg?.name || "Paket belum dipilih"}</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Task</p>
+                <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>task_alt</span>
+              </div>
+              <div className="mt-2">
+                <p className="font-headline-md text-2xl leading-none">{tasksDone}/{tasksTotal}</p>
+                <p className="text-[10px] text-[#6b6259] mt-1">{tasksTotal - tasksDone} perlu disiapkan</p>
+              </div>
+            </div>
+
+            <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Tamu</p>
+                <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>group</span>
+              </div>
+              <div className="mt-2">
+                <p className="font-headline-md text-2xl leading-none">{guestRows.length}</p>
+                <p className="text-[10px] text-[#6b6259] mt-1">{rsvpHadir} RSVP · {checkedIn} check-in</p>
+              </div>
+            </div>
+
+            <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Undangan</p>
+                <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>favorite</span>
+              </div>
+              <div className="mt-2">
+                <p className="font-headline-sm text-lg leading-none">{profile.is_published ? "Aktif" : "Disiapkan"}</p>
+                <p className="text-[10px] text-[#6b6259] mt-1">{profile.is_published ? "Siap dibagikan" : "Belum dipublish"}</p>
+              </div>
+            </div>
+
+            <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Pembayaran</p>
+                <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>payments</span>
+              </div>
+              <div className="mt-2">
+                <p className="font-headline-sm text-lg leading-none">{profile.payment_status === "FULLY_PAID" ? "Lunas" : profile.payment_status === "PARTIAL_DP" ? "DP" : "Belum bayar"}</p>
+                <p className="text-[10px] text-[#6b6259] mt-1">{profile.payment_status === "FULLY_PAID" ? "Sudah lunas" : profile.payment_status === "PARTIAL_DP" ? "Sudah DP" : "Belum ada pembayaran"}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="progress" className="scroll-mt-24 border border-black/10 bg-white p-5">
+          <div className="h-2 bg-black/5"><div className="h-full" style={{ width: `${profile.wo_progress}%`, backgroundColor: accent }} /></div>
+          <div className="mt-5 hidden md:grid gap-2 md:grid-cols-4">{stageItems}</div>
+          <div className="md:hidden mt-4">
+            <p className="text-[11px] font-semibold">{woStageLabel(profile.wo_stage, stages)}</p>
+            <p className="text-[10px] text-[#6b6259]">{profile.wo_progress}% selesai</p>
+            <details className="mt-3">
+              <summary className="cursor-pointer text-[10px] font-label-md uppercase tracking-widest text-[#6b6259]">Lihat semua tahap</summary>
+              <div className="mt-3 grid gap-2">{stageItems}</div>
+            </details>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.2fr_0.8fr]">
+          <section id="updates" className="min-w-0 scroll-mt-24 border border-black/10 bg-white">
+            <div className="px-5 py-4 border-b border-black/10">
+              <h2 className="font-headline-sm text-xl">Update terbaru</h2>
+            </div>
+            <div className="p-5 space-y-4">
+              {(updates.data || []).length === 0 && <p className="text-sm text-[#6b6259]">Belum ada update. Organizer akan menambahkan progres di sini.</p>}
+              {(updates.data || []).map((u) => (
+                <div key={u.id} className="border-l-2 pl-3" style={{ borderColor: `${accent}55` }}>
+                  <p className="text-sm font-semibold break-words">{u.title}</p>
+                  {u.body && <p className="mt-1 text-[13px] leading-6 text-[#6b6259] whitespace-pre-line break-words">{u.body}</p>}
+                  {normalizeAttachments(u.attachments).length > 0 && (
+                    <div className="mt-2 space-y-2">
+                      {normalizeAttachments(u.attachments).map((a) => (
+                        <div key={a.url} className="border border-black/10 bg-[#FBF8F3] p-2">
+                          {a.kind === "image" && <img src={a.url} alt={a.name} className="w-full max-h-72 object-contain" />}
+                          {a.kind === "video" && <video src={a.url} controls className="w-full max-h-72" />}
+                          {a.kind === "document" && (
+                            <a href={a.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-[12px] underline break-all">
+                              <span className="material-symbols-outlined text-[16px]">description</span>
+                              {a.name} · preview / download
+                            </a>
+                          )}
+                          {a.kind !== "document" && <p className="mt-1 text-[10px] text-[#9a9188]">{a.name}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <p className="mt-1 text-[10px] text-[#9a9188]">{when(u.created_at)}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <div className="space-y-6">
+            <section className="border border-black/10 bg-white p-5">
+              <h2 className="font-headline-sm text-xl">Paket Anda</h2>
+              {pkg ? (
+                <div className="mt-2 text-sm">
+                  {pkg.cover_url && <img src={pkg.cover_url} alt={pkg.name} className="w-full aspect-[16/10] object-cover mb-3" />}
+                  <p className="font-semibold">{pkg.name}</p>
+                  <p className="text-[#6b6259]">{rupiah(pkg.price)}</p>
+                  <ul className="mt-3 space-y-1 text-[12px] text-[#6b6259]">
+                    {(Array.isArray(pkg.inclusions) ? pkg.inclusions : []).map((inc: string) => <li key={inc}>✓ {inc}</li>)}
+                  </ul>
+                  {Array.isArray(pkg.media) && pkg.media.length > 0 && (
+                    <div className="mt-3 grid grid-cols-3 gap-1">
+                      {pkg.media.map((m: any) => (
+                        m.kind === "video"
+                          ? <video key={m.url} src={m.url} controls className="w-full aspect-square object-cover" />
+                          : <img key={m.url} src={m.url} alt="" className="w-full aspect-square object-cover" />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-[#6b6259]">Paket belum dipilih.</p>
+              )}
+              <p className="mt-3 text-[10px] uppercase tracking-widest text-[#9a9188]">Pembayaran: {profile.payment_status}</p>
+            </section>
+
+            <section id="invitation" className="scroll-mt-24 border border-black/10 bg-white p-5">
+              <h2 className="font-headline-sm text-xl">Undangan digital</h2>
+              <p className="mt-2 text-sm text-[#6b6259]">
+                {profile.is_published
+                  ? "Undangan aktif. Semua pengaturan ada di dashboard."
+                  : "Undangan belum aktif. Lengkapi dan publikasikan dari dashboard."}
+              </p>
+              <TransitionLink
+                href={`/dashboard/${profile.id}`}
+                label="Membuka dashboard undangan"
+                accent={accent}
+                name={org.name}
+                logo={org.logo_url}
+                className="mt-3 block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+                style={{ backgroundColor: accent }}
+              >
+                Buka dashboard undangan
+              </TransitionLink>
+              {profile.is_published && (
+                <a
+                  href={invitationUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 block border border-black/15 px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-[#1A1817]"
+                >
+                  Lihat undangan
+                </a>
+              )}
+            </section>
+
+          </div>
+        </div>
+
+        <section id="tasks" className="scroll-mt-24 border border-black/10 bg-white">
+          <div className="px-5 py-4 border-b border-black/10">
+            <h2 className="font-headline-sm text-xl">Hal yang perlu Anda siapkan</h2>
+          </div>
+          <div className="p-5">
+            <PortalTaskList profileId={profile.id} tasks={(tasks.data || []) as any} accent={accent} />
+          </div>
+        </section>
+
+        <p className="text-center text-[10px] uppercase tracking-[0.14em] text-[#9a9188]">© {new Date().getFullYear()} {org.name} · Portal klien</p>
+      </div>
+
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-black/10 bg-white/95 backdrop-blur" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="grid grid-cols-5">
+          <a href="#overview" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
+            <span className="material-symbols-outlined text-[20px]">space_dashboard</span> Ringkasan
+          </a>
+          <a href="#updates" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
+            <span className="material-symbols-outlined text-[20px]">forum</span> Update
+          </a>
+          <a href="#tasks" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
+            <span className="material-symbols-outlined text-[20px]">task_alt</span> Task
+          </a>
+          <a href="#invitation" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
+            <span className="material-symbols-outlined text-[20px]">favorite</span> Undangan
+          </a>
+          {waDigits ? (
+            <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
+              <span className="material-symbols-outlined text-[20px]">chat</span> WO
+            </a>
+          ) : (
+            <span className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#9a9188]">
+              <span className="material-symbols-outlined text-[20px]">chat</span> WO
+            </span>
+          )}
+        </div>
+      </nav>
+    </main>
+  )
+}

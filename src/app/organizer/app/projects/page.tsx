@@ -1,0 +1,403 @@
+"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { copyPlainText } from "@/lib/clipboard"
+import { formatIdDate } from "@/lib/formatDate"
+import { DEFAULT_WO_STAGES, woStageLabel, woStageProgress, type WoStage } from "@/lib/woStages"
+
+type Project = {
+  id: string
+  bride_name: string
+  groom_name: string
+  slug: string
+  estimated_wedding_date: string
+  estimated_guest_count: number
+  wo_stage: string
+  wo_progress: number
+  wo_project_price: number | null
+  payment_status: string
+  is_published: boolean
+  stage_label?: string
+  tasks_done?: number
+  tasks_total?: number
+  wo_packages: { id: string; name: string; price: number } | { id: string; name: string; price: number }[] | null
+}
+type Package = { id: string; name: string; price: number; is_active: boolean }
+type Lead = { id: string; bride_name: string | null; groom_name: string | null; name: string; phone: string; wedding_date: string | null; guest_count: number | null; package_interest: string | null }
+type Created = {
+  project: Project
+  claim?: { path: string; expires_at: string }
+  client: { phone: string; email: string | null; pin: string | null; is_new_user: boolean }
+  links: { portal_path: string; invitation_path: string }
+}
+
+function pkgOf(p: Project) {
+  return Array.isArray(p.wo_packages) ? p.wo_packages[0] : p.wo_packages
+}
+
+function rupiah(n: number | null | undefined) {
+  return `Rp${Math.round(Number(n) || 0).toLocaleString("id-ID")}`
+}
+
+export default function OrganizerProjectsPage() {
+  const searchParams = useSearchParams()
+  const leadId = searchParams.get("lead") || ""
+  const [projects, setProjects] = useState<Project[]>([])
+  const [packages, setPackages] = useState<Package[]>([])
+  const [stages, setStages] = useState<WoStage[]>(DEFAULT_WO_STAGES)
+  const [leads, setLeads] = useState<Lead[]>([])
+  const [prefillDone, setPrefillDone] = useState("")
+  const [loading, setLoading] = useState(true)
+  const [filter, setFilter] = useState("all")
+  const [open, setOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState("")
+  const [created, setCreated] = useState<Created | null>(null)
+  const [form, setForm] = useState({
+    bride_name: "",
+    groom_name: "",
+    wedding_date: "",
+    guest_count: 200,
+    whatsapp: "",
+    wo_package_id: "",
+    payment_status: "UNPAID",
+    dp_amount: 0,
+    payment_method: "",
+    payment_note: "",
+    paid_at: "",
+  })
+
+  async function load() {
+    setLoading(true)
+    const [pRes, pkgRes, leadRes] = await Promise.all([
+      fetch("/api/organizer/projects", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/organizer/packages", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/organizer/leads", { cache: "no-store" }).then((r) => r.json()),
+    ])
+    setProjects(pRes.projects || [])
+    setStages(pRes.stages?.length ? pRes.stages : DEFAULT_WO_STAGES)
+    setPackages((pkgRes.packages || []).filter((p: Package) => p.is_active))
+    setLeads(leadRes.leads || [])
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  useEffect(() => {
+    if (!leadId || loading || prefillDone === leadId) return
+    const lead = leads.find((l) => l.id === leadId)
+    if (!lead) return
+    const pkg = packages.find((p) => p.name === lead.package_interest)
+    setForm({
+      bride_name: lead.name,
+      groom_name: "",
+      wedding_date: lead.wedding_date || "",
+      guest_count: lead.guest_count || 200,
+      whatsapp: lead.phone || "",
+      wo_package_id: pkg?.id || "",
+      payment_status: "UNPAID",
+      dp_amount: 0,
+      payment_method: "",
+      payment_note: "",
+      paid_at: "",
+    })
+    setPrefillDone(leadId)
+    setOpen(true)
+  }, [leadId, leads, packages, loading, prefillDone])
+
+  const filtered = useMemo(() => {
+    if (filter === "all") return projects
+    return projects.filter((p) => p.wo_stage === filter)
+  }, [projects, filter])
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setError("")
+    setSaving(true)
+    try {
+      const res = await fetch("/api/organizer/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || "Gagal membuat proyek")
+      setCreated(data)
+      setOpen(false)
+      setForm({
+        bride_name: "",
+        groom_name: "",
+        wedding_date: "",
+        guest_count: 200,
+        whatsapp: "",
+        wo_package_id: "",
+        payment_status: "UNPAID",
+        dp_amount: 0,
+        payment_method: "",
+        payment_note: "",
+        paid_at: "",
+      })
+      await load()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function copy(label: string, value: string) {
+    await copyPlainText(value)
+    alert(`${label} disalin.`)
+  }
+
+  const origin = typeof window !== "undefined" ? window.location.origin : ""
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-terracotta mb-2">Proyek</p>
+          <h1 className="font-headline-md text-3xl">Klien & pernikahan</h1>
+          <p className="mt-2 text-sm text-brand-slate">{projects.length} proyek aktif. Setiap proyek punya portal klien dan link undangan sendiri.</p>
+        </div>
+        <button onClick={() => { setOpen(true); setError("") }} className="bg-brand-charcoal text-brand-cream px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]">
+          + Proyek baru
+        </button>
+      </div>
+
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+        <button onClick={() => setFilter("all")} className={`shrink-0 px-3 py-1.5 text-[10px] font-label-md uppercase tracking-widest border ${filter === "all" ? "bg-brand-charcoal text-brand-cream border-brand-charcoal" : "border-brand-border"}`}>Semua</button>
+        {stages.map((s) => (
+          <button key={s.code} onClick={() => setFilter(s.code)} className={`shrink-0 px-3 py-1.5 text-[10px] font-label-md uppercase tracking-widest border ${filter === s.code ? "bg-brand-charcoal text-brand-cream border-brand-charcoal" : "border-brand-border"}`}>
+            {s.short}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p className="text-sm text-brand-slate">Memuat proyek…</p>
+      ) : filtered.length === 0 ? (
+        <div className="border border-dashed border-brand-border p-10 text-center">
+          <p className="font-headline-sm text-xl">Belum ada proyek</p>
+          <p className="mt-2 text-sm text-brand-slate">Tambah klien pertama untuk membuat portal dan undangan.</p>
+          <button onClick={() => setOpen(true)} className="mt-4 bg-brand-charcoal text-brand-cream px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Tambah proyek</button>
+        </div>
+      ) : (
+        <>
+        <div className="md:hidden space-y-3">
+          {filtered.map((p) => {
+            const days = p.estimated_wedding_date ? Math.ceil((Date.parse(`${p.estimated_wedding_date}T00:00:00Z`) - Date.now()) / 86_400_000) : null
+            return (
+              <Link key={p.id} href={`/organizer/app/projects/${p.id}`} className="block border border-brand-border bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-body-md font-semibold text-sm">{p.bride_name} & {p.groom_name}</p>
+                    <p className="text-[11px] text-brand-slate">{formatIdDate(p.estimated_wedding_date)} · {p.estimated_guest_count} tamu</p>
+                  </div>
+                  {days !== null && (
+                    <span className="shrink-0 border border-brand-terracotta/30 bg-brand-terracotta/5 px-2 py-1 text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">
+                      {days > 0 ? `H-${days}` : days === 0 ? "Hari-H" : "Selesai"}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-3">
+                  <div className="flex items-center justify-between text-[10px] font-label-md uppercase tracking-widest">
+                    <span>{p.stage_label || woStageLabel(p.wo_stage, stages)}</span><span>{p.wo_progress ?? 0}%</span>
+                  </div>
+                  <div className="mt-1 h-1.5 bg-brand-goldMuted/30"><div className="h-full bg-brand-terracotta" style={{ width: `${p.wo_progress ?? 0}%` }} /></div>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] text-brand-slate">
+                  <span className="border border-brand-border px-2 py-1">{pkgOf(p)?.name || "Tanpa paket"}</span>
+                  <span className="border border-brand-border px-2 py-1">{p.tasks_done || 0}/{p.tasks_total || 0} task</span>
+                  <span className="border border-brand-border px-2 py-1">{p.payment_status === "FULLY_PAID" ? "Lunas" : p.payment_status === "PARTIAL_DP" ? "DP" : "Unpaid"}</span>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+
+        <div className="hidden md:block border border-brand-border bg-white overflow-x-auto">
+          <table className="w-full text-left text-sm min-w-[760px]">
+            <thead className="border-b border-brand-border text-[9px] font-label-md uppercase tracking-widest text-brand-slate">
+              <tr>
+                <th className="px-4 py-3">Pasangan</th>
+                <th className="px-4 py-3">Acara</th>
+                <th className="px-4 py-3">Paket</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Nilai</th>
+                <th className="px-4 py-3">Portal</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-brand-border">
+              {filtered.map((p) => (
+                <tr key={p.id} className="hover:bg-brand-cream/60">
+                  <td className="px-4 py-3">
+                    <Link href={`/organizer/app/projects/${p.id}`} className="font-semibold hover:text-brand-terracotta">{p.bride_name} & {p.groom_name}</Link>
+                    <p className="text-[10px] text-brand-slate">/w/{p.slug}</p>
+                  </td>
+                  <td className="px-4 py-3 text-[12px]">{formatIdDate(p.estimated_wedding_date)}<p className="text-[10px] text-brand-slate">{p.estimated_guest_count} tamu</p></td>
+                  <td className="px-4 py-3 text-[12px]">{pkgOf(p)?.name || <span className="text-brand-slate">-</span>}</td>
+                  <td className="px-4 py-3">
+                    <p className="text-[10px] font-label-md uppercase tracking-widest">{p.stage_label || woStageLabel(p.wo_stage, stages)}</p>
+                    <div className="mt-1 h-1.5 w-24 bg-brand-goldMuted/30"><div className="h-full bg-brand-terracotta" style={{ width: `${p.wo_progress ?? woStageProgress(p.wo_stage, stages)}%` }} /></div>
+                  </td>
+                  <td className="px-4 py-3 text-[12px]">{rupiah(p.wo_project_price)}</td>
+                  <td className="px-4 py-3">
+                    <Link href={`/organizer/app/projects/${p.id}`} className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Kelola →</Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        </>
+      )}
+
+      {open && (
+        <div className="fixed inset-0 z-[60] bg-black/40 flex items-start justify-center overflow-y-auto p-4 md:p-8">
+          <form onSubmit={submit} className="w-full max-w-lg bg-brand-cream border border-brand-border shadow-2xl">
+            <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
+              <h2 className="font-headline-sm text-xl">Proyek baru</h2>
+              <button type="button" onClick={() => setOpen(false)} className="w-9 h-9 border border-brand-border flex items-center justify-center" aria-label="Tutup">
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div className="p-5 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nama mempelai wanita</span>
+                  <input value={form.bride_name} onChange={(e) => setForm({ ...form, bride_name: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="Alya" />
+                </label>
+                <label className="block">
+                  <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nama mempelai pria</span>
+                  <input value={form.groom_name} onChange={(e) => setForm({ ...form, groom_name: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="Dimas" />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Tanggal acara</span>
+                  <input type="date" value={form.wedding_date} onChange={(e) => setForm({ ...form, wedding_date: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" required />
+                </label>
+                <label className="block">
+                  <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Estimasi tamu</span>
+                  <input type="number" min={1} value={form.guest_count} onChange={(e) => setForm({ ...form, guest_count: Number(e.target.value) })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" />
+                </label>
+              </div>
+              <label className="block">
+                <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">WhatsApp klien</span>
+                <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="0812…" required />
+                <span className="text-[10px] text-brand-slate">Dipakai untuk tautan klaim dan login portal. Klien membuat PIN sendiri saat klaim.</span>
+              </label>
+              <label className="block">
+                <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Paket</span>
+                <select value={form.wo_package_id} onChange={(e) => setForm({ ...form, wo_package_id: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm">
+                  <option value="">Belum pilih paket</option>
+                  {packages.map((p) => <option key={p.id} value={p.id}>{p.name} · {rupiah(p.price)}</option>)}
+                </select>
+              </label>
+
+              <div className="border-t border-brand-border pt-3">
+                <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran dari klien</p>
+                <div className="mt-2 grid grid-cols-2 gap-3">
+                  <label className="block">
+                    <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Status</span>
+                    <select value={form.payment_status} onChange={(e) => setForm({ ...form, payment_status: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm">
+                      <option value="UNPAID">Belum bayar</option>
+                      <option value="PARTIAL_DP">DP</option>
+                      <option value="FULLY_PAID">Lunas</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nominal DP</span>
+                    <input type="number" min={0} value={form.dp_amount} onChange={(e) => setForm({ ...form, dp_amount: Number(e.target.value) })} disabled={form.payment_status !== "PARTIAL_DP"} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm disabled:opacity-50" />
+                  </label>
+                  <label className="block">
+                    <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Metode</span>
+                    <select value={form.payment_method} onChange={(e) => setForm({ ...form, payment_method: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm">
+                      <option value="">Belum dipilih</option>
+                      <option value="transfer">Transfer</option>
+                      <option value="cash">Tunai</option>
+                      <option value="qris">QRIS</option>
+                      <option value="lainnya">Lainnya</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Tanggal bayar</span>
+                    <input type="date" value={form.paid_at} onChange={(e) => setForm({ ...form, paid_at: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" />
+                  </label>
+                </div>
+                <label className="mt-3 block">
+                  <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Catatan</span>
+                  <input value={form.payment_note} onChange={(e) => setForm({ ...form, payment_note: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="Nomor referensi, bank, atau catatan lain" />
+                </label>
+              </div>
+              {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 px-3 py-2">{error}</p>}
+            </div>
+            <div className="form-actions border-t border-brand-border px-5 py-4">
+              <button type="button" onClick={() => setOpen(false)} className="border border-brand-border px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Batal</button>
+              <button type="submit" disabled={saving} className="bg-brand-charcoal text-brand-cream px-4 py-2 text-[10px] font-label-md uppercase tracking-widest disabled:opacity-50">{saving ? "Menyimpan…" : "Buat proyek"}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {created && (
+        <div className="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-brand-cream border border-brand-border shadow-2xl">
+            <div className="border-b border-brand-border px-5 py-4 flex items-start justify-between">
+              <div>
+                <p className="font-label-md text-[10px] uppercase tracking-widest text-emerald-700">Proyek dibuat</p>
+                <h2 className="font-headline-sm text-xl">{created.project.bride_name} & {created.project.groom_name}</h2>
+              </div>
+              <button onClick={() => setCreated(null)} className="w-9 h-9 border border-brand-border flex items-center justify-center" aria-label="Tutup"><span className="material-symbols-outlined">close</span></button>
+            </div>
+            <div className="p-5 space-y-4 text-sm">
+              <div className="border border-brand-border bg-white p-3">
+                <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate mb-2">Akses klien</p>
+                <p>WhatsApp: <strong>{created.client.phone}</strong></p>
+                {created.claim ? (
+                  <>
+                    <p className="mt-1 text-[11px] text-brand-slate">
+                      Klien membuat PIN sendiri lewat tautan klaim. Tautan berlaku 7 hari dan hanya sekali pakai.
+                    </p>
+                    <div className="mt-2 flex gap-2">
+                      <input readOnly value={`${origin}${created.claim.path}`} className="flex-1 border border-brand-border px-2 py-1.5 text-xs" />
+                      <button onClick={() => copy("Link klaim", `${origin}${created.claim!.path}`)} className="border border-brand-border px-2 py-1.5 text-[10px] font-label-md uppercase">Copy</button>
+                    </div>
+                    <a
+                      href={`https://wa.me/${String(created.client.phone || "").replace(/\D/g, "").replace(/^0/, "62")}?text=${encodeURIComponent(
+                        `Halo ${created.project.bride_name || "Kak"}, tautan untuk mengaktifkan dashboard undangan Anda: ${origin}${created.claim.path} . Silakan buat PIN 6 digit di halaman tersebut.`,
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta underline"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">chat</span> Kirim via WhatsApp
+                    </a>
+                  </>
+                ) : (
+                  <p className="text-brand-slate">Tautan klaim tidak tersedia. Buka detail proyek untuk membuat ulang.</p>
+                )}
+              </div>
+              <div className="border border-brand-border bg-white p-3">
+                <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate mb-2">Link portal klien</p>
+                <div className="flex gap-2">
+                  <input readOnly value={`${origin}${created.links.portal_path}`} className="flex-1 border border-brand-border px-2 py-1.5 text-xs" />
+                  <button onClick={() => copy("Link portal", `${origin}${created.links.portal_path}`)} className="border border-brand-border px-2 py-1.5 text-[10px] font-label-md uppercase">Copy</button>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Link href={`/organizer/app/projects/${created.project.id}`} className="flex-1 text-center bg-brand-charcoal text-brand-cream px-4 py-2.5 text-[10px] font-label-md uppercase tracking-widest">Buka proyek</Link>
+                <button onClick={() => setCreated(null)} className="border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-widest">Tutup</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
