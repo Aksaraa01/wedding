@@ -55,6 +55,9 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 @media (scripting:none){
   .british-garden-root [data-aos]{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}
 }
+/* Belt and braces for engines that do not expose `scripting`: the flag only
+   exists in the DOM when JavaScript is disabled. */
+.british-garden-root:has(.bg-nojs-flag) [data-aos]{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}
 
 /* ── desktop cover pane ────────────────────────────────────────────────── */
 .british-garden-root .primary-pane .inner .bg-pane{

@@ -114,7 +114,7 @@ export default function BritishGarden(profile: TemplateProps) {
   const [galleryIndex, setGalleryIndex] = useState(0)
   const [storyIndex, setStoryIndex] = useState(0)
   const [lightbox, setLightbox] = useState<LightboxState>(null)
-  const [openAccount, setOpenAccount] = useState<number | null>(0)
+  const [openAccount, setOpenAccount] = useState<number | null>(null)
   const [toast, setToast] = useState("")
   const [filmInView, setFilmInView] = useState(false)
   const [filmPlaying, setFilmPlaying] = useState(false)
@@ -141,7 +141,8 @@ export default function BritishGarden(profile: TemplateProps) {
       ? (profile.gift_accounts || []).filter((a) => a && (a.provider_name || a.account_number))
       : []
   const giftAddressName = (profile.gift_address_name || "").trim()
-  const giftAddress = gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
+  const giftAddress =
+    profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const dresscode = profile.dresscode_visible !== false ? profile.dresscode : undefined
   const dresscodeColors = (dresscode?.colors || []).filter((c) => c && (c.hex || c.name))
   const dresscodeTitle = tc.dresscode_title || dresscode?.title || t("secDresscode", lang)
@@ -433,6 +434,9 @@ export default function BritishGarden(profile: TemplateProps) {
 
   return (
     <div ref={rootRef} className={`british-garden-root${opened ? " is-open" : " is-locked"}`}>
+      <noscript>
+        <span className="bg-nojs-flag" aria-hidden />
+      </noscript>
       <section className="kat-page__side-to-side" ref={paneRef}>
         {/* ───────── fixed cover pane (desktop) ───────── */}
         <section className="primary-pane" aria-label={t("weddingInvitation", lang)}>
@@ -782,7 +786,7 @@ export default function BritishGarden(profile: TemplateProps) {
                             <button
                               type="button"
                               className="bg-photo-btn"
-                              onClick={() => openLightbox(stories.map((s) => s.image_url || "").filter(Boolean), storyIndex)}
+                              onClick={() => openLightbox([storyPhoto], 0)}
                               aria-label={t("openPhoto", lang).replace("{n}", String(storyIndex + 1)).replace("{total}", String(storyCount))}
                             >
                               <img src={storyPhoto} alt={story.title || ""} loading="lazy" decoding="async" />
