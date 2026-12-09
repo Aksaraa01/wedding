@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const [org, site] = await Promise.all([
     supabaseAdmin
       .from("organizations")
-      .select("id, slug, name, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, phone, email, instagram, status")
+      .select("id, slug, name, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, phone, email, instagram, tiktok, status")
       .eq("id", guard.member.organization_id)
       .maybeSingle(),
     supabaseAdmin
@@ -52,7 +52,7 @@ export async function PUT(req: Request) {
   const now = new Date().toISOString()
 
   const orgPatch: Record<string, unknown> = { updated_at: now }
-  const orgFields = ["name", "tagline", "description", "logo_url", "primary_color", "accent_color", "city", "service_area", "whatsapp", "phone", "email", "instagram"] as const
+  const orgFields = ["name", "tagline", "description", "logo_url", "primary_color", "accent_color", "city", "service_area", "whatsapp", "phone", "email", "instagram", "tiktok"] as const
   for (const field of orgFields) {
     if (body[field] !== undefined) {
       const value = String(body[field] || "").trim()
@@ -103,7 +103,7 @@ export async function PUT(req: Request) {
 
   const { data: org } = await supabaseAdmin
     .from("organizations")
-    .select("id, slug, name, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, phone, email, instagram, status")
+    .select("id, slug, name, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, phone, email, instagram, tiktok, status")
     .eq("id", orgId)
     .single()
 

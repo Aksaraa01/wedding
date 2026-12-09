@@ -175,7 +175,7 @@ export default function NFilm(profile: TemplateProps) {
   const hasOpening = !!(profile.opening_description || "").trim() || !!(profile.opening_title || "").trim()
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`
+  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   // RSVP + QR live in the shared dock. It is a per-guest surface: previews and
   // the public demo must never render it (playbook §6).
@@ -744,12 +744,12 @@ export default function NFilm(profile: TemplateProps) {
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Hubungi Aksaraa Wedding via WhatsApp"
+            aria-label={`Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}
           >
             <span className="nf-foot__badge">
-              <img className="nf-foot__logo" src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" draggable={false} />
+              <img className="nf-foot__logo" src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
             </span>
-            <span className="nf-foot__cta">Wedding by Aksaraa</span>
+            <span className="nf-foot__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
           </a>
           <p className="nf-foot__text">
             © {new Date().getFullYear()} {coupleLabel}. All rights reserved.

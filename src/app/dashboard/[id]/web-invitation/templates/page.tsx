@@ -36,6 +36,7 @@ type Template = {
 
 type Profile = {
   package_type?: string | null
+  organization_id?: string | null
   groom_name?: string | null
   bride_name?: string | null
   estimated_wedding_date?: string | null
@@ -56,8 +57,9 @@ function TemplatesInner({ id }: { id: string }) {
       const invData = await fetch(`/api/dashboard/${id}/web-invitation`).then((r) => r.json())
       // Fetch unfiltered: ineligible templates stay visible and upsell on Pilih.
       // fresh=1 + no-store so ops package_eligibility edits reflect immediately.
-      const tplData = await fetch(`/api/web-templates?fresh=1`, { cache: "no-store" }).then((r) => r.json())
       const invProfile = invData.profile || null
+      const orgQuery = invProfile?.organization_id ? `&organization_id=${encodeURIComponent(invProfile.organization_id)}` : ""
+      const tplData = await fetch(`/api/web-templates?fresh=1${orgQuery}`, { cache: "no-store" }).then((r) => r.json())
       // Event family gate: a Ceriavite (kids) profile only sees kids designs, a
       // wedding profile only sees wedding designs.
       const family = profileView(invProfile).family

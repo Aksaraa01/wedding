@@ -189,7 +189,7 @@ export default function Evermore(profile: TemplateProps) {
   const galleryItems = photos.slice(0, 12)
   const galleryRows = Math.max(1, Math.ceil(galleryItems.length / 3))
   const A = ASSETS.galeriEnvelope.aksaraaLogo
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`
+  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
   const rootStyle = {
     "--primary-color": "#820e03",
     "--secondary-color": "#f5f2f0",
@@ -320,7 +320,7 @@ export default function Evermore(profile: TemplateProps) {
             <p className="evermore-preload__names">{coupleLabel}</p>
             {coupleInitials && <p className="evermore-preload__initials">{coupleInitials}</p>}
           </div>
-          <img className="evermore-preload__brand" src={A} alt="Aksaraa Wedding" />
+          <img className="evermore-preload__brand" src={A} alt={profile.brand?.name || "Aksaraa Wedding"} />
         </div>
       )}
 
@@ -707,8 +707,8 @@ export default function Evermore(profile: TemplateProps) {
               </span>
             </figure>
             <footer className="thank-you-footer">
-              <a href={waHref} target="_blank" rel="noopener noreferrer" aria-label={lang === "en" ? "Contact Aksaraa Wedding via WhatsApp" : "Hubungi Aksaraa Wedding via WhatsApp"}>
-                <img className="thank-you-footer-logo" src={A} alt="Aksaraa Wedding" />
+              <a href={waHref} target="_blank" rel="noopener noreferrer" aria-label={lang === "en" ? `Contact ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp` : `Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}>
+                <img className="thank-you-footer-logo" src={A} alt={profile.brand?.name || "Aksaraa Wedding"} />
               </a>
               <p>© {new Date().getFullYear()} {coupleLabel}. All rights reserved.</p>
               <nav className="thank-you-footer-socials" aria-label={lang === "en" ? "Aksaraa links" : "Tautan Aksaraa"}>

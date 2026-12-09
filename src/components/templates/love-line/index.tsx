@@ -211,7 +211,7 @@ export default function LoveLine(profile: TemplateProps) {
   )
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`
+  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   const showGuestDock =
     !profile.preview_mode &&
@@ -682,11 +682,11 @@ export default function LoveLine(profile: TemplateProps) {
           </section>
 
           <footer className="ll-footer">
-            <a className="ll-footer__link" href={waHref} target="_blank" rel="noopener noreferrer" aria-label="Contact Aksaraa Wedding on WhatsApp">
+            <a className="ll-footer__link" href={waHref} target="_blank" rel="noopener noreferrer" aria-label={`Contact ${profile.brand?.name || "Aksaraa Wedding"} on WhatsApp`}>
               <span className="ll-footer__badge">
-                <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" draggable={false} />
+                <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
               </span>
-              <span className="ll-footer__cta">Wedding by Aksaraa</span>
+              <span className="ll-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
             </a>
           </footer>
         </main>

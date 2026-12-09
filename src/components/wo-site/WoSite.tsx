@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
-import { normalizeWoSiteContent, visibleSections, woContrast, type WoThemeId, type WoSiteSectionId } from "@/lib/woThemes"
+import { normalizeWoSiteContent, socialHandle, visibleSections, woContrast, youtubeVideoId, type WoThemeId, type WoSiteSectionId } from "@/lib/woThemes"
 import WoCanvasSite from "@/components/wo-site/WoCanvasSite"
+import WoHeroVideo from "@/components/wo-site/WoHeroVideo"
 import WoLeadForm from "@/components/wo-site/WoLeadForm"
 import SafeImage from "@/components/wo-site/SafeImage"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
@@ -29,6 +30,7 @@ type Org = {
   whatsapp: string | null
   email: string | null
   instagram: string | null
+  tiktok: string | null
 }
 type Site = { theme_id: WoThemeId; content: unknown }
 type Pkg = { id: string; name: string; description: string | null; price: number; inclusions: string[]; cover_url: string | null; media: WoAttachment[]; is_featured: boolean }
@@ -63,6 +65,9 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
   const tokens = woContrast(content, theme)
   const bg = tokens.background
   const fg = tokens.foreground
+  const heroVideoId = youtubeVideoId(content.hero.youtubeUrl)
+  const instagramHandle = socialHandle(content.contact.instagram || org.instagram)
+  const tiktokHandle = socialHandle(content.contact.tiktok || org.tiktok)
   const wa = (text: string) => waHref(org.whatsapp, text)
   const mobileTabs: WoMobileTab[] = sections
     .filter((id) => MOBILE_TAB_META[id] && (id !== "packages" || packages.length > 0))
@@ -89,6 +94,9 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
         primary={primary}
         accent={accent}
         tokens={tokens}
+        heroVideoId={heroVideoId}
+        instagramHandle={instagramHandle}
+        tiktokHandle={tiktokHandle}
       />
     )
   }
@@ -100,7 +108,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
       case "hero":
         return theme === "editorial" ? (
           <section key={id} className="relative min-h-[72vh] md:min-h-[78vh] flex items-end overflow-hidden">
-            <img src={content.hero.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
             <div className="relative z-10 w-full max-w-6xl mx-auto px-5 md:px-8 pb-12 md:pb-20 text-white">
               <p className="text-[9px] sm:text-[10px] font-label-md uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/80 mb-3 sm:mb-4">{content.hero.eyebrow}</p>
@@ -130,7 +138,9 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               </div>
               <div className="relative">
                 <div className="absolute -inset-3 opacity-20" style={{ backgroundColor: accent }} />
-                <img src={content.hero.imageUrl} alt="" className="relative w-full aspect-[4/5] object-cover rounded-[120px_16px_120px_16px]" />
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[120px_16px_120px_16px]">
+                  <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} />
+                </div>
               </div>
             </div>
           </section>
@@ -148,7 +158,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               </div>
             </div>
             <div className="relative min-h-[320px]">
-              <img src={content.hero.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+              <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} />
               <div className="absolute left-0 bottom-0 bg-white px-5 py-3 text-[10px] font-label-md uppercase tracking-[0.18em]">
                 {org.city || org.service_area || "Indonesia"}
               </div>
@@ -331,7 +341,22 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                   {org.whatsapp && <p>WhatsApp · {org.whatsapp}</p>}
                   {org.email && <p>Email · {org.email}</p>}
                   {content.contact.address && <p>{content.contact.address}</p>}
-                  {org.instagram && <p>Instagram · {org.instagram}</p>}
+                  {instagramHandle && (
+                    <p>
+                      Instagram ·{" "}
+                      <a href={`https://instagram.com/${instagramHandle}`} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                        @{instagramHandle}
+                      </a>
+                    </p>
+                  )}
+                  {tiktokHandle && (
+                    <p>
+                      TikTok ·{" "}
+                      <a href={`https://tiktok.com/@${tiktokHandle}`} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                        @{tiktokHandle}
+                      </a>
+                    </p>
+                  )}
                 </div>
                 {org.whatsapp && (
                   <a href={wa(`Halo ${org.name}, saya ingin bertanya tentang layanan.`)} target="_blank" rel="noreferrer" className="mt-6 block w-full sm:inline-block sm:w-auto text-center px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: primary }}>
@@ -396,7 +421,8 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
           <div className="flex flex-wrap items-center gap-5 text-[10px] font-label-md uppercase tracking-[0.14em] opacity-70">
             <a href={`/portal/${org.slug}`}>Portal Klien</a>
             {org.whatsapp && <a href={wa(`Halo ${org.name}`)} target="_blank" rel="noreferrer">WhatsApp</a>}
-            {org.instagram && <span>{org.instagram}</span>}
+            {instagramHandle && <a href={`https://instagram.com/${instagramHandle}`} target="_blank" rel="noreferrer">Instagram</a>}
+            {tiktokHandle && <a href={`https://tiktok.com/@${tiktokHandle}`} target="_blank" rel="noreferrer">TikTok</a>}
           </div>
         </div>
         <p className="max-w-6xl mx-auto mt-6 text-[10px] opacity-40">© {new Date().getFullYear()} {org.name}. All rights reserved.</p>

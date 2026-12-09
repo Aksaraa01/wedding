@@ -20,6 +20,8 @@ export type WoHero = {
   subheadline: string
   imageUrl: string
   ctaLabel: string
+  /** Optional YouTube background video; imageUrl stays as poster/fallback. */
+  youtubeUrl: string
 }
 
 export type WoAbout = {
@@ -49,7 +51,7 @@ export type WoSiteContent = {
   process: { heading: string; intro: string; steps: WoProcessStep[] }
   testimonials: { heading: string; items: WoTestimonial[] }
   faq: { heading: string; items: { question: string; answer: string }[] }
-  contact: { heading: string; whatsapp: string; email: string; address: string; instagram: string }
+  contact: { heading: string; whatsapp: string; email: string; address: string; instagram: string; tiktok: string }
   sectionOrder: WoSiteSectionId[]
   hiddenSections: WoSiteSectionId[]
 }
@@ -145,6 +147,7 @@ export type WoOrgBrand = {
   whatsapp?: string | null
   email?: string | null
   instagram?: string | null
+  tiktok?: string | null
 }
 
 const ALL_SECTIONS: WoSiteSectionId[] = [
@@ -194,6 +197,7 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
         `Kami mendampingi setiap detail ${labels.event}, dari konsep dan vendor hingga hari-H, agar Anda dan keluarga bisa menikmati momennya.`,
       imageUrl: "/templates/evermore/assets/kalyana-gallery-1.webp",
       ctaLabel: "Konsultasi via WhatsApp",
+      youtubeUrl: "",
     },
     about: {
       heading: "Perencanaan yang tenang, hasil yang personal.",
@@ -257,6 +261,7 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
       email: org.email || "",
       address: org.service_area || city,
       instagram: org.instagram || "",
+      tiktok: org.tiktok || "",
     },
     sectionOrder: [...WO_THEMES.editorial.defaultOrder],
     hiddenSections: [],
@@ -319,6 +324,7 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
       subheadline: asString(hero.subheadline, base.hero.subheadline),
       imageUrl: asString(hero.imageUrl, base.hero.imageUrl),
       ctaLabel: asString(hero.ctaLabel, base.hero.ctaLabel),
+      youtubeUrl: normalizeYoutubeUrl(hero.youtubeUrl),
     },
     about: {
       heading: asString(about.heading, base.about.heading),
@@ -338,6 +344,7 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
       email: asString(contact.email, base.contact.email),
       address: asString(contact.address, base.contact.address),
       instagram: asString(contact.instagram, base.contact.instagram),
+      tiktok: asString(contact.tiktok, base.contact.tiktok),
     },
     sectionOrder,
     hiddenSections,
@@ -391,4 +398,35 @@ export function woContrast(content: WoSiteContent, themeId: WoThemeId): WoContra
     line: `color-mix(in srgb, ${foreground} 14%, transparent)`,
     header: `color-mix(in srgb, ${background} 94%, transparent)`,
   }
+}
+
+
+/** YouTube link -> 11-char video id. Accepts watch, youtu.be, shorts, embed, live. */
+export function youtubeVideoId(value: unknown): string | null {
+  const raw = String(value || "").trim()
+  if (!raw) return null
+  const patterns = [
+    /(?:youtube\.com|youtube-nocookie\.com)\/watch\?(?:.*&)?v=([A-Za-z0-9_-]{11})/,
+    /youtu\.be\/([A-Za-z0-9_-]{11})/,
+    /(?:youtube\.com|youtube-nocookie\.com)\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})/,
+  ]
+  for (const pattern of patterns) {
+    const match = raw.match(pattern)
+    if (match) return match[1]
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(raw) ? raw : null
+}
+
+export function normalizeYoutubeUrl(value: unknown): string {
+  const id = youtubeVideoId(value)
+  return id ? `https://youtu.be/${id}` : ""
+}
+
+/** `@name`, `name`, or a full instagram/tiktok URL -> handle without @. */
+export function socialHandle(value: unknown): string {
+  const raw = String(value || "").trim()
+  if (!raw) return ""
+  const urlMatch = raw.match(/(?:instagram\.com|tiktok\.com)\/@?([A-Za-z0-9._]+)/i)
+  const handle = (urlMatch ? urlMatch[1] : raw).replace(/^@+/, "")
+  return /^[A-Za-z0-9._]{1,60}$/.test(handle) ? handle : ""
 }

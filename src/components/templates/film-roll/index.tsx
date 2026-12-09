@@ -892,7 +892,7 @@ export default function FilmRoll(profile: TemplateProps) {
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
   const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
-    "Halo Aksaraa Wedding, saya tertarik membuat undangan digital"
+    `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 
   const showToast = useCallback((message: string) => {
@@ -1939,8 +1939,8 @@ export default function FilmRoll(profile: TemplateProps) {
                     </span>
                   </button>
                   <a className="fr-brand" href={waHref} target="_blank" rel="noopener noreferrer">
-                    <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" draggable={false} />
-                    <span>Wedding by Aksaraa</span>
+                    <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
+                    <span>{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
                   </a>
                   <span className="fr-end__c">
                     ©{new Date().getFullYear()} {coupleLabel}. All rights reserved.

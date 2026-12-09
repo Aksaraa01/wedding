@@ -1303,15 +1303,15 @@ export default function Noir(profile: TemplateProps) {
                 <div className="footer-inner flex-column">
                   <a
                     className="footer-brand"
-                    href="https://aksaraa.com"
+                    href={profile.brand?.url || "https://aksaraa.com"}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Aksaraa Wedding"
+                    aria-label={profile.brand?.name || "Aksaraa Wedding"}
                   >
                     <img
                       className="footer-logo"
-                      src={ASSETS.galeriEnvelope.aksaraaLogo}
-                      alt="Aksaraa Wedding"
+                      src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo}
+                      alt={profile.brand?.name || "Aksaraa Wedding"}
                       loading="lazy"
                     />
                   </a>

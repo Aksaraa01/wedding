@@ -434,7 +434,7 @@ export default function TraditionalBugisPinishi(profile: TemplateProps) {
   )
 
   const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
-    "Halo Aksaraa Wedding, saya tertarik membuat undangan digital"
+    `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 
   const people = [
@@ -1033,7 +1033,7 @@ export default function TraditionalBugisPinishi(profile: TemplateProps) {
           <footer className="pinishi-footer">
             <a href={waHref} target="_blank" rel="noopener noreferrer">
               <span className="pinishi-footer-badge">
-                <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" draggable={false} />
+                <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
               </span>
               <span>Undangan Pernikahan oleh Aksaraa</span>
             </a>

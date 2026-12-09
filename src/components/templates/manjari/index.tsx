@@ -93,7 +93,7 @@ export default function Manjari(profile: TemplateProps) {
   const countdown = useCountdown(profile.estimated_wedding_date, profile.sessions)
   const calendarUrl = gcalLink(events[0], profile.groom_name || "", profile.bride_name || "")
   const closingMessage = tc.closing_message || (lang === "en" ? DEFAULT_CLOSING : DEFAULT_CLOSING_ID)
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`
+  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   // Shared floating dock (RSVP modal + guest QR). Same rule as the other
   // in-house templates: only after the cover opens, and only for resolved
@@ -396,10 +396,10 @@ export default function Manjari(profile: TemplateProps) {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={lang === "en" ? "Contact Aksaraa Wedding via WhatsApp" : "Hubungi Aksaraa Wedding via WhatsApp"}
+                  aria-label={lang === "en" ? `Contact ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp` : `Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}
                 >
                   <span className="tpl-footer__badge">
-                    <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" className="tpl-footer__logo" draggable={false} />
+                    <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} className="tpl-footer__logo" draggable={false} />
                   </span>
                   <span className="tpl-footer__cta">{lang === "en" ? "Wedding by Aksaraa" : "Undangan Pernikahan oleh Aksaraa"}</span>
                 </a>

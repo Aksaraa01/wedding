@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
+import { getOrgTemplateIds } from "@/lib/orgTemplates"
 
 export async function GET(req: Request) {
   const url = new URL(req.url)
@@ -10,6 +11,7 @@ export async function GET(req: Request) {
   // Dashboard/ops callers opt out of the shared cache so package_eligibility
   // edits show up immediately (the public marketing lists keep caching).
   const fresh = url.searchParams.get("fresh") === "1"
+  const organizationId = url.searchParams.get("organization_id")
 
   let query = supabaseAdmin
     .from("web_templates")
@@ -20,6 +22,12 @@ export async function GET(req: Request) {
 
   if (event === "kids" || event === "wedding") {
     query = query.eq("event_type", event)
+  }
+
+  // Organizer allowlist: empty means unrestricted.
+  if (organizationId) {
+    const allowed = await getOrgTemplateIds(organizationId)
+    if (allowed) query = query.in("id", allowed)
   }
 
   // WP template management: users only see templates eligible for their package.

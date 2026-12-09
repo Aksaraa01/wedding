@@ -800,7 +800,7 @@ export default function LenteraZamrud(profile: TemplateProps) {
             <div className="lz-footer">
               <a className="lz-footer__link" href="https://wa.me/6281161613071" target="_blank" rel="noopener noreferrer">
                 <span className="lz-footer__badge">
-                  <img className="lz-footer__logo" src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa" loading="lazy" />
+                  <img className="lz-footer__logo" src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa"} loading="lazy" />
                 </span>
                 <span className="lz-footer__cta">{labels.brand} by Aksaraa</span>
               </a>

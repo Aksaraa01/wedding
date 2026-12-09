@@ -1119,11 +1119,11 @@ export default function Ayyara(profile: TemplateProps) {
           <section className="footer">
             <div className="footer-inner">
               <p>{t("weddingInvitationByAksaraa", lang)}</p>
-              <a href="https://wedding.aksaraa.com" target="_blank" rel="noreferrer noopener" className="ayyara-brand">
+              <a href={profile.brand?.url || "https://wedding.aksaraa.com"} target="_blank" rel="noreferrer noopener" className="ayyara-brand">
                 <span className="ayyara-brand__badge">
-                  <img src="/templates/ayyara/aksaraa-logo.jpg" alt="Aksaraa Wedding" loading="lazy" />
+                  <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : "/templates/ayyara/aksaraa-logo.jpg"} alt={profile.brand?.name || "Aksaraa Wedding"} loading="lazy" />
                 </span>
-                <span className="ayyara-brand__cta">Wedding by Aksaraa</span>
+                <span className="ayyara-brand__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
               </a>
             </div>
           </section>

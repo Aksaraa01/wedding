@@ -3,6 +3,7 @@ import type { WoContrast, WoThemeId, WoSiteContent, WoSiteSectionId } from "@/li
 import WoLeadForm from "@/components/wo-site/WoLeadForm"
 import SafeImage from "@/components/wo-site/SafeImage"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
+import WoHeroVideo from "@/components/wo-site/WoHeroVideo"
 import WoTestimonials from "@/components/wo-site/WoTestimonials"
 import type { WoAttachment } from "@/lib/attachments"
 
@@ -20,6 +21,7 @@ type Org = {
   whatsapp: string | null
   email: string | null
   instagram: string | null
+  tiktok: string | null
 }
 type Pkg = { id: string; name: string; description: string | null; price: number; inclusions: string[]; cover_url: string | null; media: WoAttachment[]; is_featured: boolean }
 
@@ -39,15 +41,17 @@ function Bleed({
   children,
   id,
   tall,
+  videoId,
 }: {
   image: string
   children: React.ReactNode
   id?: string
   tall?: boolean
+  videoId?: string | null
 }) {
   return (
     <section id={id} className={`relative overflow-hidden ${tall ? "min-h-[86vh]" : "min-h-[70vh]"} flex items-center`}>
-      <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      {videoId ? <WoHeroVideo videoId={videoId} poster={image} /> : <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/40 to-black/75" />
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-20 text-white md:px-8 md:py-28">
         {children}
@@ -65,6 +69,9 @@ export default function WoCanvasSite({
   primary,
   accent,
   tokens,
+  heroVideoId,
+  instagramHandle,
+  tiktokHandle,
 }: {
   org: Org
   packages: Pkg[]
@@ -74,6 +81,9 @@ export default function WoCanvasSite({
   primary: string
   accent: string
   tokens: WoContrast
+  heroVideoId: string | null
+  instagramHandle: string
+  tiktokHandle: string
 }) {
   const wa = (text: string) => waHref(org.whatsapp, text)
   const heroImage = content.hero.imageUrl
@@ -95,7 +105,7 @@ export default function WoCanvasSite({
     switch (id) {
       case "hero":
         return (
-          <Bleed key={id} image={heroImage} tall>
+          <Bleed key={id} image={heroImage} tall videoId={heroVideoId}>
             <p className="text-[10px] font-label-md uppercase tracking-[0.26em] text-white/75">{content.hero.eyebrow}</p>
             <h1 className="mt-4 max-w-4xl font-display-lg text-[38px] leading-[1.02] sm:text-[52px] md:text-[76px]">
               {content.hero.headline}
@@ -280,7 +290,22 @@ export default function WoCanvasSite({
                   {org.whatsapp && <p>WhatsApp · {org.whatsapp}</p>}
                   {org.email && <p>Email · {org.email}</p>}
                   {content.contact.address && <p>{content.contact.address}</p>}
-                  {org.instagram && <p>Instagram · {org.instagram}</p>}
+                {instagramHandle && (
+                  <p>
+                    Instagram ·{" "}
+                    <a href={`https://instagram.com/${instagramHandle}`} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                      @{instagramHandle}
+                    </a>
+                  </p>
+                )}
+                {tiktokHandle && (
+                  <p>
+                    TikTok ·{" "}
+                    <a href={`https://tiktok.com/@${tiktokHandle}`} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                      @{tiktokHandle}
+                    </a>
+                  </p>
+                )}
                 </div>
                 {org.whatsapp && (
                   <a href={wa(`Halo ${org.name}, saya ingin bertanya tentang layanan.`)} target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: primary }}>
@@ -344,7 +369,8 @@ export default function WoCanvasSite({
           <div className="flex flex-wrap items-center gap-5 text-[10px] font-label-md uppercase tracking-[0.14em] opacity-70">
             <a href={`/portal/${org.slug}`}>Portal Klien</a>
             {org.whatsapp && <a href={wa(`Halo ${org.name}`)} target="_blank" rel="noreferrer">WhatsApp</a>}
-            {org.instagram && <span>{org.instagram}</span>}
+            {instagramHandle && <a href={`https://instagram.com/${instagramHandle}`} target="_blank" rel="noreferrer">Instagram</a>}
+            {tiktokHandle && <a href={`https://tiktok.com/@${tiktokHandle}`} target="_blank" rel="noreferrer">TikTok</a>}
           </div>
         </div>
         <p className="mx-auto max-w-6xl px-5 pb-8 text-[10px] opacity-40 md:px-8">© {new Date().getFullYear()} {org.name}. All rights reserved.</p>

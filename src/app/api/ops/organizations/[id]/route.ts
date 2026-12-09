@@ -31,7 +31,7 @@ export async function GET(
   if (!guard.ok) return guard.res
   const { id } = await params
 
-  const [org, site, members, invites, projects, commissions] = await Promise.all([
+  const [org, site, members, invites, projects, commissions, orgTemplates] = await Promise.all([
     supabaseAdmin.from("organizations").select("*").eq("id", id).maybeSingle(),
     supabaseAdmin.from("organization_sites").select("*").eq("organization_id", id).maybeSingle(),
     supabaseAdmin
@@ -52,6 +52,7 @@ export async function GET(
       .eq("wo_archived", false)
       .order("created_at", { ascending: false }),
     listCommissionSettings(id),
+    supabaseAdmin.from("organization_templates").select("template_id").eq("organization_id", id),
   ])
 
   if (!org.data) return NextResponse.json({ error: "Organizer tidak ditemukan." }, { status: 404 })
@@ -63,6 +64,7 @@ export async function GET(
     invites: invites.data || [],
     projects: projects.data || [],
     commissions,
+    templates: (orgTemplates.data || []).map((row) => String(row.template_id)),
   })
 }
 
@@ -117,6 +119,7 @@ export async function PATCH(
   if (body.phone !== undefined) patch.phone = text(body.phone, 40)
   if (body.email !== undefined) patch.email = text(body.email, 160)
   if (body.instagram !== undefined) patch.instagram = text(body.instagram, 80)
+  if (body.tiktok !== undefined) patch.tiktok = text(body.tiktok, 80)
   if (body.website_url !== undefined) patch.website_url = text(body.website_url, 200)
   if (body.logo_url !== undefined) patch.logo_url = text(body.logo_url, 500)
 
