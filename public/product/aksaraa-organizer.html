@@ -176,9 +176,16 @@
     .feature-row.flip .copy,.feature-row.flip .visual{order:initial}
     .interest-grid{grid-template-columns:1fr}
     .flow-wrap{grid-template-columns:1fr}
+    .feature-row.wide-visual{grid-template-columns:1fr}
+    .board-grid{grid-template-columns:1fr 1fr}
     .phone{max-width:260px}
     .hero{padding-top:36px}
     .topnav{display:none}
+  }
+  @media (max-width:640px){
+    .board-grid{grid-template-columns:1fr}
+    .board-list{grid-template-columns:1fr 1fr}
+    .banner .wrap{display:block}
   }
   @media (max-width:520px){
     .stat-row{grid-template-columns:1fr 1fr}
