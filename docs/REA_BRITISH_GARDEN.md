@@ -200,19 +200,20 @@ Measured on the reference with the AOS options it actually runs
 
 The hero backdrop is no longer one flat still. `scripts/build-british-garden-scene.mjs`
 keys the plants out of `cover-bg.webp` (saturation/value mask), writes a pale
-underpainting base (`cover-scene-base.webp`) and six transparent cluster layers
-(left/right trees, top-left/right branches, bottom-left/right flowers + grass).
-At rest base + layers reconstruct the original art; the layers are positioned
-as percentages of a `1000:1910` cover-fit box (`bg-scene-fit`, container query
-units) so they land pixel-exact at every breakpoint.
+underpainting base (`cover-scene-base.webp`) and two symmetric transparent
+halves (`cover-scene-left/right.webp`). At rest base + halves reconstruct the
+original art; the halves are positioned as percentages of a `1000:1910`
+cover-fit box (`bg-scene-fit`, container query units) so they land pixel-exact
+at every breakpoint.
 
-- Each layer is a normal AOS `zoom-in` target with the reference cover-floral
-  timings (1700/1300 bottom, 1800/1500 trees, 2100/1900 branches), easing
-  `ease`, and a `.78` scale so full-bleed tiles never open a paper gap. Origins
-  sit on the edges each cluster shares with its neighbour, keeping the seams
-  closed while it grows.
-- On phones the gate sits on top of this scene; the layers are marked animated
+- The two halves are the scene's natural clusters (the reference's own cover
+  pair also shares one timing). They animate as a normal AOS `zoom-in` with
+  the reference cover-ornament values: 1800ms @ 1500ms, easing `ease`, scale
+  `.78`, origins on the centre seam so the halves never separate. The frame
+  florals keep their own 1300/1500/1900 stagger.
+- On phones the gate sits on top of this scene; the halves are marked animated
   with `transition-delay:0` at mount so the garden is complete behind the
   splash (the reference has a playing film there), then `openInvitation()`
   replays them with the reference's double-delay sequence.
-- `cover-bg.webp` stays in the repo as the source the builder reads.
+- `cover-bg.webp` stays in the repo as the source the builder reads;
+  `cover-scene.json` records the generated geometry.

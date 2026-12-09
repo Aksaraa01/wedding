@@ -469,12 +469,10 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
    cluster grows from the edge it shares with its neighbour, which keeps the
    seams closed; only the page edges breathe. */
 .british-garden-root section.cover .bg-scene__orn[data-aos="zoom-in"]:not(.aos-animate){scale:.78}
-.british-garden-root .bg-scene__orn--left{transform-origin:0% 100%}
-.british-garden-root .bg-scene__orn--right{transform-origin:100% 100%}
-.british-garden-root .bg-scene__orn--top-left{transform-origin:0% 100%}
-.british-garden-root .bg-scene__orn--top-right{transform-origin:100% 100%}
-.british-garden-root .bg-scene__orn--bottom-left{transform-origin:0% 0%}
-.british-garden-root .bg-scene__orn--bottom-right{transform-origin:100% 0%}
+/* Each half grows from the centre of the art, so the two masses meet there
+   and the page edges open up instead of the scene. */
+.british-garden-root .bg-scene__orn--left{transform-origin:100% 50%}
+.british-garden-root .bg-scene__orn--right{transform-origin:0% 50%}
 @keyframes bg-cover-drift{
   from{transform:scale(1.03) translate3d(0,0,0)}
   to{transform:scale(1.08) translate3d(-1%,1%,0)}

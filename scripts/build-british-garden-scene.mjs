@@ -20,18 +20,15 @@ const ROOT = path.resolve(import.meta.dirname, "..")
 const DIR = path.join(ROOT, "public/templates/british-garden")
 const SRC = path.join(DIR, "cover-bg.webp")
 
-// Reference cover-ornament timings (duration, delay) shared by each pair.
+// Two symmetric plant masses (the reference's cover floral pairs share their
+// timings for exactly this reason: the halves meet at the centre of the art).
 const LAYERS = [
-  { key: "left", d: 1800, y: 1500, match: (x, y, w, h) => y >= h * 0.26 && y < h * 0.73 && x < w * 0.5 },
-  { key: "right", d: 1800, y: 1500, match: (x, y, w, h) => y >= h * 0.26 && y < h * 0.73 && x >= w * 0.5 },
-  { key: "top-left", d: 2100, y: 1900, match: (x, y, w, h) => y < h * 0.28 && x < w * 0.5 },
-  { key: "top-right", d: 2100, y: 1900, match: (x, y, w, h) => y < h * 0.28 && x >= w * 0.5 },
-  { key: "bottom-left", d: 1700, y: 1300, match: (x, y, w, h) => y >= h * 0.71 && x < w * 0.5 },
-  { key: "bottom-right", d: 1700, y: 1300, match: (x, y, w, h) => y >= h * 0.71 && x >= w * 0.5 },
+  { key: "left", d: 1800, y: 1500, match: (x, y, w) => x < w * 0.5 },
+  { key: "right", d: 1800, y: 1500, match: (x, y, w) => x >= w * 0.5 },
 ]
 
 // Bottom wins over trees, top wins over trees: assign every pixel once.
-const PRIORITY = ["bottom-left", "bottom-right", "top-left", "top-right", "left", "right"]
+const PRIORITY = ["left", "right"]
 
 const { data, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
 const W = info.width
