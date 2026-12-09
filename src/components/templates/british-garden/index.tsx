@@ -427,12 +427,8 @@ export default function BritishGarden(profile: TemplateProps) {
             />
             <div className="inner">
               <div className="head">
-                {monogram ? (
-                  <div className="logo-wrap" data-aos="fade-down" data-aos-duration="1400">
-                    <img src={monogram} alt="" loading="eager" decoding="async" />
-                  </div>
-                ) : initials ? (
-                  <div className="logo-wrap bg-monogram" data-aos="fade-down" data-aos-duration="1400" aria-hidden>
+                {initials ? (
+                  <div className="logo-wrap bg-monogram" data-aos="fade-down" data-aos-duration="1400">
                     {initials}
                   </div>
                 ) : null}

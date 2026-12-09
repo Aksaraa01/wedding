@@ -447,7 +447,7 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 /* ── opening words (opening_title + opening_description) ────────────────── */
 .british-garden-root .bg-opening-words{
   position:relative;padding:8% 24px 6%;text-align:center;
-  background:var(--background-primary);
+  background:transparent;
 }
 .british-garden-root .bg-opening-words__inner{
   display:flex;flex-direction:column;align-items:center;
