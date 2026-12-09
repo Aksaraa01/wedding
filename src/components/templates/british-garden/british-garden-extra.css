@@ -31,10 +31,9 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 /* ── AOS (mechanism ported: per-target duration/delay, one observer) ────── */
 .british-garden-root [data-aos]{
   opacity:0;
-  transition-property:opacity,translate,scale;
-  transition-duration:var(--aos-dur,900ms);
-  transition-timing-function:cubic-bezier(.22,.61,.21,1);
-  transition-delay:0ms;
+  transition:opacity var(--aos-dur,900ms) cubic-bezier(.22,.61,.21,1) var(--aos-delay,0ms),
+    translate var(--aos-dur,900ms) cubic-bezier(.22,.61,.21,1) var(--aos-delay,0ms),
+    scale var(--aos-dur,900ms) cubic-bezier(.22,.61,.21,1) var(--aos-delay,0ms);
 }
 .british-garden-root [data-aos="fade-up"]{translate:0 30px}
 .british-garden-root [data-aos="fade-down"]{translate:0 -24px}
@@ -48,19 +47,7 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 .british-garden-root [data-aos="zoom-in-up"]{scale:.92;translate:0 26px}
 .british-garden-root [data-aos="zoom-out"]{scale:1.08}
 .british-garden-root [data-aos="zoom-out-up"]{scale:1.08;translate:0 -22px}
-.british-garden-root [data-aos].aos-animate{
-  opacity:1;translate:0 0;scale:1;
-  transition-delay:var(--aos-delay,0ms);
-}
-
-/* Hero (cover): the reference ships stock AOS geometry here — 100px travel,
-   0.6 zoom, and AOS's plain `ease` curve. Scoped to the cover so no other
-   section changes. :not(.aos-animate) keeps the resting state at 0. */
-.british-garden-root section.cover [data-aos]{transition-timing-function:ease}
-.british-garden-root section.cover [data-aos="fade-down"]:not(.aos-animate){translate:0 -100px}
-.british-garden-root section.cover [data-aos="fade-up"]:not(.aos-animate){translate:0 100px}
-.british-garden-root section.cover [data-aos="zoom-in"]:not(.aos-animate){scale:.6}
-.british-garden-root section.cover [data-aos="zoom-out"]:not(.aos-animate){scale:1.2}
+.british-garden-root [data-aos].aos-animate{opacity:1;translate:0 0;scale:1}
 @media (prefers-reduced-motion:reduce){
   .british-garden-root [data-aos]{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}
   .british-garden-root .bg-music__disc{animation:none!important}

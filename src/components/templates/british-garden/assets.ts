@@ -9,8 +9,7 @@ export const BG = {
   // paper + paintings (opaque, served as jpg)
   texture: `${BASE}/texture-1.jpg`,
   painting: `${BASE}/bg-cover.jpg`,
-  // Garden scene behind the welcome, split into a pale paper base plus the
-  // plant clusters (built by scripts/build-british-garden-scene.mjs).
+  // Gardener scene behind the welcome (a still from the reference's cover film).
   coverScene: `${BASE}/cover-bg.webp`,
   // framing / masks
   frameCover: `${BASE}/frame-cover.webp`,
