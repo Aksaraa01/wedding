@@ -252,3 +252,21 @@ shortcuts and a "Ikuti tema" reset.
 Adding `canvas` required migration `20261209000000_wo_canvas_theme.sql` to widen
 the `organization_sites.theme_id` check constraint. Keep the registry, the
 constraint, and the editor in sync when another theme is added.
+
+### Commission per organizer
+
+Commission has two layers:
+
+- **Default**: `/ops/commissions` sets the percentage and cap used by every
+  organizer without an override. It is reached from the Organizer page header
+  ("Komisi default"), not from its own top-level ops menu.
+- **Per organizer**: the Add Organizer wizard (step "Komisi") and the Edit
+  Organizer modal both carry the product list, so each tenant can have a
+  different percentage and cap from day one. The organizer detail drawer shows
+  the same rows with an inline save and a "Default" reset.
+
+Rows live in `organization_commissions` keyed by `(organization_id,
+package_code)`; missing rows fall back to `package_commissions`. Orders snapshot
+the computed commission at creation, so changing a percentage later never
+rewrites history. The catalogue and order creation both read the organizer
+override first.
