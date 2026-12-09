@@ -150,3 +150,26 @@ widget, IG filter) are not ported. The Aksaraa badge asset is our own
   keeps `.activity-frame:nth-child(odd)` from mirroring the first arch.
 - The mobile music control sits bottom-left; the RSVP dock is anchored centre
   right (and is hidden while the film modal or lightbox is open).
+
+### Fidelity pass — gift / wishes / thank you / closing (2026-12-09)
+
+Measured against the reference at 390 px (its invitation column is ~390 on a
+handset and ours is the ~562 px right pane on desktop, so the same percentage
+rules hold). All values are the reference's computed styles, not eyeballed:
+
+- Gift: accordion pill 306×48, radius 999, green closed / brown open; the open
+  detail repeats the bank name (bold brown), then `Account Number:` (sage) over
+  a bold brown value, the 24 px outlined copy button, then `Account Name:`.
+  Labels are content from `tc.gift_account_label` with the colon added in CSS so
+  the field stays editable. The address is its own 24 px-heading band
+  (the reference's "Send us a gift" slide), not a card inside the gift body.
+- Wishes: card 16 px padding, radius 24, 8 px gap, brown #623c2a, name 16/400,
+  date 12/1.5, message 16/1.5; input 42 px capsule (weight 500) with the 30 px
+  send button. The name row is hidden for an identified guest, matching the
+  reference's single-row form; the locked name is still submitted.
+- Thank You: `.note` uses the reference's `padding:54.1% 15.4%` + `gap:24px`
+  (no min-height hack, no readability veil) so the block lands at the same
+  offset inside the ceremony art.
+- Closing: the monogram is always `closingInitials` (from the names, never an
+  upload) rendered in Playwrite at 64 px with a CSS swash; the uploaded
+  `couple_illustration_url` no longer appears there.

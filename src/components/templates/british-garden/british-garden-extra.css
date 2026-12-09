@@ -499,3 +499,126 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 .british-garden-root .activity-content .event-city{font-size:12px;line-height:1.45}
 .british-garden-root .activity-content .event-address{font-size:12px;line-height:1.5;overflow-wrap:break-word;word-break:normal}
 .british-garden-root .activity-content .event-link{font-size:13px}
+
+/* ── gift: reference accordion (plain detail + copy icon) ────────────────── */
+.british-garden-root .bg-gift{gap:24px}
+.british-garden-root .bg-gift .bank-btn-accordion{font-size:16px;line-height:1.4}
+.british-garden-root .bank-btn-accordion p.bank-btop-txt{font-size:16px;font-weight:500;line-height:1.4}
+.british-garden-root .bg-gift__chev{
+  width:0;height:0;background:none;border:0;border-left:6px solid transparent;
+  border-right:6px solid transparent;border-bottom:8px solid currentColor;
+  transform:none;transition:transform .3s ease;
+}
+.british-garden-root .bg-gift__account.is-open .bg-gift__chev{
+  border-bottom:0;border-top:8px solid currentColor;transform:none;
+}
+.british-garden-root .bg-gift__detail{
+  background:transparent;border:0;border-radius:0;
+  margin:16px 0 6px;padding:0 12px;
+  align-items:center;text-align:center;gap:0;
+}
+.british-garden-root .bg-gift__name{
+  margin:0 0 8px;font-family:var(--body-text-family);font-size:16px;
+  font-weight:700;line-height:1.5;color:var(--text-secondary);
+}
+.british-garden-root .bg-gift__field{align-items:center;text-align:center;gap:2px;margin-bottom:8px}
+.british-garden-root .bg-gift__label{
+  font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;
+  color:var(--text-primary);
+}
+.british-garden-root .bg-gift__label::after{content:":"}
+.british-garden-root .bg-gift__row{flex-direction:column;justify-content:center;gap:8px}
+.british-garden-root .bg-gift__row .bank-account-number{
+  font-family:var(--body-text-family);font-size:16px;font-weight:700;line-height:1.5;
+  color:var(--text-secondary);
+}
+.british-garden-root .bg-gift__copy{
+  width:24px;height:24px;padding:4px;border-radius:4px;
+  border:1px solid var(--text-secondary);
+  display:flex;align-items:center;justify-content:center;
+  background:transparent;color:var(--text-secondary);
+}
+.british-garden-root .bg-gift__copy svg{display:block;width:14px;height:14px}
+.british-garden-root .bank-account-name{
+  font-family:var(--body-text-family);font-size:16px;font-weight:700;line-height:1.5;
+  color:var(--text-secondary);
+}
+
+/* ── gift address: reference "Send us a gift" band ──────────────────────── */
+.british-garden-root .bg-gift-address{padding:8% 35px 7%;text-align:center;background:transparent}
+.british-garden-root .bg-gift-address__inner{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  max-width:620px;margin:0 auto;
+}
+.british-garden-root .bg-gift-address__title{
+  color:var(--text-primary);font-family:var(--heading-family);
+  font-size:24px;font-weight:400;line-height:normal;
+}
+.british-garden-root .bg-gift-address__name{
+  color:var(--text-secondary);font-size:16px;line-height:1.5;
+}
+.british-garden-root .bg-gift-address__text{
+  color:var(--text-secondary);font-size:16px;line-height:1.5;white-space:pre-line;
+}
+.british-garden-root .bg-gift-address__copy{
+  margin-top:8px;padding:8px 22px;border-radius:999px;
+  border:1px solid var(--text-secondary);background:transparent;
+  color:var(--text-secondary);cursor:pointer;
+  font-family:var(--body-text-family);font-size:16px;line-height:1.5;
+  transition:background .25s ease,color .25s ease;
+}
+.british-garden-root .bg-gift-address__copy:hover{
+  background:var(--text-secondary);color:var(--button-text-secondary);
+}
+
+/* ── wishes: reference form, cards and dates ────────────────────────────── */
+.british-garden-root .wedding-wish-form .form-control{
+  height:42px;min-height:42px;padding:8px 56px 8px 16px;font-size:16px;
+  font-weight:500;line-height:1.5;border-radius:999px;
+}
+.british-garden-root .wedding-wish-form .guest-name-wrap .form-control{
+  padding-right:16px;font-weight:400;
+}
+.british-garden-root .wedding-wish-form .submit-comment{
+  width:30px;height:30px;padding:8px;border-radius:99px;
+  background-color:var(--button-background-secondary);color:var(--button-text-secondary);
+}
+.british-garden-root .wedding-wish-form .submit-comment svg{width:14px;height:14px}
+.british-garden-root .wedding-wish-form .submit-comment:disabled{opacity:1;cursor:default}
+.british-garden-root .comment-item{
+  margin-bottom:8px;padding:16px;border-radius:24px;
+  background:var(--background-tertiary);
+}
+.british-garden-root .comment-head{align-items:flex-start;gap:8px;margin-bottom:4px}
+.british-garden-root .comment-head .comment-name{
+  font-size:16px;font-weight:400;line-height:1.5;
+}
+.british-garden-root .comment-head .comment-date{
+  text-align:right;line-height:1.5;font-size:12px;margin-top:4px;
+}
+.british-garden-root .comment-body .comment-caption{font-size:16px;line-height:1.5}
+
+/* ── thank you: reference proportions, no overlay veil ─────────────────── */
+.british-garden-root .notes-container{padding:0;display:block}
+.british-garden-root .notes-container .note{
+  width:100%;max-width:none;margin:0 auto;
+  padding:54.1% 15.4%;
+  display:flex;align-items:center;justify-content:center;gap:24px;
+}
+.british-garden-root .notes-container .note-title{font-size:24px;line-height:1.2}
+.british-garden-root .notes-container .note-description{font-size:16px;line-height:1.5}
+
+/* ── closing monogram: initials as script text, generated from the names ── */
+.british-garden-root .bg-fn-monogram{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:auto;height:auto;margin:4px auto 10px;
+  border:0;border-radius:0;background:transparent;
+  font-family:var(--heading-family);font-style:normal;font-weight:400;
+  font-size:64px;line-height:1;letter-spacing:-.03em;color:var(--text-primary);
+}
+.british-garden-root .bg-fn-monogram::after{
+  content:"";position:absolute;left:50%;bottom:-6px;width:118%;height:18px;
+  transform:translateX(-50%);
+  border-bottom:1px solid currentColor;border-radius:50%;
+  opacity:.4;pointer-events:none;
+}

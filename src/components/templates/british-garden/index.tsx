@@ -155,8 +155,9 @@ export default function BritishGarden(profile: TemplateProps) {
   const trackUrl = profile.track_url || (profile.template_demo ? "" : "")
 
   const greeting = tc.cover_guest_label || t("guestGreetingDear", lang)
-  const monogram = (profile.couple_illustration_url || "").trim()
   const initials = (profile.couple_initials || initialsOf(groomName || groomShort, brideName || brideShort) || "").trim()
+  // The closing monogram is always generated from the couple's names, never an upload.
+  const closingInitials = initialsOf(groomName || groomShort, brideName || brideShort)
   // Keep the three cover lines on one line each; only shrink when a name is long.
   const longestShortName = Math.max(groomShort.length, brideShort.length, 1)
   const coverNameScale = Math.min(1, Math.max(0.55, 12 / longestShortName))
@@ -916,7 +917,7 @@ export default function BritishGarden(profile: TemplateProps) {
           ) : null}
 
           {/* 12. wedding gift */}
-          {accounts.length > 0 || giftAddress ? (
+          {accounts.length > 0 ? (
             <section className="wedding-gift-wrap" aria-label={t("secGift", lang)}>
               <Ornaments nodes={ORNS["wedding-gift-wrap"]} />
               <div className="wedding-gift-inner">
@@ -949,6 +950,7 @@ export default function BritishGarden(profile: TemplateProps) {
                             </button>
                             {isOpen ? (
                               <div className="bg-gift__detail">
+                                <p className="bg-gift__name">{account.provider_name || t("accountNumber", lang)}</p>
                                 <div className="bg-gift__field">
                                   <span className="bg-gift__label">{tc.gift_account_label || t("accountNumber", lang)}</span>
                                   <div className="bg-gift__row">
@@ -958,9 +960,12 @@ export default function BritishGarden(profile: TemplateProps) {
                                         type="button"
                                         className="bg-gift__copy"
                                         onClick={() => void copyValue(accountNumber, tc.copy_account_toast || t("copied", lang))}
-                                        aria-label={t("copyAccount", lang)}
+                                        aria-label={tc.copy_account_button || t("copyAccount", lang)}
                                       >
-                                        {tc.copy_account_button || t("copy", lang)}
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                                          <rect x="9" y="9" width="12" height="12" rx="2" />
+                                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                        </svg>
                                       </button>
                                     ) : null}
                                   </div>
@@ -977,23 +982,27 @@ export default function BritishGarden(profile: TemplateProps) {
                         )
                       })}
 
-                      {giftAddress ? (
-                        <div className="bg-gift__address">
-                          <h3 className="bg-gift__address-title">{tc.gift_address_title || t("sendGift", lang)}</h3>
-                          {giftAddressName ? <p className="bg-gift__address-name">{giftAddressName}</p> : null}
-                          <p className="bg-gift__address-text">{giftAddress}</p>
-                          <button
-                            type="button"
-                            className="bg-gift__copy bg-gift__copy--address"
-                            onClick={() => void copyValue(giftAddress, tc.copy_address_toast || t("copied", lang))}
-                          >
-                            {tc.copy_address_button || t("copyAddress", lang)}
-                          </button>
-                        </div>
-                      ) : null}
                     </div>
                   </div>
                 </div>
+              </div>
+            </section>
+          ) : null}
+
+          {/* gift delivery address — the reference keeps a separate "Send us a gift" block */}
+          {giftAddress ? (
+            <section className="bg-gift-address" aria-label={t("sendGift", lang)}>
+              <div className="bg-gift-address__inner">
+                <h2 className="bg-gift-address__title">{tc.gift_address_title || t("sendGift", lang)}</h2>
+                {giftAddressName ? <p className="bg-gift-address__name">{giftAddressName}</p> : null}
+                <p className="bg-gift-address__text">{giftAddress}</p>
+                <button
+                  type="button"
+                  className="bg-gift-address__copy"
+                  onClick={() => void copyValue(giftAddress, tc.copy_address_toast || t("copied", lang))}
+                >
+                  {tc.copy_address_button || t("copyAddress", lang)}
+                </button>
               </div>
             </section>
           ) : null}
@@ -1139,13 +1148,9 @@ export default function BritishGarden(profile: TemplateProps) {
             <div className="footnote">
               <div className="content" data-aos="fade-up" data-aos-duration="1200">
                 <p className="top-text">{t("theWeddingOf", lang)}</p>
-                {monogram ? (
-                  <div className="orn-footnote-logo">
-                    <img src={monogram} alt="" loading="lazy" decoding="async" />
-                  </div>
-                ) : initials ? (
+                {closingInitials ? (
                   <div className="bg-fn-monogram" aria-hidden>
-                    {initials}
+                    {closingInitials}
                   </div>
                 ) : null}
                 <h2 className="footnote-title">
