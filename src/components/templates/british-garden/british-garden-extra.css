@@ -440,14 +440,41 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
   }
 }
 
-/* ── welcome garden scene (still from the reference cover film) ─────────── */
+/* ── welcome garden scene: pale paper base + individually animated plants ─ */
 .british-garden-root section.cover{background:transparent}
 .british-garden-root .bg-cover-scene{
-  position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-position:50% 50%;background-size:cover;background-repeat:no-repeat;
+  position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  container-type:size;
   transform:scale(1.03);
   animation:bg-cover-drift 30s ease-in-out infinite alternate;
 }
+/* Cover-fit the 1000×1910 art inside the hero without distorting it; every
+   layer is placed by percentage of this box, so the scene still reconstructs
+   exactly at rest. */
+.british-garden-root .bg-scene-fit{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;
+}
+@supports (width:1cqw){
+  .british-garden-root .bg-scene-fit{
+    width:max(100cqw, calc(100cqh * 1000 / 1910));
+    height:auto;aspect-ratio:1000 / 1910;
+  }
+}
+.british-garden-root .bg-scene-fit img{display:block;width:100%;height:100%}
+.british-garden-root .bg-scene__base{position:absolute;inset:0;object-fit:fill}
+.british-garden-root .bg-scene__orn{position:absolute}
+/* Full-bleed backdrop clusters: same zoom-in behaviour as the reference
+   cover florals, with a tighter scale so the paper never opens up. Each
+   cluster grows from the edge it shares with its neighbour, which keeps the
+   seams closed; only the page edges breathe. */
+.british-garden-root section.cover .bg-scene__orn[data-aos="zoom-in"]:not(.aos-animate){scale:.78}
+.british-garden-root .bg-scene__orn--left{transform-origin:0% 100%}
+.british-garden-root .bg-scene__orn--right{transform-origin:100% 100%}
+.british-garden-root .bg-scene__orn--top-left{transform-origin:0% 100%}
+.british-garden-root .bg-scene__orn--top-right{transform-origin:100% 100%}
+.british-garden-root .bg-scene__orn--bottom-left{transform-origin:0% 0%}
+.british-garden-root .bg-scene__orn--bottom-right{transform-origin:100% 0%}
 @keyframes bg-cover-drift{
   from{transform:scale(1.03) translate3d(0,0,0)}
   to{transform:scale(1.08) translate3d(-1%,1%,0)}

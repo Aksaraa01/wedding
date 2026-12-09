@@ -195,3 +195,24 @@ Measured on the reference with the AOS options it actually runs
   slow 30 s drift, the way the reference's cover film plays straight through.
   The couple photo rides the frame's zoom (it has no animation of its own in
   the reference).
+
+### Welcome scene: layered plant entrances (2026-12-09)
+
+The hero backdrop is no longer one flat still. `scripts/build-british-garden-scene.mjs`
+keys the plants out of `cover-bg.webp` (saturation/value mask), writes a pale
+underpainting base (`cover-scene-base.webp`) and six transparent cluster layers
+(left/right trees, top-left/right branches, bottom-left/right flowers + grass).
+At rest base + layers reconstruct the original art; the layers are positioned
+as percentages of a `1000:1910` cover-fit box (`bg-scene-fit`, container query
+units) so they land pixel-exact at every breakpoint.
+
+- Each layer is a normal AOS `zoom-in` target with the reference cover-floral
+  timings (1700/1300 bottom, 1800/1500 trees, 2100/1900 branches), easing
+  `ease`, and a `.78` scale so full-bleed tiles never open a paper gap. Origins
+  sit on the edges each cluster shares with its neighbour, keeping the seams
+  closed while it grows.
+- On phones the gate sits on top of this scene; the layers are marked animated
+  with `transition-delay:0` at mount so the garden is complete behind the
+  splash (the reference has a playing film there), then `openInvitation()`
+  replays them with the reference's double-delay sequence.
+- `cover-bg.webp` stays in the repo as the source the builder reads.
