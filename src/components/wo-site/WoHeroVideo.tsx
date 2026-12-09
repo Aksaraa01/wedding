@@ -46,7 +46,10 @@ function loadYouTubeApi(): Promise<YTNamespace | null> {
     const script = document.createElement("script")
     script.src = "https://www.youtube.com/iframe_api"
     script.async = true
-    script.onerror = () => resolve(null)
+    script.onerror = () => {
+      apiPromise = null
+      resolve(null)
+    }
     document.head.appendChild(script)
   })
   return apiPromise
@@ -69,9 +72,12 @@ export default function WoHeroVideo({
   alt?: string
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null)
+  const startedRef = useRef(false)
   const [playing, setPlaying] = useState(false)
 
   useEffect(() => {
+    setPlaying(false)
+    startedRef.current = false
     if (!videoId || !hostRef.current) return
     let player: YTPlayer | null = null
     let cancelled = false
@@ -105,10 +111,15 @@ export default function WoHeroVideo({
             event.target.playVideo()
           },
           onStateChange: (event) => {
-            // 1 = playing, 3 = buffering. Anything else (paused, unstarted,
-            // cued) returns to the poster so a blocked autoplay never leaves a
-            // YouTube play button or title card on the hero.
-            setPlaying(event.data === 1 || event.data === 3)
+            // 1 = playing, 3 = buffering. Buffering only counts after playback
+            // has started; the initial cue must stay on the poster so a blocked
+            // autoplay never leaves a YouTube play button or title card.
+            if (event.data === 1) {
+              startedRef.current = true
+              setPlaying(true)
+            } else {
+              setPlaying(event.data === 3 && startedRef.current)
+            }
           },
         },
       })
@@ -153,7 +164,7 @@ export default function WoHeroVideo({
       {videoId && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`}
+          className={`pointer-events-none absolute left-1/2 top-1/2 transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`}
           style={{
             width: "177.78vh",
             height: "56.25vw",
