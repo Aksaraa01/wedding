@@ -173,3 +173,25 @@ rules hold). All values are the reference's computed styles, not eyeballed:
 - Closing: the monogram is always `closingInitials` (from the names, never an
   upload) rendered in Playwrite at 64 px with a CSS swash; the uploaded
   `couple_illustration_url` no longer appears there.
+
+### Hero (cover) animation contract (2026-12-09)
+
+Measured on the reference with the AOS options it actually runs
+(`ease`, `once`, `offset: 10`) plus its `startTheJourney()` replay:
+
+- Cover text (initials, "The Wedding of", names) is `fade-down`, the date is
+  `fade-up`; all four are **3200 ms @ 2500 ms**.
+- The frame container is `zoom-in` **1200 ms @ 500 ms**; the frame ornaments
+  keep the reference order (`zoom-in` 2100/1900, 1700/1300, 1800/1500 from
+  `ORNS["cover-frame"]`).
+- Movement is stock AOS (100 px travel, `scale(.6)`), scoped to
+  `section.cover` in `british-garden-extra.css`; no other section changes.
+- Trigger: on open the reference waits 50 ms, hides every AOS target outside
+  the gate with `transition-duration:0`, then re-adds `aos-animate` after that
+  target's own delay. AOS's stylesheet then applies the delay a second time,
+  so the frame lands at ~1.0–2.2 s, the florals at ~2.6–5.9 s and the text only
+  starts at ~5.0 s, fading for 3.2 s.
+- The garden backdrop (trees + foreground) is **not** replayed: it keeps the
+  slow 30 s drift, the way the reference's cover film plays straight through.
+  The couple photo rides the frame's zoom (it has no animation of its own in
+  the reference).

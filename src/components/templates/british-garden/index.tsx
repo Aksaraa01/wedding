@@ -233,6 +233,29 @@ export default function BritishGarden(profile: TemplateProps) {
     const pane = rootRef.current?.querySelector<HTMLElement>(".kat-page__side-to-side")
     if (pane) pane.scrollTop = 0
     window.scrollTo(0, 0)
+
+    // The reference replays every AOS target outside the gate when the
+    // invitation opens (startTheJourney): hide it with no transition, then
+    // re-add `aos-animate` after its own delay. AOS's stylesheet applies the
+    // same delay once more on the class, so the cover text waits ~5s before
+    // its 3.2s fade — that sequence is what guests actually see.
+    window.setTimeout(() => {
+      const root = rootRef.current
+      if (!root) return
+      root.querySelectorAll<HTMLElement>("[data-aos]").forEach((el) => {
+        if (el.closest(".top-cover") || !el.classList.contains("aos-animate")) return
+        const duration = parseInt(el.dataset.aosDuration || "0", 10)
+        const delay = parseInt(el.dataset.aosDelay || "0", 10)
+        el.style.transitionDuration = "0ms"
+        el.style.opacity = "0"
+        el.classList.remove("aos-animate")
+        window.setTimeout(() => {
+          el.style.opacity = "1"
+          el.style.transitionDuration = `${duration}ms`
+          el.classList.add("aos-animate")
+        }, delay)
+      })
+    }, 50)
   }, [playMusic])
 
   // Desktop has no splash (reference behaviour): the split pane is the cover.
@@ -429,24 +452,24 @@ export default function BritishGarden(profile: TemplateProps) {
             <div className="inner">
               <div className="head">
                 {initials ? (
-                  <div className="logo-wrap bg-monogram" data-aos="fade-down" data-aos-duration="1400">
+                  <div className="logo-wrap bg-monogram" data-aos="fade-down" data-aos-duration="3200" data-aos-delay="2500">
                     {initials}
                   </div>
                 ) : null}
-                <p className="top-text" data-aos="fade-down" data-aos-duration="1400" data-aos-delay="100">
+                <p className="top-text" data-aos="fade-down" data-aos-duration="3200" data-aos-delay="2500">
                   {tc.cover_kicker || t("theWeddingOf", lang)}
                 </p>
-                <h1 className="prime-title" data-aos="fade-down" data-aos-duration="1400" data-aos-delay="180">
+                <h1 className="prime-title" data-aos="fade-down" data-aos-duration="3200" data-aos-delay="2500">
                   {groomShort} &amp;<br />
                   {brideShort}
                 </h1>
                 {dateText ? (
-                  <p className="date" data-aos="fade-up" data-aos-duration="1400" data-aos-delay="260">
+                  <p className="date" data-aos="fade-up" data-aos-duration="3200" data-aos-delay="2500">
                     {dateText}
                   </p>
                 ) : null}
               </div>
-              <div className="body highlight" data-aos="zoom-in" data-aos-duration="1600" data-aos-delay="150">
+              <div className="body highlight" data-aos="zoom-in" data-aos-duration="1200" data-aos-delay="500">
                 <div className="orn-cover-frame">
                   <div className="cover-frame">
                     <div className="cover-picture">
