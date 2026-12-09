@@ -960,7 +960,7 @@ export default function BritishGarden(profile: TemplateProps) {
                                         type="button"
                                         className="bg-gift__copy"
                                         onClick={() => void copyValue(accountNumber, tc.copy_account_toast || t("copied", lang))}
-                                        aria-label={tc.copy_account_button || t("copyAccount", lang)}
+                                        aria-label={tc.copy_account_button || t("copy", lang)}
                                       >
                                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                                           <rect x="9" y="9" width="12" height="12" rx="2" />
