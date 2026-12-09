@@ -1147,12 +1147,12 @@ export default function BritishGarden(profile: TemplateProps) {
             <Ornaments nodes={ORNS["footnote-wrap"]} />
             <div className="footnote">
               <div className="content" data-aos="fade-up" data-aos-duration="1200">
-                <p className="top-text">{t("theWeddingOf", lang)}</p>
                 {closingInitials ? (
                   <div className="bg-fn-monogram" aria-hidden>
                     {closingInitials}
                   </div>
                 ) : null}
+                <p className="top-text">{t("theWeddingOf", lang)}</p>
                 <h2 className="footnote-title">
                   {groomShort}
                   <br />
