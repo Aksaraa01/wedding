@@ -4,6 +4,7 @@ import { invalidateCachedRead } from "@/lib/refCache"
 import { requireOpsEmployee } from "@/lib/ops-auth"
 import { checkOrganizationSlug } from "@/lib/orgSlugCheck"
 import { isWoThemeId } from "@/lib/woThemes"
+import { listCommissionSettings } from "@/lib/commerce"
 
 export const dynamic = "force-dynamic"
 
@@ -30,7 +31,7 @@ export async function GET(
   if (!guard.ok) return guard.res
   const { id } = await params
 
-  const [org, site, members, invites, projects] = await Promise.all([
+  const [org, site, members, invites, projects, commissions] = await Promise.all([
     supabaseAdmin.from("organizations").select("*").eq("id", id).maybeSingle(),
     supabaseAdmin.from("organization_sites").select("*").eq("organization_id", id).maybeSingle(),
     supabaseAdmin
@@ -50,6 +51,7 @@ export async function GET(
       .eq("organization_id", id)
       .eq("wo_archived", false)
       .order("created_at", { ascending: false }),
+    listCommissionSettings(id),
   ])
 
   if (!org.data) return NextResponse.json({ error: "Organizer tidak ditemukan." }, { status: 404 })
@@ -60,6 +62,7 @@ export async function GET(
     members: members.data || [],
     invites: invites.data || [],
     projects: projects.data || [],
+    commissions,
   })
 }
 

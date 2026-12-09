@@ -1,12 +1,14 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import PageTheme from "@/components/PageTheme"
 import OpsHeader from "@/components/ops/OpsHeader"
 import { copyPlainText } from "@/lib/clipboard"
 import { organizationSlugError, slugifyOrganization } from "@/lib/woSlug"
 import { WO_THEMES, WO_THEME_IDS, type WoThemeId } from "@/lib/woThemes"
+import CommissionFields, { type CommissionRow } from "@/components/ops/CommissionFields"
 
 type Employee = { id: string; name: string; role: string; phone_number?: string }
 type Member = {
@@ -48,6 +50,14 @@ type Org = {
   organization_members?: Member[]
   organization_sites?: { theme_id: WoThemeId; status: string } | { theme_id: WoThemeId; status: string }[] | null
 }
+type CommissionSetting = {
+  code: string
+  name: string
+  percent: number
+  max_amount: number
+  is_active: boolean
+  overridden: boolean
+}
 type OrgDetail = {
   organization: Org & {
     legal_name?: string | null
@@ -76,6 +86,7 @@ type OrgDetail = {
     wo_progress: number | null
     estimated_wedding_date: string
   }[]
+  commissions: CommissionSetting[]
 }
 type CreateResult = {
   organization: { id: string; slug: string; name: string }
@@ -85,7 +96,7 @@ type CreateResult = {
 }
 type SlugState = { status: "idle" | "checking" | "ok" | "error"; message: string; suggestion?: string | null }
 
-const STEPS = ["Identitas", "Website", "Paket", "Owner"]
+const STEPS = ["Identitas", "Website", "Paket", "Komisi", "Owner"]
 const PLANS = [
   { code: "starter", label: "Starter", projects: 5, hint: "5 proyek aktif" },
   { code: "growth", label: "Growth", projects: 25, hint: "25 proyek aktif" },
@@ -207,9 +218,14 @@ export default function OpsOrganizationsPage() {
   const [detail, setDetail] = useState<OrgDetail | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState("")
+  const [commissionSaving, setCommissionSaving] = useState("")
+  const [commissionNote, setCommissionNote] = useState("")
 
   const [editId, setEditId] = useState<string | null>(null)
   const [editForm, setEditForm] = useState({ ...EMPTY_EDIT })
+  const [createCommissions, setCreateCommissions] = useState<CommissionRow[]>([])
+  const [editCommissions, setEditCommissions] = useState<CommissionRow[]>([])
+  const [editCommissionLoading, setEditCommissionLoading] = useState(false)
   const [editSaving, setEditSaving] = useState(false)
   const [editError, setEditError] = useState("")
   const [editSlug, setEditSlug] = useState<SlugState>({ status: "idle", message: "" })
@@ -347,7 +363,12 @@ export default function OpsOrganizationsPage() {
     setSlugState({ status: "idle", message: "" })
     setStep(0)
     setError("")
+    setCreateCommissions([])
     setWizardOpen(true)
+    fetch("/api/ops/commissions", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setCreateCommissions(data?.settings || []))
+      .catch(() => null)
   }
 
   function validateStep(current: number): string | null {
@@ -360,7 +381,7 @@ export default function OpsOrganizationsPage() {
       if (!form.whatsapp.trim()) return "Nomor WhatsApp organizer wajib diisi."
     }
     if (current === 1 && !form.tagline.trim()) return "Tagline website wajib diisi."
-    if (current === 3) {
+    if (current === 4) {
       if (!form.owner_name.trim()) return "Nama owner wajib diisi."
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.owner_email.trim())) return "Email owner tidak valid."
     }
@@ -375,6 +396,27 @@ export default function OpsOrganizationsPage() {
     }
     setError("")
     setStep((s) => Math.min(STEPS.length - 1, s + 1))
+  }
+
+  async function saveCommissionRows(orgId: string, rows: CommissionRow[]): Promise<string[]> {
+    const failed: string[] = []
+    for (const row of rows) {
+      const res = await fetch("/api/ops/commissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...row, organization_id: orgId }),
+      })
+      if (!res.ok) failed.push(row.name)
+    }
+    return failed
+  }
+
+  function updateCreateCommission(code: string, patch: Partial<CommissionRow>) {
+    setCreateCommissions((rows) => rows.map((row) => (row.code === code ? { ...row, ...patch } : row)))
+  }
+
+  function updateEditCommission(code: string, patch: Partial<CommissionRow>) {
+    setEditCommissions((rows) => rows.map((row) => (row.code === code ? { ...row, ...patch } : row)))
   }
 
   async function submit() {
@@ -400,13 +442,54 @@ export default function OpsOrganizationsPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Gagal membuat organizer")
+      const failedCommissions = await saveCommissionRows(String(data.organization.id), createCommissions)
       setResult({ ...data, owner_name: form.owner_name.trim() })
       setWizardOpen(false)
       await load()
+      if (failedCommissions.length > 0) {
+        alert(`Organizer dibuat, tetapi komisi gagal disimpan untuk: ${failedCommissions.join(", ")}. Buka Edit organizer untuk mengulang.`)
+      }
     } catch (e) {
       setError((e as Error).message)
     } finally {
       setSaving(false)
+    }
+  }
+
+  function updateCommissionRow(code: string, patch: Partial<CommissionSetting>) {
+    setDetail((current) =>
+      current
+        ? { ...current, commissions: current.commissions.map((row) => (row.code === code ? { ...row, ...patch } : row)) }
+        : current,
+    )
+  }
+
+  async function saveCommission(row: CommissionSetting, reset = false) {
+    if (!detail) return
+    setCommissionSaving(row.code)
+    setCommissionNote("")
+    try {
+      const res = await fetch("/api/ops/commissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          reset
+            ? { code: row.code, organization_id: detail.organization.id, reset: true }
+            : { ...row, organization_id: detail.organization.id },
+        ),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || "Gagal menyimpan komisi")
+      setCommissionNote(
+        reset
+          ? `Override ${row.name} dihapus; kembali ke komisi default.`
+          : `Komisi ${row.name} disimpan khusus untuk ${detail.organization.name}.`,
+      )
+      await openDetail(detail.organization.id)
+    } catch (e) {
+      setCommissionNote((e as Error).message)
+    } finally {
+      setCommissionSaving("")
     }
   }
 
@@ -415,6 +498,7 @@ export default function OpsOrganizationsPage() {
     setDetail(null)
     setDetailError("")
     setDetailLoading(true)
+    setCommissionNote("")
     try {
       const res = await fetch(`/api/ops/organizations/${id}`, { cache: "no-store" })
       const data = await res.json()
@@ -428,6 +512,13 @@ export default function OpsOrganizationsPage() {
   }
 
   function openEdit(org: Org, site: SiteLike) {
+    setEditCommissions([])
+    setEditCommissionLoading(true)
+    fetch(`/api/ops/commissions?organization_id=${encodeURIComponent(org.id)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setEditCommissions(data?.settings || []))
+      .catch(() => setEditCommissions([]))
+      .finally(() => setEditCommissionLoading(false))
     setEditId(org.id)
     setEditError("")
     setEditSlug({ status: "idle", message: "" })
@@ -481,6 +572,12 @@ export default function OpsOrganizationsPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan perubahan")
+      const failedCommissions = await saveCommissionRows(editId, editCommissions)
+      if (failedCommissions.length > 0) {
+        setEditError(`Perubahan organizer tersimpan, tetapi komisi gagal disimpan untuk: ${failedCommissions.join(", ")}. Coba simpan lagi.`)
+        await load()
+        return
+      }
       setEditId(null)
       await load()
       if (detailId === editId) await openDetail(editId)
@@ -590,13 +687,24 @@ export default function OpsOrganizationsPage() {
               Kelola tenant wedding organizer, salon, dan photography: website, portal klien, akses portal WO, paket, dan status.
             </p>
           </div>
-          <button
-            onClick={openWizard}
-            className="inline-flex items-center gap-2 bg-primary text-on-primary px-5 py-3 font-label-md text-xs uppercase tracking-widest hover:opacity-90"
-          >
-            <span className="material-symbols-outlined text-[18px]">add</span>
-            Tambah Organizer
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {canImpersonate && (
+              <Link
+                href="/ops/commissions"
+                className="inline-flex items-center gap-2 border border-outline-variant px-4 py-3 font-label-md text-[11px] uppercase tracking-widest hover:bg-surface-container"
+              >
+                <span className="material-symbols-outlined text-[18px]">tune</span>
+                Komisi default
+              </Link>
+            )}
+            <button
+              onClick={openWizard}
+              className="inline-flex items-center gap-2 bg-primary text-on-primary px-5 py-3 font-label-md text-xs uppercase tracking-widest hover:opacity-90"
+            >
+              <span className="material-symbols-outlined text-[18px]">add</span>
+              Tambah Organizer
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
@@ -820,6 +928,86 @@ export default function OpsOrganizationsPage() {
                       <Line label="Dibuat" value={fmtDate(detail.organization.created_at)} />
                       <Line label="Diperbarui" value={fmtDate(detail.organization.updated_at)} />
                     </dl>
+                  </section>
+
+                  <section className="border border-outline-variant p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <p className="font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">Komisi</p>
+                      <span className="text-[10px] text-on-surface-variant">Khusus organizer</span>
+                    </div>
+                    <p className="text-[11px] text-on-surface-variant">
+                      Persentase di bawah hanya berlaku untuk {detail.organization.name}. Baris berlabel Default mengikuti komisi global.
+                    </p>
+                    {!canImpersonate && (
+                      <p className="mt-2 text-[11px] text-on-surface-variant">Hanya admin yang dapat mengubah komisi.</p>
+                    )}
+                    {commissionNote && (
+                      <p className="mt-2 border border-outline-variant bg-surface-container-low px-3 py-2 text-[11px]">{commissionNote}</p>
+                    )}
+                    <div className="mt-3 space-y-2">
+                      {detail.commissions.map((row) => (
+                        <div key={row.code} className="border border-outline-variant/70 px-3 py-2">
+                          <div className="flex flex-wrap items-end gap-2">
+                            <div className="min-w-[140px] flex-1">
+                              <p className="text-sm font-semibold">{row.name}</p>
+                              <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">
+                                {row.code} · {row.overridden ? <span className="text-amber-700">Khusus</span> : "Default"}
+                              </p>
+                            </div>
+                            <label className="block w-20">
+                              <span className="text-[9px] font-label-md uppercase tracking-widest text-on-surface-variant">Persen</span>
+                              <input
+                                type="number"
+                                min={0}
+                                max={100}
+                                value={row.percent}
+                                disabled={!canImpersonate}
+                                onChange={(e) => updateCommissionRow(row.code, { percent: Number(e.target.value) })}
+                                className="mt-1 w-full border border-outline-variant bg-white px-2 py-1.5 text-sm disabled:opacity-60"
+                              />
+                            </label>
+                            <label className="block w-28">
+                              <span className="text-[9px] font-label-md uppercase tracking-widest text-on-surface-variant">Maks (Rp)</span>
+                              <input
+                                type="number"
+                                min={0}
+                                value={row.max_amount}
+                                disabled={!canImpersonate}
+                                onChange={(e) => updateCommissionRow(row.code, { max_amount: Number(e.target.value) })}
+                                className="mt-1 w-full border border-outline-variant bg-white px-2 py-1.5 text-sm disabled:opacity-60"
+                              />
+                            </label>
+                            <label className="flex items-center gap-1.5 pb-2 text-[11px]">
+                              <input
+                                type="checkbox"
+                                checked={row.is_active}
+                                disabled={!canImpersonate}
+                                onChange={(e) => updateCommissionRow(row.code, { is_active: e.target.checked })}
+                              />
+                              Aktif
+                            </label>
+                            {canImpersonate && (
+                              <button
+                                onClick={() => saveCommission(row)}
+                                disabled={commissionSaving === row.code}
+                                className="mb-0.5 bg-primary px-3 py-2 text-[10px] font-label-md uppercase tracking-widest text-on-primary disabled:opacity-50"
+                              >
+                                {commissionSaving === row.code ? "Menyimpan…" : "Simpan"}
+                              </button>
+                            )}
+                            {canImpersonate && row.overridden && (
+                              <button
+                                onClick={() => saveCommission(row, true)}
+                                disabled={commissionSaving === row.code}
+                                className="mb-0.5 border border-outline-variant px-2.5 py-2 text-[10px] font-label-md uppercase tracking-widest disabled:opacity-50"
+                              >
+                                Default
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </section>
 
                   <section className="border border-outline-variant p-4">
@@ -1127,6 +1315,18 @@ export default function OpsOrganizationsPage() {
                   </label>
                 </div>
               </section>
+
+              <section className="space-y-3">
+                <p className="font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">Komisi</p>
+                <p className="text-[11px] text-on-surface-variant">
+                  Berlaku khusus untuk organizer ini. Persentase boleh berbeda dari organizer lain.
+                </p>
+                <CommissionFields
+                  rows={editCommissions}
+                  onChange={updateEditCommission}
+                  loading={editCommissionLoading}
+                />
+              </section>
             </div>
 
             <div className="grid grid-cols-2 gap-2 border-t border-outline-variant px-5 py-4 sm:flex sm:items-center sm:justify-end">
@@ -1299,6 +1499,18 @@ export default function OpsOrganizationsPage() {
               )}
 
               {step === 3 && (
+                <div className="space-y-4">
+                  <p className="text-sm text-on-surface-variant">
+                    Komisi ini berlaku khusus untuk organizer ini, jadi boleh berbeda dari organizer lain.
+                  </p>
+                  <CommissionFields rows={createCommissions} onChange={updateCreateCommission} />
+                  <p className="text-xs text-on-surface-variant">
+                    Nilai awal mengikuti komisi default. Ubah persen atau batas maksimum sebelum organizer dibuat.
+                  </p>
+                </div>
+              )}
+
+              {step === 4 && (
                 <div className="space-y-4">
                   <div className="grid gap-4 md:grid-cols-2">
                     <label className="block">
