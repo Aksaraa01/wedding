@@ -23,7 +23,7 @@ import {
 import Wishes from "./Wishes"
 import Ornaments from "./OrnTree"
 import { ORNS } from "./ornaments"
-import { BG, COVER_SCENE_LAYERS } from "./assets"
+import { BG } from "./assets"
 import "./british-garden.css"
 import "./british-garden-extra.css"
 
@@ -310,23 +310,11 @@ export default function BritishGarden(profile: TemplateProps) {
     const root = rootRef.current
     if (!root) return
     const els = Array.from(root.querySelectorAll<HTMLElement>("[data-aos]"))
-    // On a phone the splash gate sits on top of the welcome scene; the garden
-    // must already be complete behind it (the reference's gate has a playing
-    // film there). The layers still replay when the invitation opens.
-    const gateLayout = window.matchMedia("(max-width: 960px)").matches
-    const observed: HTMLElement[] = []
     for (const el of els) {
       const duration = el.dataset.aosDuration
       const delay = el.dataset.aosDelay
       if (duration) el.style.setProperty("--aos-dur", `${duration}ms`)
       if (delay) el.style.setProperty("--aos-delay", `${delay}ms`)
-      if (gateLayout && el.closest(".bg-cover-scene")) {
-        el.style.transitionDuration = "0ms"
-        el.style.transitionDelay = "0ms"
-        el.classList.add("aos-animate")
-        continue
-      }
-      observed.push(el)
     }
     if (typeof IntersectionObserver === "undefined") {
       els.forEach((el) => el.classList.add("aos-animate"))
@@ -342,7 +330,7 @@ export default function BritishGarden(profile: TemplateProps) {
       },
       { threshold: 0.05, rootMargin: "0px 0px 120px 0px" }
     )
-    observed.forEach((el) => io.observe(el))
+    els.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
 
@@ -457,23 +445,11 @@ export default function BritishGarden(profile: TemplateProps) {
         <section className="secondary-pane">
           {/* 3. welcome */}
           <section className="cover" aria-label={t("theWeddingOf", lang)}>
-            <div className="bg-cover-scene" aria-hidden>
-              <div className="bg-scene-fit">
-                <img className="bg-scene__base" src={BG.coverSceneBase} alt="" loading="eager" decoding="async" fetchPriority="high" />
-                {COVER_SCENE_LAYERS.map((layer) => (
-                  <div
-                    key={layer.key}
-                    className={`bg-scene__orn bg-scene__orn--${layer.key}`}
-                    data-aos="zoom-in"
-                    data-aos-duration={layer.d}
-                    data-aos-delay={layer.y}
-                    style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%`, height: `${layer.height}%` }}
-                  >
-                    <img src={layer.src} alt="" loading="eager" decoding="async" />
-                  </div>
-                ))}
-              </div>
-            </div>
+            <div
+              className="bg-cover-scene"
+              style={{ backgroundImage: `url("${BG.coverScene}")` }}
+              aria-hidden
+            />
             <div className="inner">
               <div className="head">
                 {initials ? (

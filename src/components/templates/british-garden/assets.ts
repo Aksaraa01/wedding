@@ -12,7 +12,6 @@ export const BG = {
   // Garden scene behind the welcome, split into a pale paper base plus the
   // plant clusters (built by scripts/build-british-garden-scene.mjs).
   coverScene: `${BASE}/cover-bg.webp`,
-  coverSceneBase: `${BASE}/cover-scene-base.webp`,
   // framing / masks
   frameCover: `${BASE}/frame-cover.webp`,
   frameCouple: `${BASE}/frame-couple.webp`,
@@ -27,17 +26,6 @@ export const BG = {
   // brand badge (footer)
   aksaraaLogo: `${BASE}/aksaraa-logo.jpg`,
 } as const
-
-/**
- * Decorative layers of the welcome scene. Geometry is a percentage of the
- * 1000×1910 art; the timings are the reference cover ornaments' own AOS
- * values (duration / delay) so every cluster enters like the florals around
- * the photo frame.
- */
-export const COVER_SCENE_LAYERS = [
-  { key: "left", src: `${BASE}/cover-scene-left.webp`, d: 1800, y: 1500, left: 0, top: 5.4974, width: 50.6, height: 94.5026 },
-  { key: "right", src: `${BASE}/cover-scene-right.webp`, d: 1800, y: 1500, left: 49.4, top: 0, width: 50.6, height: 100 },
-] as const
 
 const OPAQUE = new Set(["bg-cover", "texture-1"])
 
