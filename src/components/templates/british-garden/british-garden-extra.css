@@ -470,3 +470,32 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 .british-garden-root .dress-preview .dress-icon-img{width:56px;height:auto}
 .british-garden-root .dress-footer p.dress-note{text-align:center}
 .british-garden-root .bg-dresscode .dress-header{margin-bottom:6%}
+
+/* ── event cards: keep every line inside the wooden arch ────────────────── */
+.british-garden-root .activity-content{
+  width:68%;
+  max-width:68%;
+  height:66%;
+  padding:5% 7%;
+  box-sizing:border-box;
+}
+.british-garden-root .activity-content-inner{width:100%;gap:10px}
+.british-garden-root .activity-head{width:100%;max-width:100%;gap:6px}
+.british-garden-root .activity-head .activity-title{
+  font-size:clamp(24px,6.4vw,32px);
+  line-height:1.12;
+  max-width:100%;
+  overflow-wrap:break-word;
+}
+.british-garden-root .activity-head .activity-time{font-size:14px;line-height:1.45}
+.british-garden-root .event-details{
+  width:100%;
+  max-width:100%;
+  gap:10px;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+.british-garden-root .activity-content .event-hall{font-size:12px;line-height:1.45;overflow-wrap:break-word}
+.british-garden-root .activity-content .event-city{font-size:12px;line-height:1.45}
+.british-garden-root .activity-content .event-address{font-size:12px;line-height:1.5;overflow-wrap:break-word;word-break:normal}
+.british-garden-root .activity-content .event-link{font-size:13px}
