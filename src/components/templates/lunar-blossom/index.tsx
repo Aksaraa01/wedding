@@ -924,14 +924,14 @@ export default function LunarBlossom(profile: TemplateProps) {
 
         <footer className="lb-footer">
           <a
-            href={`https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`}
+            href={`https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={lang === "en" ? "Contact Aksaraa Wedding via WhatsApp" : "Hubungi Aksaraa Wedding via WhatsApp"}
+            aria-label={lang === "en" ? `Contact ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp` : `Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}
             className="lb-footer__link"
           >
             <span className="lb-footer__badge">
-              <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" className="lb-footer__logo" draggable={false} />
+              <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} className="lb-footer__logo" draggable={false} />
             </span>
             <span className="lb-footer__cta">{t("weddingInvitationByAksaraa", lang)}</span>
           </a>

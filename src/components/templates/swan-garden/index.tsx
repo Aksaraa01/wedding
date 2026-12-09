@@ -437,7 +437,7 @@ export default function SwanGardenTemplate(profile: TemplateProps) {
             emptyLabel={tc.wishes_empty || C.wishes_empty} language={lang}
           />
           <Closing title={tc.closing_title || C.closing_title} message={tc.closing_message || C.closing_message} />
-          <Footnote coupleLabel={coupleLabel} kicker={tc.cover_kicker || C.cover_kicker} hashtag={hashtag} />
+          <Footnote coupleLabel={coupleLabel} kicker={tc.cover_kicker || C.cover_kicker} hashtag={hashtag} brand={profile.brand} />
         </section>
       </section>
 

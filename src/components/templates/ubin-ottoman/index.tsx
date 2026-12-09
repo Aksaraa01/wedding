@@ -750,7 +750,7 @@ export default function UbinOttoman(profile: TemplateProps) {
           <div className="uo-footer">
             <a className="uo-footer__link" href="https://wa.me/6281161613071" target="_blank" rel="noopener noreferrer">
               <span className="uo-footer__badge">
-                <img className="uo-footer__logo" src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa" loading="lazy" />
+                <img className="uo-footer__logo" src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa"} loading="lazy" />
               </span>
               <span className="uo-footer__cta">{labels.brand} by Aksaraa</span>
             </a>

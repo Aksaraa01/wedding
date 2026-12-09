@@ -153,7 +153,7 @@ export default function MinangRoyal(profile: TemplateProps) {
   const hasTrack = !!trackUrl
   const guestName = profile.guest_name || t("honoredGuest", lang)
   const coupleLabel = [profile.groom_name, profile.bride_name].filter(Boolean).join(" & ") || (lang === "en" ? "The Wedding" : "Pernikahan")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`
+  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
   const groomFull = profile.groom_full_name || profile.groom_name || ""
   const brideFull = profile.bride_full_name || profile.bride_name || ""
   const dateLong = dotDate(profile.estimated_wedding_date || events[0]?.date)
@@ -755,13 +755,13 @@ export default function MinangRoyal(profile: TemplateProps) {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Hubungi Aksaraa Wedding via WhatsApp"
+                  aria-label={`Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}
                   className="tpl-footer__link"
                 >
                   <span className="tpl-footer__badge">
-                    <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" className="tpl-footer__logo" draggable={false} />
+                    <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} className="tpl-footer__logo" draggable={false} />
                   </span>
-                  <span className="tpl-footer__cta">Wedding by Aksaraa</span>
+                  <span className="tpl-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
                 </a>
                 <p className="tpl-footer__text">© {new Date().getFullYear()} {coupleLabel}. All rights reserved.</p>
               </footer>

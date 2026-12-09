@@ -267,7 +267,7 @@ export default function Iris(profile: TemplateProps) {
   )
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`
+  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   const showGuestDock =
     !profile.preview_mode &&
@@ -759,11 +759,11 @@ export default function Iris(profile: TemplateProps) {
         </section>
 
         <footer className="ir-footer">
-          <a className="ir-footer__link" href={waHref} target="_blank" rel="noopener noreferrer" aria-label="Hubungi Aksaraa Wedding via WhatsApp">
+          <a className="ir-footer__link" href={waHref} target="_blank" rel="noopener noreferrer" aria-label={`Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}>
             <span className="ir-footer__badge">
-              <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" draggable={false} />
+              <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
             </span>
-            <span className="ir-footer__cta">Wedding by Aksaraa</span>
+            <span className="ir-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
           </a>
           <p className="ir-footer__text">© {new Date().getFullYear()} {coupleLabel}. All rights reserved.</p>
         </footer>

@@ -33,6 +33,8 @@ export type TemplateBrand = {
   whatsapp?: string | null
   logo_url?: string | null
   url?: string | null
+  instagram_url?: string | null
+  tiktok_url?: string | null
 }
 
 export type TemplateProps = {

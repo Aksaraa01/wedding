@@ -1221,9 +1221,9 @@ export default function Imagine(props: TemplateProps) {
             rel="noreferrer"
           >
             <span className="tpl-footer__badge">
-              <img src="/templates/imagine/aksaraa-logo.jpg" alt="Aksaraa" />
+              <img src={props.brand ? (props.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : "/templates/imagine/aksaraa-logo.jpg"} alt={props.brand?.name || "Aksaraa"} />
             </span>
-            <span className="tpl-footer__cta">Wedding by Aksaraa</span>
+            <span className="tpl-footer__cta">{props.brand ? `Wedding by ${props.brand.name}` : "Wedding by Aksaraa"}</span>
           </a>
         </div>
       </section>

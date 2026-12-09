@@ -6,6 +6,8 @@ import { ensureOgImage, ogPublicUrlFor, resolveCoverImage } from "@/lib/ogImage"
 import { getPublishBlockers } from "@/lib/publishBlockers"
 import { requireProfileAccess } from "@/lib/requireProfileAccess"
 import { getTemplateContentSpec } from "@/components/templates"
+import { getOrgBrandById, toTemplateBrand } from "@/lib/orgBrand"
+import { getOrgTemplateIds } from "@/lib/orgTemplates"
 import { coupleUrl } from "@/lib/coupleUrl"
 import { isKidsEvent } from "@/lib/eventType"
 import { parseChildren, readChildren } from "@/lib/children"
@@ -24,7 +26,7 @@ export async function GET(
 
     const { data: profile, error: profileError } = await supabaseAdmin
       .from("wedding_profiles")
-      .select("id, bride_name, groom_name, slug, package_type, payment_status, selected_template_id, selected_track_id, couple_illustration_url, link_thumbnail_url, link_thumbnail_disabled, cover_photos, couple_initials, grayscale, is_published, published_at, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, estimated_wedding_date, sessions, display_name, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, opening_title, opening_description, active_wp_post_id, active_wp_post_url, portfolio_visible, portfolio_featured, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, gallery_photo_url, event_type, subject_gender, children, language")
+      .select("id, bride_name, groom_name, slug, package_type, payment_status, selected_template_id, selected_track_id, organization_id, couple_illustration_url, link_thumbnail_url, link_thumbnail_disabled, cover_photos, couple_initials, grayscale, is_published, published_at, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, estimated_wedding_date, sessions, display_name, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, opening_title, opening_description, active_wp_post_id, active_wp_post_url, portfolio_visible, portfolio_featured, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, gallery_photo_url, event_type, subject_gender, children, language")
       .eq("id", id)
       .single()
 
@@ -52,8 +54,10 @@ export async function GET(
       supabaseAdmin.from("gift_addresses").select("full_address, recipient_name").eq("wedding_profile_id", profile.id).maybeSingle().then(r => r.data ?? null),
     ])
     const gift_accounts = (giftAccts || []).filter(a => a.type === "bank" || a.type === "ewallet")
+    const orgBrand = profile.organization_id ? await getOrgBrandById(String(profile.organization_id)) : null
 
     return NextResponse.json({
+      brand: toTemplateBrand(orgBrand),
       profile: {
         id: profile.id,
         bride_name: profile.bride_name,
@@ -64,6 +68,7 @@ export async function GET(
         subject_gender: profile.subject_gender || null,
         slug: profile.slug,
         package_type: packageType,
+        organization_id: profile.organization_id || null,
         payment_status: profile.payment_status || null,
         package_gates: gates,
         feature_set: Array.from(features),
@@ -146,6 +151,11 @@ export async function PUT(  req: NextRequest,
     const auth = await requireProfileAccess(req, id)
     if (auth) return auth
     const body = await req.json()
+    const { data: ownerProfile } = await supabaseAdmin
+      .from("wedding_profiles")
+      .select("organization_id")
+      .eq("id", id)
+      .maybeSingle()
     const allowed = [
       "selected_template_id", "selected_track_id", "has_seen_tour",
       "couple_illustration_url", "link_thumbnail_url", "link_thumbnail_disabled", "cover_photos", "couple_initials", "grayscale", "is_published",
@@ -176,6 +186,15 @@ export async function PUT(  req: NextRequest,
         } else {
           updates[key] = body[key]
         }
+      }
+    }
+
+    // Organizer template allowlist: a restricted org cannot select a template
+    // outside its list, even by crafting the request directly.
+    if (body.selected_template_id) {
+      const allowed = await getOrgTemplateIds(ownerProfile?.organization_id)
+      if (allowed && !allowed.includes(String(body.selected_template_id))) {
+        return NextResponse.json({ error: "Template ini tidak tersedia untuk organizer Anda." }, { status: 403 })
       }
     }
 

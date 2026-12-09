@@ -4,14 +4,16 @@ import { Backdrop } from "../Ornaments"
 import { footnote0, footnote1 } from "../ornamentData"
 import { ASSETS } from "@/lib/assets"
 import { AKSARAA_WA_NUMBER } from "@/lib/contact"
+import type { TemplateBrand } from "@/types/template"
 
 type Props = {
   coupleLabel: string
   kicker: string
   hashtag: string
+  brand?: TemplateBrand
 }
 
-export default function Footnote({ coupleLabel, kicker, hashtag }: Props) {
+export default function Footnote({ coupleLabel, kicker, hashtag, brand }: Props) {
   const names = coupleLabel.split(" & ")
   return (
     <section className="footnote-wrap" data-section-order="footnote">
@@ -41,14 +43,14 @@ export default function Footnote({ coupleLabel, kicker, hashtag }: Props) {
       <div className="sw-footer">
         <a
           className="tpl-footer__link"
-          href={`https://wa.me/${AKSARAA_WA_NUMBER}`}
+          href={`https://wa.me/${(brand?.whatsapp || AKSARAA_WA_NUMBER)}`}
           target="_blank"
           rel="noreferrer"
         >
           <span className="tpl-footer__badge">
-            <img className="tpl-footer__logo" src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa" loading="lazy" />
+            <img className="tpl-footer__logo" src={brand ? (brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={brand?.name || "Aksaraa"} loading="lazy" />
           </span>
-          <span className="tpl-footer__cta">Wedding by Aksaraa</span>
+          <span className="tpl-footer__cta">{brand ? `Wedding by ${brand.name}` : "Wedding by Aksaraa"}</span>
         </a>
       </div>
     </section>

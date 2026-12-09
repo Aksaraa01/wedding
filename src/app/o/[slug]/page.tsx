@@ -10,7 +10,7 @@ async function loadOrganization(slug: string) {
   const { data } = await supabaseAdmin
     .from("organizations")
     .select(
-      "id, slug, name, vertical, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, email, instagram, status, is_active, organization_sites (id, theme_id, status, content, published_at)",
+      "id, slug, name, vertical, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, email, instagram, tiktok, status, is_active, organization_sites (id, theme_id, status, content, published_at)",
     )
     .eq("slug", slug)
     .maybeSingle()
@@ -35,12 +35,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: content.hero.subheadline,
       images: [{ url: content.hero.imageUrl }],
       type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: found.org.name,
-      description: content.hero.subheadline,
-      images: [{ url: content.hero.imageUrl }],
     },
   }
 }

@@ -175,7 +175,7 @@ export default function StillEver(profile: TemplateProps) {
   const monogramCount = initialsGlyphs(monogram).length
   const guestName = profile.guest_name || t("honoredGuest", lang)
   const closingMessage = tc.closing_message || (lang === "en" ? DEFAULT_CLOSING : DEFAULT_CLOSING_ID)
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent("Halo Aksaraa Wedding, saya tertarik membuat undangan digital")}`
+  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   // Guest dock (QR + RSVP) is a per-guest affair: only real invitation links
   // render it — template previews and the public demo simulate no guest context.
@@ -823,17 +823,17 @@ export default function StillEver(profile: TemplateProps) {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Hubungi Aksaraa Wedding via WhatsApp"
+                  aria-label={`Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}
                 >
                   <span className="tpl-footer__badge">
                     <img
-                      src={ASSETS.galeriEnvelope.aksaraaLogo}
-                      alt="Aksaraa Wedding"
+                      src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo}
+                      alt={profile.brand?.name || "Aksaraa Wedding"}
                       className="tpl-footer__logo"
                       draggable={false}
                     />
                   </span>
-                  <span className="tpl-footer__cta">Wedding by Aksaraa</span>
+                  <span className="tpl-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
                 </a>
                 <p className="tpl-footer__text">
                   © {new Date().getFullYear()} {coupleLabel}. All rights reserved.
@@ -911,7 +911,7 @@ export default function StillEver(profile: TemplateProps) {
               </svg>
               Open Invitation
             </button>
-            <span className="se-gate__signature">Wedding by Aksaraa</span>
+            <span className="se-gate__signature">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
           </div>
         </div>
       </div>

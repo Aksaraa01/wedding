@@ -317,7 +317,7 @@ export default function Lace(profile: TemplateProps) {
     !!profile.wedding_profile_id
 
   const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
-    "Halo Aksaraa Wedding, saya tertarik membuat undangan digital"
+    `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 
   // The wax seal is the tap: the opening film plays from its sealed first frame,
@@ -1082,13 +1082,13 @@ export default function Lace(profile: TemplateProps) {
               >
                 <span className="tpl-footer__badge">
                   <img
-                    src={ASSETS.galeriEnvelope.aksaraaLogo}
-                    alt="Aksaraa Wedding"
+                    src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo}
+                    alt={profile.brand?.name || "Aksaraa Wedding"}
                     className="tpl-footer__logo"
                     draggable={false}
                   />
                 </span>
-                <span className="tpl-footer__cta">Wedding by Aksaraa</span>
+                <span className="tpl-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
               </a>
               <p className="tpl-footer__text">
                 © {new Date().getFullYear()} {coupleLabel}. All rights reserved.
@@ -1147,7 +1147,7 @@ export default function Lace(profile: TemplateProps) {
           <button type="button" className="lc-gate__open" onClick={openGate}>
             <span>Open the Invitation</span>
           </button>
-          <span className="lc-gate__signature">Wedding by Aksaraa</span>
+          <span className="lc-gate__signature">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
         </div>
       </div>
 

@@ -331,7 +331,7 @@ export default function EmeraldHeirloom(profile: TemplateProps) {
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
   const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
-    "Halo Aksaraa Wedding, saya tertarik membuat undangan digital"
+    `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 
   const showGuestDock =
@@ -1322,12 +1322,12 @@ export default function EmeraldHeirloom(profile: TemplateProps) {
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Contact Aksaraa Wedding on WhatsApp"
+              aria-label={`Contact ${profile.brand?.name || "Aksaraa Wedding"} on WhatsApp`}
             >
               <span className="eh-footer__badge">
-                <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt="Aksaraa Wedding" draggable={false} />
+                <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
               </span>
-              <span className="eh-footer__cta">Wedding by Aksaraa</span>
+              <span className="eh-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
             </a>
             <p className="eh-footer__legal">
               © {new Date().getFullYear()} {coupleLabel}

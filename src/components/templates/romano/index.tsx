@@ -605,7 +605,7 @@ export default function Romano(profile: TemplateProps) {
 
               <DividerF />
 
-              <Footer couple={coupleFull} cta={copy.aksaraa} />
+              <Footer couple={coupleFull} cta={copy.aksaraa} brand={profile.brand} />
             </div>
           </div>
         </div>

@@ -972,7 +972,7 @@ export default function JazzVintage(profile: TemplateProps) {
           <footer className="jv-footer">
             <a className="jv-footer__link" href={waHref} target="_blank" rel="noopener noreferrer" aria-label={t("contactAksaraa", lang)}>
               <span className="jv-footer__badge">
-                <img src={ASSETS.galeriEnvelope.aksaraaLogo} alt={t("aksaraaWedding", lang)} draggable={false} />
+                <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={t("aksaraaWedding", lang)} draggable={false} />
               </span>
               <span className="jv-footer__cta">{t("weddingByAksaraa", lang)}</span>
             </a>

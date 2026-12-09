@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import ImageField from "@/components/organizer/ImageField"
-import { WO_THEME_IDS, WO_THEMES, normalizeHexColor, type WoThemeId, type WoSiteContent } from "@/lib/woThemes"
+import { WO_THEME_IDS, WO_THEMES, normalizeHexColor, youtubeVideoId, type WoThemeId, type WoSiteContent } from "@/lib/woThemes"
 
 type Org = {
   id: string
@@ -20,6 +20,7 @@ type Org = {
   phone: string | null
   email: string | null
   instagram: string | null
+  tiktok: string | null
   status: string
 }
 type Site = { id: string; theme_id: WoThemeId; status: string; content: WoSiteContent; published_at: string | null }
@@ -151,6 +152,7 @@ export default function OrganizerSitePage() {
           phone: org.phone,
           email: org.email,
           instagram: org.instagram,
+          tiktok: org.tiktok,
         }),
       })
       const data = await res.json()
@@ -320,7 +322,11 @@ export default function OrganizerSitePage() {
               </label>
               <label className="block">
                 <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Instagram</span>
-                <input value={org.instagram || ""} onChange={(e) => setOrg({ ...org, instagram: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" />
+                <input value={org.instagram || ""} onChange={(e) => setOrg({ ...org, instagram: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="@username" />
+              </label>
+              <label className="block">
+                <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">TikTok</span>
+                <input value={org.tiktok || ""} onChange={(e) => setOrg({ ...org, tiktok: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="@username" />
               </label>
               <ImageField
                 label="Logo organizer"
@@ -363,9 +369,36 @@ export default function OrganizerSitePage() {
                 label="Hero image"
                 value={content.hero.imageUrl}
                 onChange={(url) => patchContent((c) => ({ ...c, hero: { ...c.hero, imageUrl: url } }))}
-                hint="Foto utama website"
+                hint="Poster dan fallback bila video tidak dipakai"
               />
             </div>
+            <label className="block">
+              <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Video YouTube (opsional)</span>
+              <div className="mt-1 flex gap-2">
+                <input
+                  value={content.hero.youtubeUrl}
+                  onChange={(e) => patchContent((c) => ({ ...c, hero: { ...c.hero, youtubeUrl: e.target.value } }))}
+                  placeholder="https://youtube.com/watch?v=..."
+                  className="w-full border border-brand-border bg-white px-3 py-2 text-sm"
+                />
+                {content.hero.youtubeUrl && (
+                  <button
+                    type="button"
+                    onClick={() => patchContent((c) => ({ ...c, hero: { ...c.hero, youtubeUrl: "" } }))}
+                    className="shrink-0 rounded-full border border-brand-border px-3 text-[10px] font-label-md uppercase tracking-[0.12em] hover:bg-brand-cream"
+                  >
+                    Hapus
+                  </button>
+                )}
+              </div>
+              {content.hero.youtubeUrl && !youtubeVideoId(content.hero.youtubeUrl) && (
+                <p className="mt-1 text-[11px] text-red-700">Link YouTube tidak valid. Gunakan link watch, youtu.be, shorts, atau embed.</p>
+              )}
+              {youtubeVideoId(content.hero.youtubeUrl) && (
+                <p className="mt-1 text-[11px] text-emerald-700">Video diputar otomatis tanpa suara, tanpa kontrol dan subtitle.</p>
+              )}
+              <p className="mt-1 text-[11px] text-brand-slate">Kosongkan untuk memakai gambar hero saja. Gambar tetap dipakai sebagai poster sebelum video dimuat.</p>
+            </label>
           </section>
 
           <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "tentang" ? "block" : "hidden"} lg:block`}>
@@ -509,7 +542,8 @@ export default function OrganizerSitePage() {
               <input value={content.contact.whatsapp} onChange={(e) => patchContent((c) => ({ ...c, contact: { ...c.contact, whatsapp: e.target.value } }))} className="border border-brand-border px-3 py-2 text-sm" placeholder="WhatsApp" />
               <input value={content.contact.email} onChange={(e) => patchContent((c) => ({ ...c, contact: { ...c.contact, email: e.target.value } }))} className="border border-brand-border px-3 py-2 text-sm" placeholder="Email" />
               <input value={content.contact.address} onChange={(e) => patchContent((c) => ({ ...c, contact: { ...c.contact, address: e.target.value } }))} className="border border-brand-border px-3 py-2 text-sm" placeholder="Alamat / area" />
-              <input value={content.contact.instagram} onChange={(e) => patchContent((c) => ({ ...c, contact: { ...c.contact, instagram: e.target.value } }))} className="border border-brand-border px-3 py-2 text-sm" placeholder="Instagram" />
+              <input value={content.contact.instagram} onChange={(e) => patchContent((c) => ({ ...c, contact: { ...c.contact, instagram: e.target.value } }))} className="border border-brand-border px-3 py-2 text-sm" placeholder="Instagram (@username)" />
+              <input value={content.contact.tiktok} onChange={(e) => patchContent((c) => ({ ...c, contact: { ...c.contact, tiktok: e.target.value } }))} className="border border-brand-border px-3 py-2 text-sm" placeholder="TikTok (@username)" />
             </div>
           </section>
         </div>

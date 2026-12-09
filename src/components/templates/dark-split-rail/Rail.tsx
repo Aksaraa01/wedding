@@ -209,7 +209,7 @@ export default function Rail({ profile, accounts, giftAddress, giftAddressName, 
         loadingLabel={wishesLoading}
       />
 
-      <Closing photos={closingPhoto ? [closingPhoto] : []} coupleLabel={coupleLabel} language={lang} message={closingMessage} title={closingTitle} />
+      <Closing photos={closingPhoto ? [closingPhoto] : []} coupleLabel={coupleLabel} language={lang} message={closingMessage} title={closingTitle} brand={profile.brand} />
     </div>
   )
 }

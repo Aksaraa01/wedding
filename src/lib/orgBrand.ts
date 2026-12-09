@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase"
 import { cachedRead } from "@/lib/refCache"
 import type { TemplateBrand } from "@/types/template"
+import { socialHandle } from "@/lib/woThemes"
 
 export type OrgBrand = {
   id: string
@@ -10,6 +11,7 @@ export type OrgBrand = {
   whatsapp: string | null
   website_url: string | null
   instagram: string | null
+  tiktok: string | null
   /** Organizer site hero photo, used as the OG fallback for invitations. */
   hero_image: string | null
 }
@@ -22,7 +24,7 @@ export async function getOrgBrandById(id: string | null | undefined): Promise<Or
     const [{ data: org }, { data: site }] = await Promise.all([
       supabaseAdmin
         .from("organizations")
-        .select("id, slug, name, logo_url, whatsapp, website_url, instagram")
+        .select("id, slug, name, logo_url, whatsapp, website_url, instagram, tiktok")
         .eq("id", id)
         .maybeSingle(),
       supabaseAdmin
@@ -41,6 +43,7 @@ export async function getOrgBrandById(id: string | null | undefined): Promise<Or
       whatsapp: org.whatsapp || null,
       website_url: org.website_url || null,
       instagram: org.instagram || null,
+      tiktok: org.tiktok || null,
       hero_image: hero,
     }
   })
@@ -62,6 +65,8 @@ export function toTemplateBrand(brand: OrgBrand | null): TemplateBrand | undefin
     whatsapp: brand.whatsapp,
     logo_url: brand.logo_url,
     url: brand.website_url || `/o/${brand.slug}`,
+    instagram_url: brand.instagram ? `https://instagram.com/${socialHandle(brand.instagram)}` : null,
+    tiktok_url: brand.tiktok ? `https://tiktok.com/@${socialHandle(brand.tiktok)}` : null,
   }
 }
 

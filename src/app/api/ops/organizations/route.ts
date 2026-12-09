@@ -99,6 +99,7 @@ export async function POST(req: Request) {
     whatsapp: String(body.whatsapp || "").trim() || null,
     email: String(body.email || "").trim() || null,
     instagram: String(body.instagram || "").trim() || null,
+    tiktok: String(body.tiktok || "").trim() || null,
     primary_color: String(body.primary_color || "#8D4D39").trim(),
     accent_color: String(body.accent_color || "#B89058").trim(),
     plan_code: ["starter", "growth", "enterprise"].includes(String(body.plan_code))
