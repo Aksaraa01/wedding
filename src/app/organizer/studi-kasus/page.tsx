@@ -3,12 +3,12 @@ import Link from "next/link"
 import { waLink } from "@/lib/contact"
 
 export const metadata: Metadata = {
-  title: { absolute: "Studi Kasus | Aksaraa Organizer" },
+  title: "Studi Kasus | Aksaraa Organizer",
   description:
     "Dua cara melihat Aksaraa Organizer: komunikasi klien yang rapi lewat portal, dan kontrol bisnis lewat dashboard, pembayaran, serta komisi.",
   alternates: { canonical: "https://aksaraa.com/organizer/studi-kasus" },
   openGraph: {
-    title: { absolute: "Studi Kasus | Aksaraa Organizer" },
+    title: "Studi Kasus | Aksaraa Organizer",
     description: "Pilih cerita yang paling dekat dengan masalah bisnis Anda.",
     url: "https://aksaraa.com/organizer/studi-kasus",
     type: "website",
@@ -103,12 +103,12 @@ export default function OrganizerCaseStudiesPage() {
               key={item.href}
               className="flex flex-col overflow-hidden rounded-3xl border border-brand-border bg-white"
             >
-              <div className="aspect-[16/10] overflow-hidden border-b border-brand-border bg-[#F2EBE1]">
+              <div className="aspect-[16/10] overflow-hidden border-b border-brand-border bg-[#F2EBE1] p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image}
                   alt={item.alt}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-contain object-center"
                   loading="lazy"
                 />
               </div>
