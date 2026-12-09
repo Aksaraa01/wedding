@@ -80,6 +80,7 @@ export async function POST(req: Request) {
       preview_image_url: body.preview_image_url || null,
       demo_url: demoUrl || null,
       is_active: body.is_active !== false,
+      show_for_organizers: body.show_for_organizers !== false,
       sort_order: typeof body.sort_order === "number" ? body.sort_order : 0,
       package_eligibility: Array.isArray(body.package_eligibility) ? body.package_eligibility : [],
       category: body.category ? String(body.category).trim() : null,

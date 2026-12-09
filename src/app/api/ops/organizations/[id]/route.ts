@@ -31,7 +31,7 @@ export async function GET(
   if (!guard.ok) return guard.res
   const { id } = await params
 
-  const [org, site, members, invites, projects, commissions, orgTemplates] = await Promise.all([
+  const [org, site, members, invites, projects, commissions] = await Promise.all([
     supabaseAdmin.from("organizations").select("*").eq("id", id).maybeSingle(),
     supabaseAdmin.from("organization_sites").select("*").eq("organization_id", id).maybeSingle(),
     supabaseAdmin
@@ -52,7 +52,6 @@ export async function GET(
       .eq("wo_archived", false)
       .order("created_at", { ascending: false }),
     listCommissionSettings(id),
-    supabaseAdmin.from("organization_templates").select("template_id").eq("organization_id", id),
   ])
 
   if (!org.data) return NextResponse.json({ error: "Organizer tidak ditemukan." }, { status: 404 })
@@ -64,7 +63,6 @@ export async function GET(
     invites: invites.data || [],
     projects: projects.data || [],
     commissions,
-    templates: (orgTemplates.data || []).map((row) => String(row.template_id)),
   })
 }
 

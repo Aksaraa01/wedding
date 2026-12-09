@@ -271,7 +271,7 @@ the computed commission at creation, so changing a percentage later never
 rewrites history. The catalogue and order creation both read the organizer
 override first.
 
-### Organizer website: hero video, socials, template allowlist
+### Organizer website: hero video, socials, template visibility
 
 - **Hero video**: `WoSiteContent.hero.youtubeUrl` stores a YouTube link
   (watch, youtu.be, shorts, embed, live). `youtubeVideoId()` normalises it to
@@ -285,13 +285,13 @@ override first.
   `instagram.com/{handle}` and `tiktok.com/@{handle}` in the contact section and
   footer. `organizations.tiktok` is the identity-level field (ops add/edit,
   organizer site editor). `socialHandle()` strips `@` and full URLs.
-- **Per-organizer templates**: `organization_templates` is a join table
-  (organization_id, template_id). An empty set means "all active templates
-  eligible for the package". Ops sets the allowlist in Edit Organizer; the
-  couple picker calls `/api/web-templates?organization_id=...`, and the
-  web-invitation PUT rejects a template outside the list with 403. New templates
-  added later are not automatically visible to a restricted organizer.
+- **Global organizer templates**: `web_templates.show_for_organizers` is the
+  single global switch. Ops flips the "Tampil di organizer" checkbox on the
+  template card or in the edit modal. Organizer clients fetch
+  `/api/web-templates?organizer=1`; direct Aksaraa customers see the full
+  catalogue. There is no per-organizer allowlist; that experiment was removed.
 - **Editor preview branding**: the web-invitation API returns the organizer
   `brand`; the editor passes it to the preview iframe and label set. Template
   footers use `profile.brand` for logo, name, link, Instagram, and WhatsApp,
   with Aksaraa only as the direct-customer fallback.
+

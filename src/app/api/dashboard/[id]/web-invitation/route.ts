@@ -7,7 +7,6 @@ import { getPublishBlockers } from "@/lib/publishBlockers"
 import { requireProfileAccess } from "@/lib/requireProfileAccess"
 import { getTemplateContentSpec } from "@/components/templates"
 import { getOrgBrandById, toTemplateBrand } from "@/lib/orgBrand"
-import { getOrgTemplateIds } from "@/lib/orgTemplates"
 import { coupleUrl } from "@/lib/coupleUrl"
 import { isKidsEvent } from "@/lib/eventType"
 import { parseChildren, readChildren } from "@/lib/children"
@@ -151,11 +150,6 @@ export async function PUT(  req: NextRequest,
     const auth = await requireProfileAccess(req, id)
     if (auth) return auth
     const body = await req.json()
-    const { data: ownerProfile } = await supabaseAdmin
-      .from("wedding_profiles")
-      .select("organization_id")
-      .eq("id", id)
-      .maybeSingle()
     const allowed = [
       "selected_template_id", "selected_track_id", "has_seen_tour",
       "couple_illustration_url", "link_thumbnail_url", "link_thumbnail_disabled", "cover_photos", "couple_initials", "grayscale", "is_published",
@@ -186,15 +180,6 @@ export async function PUT(  req: NextRequest,
         } else {
           updates[key] = body[key]
         }
-      }
-    }
-
-    // Organizer template allowlist: a restricted org cannot select a template
-    // outside its list, even by crafting the request directly.
-    if (body.selected_template_id) {
-      const allowed = await getOrgTemplateIds(ownerProfile?.organization_id)
-      if (allowed && !allowed.includes(String(body.selected_template_id))) {
-        return NextResponse.json({ error: "Template ini tidak tersedia untuk organizer Anda." }, { status: 403 })
       }
     }
 
