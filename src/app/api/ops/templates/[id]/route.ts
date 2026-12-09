@@ -80,6 +80,7 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   if ("preview_image_url" in body) patch.preview_image_url = body.preview_image_url || null
   if ("demo_url" in body) patch.demo_url = demoUrl || null
   if ("is_active" in body) patch.is_active = body.is_active !== false
+  if ("show_for_organizers" in body) patch.show_for_organizers = body.show_for_organizers !== false
   if ("sort_order" in body) patch.sort_order = typeof body.sort_order === "number" ? body.sort_order : 0
   if ("package_eligibility" in body) patch.package_eligibility = Array.isArray(body.package_eligibility) ? body.package_eligibility : []
   if ("category" in body) patch.category = body.category ? String(body.category).trim() : null

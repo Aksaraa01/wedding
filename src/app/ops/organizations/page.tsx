@@ -51,14 +51,6 @@ type Org = {
   organization_members?: Member[]
   organization_sites?: { theme_id: WoThemeId; status: string } | { theme_id: WoThemeId; status: string }[] | null
 }
-type TemplateOption = {
-  id: string
-  code: string
-  name: string
-  tier?: string | null
-  package_eligibility?: string[] | null
-  event_type?: string | null
-}
 type CommissionSetting = {
   code: string
   name: string
@@ -96,7 +88,6 @@ type OrgDetail = {
     estimated_wedding_date: string
   }[]
   commissions: CommissionSetting[]
-  templates: string[]
 }
 type CreateResult = {
   organization: { id: string; slug: string; name: string }
@@ -238,11 +229,6 @@ export default function OpsOrganizationsPage() {
   const [createCommissions, setCreateCommissions] = useState<CommissionRow[]>([])
   const [editCommissions, setEditCommissions] = useState<CommissionRow[]>([])
   const [editCommissionLoading, setEditCommissionLoading] = useState(false)
-  const [editTemplates, setEditTemplates] = useState<TemplateOption[]>([])
-  const [editTemplateIds, setEditTemplateIds] = useState<string[]>([])
-  const [editTemplateRestrict, setEditTemplateRestrict] = useState(false)
-  const [editTemplateSearch, setEditTemplateSearch] = useState("")
-  const [editTemplatesLoading, setEditTemplatesLoading] = useState(false)
   const [editSaving, setEditSaving] = useState(false)
   const [editError, setEditError] = useState("")
   const [editSlug, setEditSlug] = useState<SlugState>({ status: "idle", message: "" })
@@ -529,21 +515,6 @@ export default function OpsOrganizationsPage() {
   }
 
   function openEdit(org: Org, site: SiteLike) {
-    setEditTemplates([])
-    setEditTemplateIds([])
-    setEditTemplateRestrict(false)
-    setEditTemplateSearch("")
-    setEditTemplatesLoading(true)
-    fetch(`/api/ops/organizations/${encodeURIComponent(org.id)}/templates`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        setEditTemplates(data?.templates || [])
-        const selected = Array.isArray(data?.selected) ? data.selected.map(String) : []
-        setEditTemplateIds(selected)
-        setEditTemplateRestrict(selected.length > 0)
-      })
-      .catch(() => setEditTemplates([]))
-      .finally(() => setEditTemplatesLoading(false))
     setEditCommissions([])
     setEditCommissionLoading(true)
     fetch(`/api/ops/commissions?organization_id=${encodeURIComponent(org.id)}`, { cache: "no-store" })
@@ -595,10 +566,6 @@ export default function OpsOrganizationsPage() {
       setEditError(editSlug.message)
       return
     }
-    if (editTemplateRestrict && editTemplateIds.length === 0) {
-      setEditError("Pilih minimal satu template, atau matikan pembatasan template.")
-      return
-    }
     setEditSaving(true)
     setEditError("")
     try {
@@ -609,17 +576,6 @@ export default function OpsOrganizationsPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan perubahan")
-      const templateRes = await fetch(`/api/ops/organizations/${editId}/templates`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ template_ids: editTemplateRestrict ? editTemplateIds : [] }),
-      })
-      if (!templateRes.ok) {
-        const templateData = await templateRes.json().catch(() => ({}))
-        setEditError(templateData.error || "Gagal menyimpan pilihan template.")
-        await load()
-        return
-      }
       const failedCommissions = await saveCommissionRows(editId, editCommissions)
       if (failedCommissions.length > 0) {
         setEditError(`Perubahan organizer tersimpan, tetapi komisi gagal disimpan untuk: ${failedCommissions.join(", ")}. Coba simpan lagi.`)
@@ -971,7 +927,6 @@ export default function OpsOrganizationsPage() {
                       <Line label="Instagram" value={detail.organization.instagram || "-"} />
                       <Line label="TikTok" value={detail.organization.tiktok || "-"} />
                       <Line label="Tema website" value={detail.site ? WO_THEMES[detail.site.theme_id].name : "-"} />
-                      <Line label="Template undangan" value={detail.templates.length > 0 ? `${detail.templates.length} dipilih` : "Semua aktif"} />
                       <Line label="Website status" value={detail.site?.status || "draft"} />
                       <Line label="Kuota proyek" value={`${detail.projects.length} / ${detail.organization.max_active_projects}`} />
                       <Line label="Tagihan" value={BILLING_STATUSES.find((b) => b.code === detail.organization.billing_status)?.label || detail.organization.billing_status} />
@@ -1382,65 +1337,6 @@ export default function OpsOrganizationsPage() {
                 />
               </section>
 
-              <section className="space-y-3">
-                <p className="font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">Template undangan</p>
-                <label className="flex items-start gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={editTemplateRestrict}
-                    onChange={(e) => setEditTemplateRestrict(e.target.checked)}
-                    className="mt-0.5"
-                  />
-                  <span>
-                    Batasi template untuk organizer ini
-                    <span className="block text-[11px] text-on-surface-variant">
-                      Jika tidak dicentang, organizer melihat semua template aktif yang cocok dengan paket klien.
-                    </span>
-                  </span>
-                </label>
-                {editTemplateRestrict && (
-                  <>
-                    <input
-                      value={editTemplateSearch}
-                      onChange={(e) => setEditTemplateSearch(e.target.value)}
-                      placeholder="Cari template…"
-                      className="w-full border border-outline-variant bg-white px-3 py-2 text-sm"
-                    />
-                    {editTemplatesLoading ? (
-                      <p className="text-sm text-on-surface-variant">Memuat template…</p>
-                    ) : (
-                      <div className="max-h-64 overflow-y-auto border border-outline-variant">
-                        {editTemplates
-                          .filter((tpl) => `${tpl.name} ${tpl.code}`.toLowerCase().includes(editTemplateSearch.toLowerCase()))
-                          .map((tpl) => {
-                            const checked = editTemplateIds.includes(tpl.id)
-                            return (
-                              <label key={tpl.id} className="flex items-center gap-3 border-b border-outline-variant/60 px-3 py-2 text-sm last:border-0">
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(e) =>
-                                    setEditTemplateIds((ids) =>
-                                      e.target.checked ? [...ids, tpl.id] : ids.filter((id) => id !== tpl.id),
-                                    )
-                                  }
-                                />
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate font-semibold">{tpl.name}</span>
-                                  <span className="block text-[10px] uppercase tracking-widest text-on-surface-variant">
-                                    {tpl.code}{tpl.tier ? ` · ${tpl.tier}` : ""}
-                                  </span>
-                                </span>
-                              </label>
-                            )
-                          })}
-                        {editTemplates.length === 0 && <p className="px-3 py-2 text-sm text-on-surface-variant">Tidak ada template.</p>}
-                      </div>
-                    )}
-                    <p className="text-[11px] text-on-surface-variant">{editTemplateIds.length} template dipilih.</p>
-                  </>
-                )}
-              </section>
             </div>
 
             <div className="grid grid-cols-2 gap-2 border-t border-outline-variant px-5 py-4 sm:flex sm:items-center sm:justify-end">

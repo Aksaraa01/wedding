@@ -23,6 +23,7 @@ type Template = {
   preview_image_url: string | null
   demo_url: string | null
   is_active: boolean
+  show_for_organizers: boolean
   sort_order: number
   package_eligibility: string[]
   category: string | null
@@ -131,6 +132,7 @@ export default function OpsTemplatesPage() {
     preview_image_url: "",
     demo_url: "",
     is_active: true,
+    show_for_organizers: true,
     sort_order: 0,
     package_eligibility: [] as string[],
     category: "",
@@ -252,7 +254,7 @@ export default function OpsTemplatesPage() {
     setManifest({})
     setElements([])
     setPopups([])
-    setForm({ code: "", name: "", description: "", preview_image_url: "", demo_url: "", is_active: true, sort_order: templates.length, package_eligibility: [...PACKAGE_CODES], category: "", tier: "", source_type: "wp", wp_master_slug: "", no_photo: false, event_type: "wedding" })
+    setForm({ code: "", name: "", description: "", preview_image_url: "", demo_url: "", is_active: true, show_for_organizers: true, sort_order: templates.length, package_eligibility: [...PACKAGE_CODES], category: "", tier: "", source_type: "wp", wp_master_slug: "", no_photo: false, event_type: "wedding" })
   }
 
   const startEdit = (t: Template, openMapping = false) => {
@@ -270,6 +272,7 @@ export default function OpsTemplatesPage() {
       preview_image_url: t.preview_image_url || "",
       demo_url: t.demo_url || "",
       is_active: t.is_active,
+      show_for_organizers: t.show_for_organizers !== false,
       sort_order: t.sort_order,
       package_eligibility: t.package_eligibility && t.package_eligibility.length > 0 ? t.package_eligibility : [...PACKAGE_CODES],
       category: t.category || "",
@@ -466,6 +469,20 @@ export default function OpsTemplatesPage() {
     setEditing(data.template)
     setShowForm(false)
     fetchTemplates()
+  }
+
+  const toggleOrganizer = async (t: Template) => {
+    const next = t.show_for_organizers === false
+    setTemplates((prev) => prev.map((row) => (row.id === t.id ? { ...row, show_for_organizers: next } : row)))
+    const res = await fetch(`/api/ops/templates/${t.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ show_for_organizers: next }),
+    })
+    if (!res.ok) {
+      setTemplates((prev) => prev.map((row) => (row.id === t.id ? { ...row, show_for_organizers: !next } : row)))
+      alert("Gagal menyimpan status organizer.")
+    }
   }
 
   const handleDelete = async (t: Template, hard = false) => {
@@ -1001,6 +1018,14 @@ export default function OpsTemplatesPage() {
                   {t.wp_master_slug && (
                     <p className="text-[10px] text-secondary font-mono truncate">WP: /{t.wp_master_slug}/</p>
                   )}
+                  <label className="flex items-center gap-1.5 text-[10px] font-label-md uppercase tracking-wider text-on-surface-variant">
+                    <input
+                      type="checkbox"
+                      checked={t.show_for_organizers !== false}
+                      onChange={() => toggleOrganizer(t)}
+                    />
+                    Tampil di organizer
+                  </label>
                   <div className="flex flex-wrap gap-2 mt-auto pt-2 border-t border-outline-variant/30">
                     {t.demo_url && (
                       <a href={t.demo_url} target="_blank" rel="noopener noreferrer" className="text-[10px] font-label-md uppercase tracking-wider text-on-surface-variant hover:text-primary">
@@ -1379,6 +1404,14 @@ export default function OpsTemplatesPage() {
                     <label className="flex items-center gap-2 text-sm cursor-pointer">
                       <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
                       Aktif
+                    </label>
+                    <label className="flex items-center gap-2 text-sm cursor-pointer" title="Tampil di daftar template organizer">
+                      <input
+                        type="checkbox"
+                        checked={form.show_for_organizers !== false}
+                        onChange={(e) => setForm({ ...form, show_for_organizers: e.target.checked })}
+                      />
+                      Tampil di organizer
                     </label>
                     <label className="flex items-center gap-2 text-sm cursor-pointer" title="Sembunyikan semua field foto (sampul, mempelai, galeri, story) di editor + ops">
                       <input type="checkbox" checked={!!form.no_photo} onChange={(e) => setForm({ ...form, no_photo: e.target.checked })} />
