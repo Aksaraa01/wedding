@@ -6,6 +6,7 @@ import WoLeadForm from "@/components/wo-site/WoLeadForm"
 import WoPackageButton from "@/components/wo-site/WoPackageButton"
 import SafeImage from "@/components/wo-site/SafeImage"
 import WoPortfolioVideo from "@/components/wo-site/WoPortfolioVideo"
+import { groupPackages } from "@/lib/packageGroups"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
 import WoTestimonials from "@/components/wo-site/WoTestimonials"
 import type { WoAttachment } from "@/lib/attachments"
@@ -35,7 +36,7 @@ type Org = {
   tiktok: string | null
 }
 type Site = { theme_id: WoThemeId; content: unknown }
-type Pkg = { id: string; name: string; description: string | null; price: number; inclusions: string[]; cover_url: string | null; media: WoAttachment[]; is_featured: boolean }
+type Pkg = { id: string; name: string; group_name: string | null; description: string | null; price: number; inclusions: string[]; cover_url: string | null; media: WoAttachment[]; is_featured: boolean }
 
 function waHref(phone: string | null | undefined, text: string): string {
   const digits = String(phone || "").replace(/\D/g, "")
@@ -115,7 +116,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
             <div className="relative z-10 w-full max-w-6xl mx-auto px-5 md:px-8 pb-12 md:pb-20 text-white">
               <p className="text-[9px] sm:text-[10px] font-label-md uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/80 mb-3 sm:mb-4">{content.hero.eyebrow}</p>
               <h1 className="font-display-lg text-[34px] sm:text-[42px] md:text-[68px] leading-[1.04] md:leading-[1.02] max-w-4xl">{content.hero.headline}</h1>
-              <p className="mt-4 sm:mt-5 max-w-xl text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 text-white/85">{content.hero.subheadline}</p>
+              <p className="mt-4 sm:mt-5 max-w-xl text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 text-white/85 whitespace-pre-line">{content.hero.subheadline}</p>
               <div className="cta-stack mt-6 sm:mt-7">
                 <a href="#contact" className="bg-white text-black px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]">{content.hero.ctaLabel}</a>
                 <a href="#portfolio" className="border border-white/50 px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white">Lihat portfolio</a>
@@ -132,7 +133,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                   {content.hero.headline.includes(",") ? "," : ""}
                   {content.hero.headline.includes(",") && <span className="block italic" style={{ color: primary }}>{content.hero.headline.split(",").slice(1).join(",").trim()}</span>}
                 </h1>
-                <p className="mt-4 sm:mt-5 text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 opacity-70">{content.hero.subheadline}</p>
+                <p className="mt-4 sm:mt-5 text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 opacity-70 whitespace-pre-line">{content.hero.subheadline}</p>
                 <div className="cta-stack mt-6 sm:mt-7">
                   <a href={wa(`Halo ${org.name}, saya ingin konsultasi.`)} target="_blank" rel="noreferrer" className="px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: primary }}>{content.hero.ctaLabel}</a>
                   <a href="#packages" className="border px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]" style={{ borderColor: `${primary}55` }}>Lihat paket</a>
@@ -152,7 +153,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               <div>
                 <p className="text-[10px] font-label-md uppercase tracking-[0.24em] text-white/70 mb-4">{content.hero.eyebrow}</p>
                 <h1 className="font-headline-md text-[32px] sm:text-[38px] md:text-[56px] leading-[1.04] md:leading-[1.02]">{content.hero.headline}</h1>
-                <p className="mt-4 sm:mt-5 max-w-md text-[13px] sm:text-sm leading-6 sm:leading-7 text-white/80">{content.hero.subheadline}</p>
+                <p className="mt-4 sm:mt-5 max-w-md text-[13px] sm:text-sm leading-6 sm:leading-7 text-white/80 whitespace-pre-line">{content.hero.subheadline}</p>
                 <div className="cta-stack mt-6 sm:mt-7">
                   <a href="#contact" className="bg-white text-black px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]">{content.hero.ctaLabel}</a>
                   <a href="#services" className="border border-white/40 px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white">Layanan</a>
@@ -215,16 +216,21 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
           <section key={id} id="packages" className="px-5 md:px-8 py-14 md:py-20">
             <div className="max-w-6xl mx-auto">
               <SectionTitle kicker="Paket" title={content.packages.heading} intro={content.packages.intro} accent={accent} center />
-              <div
-                className="pkg-grid mt-9"
-                style={
-                  {
-                    "--pkg-mobile": content.packages.columnsMobile,
-                    "--pkg-desktop": content.packages.columnsDesktop,
-                  } as CSSProperties
-                }
-              >
-                {packages.map((p) => {
+              {groupPackages(packages).map((group) => (
+                <div key={group.name || "ungrouped"} className="mt-9">
+                  {group.name && (
+                    <h3 className="mb-4 text-center font-headline-sm text-lg md:text-xl">{group.name}</h3>
+                  )}
+                  <div
+                    className="pkg-grid"
+                    style={
+                      {
+                        "--pkg-mobile": content.packages.columnsMobile,
+                        "--pkg-desktop": content.packages.columnsDesktop,
+                      } as CSSProperties
+                    }
+                  >
+                {group.items.map((p) => {
                   const compact = content.packages.columnsMobile > 1
                   const tight = content.packages.columnsDesktop >= 4
                   return (
@@ -272,7 +278,9 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                   </article>
                   )
                 })}
-              </div>
+                  </div>
+                </div>
+              ))}
               {content.packages.note && <p className="mt-4 text-center text-[11px] opacity-60">{content.packages.note}</p>}
             </div>
           </section>
