@@ -249,7 +249,7 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
       items: [
         { question: "Berapa lama sebelumnya sebaiknya menghubungi WO?", answer: "Idealnya 6–12 bulan sebelum hari-H, tetapi kami juga menerima proyek dengan waktu lebih singkat." },
         { question: "Apakah bisa hanya menggunakan jasa koordinasi hari-H?", answer: "Bisa. Kami menyediakan paket koordinasi hari-H untuk pasangan yang sudah menyiapkan acara sendiri." },
-        { question: "Apakah undangan digital sudah termasuk?", answer: "Paket tertentu sudah termasuk undangan digital Aksaraa. Detailnya bisa dilihat di daftar paket." },
+        { question: "Apakah undangan digital sudah termasuk?", answer: "Paket tertentu sudah termasuk undangan digital. Detailnya bisa dilihat di daftar paket." },
       ],
     },
     contact: {
