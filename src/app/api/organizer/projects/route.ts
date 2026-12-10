@@ -9,7 +9,8 @@ import { getOrganizationStages } from "@/lib/woStagesServer"
 import { claimExpiry, createClaimToken, hashClaimToken } from "@/lib/claimToken"
 import { applyReportDateFilter, projectAmounts } from "@/lib/projectReport"
 import { reportFiltersFromRequest } from "@/lib/woProjectReport"
-import { splitCoupleName } from "@/lib/projectName"
+import { coupleLabel, splitCoupleName } from "@/lib/projectName"
+import { notifyOrganizerProjectGroup } from "@/lib/notifyGroup"
 
 export const dynamic = "force-dynamic"
 
@@ -244,6 +245,20 @@ export async function POST(req: Request) {
     status: "belum_bayar",
     sla_started_at: new Date().toISOString(),
   })
+
+  // Same sales group as direct registrations, prefixed with the organizer so
+  // the team knows which partner owns the couple. Never block the response.
+  void notifyOrganizerProjectGroup({
+    organization_name: guard.member.organization.name,
+    organization_slug: guard.member.organization.slug,
+    wedding_profile_id: profile.id,
+    couple: coupleLabel(bride, groom),
+    whatsapp_number: phone,
+    event_date: date,
+    package_name: woPackage?.name || null,
+    price,
+    payment_status: paymentStatus,
+  }).catch((error: unknown) => console.error("[organizer] group notification failed", error))
 
   const actor = guard.member.id
   await Promise.all([

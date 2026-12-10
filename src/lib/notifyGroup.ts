@@ -201,3 +201,84 @@ export async function notifyFeedbackBaruGroup(payload: FeedbackPayload): Promise
   } catch {}
   return true
 }
+
+type OrganizerProjectPayload = {
+  organization_name: string
+  organization_slug: string
+  wedding_profile_id: string
+  couple: string
+  whatsapp_number: string
+  event_date: string
+  package_name?: string | null
+  price?: number | null
+  payment_status?: string | null
+}
+
+/**
+ * Organizer-created projects go to the same sales group as direct wedding
+ * registrations. The organizer name is the first thing the group reads, so
+ * sales knows which partner brought the couple in.
+ */
+export async function notifyOrganizerProjectGroup(payload: OrganizerProjectPayload): Promise<void> {
+  const targetJid = process.env.WA_TARGET_GROUP_JID || process.env.WA_NOTIFY_GROUP_ID || ""
+  if (!targetJid) {
+    console.error("[notifyGroup] missing WA_TARGET_GROUP_JID — organizer notification skipped")
+    return
+  }
+
+  const payment = PAYMENT_LABELS[payload.payment_status || ""] || payload.payment_status || "Belum Bayar (UNPAID)"
+  const priceLine = payload.package_name
+    ? `Paket: ${payload.package_name} — Rp ${formatIDR(Number(payload.price) || 0)}`
+    : payload.price
+      ? `Nilai Proyek: Rp ${formatIDR(Number(payload.price))}`
+      : null
+  const eventDate = payload.event_date
+    ? new Date(`${payload.event_date}T00:00:00+07:00`).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
+    : "-"
+
+  const text = [
+    `Proyek baru dari organizer`,
+    `Organizer: ${payload.organization_name}`,
+    `Nama Couple: ${payload.couple}`,
+    `Nomor Handphone: ${payload.whatsapp_number}`,
+    `Tanggal Acara: ${eventDate}`,
+    ...(priceLine ? [priceLine] : []),
+    `Status Bayar: ${payment}`,
+    `Tanggal Buat: ${formatDateWIB(new Date())}`,
+    `Portal klien: https://aksaraa.com/portal/${payload.organization_slug}/${payload.wedding_profile_id}`,
+    ``,
+    `Follow-up lewat organizer, cek progres di https://wedding.aksaraa.com/ops`,
+  ]
+    .filter((line) => line !== null)
+    .join("\n")
+
+  const apiUrl = process.env.WA_SCHOOL_API_URL || "http://127.0.0.1:3001/send"
+  const maxAttempts = 3
+  let lastError: unknown = null
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: targetJid, message: text }),
+      })
+      if (!res.ok) throw new Error(`WA send ${res.status} ${await res.text()}`)
+      lastError = null
+      break
+    } catch (e) {
+      lastError = e
+      console.error(`[notifyGroup] organizer WA send failed (attempt ${attempt}/${maxAttempts})`, e)
+      if (attempt < maxAttempts) await new Promise((r) => setTimeout(r, 2000 * attempt))
+    }
+  }
+  if (lastError) throw lastError
+
+  try {
+    await supabaseAdmin.from("notification_log").insert({
+      wedding_profile_id: payload.wedding_profile_id,
+      channel: "wa_group",
+      kind: "organizer_project",
+      payload: { ...payload, text },
+    })
+  } catch {}
+}

@@ -23,6 +23,7 @@ import { prettifyGuestSlug, FALLBACK_GUEST_NAME, findGuestForTo, guestToFromPara
 import { filterSessionsByScope } from "@/lib/invitedSessions"
 import { resolveCoupleName } from "@/lib/coupleName"
 import { profileView } from "@/lib/profileView"
+import { OrgSite, loadOrganizationSite, organizationSiteMetadata } from "@/components/wo-site/OrgSite"
 import { normalizeLanguage } from "@/lib/i18n"
 import { getOrgBrandById, toTemplateBrand, withBrandLabels } from "@/lib/orgBrand"
 import InvitationExpired from "@/components/InvitationExpired"
@@ -81,7 +82,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .ilike("slug", slug)
     .single()
 
-  if (!profile) return {}
+  if (!profile) {
+    // {slug}.aksaraa.com serves an organizer website when no couple owns the
+    // slug. Keep the share card branded to that organizer, not to Aksaraa.
+    return (await organizationSiteMetadata(slug)) || {}
+  }
 
   const name1 = (profile.groom_full_name || profile.groom_name || "").trim()
   const name2 = (profile.bride_full_name || profile.bride_name || "").trim()
@@ -247,7 +252,11 @@ export default async function WeddingInvitation({
       .select("id, slug, bride_name, groom_name, bride_full_name, groom_full_name, guest_link_strict, children, event_type")
       .ilike("slug", slug)
       .maybeSingle()
-    if (!lite) notFound()
+    if (!lite) {
+      const orgSite = await loadOrganizationSite(slug)
+      if (orgSite) return <OrgSite data={orgSite} />
+      notFound()
+    }
     // Same access rule as the guest page below: strict couples 404 unknown
     // ?to= even for crawlers (no invitation exists there). One indexed
     // existence check — still far cheaper than the full render.
@@ -295,7 +304,11 @@ export default async function WeddingInvitation({
     .ilike("slug", slug)
     .single()
 
-  if (!profile) notFound()
+  if (!profile) {
+    const orgSite = await loadOrganizationSite(slug)
+    if (orgSite) return <OrgSite data={orgSite} />
+    notFound()
+  }
 
   // Ops executed the invitation teardown: the link is over, regardless of date.
   // (Enforcement happens only after Ops executes — never from the computed date.)
