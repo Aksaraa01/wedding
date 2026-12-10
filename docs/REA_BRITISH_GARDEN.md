@@ -173,3 +173,28 @@ rules hold). All values are the reference's computed styles, not eyeballed:
 - Closing: the monogram is always `closingInitials` (from the names, never an
   upload) rendered in Playwrite at 64 px with a CSS swash; the uploaded
   `couple_illustration_url` no longer appears there.
+
+### Welcome scene: per-ornament entrance (2026-12-10)
+
+`scripts/build-british-garden-scene.mjs` keys the plants out of `cover-bg.webp`
+(saturation/value), inpaints the paper behind them and splits the still into its
+plant ornaments by colour/zone class: left/right pine (dark foliage), willow
+(pale green), top branches (pale flowers/stems), lilies (white petals) and the
+foreground grass strip. Each is a transparent webp placed as a percentage of a
+`1000:1910` cover-fit box, so it returns to its exact original spot.
+
+- Each ornament is its own AOS `zoom-in` target with the reference cover-ornament
+  values (1700-2100 ms, delays 1300/1500/1900, plain `ease`, scale `.6`) and
+  enters in sequence: lilies/grass → willows/branches → pines.
+- On phones the garden is complete behind the splash gate (as if the reference
+  film were playing); `openInvitation()` replays only `.bg-scene__orn`, so the
+  text and the photo frame keep their own entrance untouched.
+- The art was a single flat still, so a split can briefly show paper where an
+  ornament moves away from a neighbour — accepted by the client on 2026-12-10
+  in exchange for true per-ornament entrance. `cover-bg.webp` stays as the
+  source; `cover-scene.json` records the generated geometry.
+
+### Spacing between footage and gift (2026-12-10)
+
+`.wedding-gift-wrap` carries a `clamp(28px,5vw,56px)` top margin so the wedding
+gift band breathes after The Footage instead of butting against its ornaments.

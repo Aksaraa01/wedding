@@ -427,14 +427,32 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
   }
 }
 
-/* ── welcome garden scene (still from the reference cover film) ─────────── */
+/* ── welcome garden scene: paper base + individual plant ornaments ──────── */
 .british-garden-root section.cover{background:transparent}
 .british-garden-root .bg-cover-scene{
-  position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-position:50% 50%;background-size:cover;background-repeat:no-repeat;
+  position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  container-type:size;
   transform:scale(1.03);
   animation:bg-cover-drift 30s ease-in-out infinite alternate;
 }
+/* Cover-fit the 1000×1910 art without distortion; ornaments are placed by
+   percentage of this box, so they return to their exact original spots. */
+.british-garden-root .bg-scene-fit{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;
+}
+@supports (width:1cqw){
+  .british-garden-root .bg-scene-fit{
+    width:max(100cqw, calc(100cqh * 1000 / 1910));
+    height:auto;aspect-ratio:1000 / 1910;
+  }
+}
+.british-garden-root .bg-scene-fit img{display:block;width:100%;height:100%}
+.british-garden-root .bg-scene__base{position:absolute;inset:0;object-fit:fill}
+.british-garden-root .bg-scene__orn{position:absolute}
+/* Reference cover-ornament behaviour: zoom-in from .6 on the plain ease. */
+.british-garden-root .bg-cover-scene .bg-scene__orn[data-aos="zoom-in"]{transition-timing-function:ease}
+.british-garden-root .bg-cover-scene .bg-scene__orn[data-aos="zoom-in"]:not(.aos-animate){scale:.6}
 @keyframes bg-cover-drift{
   from{transform:scale(1.03) translate3d(0,0,0)}
   to{transform:scale(1.08) translate3d(-1%,1%,0)}
@@ -545,6 +563,9 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 }
 
 /* ── gift address: reference "Send us a gift" band ──────────────────────── */
+/* breathing room between the footage and the wedding-gift section */
+.british-garden-root .wedding-gift-wrap{margin:clamp(28px,5vw,56px) auto 0}
+
 .british-garden-root .bg-gift-address{padding:8% 35px 7%;text-align:center;background:transparent}
 .british-garden-root .bg-gift-address__inner{
   display:flex;flex-direction:column;align-items:center;gap:10px;
