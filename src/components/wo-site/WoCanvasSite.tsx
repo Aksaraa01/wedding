@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 import type { WoContrast, WoThemeId, WoSiteContent, WoSiteSectionId } from "@/lib/woThemes"
 import WoLeadForm from "@/components/wo-site/WoLeadForm"
+import WoPackageButton from "@/components/wo-site/WoPackageButton"
 import SafeImage from "@/components/wo-site/SafeImage"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
 import WoHeroVideo from "@/components/wo-site/WoHeroVideo"
@@ -172,21 +173,34 @@ export default function WoCanvasSite({
               <h2 className="mt-3 font-display-lg text-3xl leading-tight md:text-[44px]">{content.packages.heading}</h2>
               <p className="mt-3 text-sm leading-7 text-white/80">{content.packages.intro}</p>
             </div>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
+            <div
+              className="mt-8 grid gap-4 grid-cols-[repeat(var(--pkg-mobile),minmax(0,1fr))] md:grid-cols-[repeat(var(--pkg-desktop),minmax(0,1fr))]"
+              style={
+                {
+                  "--pkg-mobile": content.packages.columnsMobile,
+                  "--pkg-desktop": content.packages.columnsDesktop,
+                } as CSSProperties
+              }
+            >
               {packages.map((pkg) => (
-                <article key={pkg.id} className="overflow-hidden rounded-2xl border border-white/20 bg-black/40 backdrop-blur-md">
+                <article key={pkg.id} className="min-w-0 overflow-hidden rounded-2xl border border-white/20 bg-black/40 backdrop-blur-md">
                   {pkg.cover_url && <SafeImage src={pkg.cover_url} alt={pkg.name} className="aspect-[16/10] w-full object-cover" />}
-                  <div className="p-5">
+                  <div className={content.packages.columnsMobile > 1 ? "p-4 md:p-5" : "p-5"}>
                     {pkg.is_featured && <p className="mb-2 text-[9px] font-label-md uppercase tracking-[0.18em]" style={{ color: accent }}>Paling populer</p>}
-                    <h3 className="font-headline-sm text-xl">{pkg.name}</h3>
-                    <p className="mt-2 font-headline-md text-2xl">{rupiah(pkg.price)}</p>
+                    <h3 className={`font-headline-sm ${content.packages.columnsMobile > 1 ? "text-[15px] leading-snug md:text-xl" : "text-xl"}`}>{pkg.name}</h3>
+                    <p className={`mt-2 font-headline-md ${content.packages.columnsMobile > 1 ? "text-[17px] md:text-2xl" : "text-2xl"}`}>{rupiah(pkg.price)}</p>
                     {pkg.description && <p className="mt-2 text-[12.5px] leading-6 text-white/70">{pkg.description}</p>}
                     <ul className="mt-4 space-y-1.5 text-[12.5px] text-white/80">
                       {(pkg.inclusions || []).map((item) => <li key={item}>✓ {item}</li>)}
                     </ul>
-                    <a href={wa(`Halo ${org.name}, saya tertarik paket ${pkg.name}.`)} target="_blank" rel="noreferrer" className="mt-5 block rounded-full px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: pkg.is_featured ? primary : accent }}>
-                      Tanya paket
-                    </a>
+                    <WoPackageButton
+                      slug={org.slug}
+                      vertical={org.vertical}
+                      pkg={{ id: pkg.id, name: pkg.name, price: pkg.price, inclusions: pkg.inclusions || [] }}
+                      packages={packages.map((item) => ({ id: item.id, name: item.name }))}
+                      accent={pkg.is_featured ? primary : accent}
+                      primary={primary}
+                    />
                   </div>
                 </article>
               ))}
@@ -316,7 +330,7 @@ export default function WoCanvasSite({
               <div className="rounded-2xl border border-white/20 bg-black/45 p-5 backdrop-blur-md md:p-6">
                 <p className="font-headline-sm text-xl">Daftar / konsultasi</p>
                 <p className="mb-4 mt-2 text-[12px] text-white/70">Isi data di bawah. Organizer akan menghubungi Anda untuk membahas paket dan tanggal.</p>
-                <WoLeadForm slug={org.slug} accent={accent} packages={packages.map((pkg) => ({ id: pkg.id, name: pkg.name }))} />
+                <WoLeadForm slug={org.slug} accent={accent} vertical={org.vertical} packages={packages.map((pkg) => ({ id: pkg.id, name: pkg.name }))} />
               </div>
             </div>
           </Bleed>
