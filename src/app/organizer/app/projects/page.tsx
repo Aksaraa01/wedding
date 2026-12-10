@@ -17,8 +17,15 @@ type Project = {
   wo_stage: string
   wo_progress: number
   wo_project_price: number | null
+  total_project_cost?: number | null
+  dp_amount?: number | null
   payment_status: string
   is_published: boolean
+  created_at: string
+  package_name?: string
+  total_amount?: number
+  paid_amount?: number
+  remaining_amount?: number
   stage_label?: string
   tasks_done?: number
   tasks_total?: number
@@ -51,6 +58,14 @@ export default function OrganizerProjectsPage() {
   const [prefillDone, setPrefillDone] = useState("")
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState("all")
+  const [dateField, setDateField] = useState<"project" | "wedding">("project")
+  const [dateFrom, setDateFrom] = useState("")
+  const [dateTo, setDateTo] = useState("")
+  const [applied, setApplied] = useState<{ dateField: "project" | "wedding"; from: string; to: string }>({
+    dateField: "project",
+    from: "",
+    to: "",
+  })
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
@@ -69,23 +84,41 @@ export default function OrganizerProjectsPage() {
     paid_at: "",
   })
 
-  async function load() {
-    setLoading(true)
-    const [pRes, pkgRes, leadRes] = await Promise.all([
-      fetch("/api/organizer/projects", { cache: "no-store" }).then((r) => r.json()),
+  async function loadMeta() {
+    const [pkgRes, leadRes] = await Promise.all([
       fetch("/api/organizer/packages", { cache: "no-store" }).then((r) => r.json()),
       fetch("/api/organizer/leads", { cache: "no-store" }).then((r) => r.json()),
     ])
-    setProjects(pRes.projects || [])
-    setStages(pRes.stages?.length ? pRes.stages : DEFAULT_WO_STAGES)
     setPackages((pkgRes.packages || []).filter((p: Package) => p.is_active))
     setLeads(leadRes.leads || [])
+  }
+
+  async function loadProjects(filters: { dateField: "project" | "wedding"; from: string; to: string }) {
+    setLoading(true)
+    const params = new URLSearchParams()
+    if (filters.from) params.set("from", filters.from)
+    if (filters.to) params.set("to", filters.to)
+    if (filters.dateField === "wedding") params.set("date_field", "wedding")
+    const query = params.toString()
+    const res = await fetch(`/api/organizer/projects${query ? `?${query}` : ""}`, { cache: "no-store" })
+    const data = await res.json()
+    if (!res.ok) {
+      setError(data.error || "Gagal memuat proyek")
+      setLoading(false)
+      return
+    }
+    setProjects(data.projects || [])
+    setStages(data.stages?.length ? data.stages : DEFAULT_WO_STAGES)
     setLoading(false)
   }
 
   useEffect(() => {
-    load()
+    loadMeta()
   }, [])
+
+  useEffect(() => {
+    loadProjects(applied)
+  }, [applied])
 
   useEffect(() => {
     if (!leadId || loading || prefillDone === leadId) return
@@ -141,7 +174,7 @@ export default function OrganizerProjectsPage() {
         payment_note: "",
         paid_at: "",
       })
-      await load()
+      await loadProjects(applied)
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -155,6 +188,11 @@ export default function OrganizerProjectsPage() {
   }
 
   const origin = typeof window !== "undefined" ? window.location.origin : ""
+  const exportParams = new URLSearchParams()
+  if (applied.from) exportParams.set("from", applied.from)
+  if (applied.to) exportParams.set("to", applied.to)
+  if (applied.dateField === "wedding") exportParams.set("date_field", "wedding")
+  const exportHref = `/api/organizer/projects/export${exportParams.toString() ? `?${exportParams}` : ""}`
 
   return (
     <div className="space-y-6">
@@ -162,11 +200,62 @@ export default function OrganizerProjectsPage() {
         <div>
           <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-terracotta mb-2">Proyek</p>
           <h1 className="font-headline-md text-3xl">Klien & pernikahan</h1>
-          <p className="mt-2 text-sm text-brand-slate">{projects.length} proyek aktif. Setiap proyek punya portal klien dan link undangan sendiri.</p>
+          <p className="mt-2 text-sm text-brand-slate">{filtered.length} proyek. Setiap proyek punya portal klien dan link undangan sendiri.</p>
         </div>
         <button onClick={() => { setOpen(true); setError("") }} className="bg-brand-charcoal text-brand-cream px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]">
           + Proyek baru
         </button>
+      </div>
+
+      <div className="border border-brand-border bg-white p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="block">
+            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Jenis tanggal</span>
+            <select
+              value={dateField}
+              onChange={(e) => setDateField(e.target.value === "wedding" ? "wedding" : "project")}
+              className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm"
+            >
+              <option value="project">Tanggal proyek</option>
+              <option value="wedding">Tanggal pernikahan</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Dari</span>
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" />
+          </label>
+          <label className="block">
+            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Sampai</span>
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" />
+          </label>
+          <button
+            onClick={() => setApplied({ dateField, from: dateFrom, to: dateTo })}
+            className="bg-brand-terracotta px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+          >
+            Terapkan
+          </button>
+          <button
+            onClick={() => {
+              setDateField("project")
+              setDateFrom("")
+              setDateTo("")
+              setApplied({ dateField: "project", from: "", to: "" })
+            }}
+            className="border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]"
+          >
+            Reset
+          </button>
+          <a
+            href={exportHref}
+            className="ml-auto inline-flex items-center gap-2 border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
+          >
+            <span className="material-symbols-outlined text-[15px]">download</span>
+            Unduh Excel
+          </a>
+        </div>
+        <p className="mt-2 text-[10px] text-brand-slate">
+          Filter memakai tanggal proyek atau tanggal pernikahan. Unduhan Excel mengikuti filter yang diterapkan.
+        </p>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -210,8 +299,13 @@ export default function OrganizerProjectsPage() {
                   </div>
                   <div className="mt-1 h-1.5 bg-brand-goldMuted/30"><div className="h-full bg-brand-terracotta" style={{ width: `${p.wo_progress ?? 0}%` }} /></div>
                 </div>
+                <div className="mt-2 grid grid-cols-3 gap-2 text-[10px] text-brand-slate">
+                  <span>Total <b className="block text-brand-charcoal">{rupiah(p.total_amount ?? p.wo_project_price)}</b></span>
+                  <span>Dibayar <b className="block text-brand-charcoal">{rupiah(p.paid_amount)}</b></span>
+                  <span>Sisa <b className="block text-brand-charcoal">{rupiah(p.remaining_amount)}</b></span>
+                </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] text-brand-slate">
-                  <span className="border border-brand-border px-2 py-1">{pkgOf(p)?.name || "Tanpa paket"}</span>
+                  <span className="border border-brand-border px-2 py-1">{p.package_name || pkgOf(p)?.name || "Tanpa paket"}</span>
                   <span className="border border-brand-border px-2 py-1">{p.tasks_done || 0}/{p.tasks_total || 0} task</span>
                   <span className="border border-brand-border px-2 py-1">{p.payment_status === "FULLY_PAID" ? "Lunas" : p.payment_status === "PARTIAL_DP" ? "DP" : "Unpaid"}</span>
                 </div>
@@ -221,14 +315,16 @@ export default function OrganizerProjectsPage() {
         </div>
 
         <div className="hidden md:block border border-brand-border bg-white overflow-x-auto">
-          <table className="w-full text-left text-sm min-w-[760px]">
+          <table className="w-full text-left text-sm min-w-[980px]">
             <thead className="border-b border-brand-border text-[9px] font-label-md uppercase tracking-widest text-brand-slate">
               <tr>
                 <th className="px-4 py-3">Pasangan</th>
                 <th className="px-4 py-3">Acara</th>
                 <th className="px-4 py-3">Paket</th>
                 <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Nilai</th>
+                <th className="px-4 py-3">Total</th>
+                <th className="px-4 py-3">Dibayar</th>
+                <th className="px-4 py-3">Sisa</th>
                 <th className="px-4 py-3">Portal</th>
               </tr>
             </thead>
@@ -240,12 +336,14 @@ export default function OrganizerProjectsPage() {
                     <p className="text-[10px] text-brand-slate">/w/{p.slug}</p>
                   </td>
                   <td className="px-4 py-3 text-[12px]">{formatIdDate(p.estimated_wedding_date)}<p className="text-[10px] text-brand-slate">{p.estimated_guest_count} tamu</p></td>
-                  <td className="px-4 py-3 text-[12px]">{pkgOf(p)?.name || <span className="text-brand-slate">-</span>}</td>
+                  <td className="px-4 py-3 text-[12px]">{p.package_name || pkgOf(p)?.name || <span className="text-brand-slate">-</span>}</td>
                   <td className="px-4 py-3">
                     <p className="text-[10px] font-label-md uppercase tracking-widest">{p.stage_label || woStageLabel(p.wo_stage, stages)}</p>
                     <div className="mt-1 h-1.5 w-24 bg-brand-goldMuted/30"><div className="h-full bg-brand-terracotta" style={{ width: `${p.wo_progress ?? woStageProgress(p.wo_stage, stages)}%` }} /></div>
                   </td>
-                  <td className="px-4 py-3 text-[12px]">{rupiah(p.wo_project_price)}</td>
+                  <td className="px-4 py-3 text-[12px]">{rupiah(p.total_amount ?? p.wo_project_price)}</td>
+                  <td className="px-4 py-3 text-[12px]">{rupiah(p.paid_amount)}</td>
+                  <td className="px-4 py-3 text-[12px]">{rupiah(p.remaining_amount)}</td>
                   <td className="px-4 py-3">
                     <Link href={`/organizer/app/projects/${p.id}`} className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Kelola →</Link>
                   </td>

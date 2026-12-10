@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { requireWoMember } from "@/lib/woAuth"
 import { getOrganizationStages } from "@/lib/woStagesServer"
 import { woStageLabel } from "@/lib/woStages"
+import { projectAmounts } from "@/lib/projectReport"
 
 export const dynamic = "force-dynamic"
 
@@ -26,7 +27,7 @@ export async function GET(req: Request) {
     supabaseAdmin
       .from("wedding_profiles")
       .select(
-        "id, bride_name, groom_name, estimated_wedding_date, wo_stage, wo_progress, wo_project_price, payment_status, is_published, updated_at, created_at, wo_packages (name)",
+        "id, bride_name, groom_name, estimated_wedding_date, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, updated_at, created_at, wo_packages (name, price)",
       )
       .eq("organization_id", orgId)
       .eq("wo_archived", false)
@@ -77,6 +78,19 @@ export async function GET(req: Request) {
   const staleProjects = projects.filter((p) => p.updated_at && p.updated_at < weekAgo)
   const newLeads = leads.filter((l) => l.status === "new")
   const pipeline = projects.reduce((sum, p) => sum + (Number(p.wo_project_price) || 0), 0)
+  const financials = projects.reduce(
+    (sum, project) => {
+      const pkg = Array.isArray(project.wo_packages) ? project.wo_packages[0] : project.wo_packages
+      const total = Number(project.wo_project_price ?? project.total_project_cost ?? pkg?.price ?? 0)
+      const amounts = projectAmounts(total, project.dp_amount, project.payment_status)
+      return {
+        total: sum.total + amounts.total,
+        paid: sum.paid + amounts.paid,
+        remaining: sum.remaining + amounts.remaining,
+      }
+    },
+    { total: 0, paid: 0, remaining: 0 },
+  )
 
   const projectName = new Map(projects.map((p) => [p.id, `${p.bride_name} & ${p.groom_name}`]))
   const overdueByProject = new Map<string, number>()
@@ -148,6 +162,7 @@ export async function GET(req: Request) {
     leads: leads.slice(0, 5),
     attention: attention.slice(0, 8),
     package_mix: packageMix,
+    financials,
     payments: {
       unpaid: unpaid.length,
       partial: projects.filter((p) => p.payment_status === "PARTIAL_DP").length,
