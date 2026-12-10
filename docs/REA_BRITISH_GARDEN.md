@@ -224,3 +224,19 @@ The reference initialises the story preview/caption sliders with
   first panel, and a manual dot click restarts the 10 s window;
 - every story image is preloaded once the section becomes visible; the caption
   card is grid-stacked so its height is the tallest panel and never jumps.
+
+### Editor spacing reaches the invitation (2026-12-10)
+
+HTML collapses runs of spaces and newlines, so values typed in the editor
+(`Bapak   Imron &\nIbu fikri`) used to render with a single space. The template
+root now carries `white-space:pre-wrap`, which preserves exactly what was
+entered (double/triple spaces and line breaks) everywhere dynamic copy is
+rendered; `.primary-pane-title` keeps its `normal` override and the gift
+address texts use `pre-wrap` as well.
+
+### Gift-address Copy button (2026-12-10)
+
+`.secondary-pane:before` (the paper texture) is painted above the pane's
+*static* sections and used to intercept every click there, so the Copy Address
+button never fired. It is now `pointer-events:none`; the button copies through
+`copyPlainText()` (the only allowed clipboard path) and shows the toast.

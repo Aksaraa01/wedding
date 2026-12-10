@@ -21,6 +21,8 @@
 /* The reference locks the body on a splash; here the split pane scrolls on
    mobile and the document scrolls on desktop. */
 .british-garden-root{height:auto;min-height:100dvh;overflow:visible;background:var(--background-primary)}
+/* Keep the spacing/newlines typed in the editor (HTML would collapse them). */
+.british-garden-root{white-space:pre-wrap}
 @media only screen and (max-width:960px){
   .british-garden-root{height:100dvh;min-height:0;overflow:hidden}
 }
@@ -193,7 +195,7 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
   font-size:calc(var(--heading-size) - 10px);font-weight:400;margin-bottom:8px;
 }
 .bg-gift__address-name{color:var(--text-primary);font-weight:600;margin-bottom:6px}
-.bg-gift__address-text{color:var(--text-primary);white-space:pre-line;line-height:1.6;margin-bottom:14px}
+.bg-gift__address-text{color:var(--text-primary);white-space:pre-wrap;line-height:1.6;margin-bottom:14px}
 .bg-gift__copy--address{margin:0 auto}
 
 /* ── dress code section wrapper ────────────────────────────────────────── */
@@ -318,6 +320,10 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 @media only screen and (max-width:960px){
   .bg-music{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
+
+/* The paper texture is painted above the pane's static sections; it must not
+   intercept clicks (the gift-address Copy button sits in one of them). */
+.british-garden-root .kat-page__side-to-side .secondary-pane:before{pointer-events:none}
 
 /* ── lightbox + toast ─────────────────────────────────────────────────── */
 .bg-lightbox{
@@ -607,7 +613,7 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
   color:var(--text-secondary);font-size:16px;line-height:1.5;
 }
 .british-garden-root .bg-gift-address__text{
-  color:var(--text-secondary);font-size:16px;line-height:1.5;white-space:pre-line;
+  color:var(--text-secondary);font-size:16px;line-height:1.5;white-space:pre-wrap;
 }
 .british-garden-root .bg-gift-address__copy{
   margin-top:8px;padding:8px 22px;border-radius:999px;
