@@ -7,6 +7,8 @@ import { MAX_COUPLE_SLUG_LENGTH, slugifyCouple } from "@/lib/slug"
 import { DEFAULT_WO_STAGES, woStageLabel } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
 import { claimExpiry, createClaimToken, hashClaimToken } from "@/lib/claimToken"
+import { applyReportDateFilter, projectAmounts } from "@/lib/projectReport"
+import { reportFiltersFromRequest } from "@/lib/woProjectReport"
 
 export const dynamic = "force-dynamic"
 
@@ -40,14 +42,17 @@ export async function GET(req: Request) {
   const guard = await requireWoMember(req)
   if (!guard.ok) return guard.res
 
-  const { data, error } = await supabaseAdmin
+  const filters = reportFiltersFromRequest(req)
+  let query = supabaseAdmin
     .from("wedding_profiles")
     .select(
-      "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, wo_stage, wo_progress, wo_project_price, payment_status, is_published, created_at, wo_packages (id, name, price)",
+      "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, created_at, wo_packages (id, name, price)",
     )
     .eq("organization_id", guard.member.organization_id)
     .eq("wo_archived", false)
     .order("created_at", { ascending: false })
+
+  const { data, error } = await applyReportDateFilter(query, filters)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   const stages = await getOrganizationStages(guard.member.organization_id)
@@ -63,12 +68,21 @@ export async function GET(req: Request) {
     taskStats.set(task.wedding_profile_id, row)
   }
   return NextResponse.json({
-    projects: (data || []).map((p) => ({
-      ...p,
-      stage_label: woStageLabel(p.wo_stage, stages),
-      tasks_done: taskStats.get(p.id)?.done || 0,
-      tasks_total: taskStats.get(p.id)?.total || 0,
-    })),
+    projects: (data || []).map((p) => {
+      const pkg = Array.isArray(p.wo_packages) ? p.wo_packages[0] : p.wo_packages
+      const total = Number(p.wo_project_price ?? p.total_project_cost ?? pkg?.price ?? 0)
+      const amounts = projectAmounts(total, p.dp_amount, p.payment_status)
+      return {
+        ...p,
+        stage_label: woStageLabel(p.wo_stage, stages),
+        package_name: pkg?.name || "Tanpa paket",
+        total_amount: amounts.total,
+        paid_amount: amounts.paid,
+        remaining_amount: amounts.remaining,
+        tasks_done: taskStats.get(p.id)?.done || 0,
+        tasks_total: taskStats.get(p.id)?.total || 0,
+      }
+    }),
     stages,
   })
 }

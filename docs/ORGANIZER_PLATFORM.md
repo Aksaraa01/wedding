@@ -295,3 +295,22 @@ override first.
   footers use `profile.brand` for logo, name, link, Instagram, and WhatsApp,
   with Aksaraa only as the direct-customer fallback.
 
+### Project recap and Excel export
+
+`/organizer/app/projects` can filter projects by project date (`created_at`,
+WIB day boundaries) or wedding date (`estimated_wedding_date`), then export the
+same filtered rows to `.xlsx`. The dashboard shows a small total/paid/remaining
+summary and an export link for all active projects.
+
+- Server filter: `GET /api/organizer/projects?date_field=wedding&from=YYYY-MM-DD&to=YYYY-MM-DD`
+  (`date_field` defaults to `project`; both bounds are optional).
+- Export: `GET /api/organizer/projects/export` with the same params. Uses
+  `src/lib/woProjectReport.ts` so the list and the file never disagree.
+- Amounts: total = `wo_project_price ?? total_project_cost ?? package price`;
+  paid = `dp_amount` (or full total when `payment_status = FULLY_PAID`); remaining
+  = total - paid, never below zero.
+- Excel columns: Daftar Proyek, Tanggal Proyek, Status Proyek, Paket, Total
+  Amount, Jumlah Bayar, Sisa Bayar, Tanggal Pernikahan, plus a TOTAL row.
+- The report is scoped by the WO session's `organization_id`; no cross-tenant
+  access. `20261210000000_wo_project_report_indexes.sql` adds the wedding-date
+  index used by the filter.

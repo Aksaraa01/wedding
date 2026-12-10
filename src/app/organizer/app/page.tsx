@@ -27,6 +27,7 @@ type Dashboard = {
   attention: { kind: string; title: string; detail: string; href: string }[]
   package_mix: { name: string; count: number }[]
   payments: { unpaid: number; partial: number; paid: number }
+  financials?: { total: number; paid: number; remaining: number }
 }
 type Site = { status: string; theme_id: string }
 
@@ -91,6 +92,7 @@ export default function OrganizerDashboardPage() {
 
   const taskPercent = data.kpis.tasks_total > 0 ? Math.round((data.kpis.tasks_done / data.kpis.tasks_total) * 100) : 0
   const totalPayments = data.payments.unpaid + data.payments.partial + data.payments.paid || 1
+  const financials = data.financials || { total: data.kpis.pipeline_value, paid: 0, remaining: data.kpis.pipeline_value }
 
   return (
     <div className="space-y-7">
@@ -136,6 +138,42 @@ export default function OrganizerDashboardPage() {
           </div>
         </section>
       )}
+
+      <section className="border border-brand-border bg-white p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-slate">Rekap proyek</p>
+            <h2 className="mt-1 font-headline-sm text-lg md:text-xl">Total, dibayar, dan sisa</h2>
+            <p className="mt-1 text-[11px] text-brand-slate">
+              Ringkasan semua proyek aktif. Untuk filter tanggal, buka halaman proyek.
+            </p>
+          </div>
+          <a
+            href="/api/organizer/projects/export"
+            className="inline-flex items-center gap-2 border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
+          >
+            <span className="material-symbols-outlined text-[15px]">download</span>
+            Unduh Excel
+          </a>
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="border border-brand-border bg-brand-cream/40 p-3">
+            <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Total</p>
+            <p className="mt-1 font-headline-sm text-base md:text-lg">{rupiah(financials.total)}</p>
+          </div>
+          <div className="border border-brand-border bg-brand-cream/40 p-3">
+            <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Dibayar</p>
+            <p className="mt-1 font-headline-sm text-base md:text-lg">{rupiah(financials.paid)}</p>
+          </div>
+          <div className="border border-brand-border bg-brand-cream/40 p-3">
+            <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Sisa</p>
+            <p className="mt-1 font-headline-sm text-base md:text-lg">{rupiah(financials.remaining)}</p>
+          </div>
+        </div>
+        <Link href="/organizer/app/projects" className="mt-3 inline-block text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">
+          Atur filter tanggal
+        </Link>
+      </section>
 
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <section className="border border-brand-border bg-white">
