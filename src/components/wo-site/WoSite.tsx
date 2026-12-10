@@ -214,14 +214,22 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
           <section key={id} id="packages" className="px-5 md:px-8 py-14 md:py-20">
             <div className="max-w-6xl mx-auto">
               <SectionTitle kicker="Paket" title={content.packages.heading} intro={content.packages.intro} accent={accent} center />
-              <div className="mt-9 grid gap-4 md:grid-cols-3">
+              <div
+                className="mt-9 grid gap-4 grid-cols-[repeat(var(--pkg-mobile),minmax(0,1fr))] md:grid-cols-[repeat(var(--pkg-desktop),minmax(0,1fr))]"
+                style={
+                  {
+                    "--pkg-mobile": content.packages.columnsMobile,
+                    "--pkg-desktop": content.packages.columnsDesktop,
+                  } as CSSProperties
+                }
+              >
                 {packages.map((p) => (
-                  <article key={p.id} className={`overflow-hidden border ${p.is_featured ? "shadow-xl" : ""}`} style={{ backgroundColor: tokens.surfaceStrong, borderColor: p.is_featured ? primary : tokens.line }}>
+                  <article key={p.id} className={`min-w-0 overflow-hidden border ${p.is_featured ? "shadow-xl" : ""}`} style={{ backgroundColor: tokens.surfaceStrong, borderColor: p.is_featured ? primary : tokens.line }}>
                     {p.cover_url && <SafeImage src={p.cover_url} alt={p.name} className="w-full aspect-[16/10] object-cover" />}
-                    <div className="p-6">
+                    <div className={content.packages.columnsMobile > 1 ? "p-4 md:p-6" : "p-6"}>
                     {p.is_featured && <p className="text-[9px] font-label-md uppercase tracking-[0.18em] mb-2" style={{ color: primary }}>Paling populer</p>}
-                    <h3 className="font-headline-sm text-xl">{p.name}</h3>
-                    <p className="mt-2 font-headline-md text-2xl">{rupiah(p.price)}</p>
+                    <h3 className={`font-headline-sm ${content.packages.columnsMobile > 1 ? "text-[15px] leading-snug md:text-xl" : "text-xl"}`}>{p.name}</h3>
+                    <p className={`mt-2 font-headline-md ${content.packages.columnsMobile > 1 ? "text-[17px] md:text-2xl" : "text-2xl"}`}>{rupiah(p.price)}</p>
                     {p.description && <p className="mt-2 text-[13px] leading-6 opacity-70">{p.description}</p>}
                     <ul className="mt-4 space-y-1.5 text-[13px] opacity-80">
                       {(p.inclusions || []).map((inc) => <li key={inc}>✓ {inc}</li>)}

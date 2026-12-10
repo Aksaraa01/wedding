@@ -48,7 +48,7 @@ export type WoSiteContent = {
   hero: WoHero
   about: WoAbout
   services: { heading: string; intro: string; items: WoService[] }
-  packages: { heading: string; intro: string; note: string }
+  packages: { heading: string; intro: string; note: string; columnsMobile: number; columnsDesktop: number }
   portfolio: { heading: string; intro: string; items: WoPortfolioItem[] }
   process: { heading: string; intro: string; steps: WoProcessStep[] }
   testimonials: { heading: string; items: WoTestimonial[] }
@@ -215,6 +215,8 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
       heading: "Paket",
       intro: "Harga transparan, disesuaikan dengan skala dan kebutuhan acara.",
       note: "Semua paket dapat disesuaikan. Hubungi kami untuk penawaran lengkap.",
+      columnsMobile: 1,
+      columnsDesktop: 3,
     },
     portfolio: {
       heading: labels.portfolio,
@@ -261,6 +263,12 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
     sectionOrder: [...WO_THEMES.editorial.defaultOrder],
     hiddenSections: [],
   }
+}
+
+function asClampedInt(value: unknown, min: number, max: number, fallback: number): number {
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed)) return fallback
+  return Math.min(max, Math.max(min, Math.round(parsed)))
 }
 
 function asString(value: unknown, fallback: string): string {
@@ -328,7 +336,13 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
       stats: about.stats,
     },
     services: { heading: asString(services.heading, base.services.heading), intro: asString(services.intro, base.services.intro), items: services.items },
-    packages,
+    packages: {
+      heading: asString(packages.heading, base.packages.heading),
+      intro: asString(packages.intro, base.packages.intro),
+      note: asString(packages.note, base.packages.note),
+      columnsMobile: asClampedInt(packages.columnsMobile, 1, 2, base.packages.columnsMobile),
+      columnsDesktop: asClampedInt(packages.columnsDesktop, 1, 4, base.packages.columnsDesktop),
+    },
     portfolio: { heading: asString(portfolio.heading, base.portfolio.heading), intro: asString(portfolio.intro, base.portfolio.intro), items: portfolio.items },
     process: { heading: asString(process.heading, base.process.heading), intro: asString(process.intro, base.process.intro), steps: process.steps },
     testimonials: { heading: asString(testimonials.heading, base.testimonials.heading), items: testimonials.items },

@@ -73,17 +73,21 @@ export default function WoLeadForm({
         {showGuests && (
           <input type="number" min={1} value={form.guest_count} onChange={(e) => setForm({ ...form, guest_count: e.target.value })} placeholder="Estimasi tamu" className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none" style={{ borderColor: `${accent}44` }} />
         )}
-        <input
-          type="number"
-          min={1}
-          max={999}
-          value={form.quantity}
-          onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-          aria-label="Jumlah paket"
-          placeholder="Jumlah"
-          className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none"
+        <label
+          className="flex items-center justify-between gap-2 border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817]"
           style={{ borderColor: `${accent}44` }}
-        />
+        >
+          <span className="text-[10px] font-label-md uppercase tracking-[0.12em] opacity-60">Jumlah</span>
+          <input
+            type="number"
+            min={1}
+            max={999}
+            value={form.quantity}
+            onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+            aria-label="Jumlah paket"
+            className="w-14 border-0 bg-transparent p-0 text-right text-sm focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          />
+        </label>
         <select value={form.package_interest} onChange={(e) => setForm({ ...form, package_interest: e.target.value })} className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none" style={{ borderColor: `${accent}44` }}>
           <option value="">Pilih paket (opsional)</option>
           {packages.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
