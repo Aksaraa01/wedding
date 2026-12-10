@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { requireWoMember } from "@/lib/woAuth"
 import { woStageLabel } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
+import { coupleLabel } from "@/lib/projectName"
 
 export const dynamic = "force-dynamic"
 
@@ -43,10 +44,10 @@ export async function GET(req: Request) {
 
   const projects = ((data || []) as unknown as RawRow[]).map((row) => {
     const pkg = Array.isArray(row.wo_packages) ? row.wo_packages[0] : row.wo_packages
-    const couple = `${row.bride_name || ""} & ${row.groom_name || ""}`.replace(/^ & | & $/g, "").trim()
+    const couple = coupleLabel(row.bride_name, row.groom_name)
     return {
       id: row.id,
-      couple: couple || "Tanpa nama",
+      couple,
       package_name: pkg?.name || "Tanpa paket",
       stage_label: woStageLabel(row.wo_stage, stages),
       progress: Number(row.wo_progress) || 0,

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { copyPlainText } from "@/lib/clipboard"
 import { formatIdDate } from "@/lib/formatDate"
+import { coupleLabel } from "@/lib/projectName"
 import { DEFAULT_WO_STAGES, woStageLabel, woStageProgress, type WoStage } from "@/lib/woStages"
 
 type Project = {
@@ -82,8 +83,7 @@ export default function OrganizerProjectsPage() {
   const [error, setError] = useState("")
   const [created, setCreated] = useState<Created | null>(null)
   const [form, setForm] = useState({
-    bride_name: "",
-    groom_name: "",
+    name: "",
     wedding_date: "",
     guest_count: 200,
     whatsapp: "",
@@ -137,8 +137,7 @@ export default function OrganizerProjectsPage() {
     if (!lead) return
     const pkg = packages.find((p) => p.name === lead.package_interest)
     setForm({
-      bride_name: lead.name,
-      groom_name: "",
+      name: lead.name,
       wedding_date: lead.wedding_date || "",
       guest_count: lead.guest_count || 200,
       whatsapp: lead.phone || "",
@@ -191,8 +190,7 @@ export default function OrganizerProjectsPage() {
       setCreated(data)
       setOpen(false)
       setForm({
-        bride_name: "",
-        groom_name: "",
+        name: "",
         wedding_date: "",
         guest_count: 200,
         whatsapp: "",
@@ -329,7 +327,7 @@ export default function OrganizerProjectsPage() {
               <Link key={p.id} href={`/organizer/app/projects/${p.id}`} className="block border border-brand-border bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-body-md font-semibold text-sm">{p.bride_name} & {p.groom_name}</p>
+                    <p className="font-body-md font-semibold text-sm">{coupleLabel(p.bride_name, p.groom_name)}</p>
                     <p className="text-[11px] text-brand-slate">{formatIdDate(p.estimated_wedding_date)} · {p.estimated_guest_count} tamu</p>
                   </div>
                   {days !== null && (
@@ -377,7 +375,7 @@ export default function OrganizerProjectsPage() {
               {filtered.map((p) => (
                 <tr key={p.id} className="hover:bg-brand-cream/60">
                   <td className="px-4 py-3">
-                    <Link href={`/organizer/app/projects/${p.id}`} className="font-semibold hover:text-brand-terracotta">{p.bride_name} & {p.groom_name}</Link>
+                    <Link href={`/organizer/app/projects/${p.id}`} className="font-semibold hover:text-brand-terracotta">{coupleLabel(p.bride_name, p.groom_name)}</Link>
                     <p className="text-[10px] text-brand-slate">/w/{p.slug}</p>
                   </td>
                   <td className="px-4 py-3 text-[12px]">{formatIdDate(p.estimated_wedding_date)}<p className="text-[10px] text-brand-slate">{p.estimated_guest_count} tamu</p></td>
@@ -401,25 +399,32 @@ export default function OrganizerProjectsPage() {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-[60] bg-black/40 flex items-start justify-center overflow-y-auto p-4 md:p-8">
-          <form onSubmit={submit} className="w-full max-w-lg bg-brand-cream border border-brand-border shadow-2xl">
-            <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
-              <h2 className="font-headline-sm text-xl">Proyek baru</h2>
-              <button type="button" onClick={() => setOpen(false)} className="w-9 h-9 border border-brand-border flex items-center justify-center" aria-label="Tutup">
-                <span className="material-symbols-outlined">close</span>
-              </button>
+        <div className="fixed inset-0 z-[60] flex items-end justify-center overflow-y-auto bg-black/40 p-0 md:items-start md:p-8">
+          <form
+            onSubmit={submit}
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-brand-border bg-brand-cream shadow-2xl md:max-h-none md:rounded-none"
+          >
+            <div className="sticky top-0 z-10 border-b border-brand-border bg-brand-cream px-5 pb-4 pt-2 md:pt-4">
+              <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-brand-border md:hidden" aria-hidden />
+              <div className="flex items-center justify-between">
+                <h2 className="font-headline-sm text-xl">Proyek baru</h2>
+                <button type="button" onClick={() => setOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-border" aria-label="Tutup">
+                  <span className="material-symbols-outlined">close</span>
+                </button>
+              </div>
             </div>
             <div className="p-5 space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block">
-                  <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nama mempelai wanita</span>
-                  <input value={form.bride_name} onChange={(e) => setForm({ ...form, bride_name: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="Alya" />
-                </label>
-                <label className="block">
-                  <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nama mempelai pria</span>
-                  <input value={form.groom_name} onChange={(e) => setForm({ ...form, groom_name: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="Dimas" />
-                </label>
-              </div>
+              <label className="block">
+                <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nama</span>
+                <input
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm"
+                  placeholder="Alya & Dimas"
+                  required
+                />
+                <span className="text-[10px] text-brand-slate">Nama pasangan atau nama proyek. Bisa dirapikan lagi di editor undangan.</span>
+              </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Tanggal acara</span>
@@ -596,7 +601,7 @@ export default function OrganizerProjectsPage() {
             <div className="border-b border-brand-border px-5 py-4 flex items-start justify-between">
               <div>
                 <p className="font-label-md text-[10px] uppercase tracking-widest text-emerald-700">Proyek dibuat</p>
-                <h2 className="font-headline-sm text-xl">{created.project.bride_name} & {created.project.groom_name}</h2>
+                <h2 className="font-headline-sm text-xl">{coupleLabel(created.project.bride_name, created.project.groom_name)}</h2>
               </div>
               <button onClick={() => setCreated(null)} className="w-9 h-9 border border-brand-border flex items-center justify-center" aria-label="Tutup"><span className="material-symbols-outlined">close</span></button>
             </div>

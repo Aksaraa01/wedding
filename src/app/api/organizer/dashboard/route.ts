@@ -4,6 +4,7 @@ import { requireWoMember } from "@/lib/woAuth"
 import { getOrganizationStages } from "@/lib/woStagesServer"
 import { woStageLabel } from "@/lib/woStages"
 import { projectAmounts } from "@/lib/projectReport"
+import { coupleLabel } from "@/lib/projectName"
 
 export const dynamic = "force-dynamic"
 
@@ -61,7 +62,7 @@ export async function GET(req: Request) {
     .filter((p) => p.estimated_wedding_date && p.estimated_wedding_date >= today)
     .map((p) => ({
       id: p.id,
-      couple: `${p.bride_name} & ${p.groom_name}`,
+      couple: coupleLabel(p.bride_name, p.groom_name),
       date: p.estimated_wedding_date,
       days_left: daysBetween(today, p.estimated_wedding_date),
       stage: woStageLabel(p.wo_stage, stages),
@@ -92,7 +93,7 @@ export async function GET(req: Request) {
     { total: 0, paid: 0, remaining: 0 },
   )
 
-  const projectName = new Map(projects.map((p) => [p.id, `${p.bride_name} & ${p.groom_name}`]))
+  const projectName = new Map(projects.map((p) => [p.id, coupleLabel(p.bride_name, p.groom_name)]))
   const overdueByProject = new Map<string, number>()
   for (const task of overdueTasks) {
     if (!task.wedding_profile_id) continue
@@ -112,7 +113,7 @@ export async function GET(req: Request) {
     attention.push({
       kind: "stale",
       title: "Belum ada update 7+ hari",
-      detail: `${project.bride_name} & ${project.groom_name}`,
+      detail: coupleLabel(project.bride_name, project.groom_name),
       href: `/organizer/app/projects/${project.id}`,
     })
   }
@@ -128,7 +129,7 @@ export async function GET(req: Request) {
     attention.push({
       kind: "invitation",
       title: "Undangan belum dipublish",
-      detail: `${project.bride_name} & ${project.groom_name}`,
+      detail: coupleLabel(project.bride_name, project.groom_name),
       href: `/organizer/app/projects/${project.id}`,
     })
   }
