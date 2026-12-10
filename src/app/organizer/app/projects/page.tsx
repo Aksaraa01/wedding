@@ -32,6 +32,15 @@ type Project = {
   wo_packages: { id: string; name: string; price: number } | { id: string; name: string; price: number }[] | null
 }
 type Package = { id: string; name: string; price: number; is_active: boolean }
+type DateConflict = {
+  id: string
+  couple: string
+  package_name: string
+  stage_label: string
+  progress: number
+  payment_status: string
+}
+
 type Lead = { id: string; bride_name: string | null; groom_name: string | null; name: string; phone: string; wedding_date: string | null; guest_count: number | null; package_interest: string | null }
 type Created = {
   project: Project
@@ -67,6 +76,8 @@ export default function OrganizerProjectsPage() {
     to: "",
   })
   const [open, setOpen] = useState(false)
+  const [dateConflicts, setDateConflicts] = useState<{ date: string; projects: DateConflict[] } | null>(null)
+  const [conflictSeen, setConflictSeen] = useState("")
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [created, setCreated] = useState<Created | null>(null)
@@ -140,7 +151,25 @@ export default function OrganizerProjectsPage() {
     })
     setPrefillDone(leadId)
     setOpen(true)
+    if (lead.wedding_date) checkEventDate(lead.wedding_date)
   }, [leadId, leads, packages, loading, prefillDone])
+
+  async function checkEventDate(value: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value === conflictSeen) return
+    try {
+      const res = await fetch(`/api/organizer/projects/date-check?date=${value}`, { cache: "no-store" })
+      if (!res.ok) return
+      const data = await res.json()
+      if ((data.projects || []).length > 0) setDateConflicts({ date: value, projects: data.projects })
+    } catch {
+      // The date check is advisory; a failed lookup must never block creation.
+    }
+  }
+
+  function dismissDateConflict() {
+    if (dateConflicts) setConflictSeen(dateConflicts.date)
+    setDateConflicts(null)
+  }
 
   const filtered = useMemo(() => {
     if (filter === "all") return projects
@@ -394,7 +423,19 @@ export default function OrganizerProjectsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Tanggal acara</span>
-                  <input type="date" value={form.wedding_date} onChange={(e) => setForm({ ...form, wedding_date: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" required />
+                  <input
+                    id="project-wedding-date"
+                    type="date"
+                    value={form.wedding_date}
+                    onChange={(e) => {
+                      const value = e.target.value
+                      setForm({ ...form, wedding_date: value })
+                      setConflictSeen("")
+                      checkEventDate(value)
+                    }}
+                    className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm"
+                    required
+                  />
                 </label>
                 <label className="block">
                   <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Estimasi tamu</span>
@@ -456,6 +497,96 @@ export default function OrganizerProjectsPage() {
               <button type="submit" disabled={saving} className="bg-brand-charcoal text-brand-cream px-4 py-2 text-[10px] font-label-md uppercase tracking-widest disabled:opacity-50">{saving ? "Menyimpan…" : "Buat proyek"}</button>
             </div>
           </form>
+        </div>
+      )}
+
+      {dateConflicts && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 md:items-center md:p-6"
+          onClick={dismissDateConflict}
+          role="presentation"
+        >
+          <div
+            className="flex max-h-[86vh] w-full flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl md:max-w-md md:rounded-3xl"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tanggal sudah dipakai proyek lain"
+          >
+            <div className="relative bg-gradient-to-br from-[#C05A48] via-[#A94737] to-[#6E2A22] p-4 text-white md:p-5">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/40 md:hidden" aria-hidden />
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[9px] font-label-md uppercase tracking-[0.18em] text-white/65">Tanggal sudah dipakai</p>
+                  <h2 className="mt-1 font-headline-sm text-lg md:text-xl">{formatIdDate(dateConflicts.date)}</h2>
+                  <p className="mt-0.5 text-[11px] text-white/70">
+                    {dateConflicts.projects.length} proyek lain di tanggal ini
+                  </p>
+                </div>
+                <button
+                  onClick={dismissDateConflict}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+                  aria-label="Tutup"
+                >
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2 overflow-y-auto p-4">
+              {dateConflicts.projects.map((project) => {
+                const badge =
+                  project.payment_status === "FULLY_PAID"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : project.payment_status === "PARTIAL_DP"
+                      ? "border-amber-200 bg-amber-50 text-amber-700"
+                      : "border-rose-200 bg-rose-50 text-rose-700"
+                const label =
+                  project.payment_status === "FULLY_PAID" ? "Lunas" : project.payment_status === "PARTIAL_DP" ? "DP" : "Belum bayar"
+                return (
+                  <div key={project.id} className="rounded-2xl border border-brand-border bg-white p-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-semibold">{project.couple}</p>
+                        <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.1em] text-brand-slate">
+                          {project.package_name}
+                        </p>
+                      </div>
+                      <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[8px] font-label-md uppercase tracking-[0.08em] ${badge}`}>
+                        {label}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-[10px] text-brand-slate">
+                      {project.stage_label} · {project.progress}%
+                    </p>
+                  </div>
+                )
+              })}
+              <p className="pt-1 text-[11px] leading-5 text-brand-slate">
+                Pastikan proyek baru bukan duplikat. Anda tetap bisa melanjutkan bila memang acara berbeda di tanggal yang sama.
+              </p>
+            </div>
+
+            <div className="flex gap-2 border-t border-brand-border p-4">
+              <button
+                type="button"
+                onClick={() => {
+                  dismissDateConflict()
+                  document.getElementById("project-wedding-date")?.focus()
+                }}
+                className="flex-1 rounded-full border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]"
+              >
+                Ganti tanggal
+              </button>
+              <button
+                type="button"
+                onClick={dismissDateConflict}
+                className="flex-1 rounded-full bg-brand-terracotta px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+              >
+                Tetap lanjut
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
