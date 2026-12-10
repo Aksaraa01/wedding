@@ -72,7 +72,7 @@ export const WO_THEMES: Record<WoThemeId, WoTheme> = {
   editorial: {
     id: "editorial",
     name: "Editorial Ivory",
-    description: "Tipografi serif besar, foto full-bleed, dan whitespace lapang. Cocok untuk WO luxury dan destination.",
+    description: "Tipografi serif besar, foto full-bleed, dan whitespace lapang. Cocok untuk brand premium dan acara destination.",
     previewImage: "/templates/evermore/assets/kalyana-gallery-1.webp",
     mood: "editorial",
     defaultOrder: ["hero", "portfolio", "about", "services", "process", "testimonials", "faq", "packages", "contact"],
@@ -81,7 +81,7 @@ export const WO_THEMES: Record<WoThemeId, WoTheme> = {
   garden: {
     id: "garden",
     name: "Garden Romantic",
-    description: "Palet hangat, sentuhan script, kartu paket, dan alur yang lembut. Cocok untuk WO boutique dan garden wedding.",
+    description: "Palet hangat, sentuhan script, kartu paket, dan alur yang lembut. Cocok untuk perayaan outdoor dan bisnis yang personal.",
     previewImage: "/templates/piano-garden/gallery-05.webp",
     mood: "romantic",
     defaultOrder: ["hero", "about", "packages", "process", "portfolio", "testimonials", "faq", "contact"],
@@ -90,7 +90,7 @@ export const WO_THEMES: Record<WoThemeId, WoTheme> = {
   studio: {
     id: "studio",
     name: "Modern Studio",
-    description: "Tipografi tegas, blok warna, grid portfolio, dan proses kerja yang jelas. Cocok untuk WO modern.",
+    description: "Tipografi tegas, blok warna, grid portfolio, dan proses kerja yang jelas. Cocok untuk studio dan tim yang modern.",
     previewImage: "/templates/evermore/assets/kalyana-gallery-7.webp",
     mood: "modern",
     defaultOrder: ["hero", "about", "services", "portfolio", "process", "testimonials", "packages", "faq", "contact"],
@@ -99,7 +99,7 @@ export const WO_THEMES: Record<WoThemeId, WoTheme> = {
   canvas: {
     id: "canvas",
     name: "Canvas Full-Bleed",
-    description: "Foto edge-to-edge di setiap section, teks di atas gambar, dan warna latar yang bisa diatur. Cocok untuk WO dan studio foto dengan portfolio kuat.",
+    description: "Foto edge-to-edge di setiap section, teks di atas gambar, dan warna latar yang bisa diatur. Cocok untuk portfolio visual yang kuat.",
     previewImage: "/templates/evermore/assets/kalyana-gallery-3.webp",
     mood: "editorial",
     defaultOrder: ["hero", "portfolio", "about", "services", "process", "testimonials", "packages", "faq", "contact"],

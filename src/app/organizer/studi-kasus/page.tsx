@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { waLink } from "@/lib/contact"
+import { OrganizerHeader } from "@/components/organizer-landing/OrganizerHeader"
+import { OrganizerFooter } from "@/components/organizer-landing/OrganizerFooter"
 
 export const metadata: Metadata = {
   title: "Studi Kasus | Aksaraa Organizer",
@@ -12,6 +14,13 @@ export const metadata: Metadata = {
     description: "Pilih cerita yang paling dekat dengan masalah bisnis Anda.",
     url: "https://aksaraa.com/organizer/studi-kasus",
     type: "website",
+    images: [{ url: "https://aksaraa.com/og/aksaraa-organizer.jpg", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Studi Kasus | Aksaraa Organizer",
+    description: "Dua sudut pandang, satu platform: komunikasi klien dan kontrol bisnis.",
+    images: ["https://aksaraa.com/og/aksaraa-organizer.jpg"],
   },
 }
 
@@ -41,47 +50,7 @@ const CASES = [
 export default function OrganizerCaseStudiesPage() {
   return (
     <main className="bg-brand-cream text-brand-charcoal">
-      <header className="sticky top-0 z-40 border-b border-brand-border bg-brand-cream/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 md:px-8">
-          <Link href="/organizer" className="flex min-w-0 items-center gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-charcoal font-display-lg text-lg text-brand-cream">
-              A
-            </span>
-            <span className="truncate font-label-md text-[10px] uppercase tracking-[0.18em] sm:text-[11px] sm:tracking-[0.22em]">
-              Aksaraa Organizer
-            </span>
-          </Link>
-          <nav className="hidden items-center gap-7 text-[12px] font-label-md uppercase tracking-[0.16em] text-brand-slate md:flex">
-            <Link href="/organizer#fitur" className="hover:text-brand-charcoal">Fitur</Link>
-            <Link href="/organizer#tema" className="hover:text-brand-charcoal">Tema</Link>
-            <Link href="/organizer#alur" className="hover:text-brand-charcoal">Cara kerja</Link>
-            <Link href="/organizer#harga" className="hover:text-brand-charcoal">Harga</Link>
-            <span className="text-brand-charcoal">Studi kasus</span>
-          </nav>
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/organizer/login"
-              className="hidden rounded-full border border-brand-charcoal/20 px-4 py-2 text-[11px] font-label-md uppercase tracking-[0.16em] hover:bg-white lg:inline-flex"
-            >
-              Masuk
-            </Link>
-            <a
-              href={waLink("Halo Aksaraa Organizer, saya ingin menjadwalkan demo untuk bisnis kami.")}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden rounded-full bg-brand-terracotta px-4 py-2 text-[11px] font-label-md uppercase tracking-[0.16em] text-white hover:bg-[#7a3f2e] md:inline-flex"
-            >
-              Jadwalkan demo
-            </a>
-            <Link
-              href="/organizer"
-              className="inline-flex h-10 items-center rounded-full border border-brand-charcoal/20 px-4 text-[10px] font-label-md uppercase tracking-[0.14em] md:hidden"
-            >
-              Kembali
-            </Link>
-          </div>
-        </div>
-      </header>
+      <OrganizerHeader active="studi-kasus" />
 
       <section className="mx-auto max-w-6xl px-5 pb-10 pt-12 md:px-8 md:pb-14 md:pt-20">
         <p className="font-label-md text-[10px] uppercase tracking-[0.24em] text-brand-terracotta md:text-[11px]">
@@ -91,8 +60,8 @@ export default function OrganizerCaseStudiesPage() {
           Dua sudut pandang, satu platform.
         </h1>
         <p className="mt-4 max-w-2xl text-[14px] leading-7 text-brand-slate md:mt-5 md:text-[16px] md:leading-8">
-          Pilih cerita yang paling dekat dengan masalah Anda. Keduanya memakai produk yang sama,
-          hanya dibuka dari titik yang berbeda.
+          Pilih cerita yang paling dekat dengan masalah Anda. Keduanya memakai produk yang sama, hanya dibuka
+          dari titik yang berbeda.
         </p>
       </section>
 
@@ -116,12 +85,8 @@ export default function OrganizerCaseStudiesPage() {
                 <p className="font-label-md text-[9px] uppercase tracking-[0.2em] text-brand-gold md:text-[10px]">
                   {item.tag}
                 </p>
-                <h2 className="mt-2 font-headline-md text-2xl leading-tight md:text-[28px]">
-                  {item.title}
-                </h2>
-                <p className="mt-3 text-[13px] leading-6 text-brand-slate md:text-[14px] md:leading-7">
-                  {item.body}
-                </p>
+                <h2 className="mt-2 font-headline-md text-2xl leading-tight md:text-[28px]">{item.title}</h2>
+                <p className="mt-3 text-[13px] leading-6 text-brand-slate md:text-[14px] md:leading-7">{item.body}</p>
                 <ul className="mt-4 space-y-2">
                   {item.points.map((point) => (
                     <li key={point} className="flex items-start gap-2 text-[12px] text-brand-charcoal md:text-[13px]">
@@ -134,7 +99,7 @@ export default function OrganizerCaseStudiesPage() {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-brand-terracotta px-5 py-3 font-label-md text-[10px] uppercase tracking-[0.16em] text-white hover:bg-[#7a3f2e]"
+                  className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-brand-terracotta px-5 py-3 font-label-md text-[10px] uppercase tracking-[0.16em] text-white hover:bg-[#9e3b2d]"
                 >
                   {item.cta}
                   <span className="material-symbols-outlined text-[16px]">open_in_new</span>
@@ -145,34 +110,37 @@ export default function OrganizerCaseStudiesPage() {
         </div>
       </section>
 
-      <section className="border-t border-brand-border bg-brand-charcoal text-brand-cream">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12 md:px-8 md:py-14">
-          <div>
-            <h2 className="font-headline-md text-2xl md:text-3xl">Mau dibahas langsung?</h2>
-            <p className="mt-2 text-sm text-brand-cream/70">
-              Demo 20 menit. Kami siapkan tenant percobaan dengan data contoh.
-            </p>
+      <section className="border-t border-brand-border bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
+          <div className="grid gap-6 rounded-2xl border border-brand-border bg-brand-cream p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
+            <div>
+              <h2 className="font-headline-md text-2xl md:text-3xl">Ingin melihat dari dekat?</h2>
+              <p className="mt-2 text-sm text-brand-slate">
+                Demo 20 menit dengan tenant percobaan. Kami tunjukkan website, portal, dan undangan memakai data
+                contoh.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/organizer#tema"
+                className="inline-flex items-center justify-center rounded-full border border-brand-charcoal/20 px-5 py-3 font-label-md text-[10px] uppercase tracking-[0.16em] hover:bg-white"
+              >
+                Lihat tema
+              </Link>
+              <a
+                href={waLink("Halo Aksaraa Organizer, saya ingin demo platform.")}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center rounded-full bg-brand-terracotta px-5 py-3 font-label-md text-[10px] uppercase tracking-[0.16em] text-white hover:bg-[#9e3b2d]"
+              >
+                Jadwalkan demo
+              </a>
+            </div>
           </div>
-          <a
-            href={waLink("Halo Aksaraa Organizer, saya ingin demo platform.")}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-full bg-brand-cream px-6 py-3 font-label-md text-[11px] uppercase tracking-[0.18em] text-brand-charcoal"
-          >
-            Jadwalkan demo
-          </a>
         </div>
       </section>
 
-      <footer className="border-t border-white/10 bg-brand-charcoal text-brand-cream/60">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-[11px] font-label-md uppercase tracking-[0.14em] md:px-8">
-          <span>© {new Date().getFullYear()} Aksaraa Organizer</span>
-          <div className="flex gap-6">
-            <Link href="/organizer" className="hover:text-brand-cream">Beranda</Link>
-            <Link href="/organizer/login" className="hover:text-brand-cream">Login WO</Link>
-          </div>
-        </div>
-      </footer>
+      <OrganizerFooter />
     </main>
   )
 }
