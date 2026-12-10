@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ORG_VERTICALS } from "@/lib/verticals"
-import { organizerSiteLabel } from "@/lib/organizerUrl"
+import { organizerSiteAbsolute, organizerSiteHref, organizerSiteLabel } from "@/lib/organizerUrl"
 import { useRouter } from "next/navigation"
 import PageTheme from "@/components/PageTheme"
 import OpsHeader from "@/components/ops/OpsHeader"
@@ -665,7 +665,7 @@ export default function OpsOrganizationsPage() {
   }
 
   const inviteUrl = result ? absolute(result.invite.path) : ""
-  const siteUrl = result ? absolute(result.links.site_path) : ""
+  const siteUrl = result ? organizerSiteAbsolute(result.organization.slug) : ""
   const portalUrl = result ? absolute(result.links.portal_path) : ""
   const waMessage = result
     ? `Halo ${result.owner_name || "Owner"},\n\nAkun ${result.organization.name} di Aksaraa Organizer sudah dibuat.\n\nAktifkan akun owner (berlaku 7 hari):\n${inviteUrl}\n\nWebsite organizer:\n${siteUrl}\n\nPortal klien:\n${portalUrl}\n\nSetelah aktivasi, login di ${absolute("/organizer/login")}`
@@ -791,7 +791,7 @@ export default function OpsOrganizationsPage() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
                       <a
-                        href={`/o/${org.slug}`}
+                        href={organizerSiteHref(org.slug)}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 border border-outline-variant px-3 py-2 text-[11px] font-label-md uppercase tracking-widest hover:bg-surface-container"
@@ -871,7 +871,7 @@ export default function OpsOrganizationsPage() {
                 <>
                   <div className="grid grid-cols-2 gap-2">
                     <a
-                      href={`/o/${detail.organization.slug}`}
+                      href={organizerSiteHref(detail.organization.slug)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center justify-center gap-1 border border-outline-variant px-3 py-2 text-[11px] font-label-md uppercase tracking-widest hover:bg-surface-container"
@@ -897,7 +897,7 @@ export default function OpsOrganizationsPage() {
                       </button>
                     )}
                     <button
-                      onClick={() => copy("detail", absolute(`/o/${detail.organization.slug}`))}
+                      onClick={() => copy("detail", organizerSiteAbsolute(detail.organization.slug))}
                       className="inline-flex items-center justify-center gap-1 border border-outline-variant px-3 py-2 text-[11px] font-label-md uppercase tracking-widest hover:bg-surface-container"
                     >
                       <span className="material-symbols-outlined text-[15px]">content_copy</span>
@@ -1186,7 +1186,7 @@ export default function OpsOrganizationsPage() {
                 </div>
                 <SlugNote state={editSlug} onUse={(value) => setEditForm({ ...editForm, slug: value })} />
                 <p className="text-[11px] text-on-surface-variant">
-                  Alamat ini dipakai untuk website `/o/{editForm.slug || "…"}` dan portal klien `/portal/{editForm.slug || "…"}`. Mengubahnya mematikan link lama.
+                  Alamat ini dipakai untuk website `{editForm.slug || "…"}.aksaraa.com` dan portal klien `/portal/{editForm.slug || "…"}`. Mengubahnya mematikan link lama.
                 </p>
               </section>
 
@@ -1389,7 +1389,7 @@ export default function OpsOrganizationsPage() {
                     </div>
                     <SlugNote state={slugState} onUse={(value) => { setSlugTouched(true); update("slug", value) }} />
                     <p className="mt-1 text-[11px] text-on-surface-variant">
-                      Dipakai untuk website `/o/{form.slug || "…"}` dan portal klien `/portal/{form.slug || "…"}`. Tidak boleh sama dengan organizer lain maupun subdomain undangan pasangan.
+                      Dipakai untuk website `{form.slug || "…"}.aksaraa.com` dan portal klien `/portal/{form.slug || "…"}`. Tidak boleh sama dengan organizer lain maupun subdomain undangan pasangan.
                     </p>
                   </label>
                   <label className="block">

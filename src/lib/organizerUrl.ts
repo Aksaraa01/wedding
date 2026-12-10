@@ -13,3 +13,9 @@ export function organizerSiteHref(slug: string): string {
 export function organizerSiteLabel(slug: string): string {
   return IS_PRODUCTION ? `${slug}.aksaraa.com` : `/o/${slug}`
 }
+
+/** For copy/share text: always an absolute URL. */
+export function organizerSiteAbsolute(slug: string): string {
+  if (IS_PRODUCTION) return `https://${slug}.aksaraa.com`
+  return `${SITE_URL}/o/${slug}`
+}
