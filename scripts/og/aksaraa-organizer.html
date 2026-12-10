@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Cormorant"; src: url("../../public/fonts/cormorantgaramond-600.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "Cormorant"; src: url("../../public/fonts/cormorantgaramond-600-italic.woff2") format("woff2"); font-weight: 600; font-style: italic; }
+  @font-face { font-family: "Archivo"; src: url("../../public/fonts/archivo-400.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Archivo"; src: url("../../public/fonts/archivo-700.woff2") format("woff2"); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #FBF8F3; font-family: "Archivo", sans-serif; color: #1A1817; }
+  .frame { position: relative; display: grid; grid-template-columns: 660px 540px; width: 1200px; height: 630px; }
+  .left { padding: 64px 0 56px 72px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; }
+  .mark { width: 34px; height: 34px; border-radius: 8px; background: #1A1817; color: #FBF8F3; display: grid; place-items: center; font-family: "Cormorant", serif; font-size: 22px; }
+  h1 { margin-top: 34px; font-family: "Cormorant", serif; font-weight: 600; font-size: 58px; line-height: 1.02; letter-spacing: -0.02em; }
+  h1 em { color: #B34E3F; }
+  p { margin-top: 20px; max-width: 500px; font-size: 16px; line-height: 1.6; color: #6B655F; }
+  .chips { margin-top: auto; display: flex; gap: 8px; }
+  .chip { border: 1px solid #DED5C8; border-radius: 999px; padding: 8px 14px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #4A4540; }
+  .right { position: relative; background: #171310; overflow: hidden; }
+  .desk { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% center; }
+  .veil { position: absolute; inset: 0; background:
+    linear-gradient(90deg, rgba(23,19,16,0.9) 0%, rgba(23,19,16,0.35) 42%, rgba(23,19,16,0.08) 100%),
+    linear-gradient(0deg, rgba(23,19,16,0.65) 0%, rgba(23,19,16,0) 55%); }
+  .phone { position: absolute; right: 40px; bottom: -40px; width: 214px; border-radius: 30px; border: 6px solid #2b2723; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="left">
+      <div class="brand"><span class="mark">A</span> Aksaraa Organizer</div>
+      <h1>Website, portal klien, dan undangan digital untuk <em>bisnis organizer Anda.</em></h1>
+      <p>Untuk wedding organizer, event organizer, studio foto, salon, dekorasi, katering, venue, dan bisnis acara lain.</p>
+      <div class="chips"><span class="chip">4 tema full bleed</span><span class="chip">Portal klien</span><span class="chip">Undangan white-label</span></div>
+    </div>
+    <div class="right">
+      <img class="desk" src="../../public/organizer/hero.webp">
+      <div class="veil"></div>
+      <img class="phone" src="../../public/organizer/themes/canvas-mobile.webp">
+    </div>
+  </div>
+</body>
+</html>

@@ -314,3 +314,42 @@ summary and an export link for all active projects.
 - The report is scoped by the WO session's `organization_id`; no cross-tenant
   access. `20261210000000_wo_project_report_indexes.sql` adds the wedding-date
   index used by the filter.
+
+### Organizer marketing page (`/organizer`)
+
+The apex organizer page sells the platform end to end, not only invitations:
+website, catalogue, back office, client portal, and invitation, in that order.
+Hard rules for this page:
+
+- **No prices.** Plans show capacity (5 / 25 / 100+ active projects) and what is
+  included; the only call to action is "Diskusikan kebutuhan Anda" to WhatsApp.
+  Never print a nominal, and never leave a dead "Minta penawaran" button.
+- **Vertical neutral.** Copy names wedding organizer, event organizer, studio
+  foto, videografi, salon dan MUA, dekorasi, katering, venue, bridal, kids party,
+  and corporate event. Do not lock the page to three verticals in the title,
+  eyebrow, or metadata.
+- **Full bleed theme showcase.** Every theme in `WO_THEMES` renders as a
+  full-width plate with no side margins on desktop and a full-width mobile plate
+  on handsets. Mobile uses the real mobile site capture
+  (`/organizer/themes/{id}-mobile.webp`), never the desktop image scaled down.
+  Adding a theme to the registry forces a new `THEME_TAGS` entry at build time,
+  which is intentional: the landing page cannot silently miss a theme.
+- **Shared shell.** `OrganizerHeader` and `OrganizerFooter` in
+  `src/components/organizer-landing/` are used by both `/organizer` and
+  `/organizer/studi-kasus`. Do not reintroduce a per-page copy of the nav.
+- **Assets.** Theme plates live in `public/organizer/themes/`, captured from the
+  staging demo tenants at 1600x1000 (desktop) and 390x844 @2x (mobile), then
+  written as webp under 70 KB. Hero image: `public/organizer/hero.webp`.
+- **OG image.** `public/og/aksaraa-organizer.jpg` (1200x630). Regenerate with
+  `scripts/og/aksaraa-organizer.html`:
+
+  ```bash
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+    --disable-gpu --hide-scrollbars --window-size=1200,630 --virtual-time-budget=8000 \
+    --screenshot=/tmp/og.png \
+    "file://$PWD/scripts/og/aksaraa-organizer.html"
+  ```
+
+  Then downscale or re-encode to JPEG around 60 to 200 KB.
+- Primary actions stay terracotta (`#B34E3F`, hover `#9E3B2D`). No black CTAs.
+- No em dashes in customer copy.

@@ -1,164 +1,266 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { waLink } from "@/lib/contact"
-import { WO_THEMES, WO_THEME_IDS } from "@/lib/woThemes"
+import { WO_THEMES, WO_THEME_IDS, type WoThemeId } from "@/lib/woThemes"
+import { OrganizerHeader, ORGANIZER_DEMO_TEXT } from "@/components/organizer-landing/OrganizerHeader"
+import { OrganizerFooter } from "@/components/organizer-landing/OrganizerFooter"
 
 export const metadata: Metadata = {
-  title: "Aksaraa Organizer | Website, Client Portal & Undangan untuk Wedding Organizer, Salon & Photography",
+  title: "Aksaraa Organizer | Website, Portal Klien & Undangan untuk Semua Organizer",
   description:
-    "Platform untuk wedding organizer, salon, dan studio fotografi: website sendiri, paket, status proyek yang bisa dilihat klien, dan undangan digital dengan branding organizer Anda.",
+    "Satu platform untuk bisnis organizer apa pun: website full-bleed, katalog paket, back office proyek, portal klien, dan undangan digital dengan brand Anda.",
   alternates: { canonical: "https://aksaraa.com/organizer" },
   openGraph: {
-    title: "Aksaraa Organizer | Platform untuk Wedding Organizer, Salon & Photography",
-    description: "Website, client portal, dan undangan digital white-label dalam satu platform.",
+    title: "Aksaraa Organizer | Website, Portal Klien & Undangan untuk Semua Organizer",
+    description:
+      "Website yang menjual, back office yang rapi, portal klien yang transparan, dan undangan berbranding Anda. Untuk wedding organizer, event organizer, studio foto, salon, dekorasi, katering, venue, dan lainnya.",
     url: "https://aksaraa.com/organizer",
     type: "website",
+    images: [{ url: "https://aksaraa.com/og/aksaraa-organizer.jpg", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Aksaraa Organizer | Website, Portal Klien & Undangan",
+    description: "Satu platform dari inquiry sampai hari acara, dengan brand organizer Anda.",
+    images: ["https://aksaraa.com/og/aksaraa-organizer.jpg"],
   },
 }
 
-const FEATURES = [
-  { icon: "public", title: "Website organizer", body: "Tema siap pakai, paket, portfolio, dan form inquiry. Alamat website bisa dibagikan dalam hitungan menit." },
-  { icon: "dashboard", title: "Client portal", body: "Klien login dengan nomor WhatsApp dan PIN untuk melihat status, timeline, task, paket, dan link undangan." },
-  { icon: "view_timeline", title: "Status yang transparan", body: "Update tahap proyek, progress, dan catatan. Klien hanya melihat apa yang Anda izinkan." },
-  { icon: "local_offer", title: "Paket & harga", body: "Buat paket sendiri, atur inclusion, dan assign ke proyek. Harga organizer terpisah dari biaya Aksaraa." },
-  { icon: "group", title: "Tim & role", body: "Owner, admin, planner, finance, dan viewer. Setiap anggota hanya melihat data organisasinya." },
-  { icon: "favorite", title: "Undangan white-label", body: "Undangan, RSVP, QR check-in, wish wall, dan galeri tamu Aksaraa dengan branding organizer Anda." },
+type Chain = {
+  step: string
+  title: string
+  body: string
+  image: string
+  alt: string
+  fit: string
+}
+
+const CHAIN: Chain[] = [
+  {
+    step: "01",
+    title: "Ditemukan",
+    body: "Website organizer dengan tema full-bleed, portfolio, paket, dan kontak. Alamatnya siap dibagikan sejak hari pertama.",
+    image: "/organizer/website-detail.webp",
+    alt: "Contoh website organizer dengan tema full-bleed",
+    fit: "object-top",
+  },
+  {
+    step: "02",
+    title: "Dipercaya",
+    body: "Halaman paket dan portfolio yang rapi. Calon klien tahu apa yang mereka dapat sebelum mulai chat.",
+    image: "/product/img/organizer-catalogue.jpg",
+    alt: "Halaman katalog paket organizer",
+    fit: "object-top",
+  },
+  {
+    step: "03",
+    title: "Dipesan",
+    body: "Inquiry masuk ke daftar lead, lalu berubah jadi proyek tanpa rekap manual di banyak chat.",
+    image: "/product/img/organizer-project.jpg",
+    alt: "Detail proyek di back office organizer",
+    fit: "object-top",
+  },
+  {
+    step: "04",
+    title: "Dikelola",
+    body: "Tahap proyek, task, tim, dan pembayaran ada di satu dashboard. Progres ketahuan tanpa meeting.",
+    image: "/product/img/organizer-dashboard.jpg",
+    alt: "Dashboard bisnis organizer",
+    fit: "object-top",
+  },
+  {
+    step: "05",
+    title: "Klien tenang",
+    body: "Portal klien dengan login WhatsApp dan PIN. Progres, paket, dan file ada di satu tempat.",
+    image: "/product/img/portal-client.jpg",
+    alt: "Portal klien organizer di ponsel",
+    fit: "object-top",
+  },
+  {
+    step: "06",
+    title: "Tamu terkesan",
+    body: "Undangan digital, RSVP, QR check-in, wish wall, dan galeri tamu. Semuanya memakai brand Anda.",
+    image: "/product/img/invitation-aadc.jpg",
+    alt: "Undangan digital berbranding organizer",
+    fit: "object-top",
+  },
 ]
 
-const FLOW = [
-  { step: "01", title: "Aksaraa membuatkan tenant", body: "Tim Aksaraa menyiapkan organisasi, website, dan akun owner. Anda menerima link aktivasi." },
-  { step: "02", title: "Owner mengatur brand & paket", body: "Upload logo, pilih tema, isi paket dan kontak. Website langsung bisa dipublikasikan." },
-  { step: "03", title: "Tambah klien & proyek", body: "Masukkan data pasangan, tanggal, dan paket. Klien menerima akses portal." },
-  { step: "04", title: "Update status, klien tenang", body: "Setiap progres muncul di portal klien. Undangan digital mengikuti branding organizer." },
+type ThemeCard = {
+  id: WoThemeId
+  name: string
+  description: string
+  tags: string[]
+}
+
+const THEME_TAGS: Record<WoThemeId, string[]> = {
+  editorial: ["Brand premium", "Destination", "Studio editorial"],
+  garden: ["Perayaan outdoor", "WO boutique", "Florist dan dekorasi"],
+  studio: ["Event organizer", "Studio foto", "Salon dan bridal"],
+  canvas: ["Portfolio visual", "Venue dan katering", "Event organizer"],
+}
+
+const THEMES: ThemeCard[] = WO_THEME_IDS.map((id) => ({
+  id,
+  name: WO_THEMES[id].name,
+  description: WO_THEMES[id].description,
+  tags: THEME_TAGS[id],
+}))
+
+const VERTICALS = [
+  "Wedding organizer",
+  "Event organizer",
+  "Studio foto",
+  "Videografi",
+  "Salon dan MUA",
+  "Dekorasi dan florist",
+  "Katering",
+  "Venue",
+  "Bridal",
+  "Kids party",
+  "Corporate event",
+  "Lainnya",
 ]
 
-const PLANS = [
-  { name: "Starter", projects: "5 proyek aktif", for: "Studio kecil / baru mulai", highlight: false },
-  { name: "Growth", projects: "25 proyek aktif", for: "WO dengan tim tetap", highlight: true },
-  { name: "Enterprise", projects: "100+ proyek aktif", for: "WO multi-kota / franchise", highlight: false },
+type Plan = {
+  name: string
+  capacity: string
+  for: string
+  includes: string[]
+  highlight: boolean
+}
+
+const PLANS: Plan[] = [
+  {
+    name: "Starter",
+    capacity: "5 proyek aktif",
+    for: "Studio kecil atau bisnis yang baru mulai",
+    includes: ["Website organizer", "Portal klien", "Undangan white-label", "Akun owner dan akses penuh"],
+    highlight: false,
+  },
+  {
+    name: "Growth",
+    capacity: "25 proyek aktif",
+    for: "Tim yang menangani banyak acara sekaligus",
+    includes: ["Semua di Starter", "5 akun tim dengan role", "Katalog paket dan add-on", "Rekap pembayaran dan Excel"],
+    highlight: true,
+  },
+  {
+    name: "Enterprise",
+    capacity: "100+ proyek aktif",
+    for: "Multi-cabang, franchise, dan tim besar",
+    includes: ["Semua di Growth", "Tim tanpa batas praktis", "Pendampingan onboarding", "Prioritas support"],
+    highlight: false,
+  },
+]
+
+const FAQ = [
+  {
+    q: "Apakah harus wedding organizer?",
+    a: "Tidak. Platform ini dipakai wedding organizer, event organizer, studio foto, videografi, salon, dekorasi, katering, venue, dan bisnis acara lain.",
+  },
+  {
+    q: "Apakah undangan digital wajib?",
+    a: "Tidak. Website dan portal klien bisa dipakai tanpa undangan. Undangan bisa diaktifkan per proyek saat klien membutuhkannya.",
+  },
+  {
+    q: "Berapa lama proses onboarding?",
+    a: "Satu hari kerja. Tim Aksaraa menyiapkan tenant, website, dan akun owner. Setelah itu Anda mengisi brand, paket, dan kontak.",
+  },
+  {
+    q: "Bagaimana pembayaran dari klien tercatat?",
+    a: "Anda mencatat DP dan pelunasan di proyek. Dashboard menampilkan total nilai, jumlah dibayar, dan sisa tagihan, dan bisa diunduh ke Excel.",
+  },
+  {
+    q: "Apakah branding Aksaraa muncul di website saya?",
+    a: "Website, portal, dan undangan memakai nama serta logo organizer Anda. Aksaraa hanya muncul di halaman masuk dan dokumen platform.",
+  },
 ]
 
 export default function OrganizerLandingPage() {
   return (
-    <main className="bg-brand-cream text-brand-charcoal pb-20 lg:pb-0">
-      <header className="sticky top-0 z-40 border-b border-brand-border bg-brand-cream/95 backdrop-blur">
-        <div className="mx-auto max-w-6xl px-5 md:px-8 h-16 flex items-center justify-between gap-3">
-          <Link href="/organizer" className="flex items-center gap-2 min-w-0">
-            <span className="w-8 h-8 shrink-0 rounded-md bg-brand-charcoal text-brand-cream flex items-center justify-center font-display-lg text-lg">A</span>
-            <span className="font-label-md text-[10px] sm:text-[11px] uppercase tracking-[0.18em] sm:tracking-[0.22em] truncate">Aksaraa Organizer</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-7 text-[12px] font-label-md uppercase tracking-[0.16em] text-brand-slate">
-            <a href="#fitur">Fitur</a>
-            <a href="#tema">Tema</a>
-            <a href="#alur">Cara kerja</a>
-            <a href="#harga">Harga</a>
-            <Link href="/organizer/studi-kasus">Studi kasus</Link>
-          </nav>
-          <div className="flex items-center gap-2 shrink-0">
-            <Link href="/organizer/login" className="hidden lg:inline-flex border border-brand-charcoal/20 px-4 py-2 text-[11px] font-label-md uppercase tracking-[0.16em] hover:bg-white">
-              Masuk
-            </Link>
-            <a href={waLink("Halo Aksaraa Organizer, saya ingin menjadwalkan demo untuk bisnis kami.")} target="_blank" rel="noreferrer" className="hidden md:inline-flex bg-brand-terracotta text-white px-4 py-2 text-[11px] font-label-md uppercase tracking-[0.16em] hover:bg-[#7a3f2e]">
-              Jadwalkan demo
-            </a>
-            <details className="relative md:hidden">
-              <summary className="list-none [&::-webkit-details-marker]:hidden w-10 h-10 border border-brand-charcoal/20 flex items-center justify-center select-none" aria-label="Menu">
-                <span className="material-symbols-outlined text-[20px]">menu</span>
-              </summary>
-              <div className="absolute right-0 top-12 w-56 border border-brand-border bg-brand-cream p-2 shadow-xl">
-                <a href="#fitur" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Fitur</a>
-                <a href="#tema" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Tema</a>
-                <a href="#alur" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Cara kerja</a>
-                <a href="#harga" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Harga</a>
-                <Link href="/organizer/studi-kasus" className="block px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.14em]">Studi kasus</Link>
-                <Link href="/organizer/login" className="mt-1 block border-t border-brand-border px-3 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]">Masuk</Link>
-                <a href={waLink("Halo Aksaraa Organizer, saya ingin demo platform untuk bisnis kami.")} target="_blank" rel="noreferrer" className="mt-1 block bg-brand-terracotta px-3 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-white">Jadwalkan demo</a>
-              </div>
-            </details>
-          </div>
-        </div>
-      </header>
+    <main className="bg-brand-cream pb-24 text-brand-charcoal lg:pb-0">
+      <OrganizerHeader active="beranda" />
 
-      <section className="relative overflow-hidden border-b border-brand-border">
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] bg-[#F3ECE1] lg:block" aria-hidden />
-        <div className="relative mx-auto max-w-6xl px-5 md:px-8 pt-10 md:pt-20 pb-10 md:pb-20 grid lg:grid-cols-[0.98fr_1.02fr] gap-8 lg:gap-14 items-center">
-          <div className="min-w-0">
-            <p className="font-label-md text-[9px] md:text-[11px] uppercase tracking-[0.2em] md:tracking-[0.24em] text-brand-terracotta mb-3 md:mb-4">Platform untuk wedding organizer, salon & photography</p>
-            <h1 className="font-display-lg text-[36px] leading-[1.06] sm:text-[42px] md:text-[58px] tracking-[-0.025em] max-w-[620px] break-words">
-              Website, portal klien, dan undangan digital dalam <em className="font-headline-md italic text-brand-terracotta">satu brand.</em>
-            </h1>
-            <p className="mt-4 md:mt-6 max-w-xl text-[14px] md:text-[16px] leading-7 md:leading-8 text-brand-slate break-words">
-              Website sendiri, back office untuk proyek dan paket, portal klien yang transparan, serta undangan digital dengan branding bisnis Anda.
+      <section className="relative isolate w-full overflow-hidden bg-[#171310] text-brand-cream">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/organizer/hero.webp"
+          alt=""
+          aria-hidden
+          className="absolute inset-0 h-full w-full object-cover object-[62%_center]"
+          fetchPriority="high"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/35" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#171310] to-transparent" aria-hidden />
+
+        <div className="relative mx-auto flex min-h-[92svh] max-w-6xl flex-col justify-center px-5 pb-32 pt-16 md:min-h-[86svh] md:px-8 md:pb-20 md:pt-24 lg:grid lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-14">
+          <div className="max-w-[620px]">
+            <p className="font-label-md text-[10px] uppercase leading-5 tracking-[0.2em] text-brand-cream/70 md:text-[11px] md:tracking-[0.24em]">
+              Untuk wedding organizer, event organizer, studio foto, salon, dekorasi, katering, MUA, dan venue
             </p>
-            <div className="cta-stack mt-6 md:mt-7">
-              <a href={waLink("Halo Aksaraa Organizer, saya ingin demo platform untuk bisnis kami.")} target="_blank" rel="noreferrer" className="bg-brand-charcoal text-brand-cream px-6 py-3 font-label-md text-[11px] uppercase tracking-[0.18em] hover:bg-black">
-                Minta demo
+            <h1 className="mt-4 text-balance font-display-lg text-[32px] leading-[1.05] tracking-[-0.025em] sm:text-[44px] md:text-[56px]">
+              Website, portal klien, dan undangan digital untuk{" "}
+              <em className="font-headline-md italic text-[#E8B9A5]">bisnis organizer Anda.</em>
+            </h1>
+            <p className="mt-4 max-w-xl text-[14px] leading-7 text-brand-cream/80 md:mt-6 md:text-[16px] md:leading-8">
+              Satu sistem dari inquiry sampai hari acara. Website yang menjual, back office yang rapi, portal
+              klien yang transparan, dan undangan berbranding Anda.
+            </p>
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center md:mt-8">
+              <a
+                href={waLink(ORGANIZER_DEMO_TEXT)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center rounded-full bg-brand-terracotta px-6 py-3.5 font-label-md text-[11px] uppercase tracking-[0.18em] text-white hover:bg-[#9e3b2d]"
+              >
+                Jadwalkan demo
               </a>
-              <Link href="/organizer/login" className="border border-brand-charcoal/20 px-6 py-3 font-label-md text-[11px] uppercase tracking-[0.18em] hover:bg-white">
-                Masuk ke back office
+              <Link
+                href="#tema"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3.5 font-label-md text-[11px] uppercase tracking-[0.18em] text-brand-cream hover:bg-white/10"
+              >
+                Lihat tema
+                <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
               </Link>
             </div>
-            <div className="mt-6 md:mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[10px] font-label-md uppercase tracking-[0.14em] text-brand-slate">
-              <span>✓ 3 tema siap pakai</span>
-              <span>✓ Portal status klien</span>
-              <span>✓ Undangan digital</span>
-            </div>
+            <dl className="mt-8 flex max-w-lg flex-wrap gap-x-6 gap-y-2.5 border-t border-white/15 pt-5 text-[10px] font-label-md uppercase tracking-[0.12em] text-brand-cream/75 md:text-[11px]">
+              {["4 tema", "Portal klien", "Undangan", "Komisi 20%"].map((item) => (
+                <div key={item} className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-terracotta" aria-hidden />
+                  {item}
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <div className="relative">
-            <div className="absolute -inset-4 bg-brand-goldMuted/20 blur-3xl" aria-hidden />
-            <div className="relative space-y-3">
-              <div className="overflow-hidden border border-brand-border bg-white shadow-[0_24px_60px_-30px_rgba(26,24,23,0.35)]">
-                <div className="flex items-center gap-1.5 border-b border-brand-border px-3 py-2">
-                  <span className="w-2 h-2 rounded-full bg-[#E5A08C]" />
-                  <span className="w-2 h-2 rounded-full bg-[#E7C88A]" />
-                  <span className="w-2 h-2 rounded-full bg-[#A8C5A1]" />
-                  <span className="ml-2 text-[9px] uppercase tracking-widest text-brand-slate">ever-after.aksaraa.com</span>
-                  <span className="ml-auto text-[9px] uppercase tracking-widest text-brand-slate">Live</span>
-                </div>
-                <div className="relative">
-                  <img src={WO_THEMES.editorial.previewImage} alt="Contoh website organizer" className="w-full aspect-[16/10] object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                  <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 py-3 text-[9px] font-label-md uppercase tracking-[0.18em] text-white/90">
-                    <span>Ever After</span>
-                    <span className="hidden sm:inline">Tentang · Paket · Portfolio · Kontak</span>
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 p-4 md:p-5 text-white">
-                    <p className="text-[9px] uppercase tracking-[0.2em] text-white/70">Jakarta · Bali</p>
-                    <p className="font-headline-sm text-lg md:text-2xl leading-tight mt-1">Merancang hari yang tak terlupakan.</p>
-                    <span className="mt-3 inline-block border border-white/50 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em]">Lihat portfolio</span>
-                  </div>
-                </div>
+          <div className="relative mt-10 hidden lg:mt-0 lg:block">
+            <div className="absolute -inset-6 rounded-[40px] bg-white/5 blur-2xl" aria-hidden />
+            <div className="relative mx-auto flex w-full max-w-[420px] items-end gap-4">
+              <div className="relative w-[196px] shrink-0 overflow-hidden rounded-[30px] border border-white/25 bg-black/40 p-1.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/organizer/themes/canvas-mobile.webp"
+                  alt="Tampilan website organizer di ponsel"
+                  className="w-full rounded-[24px]"
+                />
               </div>
-
-              <div className="grid grid-cols-[1.15fr_0.85fr] gap-3">
-                <div className="border border-brand-border bg-white p-4 shadow-sm">
+              <div className="flex-1 space-y-3 pb-6">
+                <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[9px] uppercase tracking-widest text-brand-slate">Portal klien</p>
-                    <span className="text-[9px] uppercase tracking-widest text-emerald-700">Aktif</span>
+                    <p className="text-[9px] uppercase tracking-[0.18em] text-brand-cream/60">Portal klien</p>
+                    <span className="text-[9px] uppercase tracking-[0.18em] text-emerald-300">Aktif</span>
                   </div>
-                  <p className="font-headline-sm text-lg mt-1">Alya & Dimas</p>
-                  <p className="text-[10px] text-brand-slate">12 September 2026</p>
-                  <div className="mt-3 h-1.5 bg-brand-goldMuted/35"><div className="h-full w-[60%] bg-brand-terracotta" /></div>
-                  <div className="mt-1 flex items-center justify-between text-[9px] uppercase tracking-widest text-brand-slate">
-                    <span>Desain & Undangan</span><span>60%</span>
+                  <p className="mt-1 font-headline-sm text-lg">Alya dan Dimas</p>
+                  <p className="text-[10px] text-brand-cream/60">12 September 2026</p>
+                  <div className="mt-3 h-1.5 rounded-full bg-white/15">
+                    <div className="h-full w-[60%] rounded-full bg-brand-terracotta" />
                   </div>
-                  <div className="mt-3 space-y-1.5 border-t border-brand-border pt-3">
-                    {["Konsultasi", "Booking & DP", "Konsep & Vendor"].map((s) => (
-                      <div key={s} className="flex items-center gap-2 text-[10px]">
-                        <span className="w-3 h-3 rounded-full bg-emerald-500" />
-                        <span>{s}</span>
-                      </div>
-                    ))}
-                  </div>
+                  <p className="mt-1.5 text-[9px] uppercase tracking-[0.16em] text-brand-cream/60">Desain dan undangan 60%</p>
                 </div>
-
-                <div className="relative overflow-hidden bg-[#1A1817] p-3 text-brand-cream shadow-sm">
-                  <p className="text-[9px] uppercase tracking-widest text-brand-cream/60">Undangan white-label</p>
-                  <div className="mx-auto mt-3 w-[120px] sm:w-[136px] rounded-[22px] border-[5px] border-[#33302c] bg-white overflow-hidden shadow-2xl">
-                    <img src="/templates/love-line/thumbnail.webp" alt="Contoh undangan digital" className="w-full aspect-[9/19] object-cover" />
-                  </div>
-                  <p className="mt-3 text-center text-[9px] text-brand-cream/60">Dipersembahkan oleh Ever After</p>
+                <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur">
+                  <p className="text-[9px] uppercase tracking-[0.18em] text-brand-cream/60">Undangan white-label</p>
+                  <p className="mt-1 text-[13px]">Dipersembahkan oleh Ever After</p>
                 </div>
               </div>
             </div>
@@ -166,111 +268,265 @@ export default function OrganizerLandingPage() {
         </div>
       </section>
 
-      <section id="fitur" className="border-y border-brand-border bg-white">
-        <div className="mx-auto max-w-6xl px-5 md:px-8 py-16 md:py-20">
-          <div className="max-w-2xl">
-            <p className="font-label-md text-[11px] uppercase tracking-[0.24em] text-brand-terracotta mb-3">Yang organizer dapatkan</p>
-            <h2 className="font-headline-md text-3xl md:text-4xl">Bukan hanya undangan. Ini back office bisnis Anda.</h2>
+      <section id="rantai" className="w-full scroll-mt-16 border-b border-brand-border bg-brand-cream">
+        <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
+          <div className="max-w-3xl">
+            <p className="font-label-md text-[10px] uppercase tracking-[0.24em] text-brand-terracotta md:text-[11px]">
+              Bukan hanya undangan
+            </p>
+            <h2 className="mt-3 font-headline-md text-[28px] leading-tight md:text-4xl">
+              Satu platform, dari klien menemukan Anda sampai hari acara.
+            </h2>
+            <p className="mt-3 max-w-2xl text-[13px] leading-6 text-brand-slate md:mt-4 md:text-sm md:leading-7">
+              Undangan hanya pintu masuk. Yang Anda kelola adalah alur kerja satu bisnis: website, lead, proyek,
+              pembayaran, klien, dan tamu.
+            </p>
           </div>
-          <div className="mt-10 grid gap-px bg-brand-border border border-brand-border md:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="bg-white p-6">
-                <span className="material-symbols-outlined text-brand-terracotta text-[26px]">{f.icon}</span>
-                <h3 className="font-headline-sm text-xl mt-4">{f.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-brand-slate">{f.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section id="tema" className="mx-auto max-w-6xl px-5 md:px-8 py-16 md:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <div>
-            <p className="font-label-md text-[11px] uppercase tracking-[0.24em] text-brand-terracotta mb-3">Tiga tema awal</p>
-            <h2 className="font-headline-md text-3xl md:text-4xl">Website yang terasa milik Anda.</h2>
-          </div>
-          <p className="max-w-sm text-sm leading-6 text-brand-slate">Pilih tema, isi konten, toggle section, lalu publikasikan. Tidak perlu coding dan tidak perlu menunggu desainer.</p>
-        </div>
-        <div className="mt-8 grid grid-cols-3 gap-2 md:gap-5">
-          {WO_THEME_IDS.map((id) => {
-            const theme = WO_THEMES[id]
-            return (
-              <article key={id} className="border border-brand-border bg-white">
-                <img src={theme.previewImage} alt={theme.name} className="w-full aspect-[4/3] object-cover" />
-                <div className="p-2 md:p-5">
-                  <h3 className="font-headline-sm text-[11px] md:text-xl leading-tight">{theme.name}</h3>
-                  <p className="mt-1.5 hidden md:block text-[11px] md:text-sm leading-5 md:leading-6 text-brand-slate">{theme.description}</p>
+          <ol className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-px lg:overflow-visible lg:rounded-2xl lg:border lg:border-brand-border lg:bg-brand-border lg:pb-0">
+            {CHAIN.map((item) => (
+              <li
+                key={item.step}
+                className="w-[80vw] shrink-0 snap-start overflow-hidden rounded-2xl border border-brand-border bg-white sm:w-[52vw] lg:w-auto lg:rounded-none lg:border-0"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-[#F2EBE1]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    loading="lazy"
+                    className={`h-full w-full object-cover ${item.fit}`}
+                  />
                 </div>
-              </article>
-            )
-          })}
+                <div className="p-5 md:p-6">
+                  <div className="flex items-center gap-2 text-brand-terracotta">
+                    <span className="font-display-lg text-[13px]">{item.step}</span>
+                    <span className="h-px flex-1 bg-brand-terracotta/25" aria-hidden />
+                  </div>
+                  <h3 className="mt-2 font-headline-sm text-lg md:text-xl">{item.title}</h3>
+                  <p className="mt-1.5 text-[12.5px] leading-6 text-brand-slate md:text-sm">{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section id="alur" className="border-y border-brand-border bg-[#F6F0E6]">
-        <div className="mx-auto max-w-6xl px-5 md:px-8 py-16 md:py-20">
-          <p className="font-label-md text-[11px] uppercase tracking-[0.24em] text-brand-terracotta mb-3">Cara kerja</p>
-          <h2 className="font-headline-md text-3xl md:text-4xl max-w-xl">Dari onboarding ke klien pertama dalam satu hari.</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-4">
-            {FLOW.map((f) => (
-              <div key={f.step} className="border-t-2 border-brand-terracotta pt-4">
-                <p className="font-display-lg text-4xl text-brand-terracotta/30">{f.step}</p>
-                <h3 className="font-headline-sm text-lg mt-2">{f.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-brand-slate">{f.body}</p>
-              </div>
-            ))}
+      <section id="tema" className="w-full scroll-mt-16 bg-brand-charcoal text-brand-cream">
+        <div className="mx-auto max-w-6xl px-5 pb-10 pt-14 md:px-8 md:pb-14 md:pt-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="font-label-md text-[10px] uppercase tracking-[0.24em] text-[#E8B9A5] md:text-[11px]">
+                Empat tema full bleed
+              </p>
+              <h2 className="mt-3 font-headline-md text-[28px] leading-tight md:text-4xl">Website yang terasa milik Anda.</h2>
+              <p className="mt-3 text-[13px] leading-6 text-brand-cream/70 md:mt-4 md:text-sm md:leading-7">
+                Pilih tema, isi konten, atur warna latar, lalu publikasikan. Tanpa coding dan tanpa menunggu
+                desainer. Semua tema tampil penuh sampai tepi layar, di desktop maupun di ponsel.
+              </p>
+            </div>
+            <p className="hidden text-[10px] uppercase tracking-[0.18em] text-brand-cream/50 md:block">
+              Empat tema, empat suasana
+            </p>
           </div>
         </div>
-      </section>
 
-      <section id="harga" className="mx-auto max-w-6xl px-5 md:px-8 py-16 md:py-20">
-        <div className="max-w-2xl">
-          <p className="font-label-md text-[11px] uppercase tracking-[0.24em] text-brand-terracotta mb-3">Harga</p>
-          <h2 className="font-headline-md text-3xl md:text-4xl">Bayar per proyek. Tanpa biaya tersembunyi.</h2>
-          <p className="mt-4 text-sm leading-6 text-brand-slate">Setiap proyek mendapat website, portal klien, dan akses fitur undangan sesuai paket. Hubungi kami untuk penawaran sesuai volume organizer Anda.</p>
-        </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {PLANS.map((p) => (
-            <div key={p.name} className={`border p-6 ${p.highlight ? "border-brand-terracotta bg-white shadow-lg" : "border-brand-border bg-white"}`}>
-              {p.highlight && <p className="font-label-md text-[10px] uppercase tracking-[0.18em] text-brand-terracotta mb-2">Paling populer</p>}
-              <h3 className="font-headline-md text-2xl">{p.name}</h3>
-              <p className="mt-1 text-sm text-brand-slate">{p.projects}</p>
-              <p className="mt-4 text-sm leading-6 text-brand-slate">{p.for}</p>
-              <a href={waLink(`Halo Aksaraa Organizer, saya ingin penawaran plan ${p.name}.`)} target="_blank" rel="noreferrer" className="mt-6 block text-center bg-brand-charcoal text-brand-cream px-4 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] hover:bg-black">
-                Minta penawaran
-              </a>
-            </div>
+        <div className="w-full">
+          {THEMES.map((theme, index) => (
+            <article key={theme.id} className="w-full border-t border-white/10">
+              <div className="relative w-full overflow-hidden bg-[#0f0d0b]">
+                {/* Desktop: the real desktop site, edge to edge. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/organizer/themes/${theme.id}.webp`}
+                  alt={`Contoh website organizer tema ${theme.name} di desktop`}
+                  loading="lazy"
+                  className="hidden aspect-[16/10] w-full object-cover object-top md:block"
+                />
+                {/* Mobile: the real mobile site, not the desktop image scaled down. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/organizer/themes/${theme.id}-mobile.webp`}
+                  alt={`Contoh website organizer tema ${theme.name} di ponsel`}
+                  loading="lazy"
+                  className="aspect-[640/1385] w-full object-cover object-top md:hidden"
+                />
+              </div>
+              <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-3 px-5 py-6 md:px-8 md:py-8">
+                <div className="max-w-xl">
+                  <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-[#E8B9A5]">
+                    Tema {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-1 font-headline-md text-2xl leading-tight md:text-[30px]">{theme.name}</h3>
+                  <p className="mt-2 text-[12.5px] leading-6 text-brand-cream/75 md:text-sm md:leading-7">
+                    {theme.description}
+                  </p>
+                </div>
+                <ul className="flex max-w-full flex-wrap gap-1.5">
+                  {theme.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded-full border border-white/25 px-3 py-1.5 text-[9px] font-label-md uppercase tracking-[0.14em] text-brand-cream/85 md:text-[10px]"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
           ))}
         </div>
       </section>
 
-      <section className="border-t border-brand-border bg-brand-charcoal text-brand-cream">
-        <div className="mx-auto max-w-6xl px-5 md:px-8 py-14 flex flex-wrap items-center justify-between gap-6">
+      <section id="untuk-siapa" className="w-full scroll-mt-16 border-b border-brand-border bg-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div>
-            <h2 className="font-headline-md text-2xl md:text-3xl">Siap membawa organizer Anda ke Aksaraa?</h2>
-            <p className="mt-2 text-sm text-brand-cream/70">Demo 20 menit. Kami siapkan tenant percobaan dengan data contoh.</p>
+            <p className="font-label-md text-[10px] uppercase tracking-[0.24em] text-brand-terracotta md:text-[11px]">
+              Untuk siapa
+            </p>
+            <h2 className="mt-3 font-headline-md text-[28px] leading-tight md:text-4xl">Bukan hanya wedding organizer.</h2>
+            <p className="mt-3 text-[13px] leading-6 text-brand-slate md:mt-4 md:text-sm md:leading-7">
+              Kalau bisnis Anda punya klien, portfolio, dan hari acara, platform ini cocok. Satu sistem yang sama,
+              dengan konten dan istilah yang menyesuaikan jenis usaha Anda.
+            </p>
           </div>
-          <a href={waLink("Halo Aksaraa Organizer, saya ingin demo platform.")} target="_blank" rel="noreferrer" className="bg-brand-cream text-brand-charcoal px-6 py-3 font-label-md text-[11px] uppercase tracking-[0.18em]">
+          <ul className="flex flex-wrap content-start gap-2">
+            {VERTICALS.map((vertical) => (
+              <li
+                key={vertical}
+                className="rounded-full border border-brand-border bg-brand-cream px-4 py-2 text-[11px] font-label-md uppercase tracking-[0.12em] text-brand-charcoal md:text-[12px]"
+              >
+                {vertical}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="paket" className="w-full scroll-mt-16 bg-brand-cream">
+        <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
+          <div className="max-w-2xl">
+            <p className="font-label-md text-[10px] uppercase tracking-[0.24em] text-brand-terracotta md:text-[11px]">
+              Paket
+            </p>
+            <h2 className="mt-3 font-headline-md text-[28px] leading-tight md:text-4xl">
+              Pilih titik mulai yang paling dekat dengan tim Anda.
+            </h2>
+            <p className="mt-3 text-[13px] leading-6 text-brand-slate md:mt-4 md:text-sm md:leading-7">
+              Setiap paket menjelaskan cakupannya. Ceritakan jumlah proyek aktif dan tim Anda, lalu kami sesuaikan
+              bersama.
+            </p>
+          </div>
+
+          <div className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">
+            {PLANS.map((plan) => (
+              <div
+                key={plan.name}
+                className={`flex w-[84vw] shrink-0 snap-start flex-col rounded-2xl border bg-white p-6 sm:w-[60vw] md:w-auto ${
+                  plan.highlight ? "border-brand-terracotta shadow-[0_20px_60px_-30px_rgba(179,78,63,0.55)]" : "border-brand-border"
+                }`}
+              >
+                <p className="font-label-md text-[9px] uppercase tracking-[0.18em] text-brand-terracotta">
+                  {plan.highlight ? "Paling populer" : "\u00A0"}
+                </p>
+                <h3 className="font-headline-md text-2xl">{plan.name}</h3>
+                <p className="mt-1 text-[12px] font-label-md uppercase tracking-[0.12em] text-brand-slate">{plan.capacity}</p>
+                <p className="mt-3 text-[12.5px] leading-6 text-brand-slate">{plan.for}</p>
+                <ul className="mt-4 flex-1 space-y-2">
+                  {plan.includes.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-[12.5px] leading-6 text-brand-charcoal">
+                      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-terracotta" aria-hidden />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={waLink(`Halo Aksaraa Organizer, saya ingin berdiskusi tentang plan ${plan.name}.`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`mt-6 inline-flex items-center justify-center rounded-full px-4 py-3 text-[10px] font-label-md uppercase tracking-[0.16em] ${
+                    plan.highlight
+                      ? "bg-brand-terracotta text-white hover:bg-[#9e3b2d]"
+                      : "border border-brand-charcoal/20 text-brand-charcoal hover:bg-brand-cream"
+                  }`}
+                >
+                  Diskusikan kebutuhan Anda
+                </a>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 grid gap-3 rounded-2xl border border-brand-border bg-white p-5 md:grid-cols-2 md:p-6">
+            <p className="text-[12.5px] leading-6 text-brand-charcoal">
+              Semua plan termasuk website, portal klien, undangan white-label, dan komisi undangan 20% per order.
+            </p>
+            <p className="text-[12.5px] leading-6 text-brand-slate">
+              Penawaran tertulis, tanpa biaya tersembunyi, dan bisa berubah saat tim Anda bertambah.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="w-full scroll-mt-16 border-y border-brand-border bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
+          <h2 className="font-headline-md text-[26px] leading-tight md:text-4xl">Pertanyaan yang sering muncul.</h2>
+          <div className="mt-7 divide-y divide-brand-border border-y border-brand-border">
+            {FAQ.map((item) => (
+              <details key={item.q} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-semibold marker:hidden [&::-webkit-details-marker]:hidden md:text-[15px]">
+                  {item.q}
+                  <span className="material-symbols-outlined text-[20px] text-brand-terracotta transition-transform group-open:rotate-45">
+                    add
+                  </span>
+                </summary>
+                <p className="mt-2 max-w-2xl text-[12.5px] leading-6 text-brand-slate md:text-sm md:leading-7">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="w-full bg-brand-terracotta text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12 md:px-8 md:py-14">
+          <div className="max-w-xl">
+            <h2 className="font-headline-md text-2xl md:text-3xl">Siap membawa bisnis organizer Anda ke Aksaraa?</h2>
+            <p className="mt-2 text-sm text-white/80">
+              Demo 20 menit. Kami siapkan tenant percobaan dengan data contoh, bukan slide.
+            </p>
+          </div>
+          <a
+            href={waLink(ORGANIZER_DEMO_TEXT)}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden items-center justify-center rounded-full bg-brand-cream px-6 py-3.5 font-label-md text-[11px] uppercase tracking-[0.18em] text-brand-charcoal md:inline-flex"
+          >
             Jadwalkan demo
           </a>
         </div>
       </section>
 
-      <footer className="bg-brand-charcoal text-brand-cream/60 border-t border-white/10">
-        <div className="mx-auto max-w-6xl px-5 md:px-8 py-8 flex flex-wrap items-center justify-between gap-3 text-[11px] font-label-md uppercase tracking-[0.14em]">
-          <span>© {new Date().getFullYear()} Aksaraa Organizer</span>
-          <div className="flex gap-6">
-            <Link href="/" className="hover:text-brand-cream">Aksaraa Wedding</Link>
-            <Link href="/organizer/studi-kasus" className="hover:text-brand-cream">Studi kasus</Link>
-            <Link href="/organizer/login" className="hover:text-brand-cream">Login WO</Link>
-          </div>
-        </div>
-      </footer>
+      <OrganizerFooter />
 
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-brand-border bg-brand-cream/95 backdrop-blur p-3 grid grid-cols-2 gap-2" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
-        <Link href="/organizer/login" className="border border-brand-charcoal/20 px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em]">Masuk</Link>
-        <a href={waLink("Halo Aksaraa Organizer, saya ingin demo platform untuk bisnis kami.")} target="_blank" rel="noreferrer" className="bg-brand-terracotta px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-white">Jadwalkan demo</a>
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-border bg-brand-cream/95 p-3 backdrop-blur md:hidden"
+        style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href="/organizer/login"
+            className="rounded-full border border-brand-charcoal/20 px-4 py-3 text-center text-[10px] font-label-md uppercase tracking-[0.14em]"
+          >
+            Masuk
+          </Link>
+          <a
+            href={waLink(ORGANIZER_DEMO_TEXT)}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full bg-brand-terracotta px-4 py-3 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+          >
+            Jadwalkan demo
+          </a>
+        </div>
       </div>
     </main>
   )
