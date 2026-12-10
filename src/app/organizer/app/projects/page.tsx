@@ -215,7 +215,17 @@ export default function OrganizerProjectsPage() {
       </div>
 
       <div className="border border-brand-border bg-white p-4">
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-slate">Filter tanggal</p>
+          <a
+            href={exportHref}
+            className="inline-flex items-center gap-2 border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
+          >
+            <span className="material-symbols-outlined text-[15px]">download</span>
+            Unduh Excel
+          </a>
+        </div>
+        <div className="mt-3 flex flex-wrap items-end gap-3">
           <label className="block">
             <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Jenis tanggal</span>
             <select
@@ -248,13 +258,6 @@ export default function OrganizerProjectsPage() {
           >
             Reset
           </button>
-          <a
-            href={exportHref}
-            className="ml-auto inline-flex items-center gap-2 border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
-          >
-            <span className="material-symbols-outlined text-[15px]">download</span>
-            Unduh Excel
-          </a>
         </div>
         <p className="mt-2 text-[10px] text-brand-slate">
           {hasDateFilter
