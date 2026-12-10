@@ -41,12 +41,14 @@ function rupiah(n: number): string {
 
 function Bleed({
   image,
+  mobileImage,
   children,
   id,
   tall,
   videoId,
 }: {
   image: string
+  mobileImage?: string
   children: React.ReactNode
   id?: string
   tall?: boolean
@@ -54,7 +56,16 @@ function Bleed({
 }) {
   return (
     <section id={id} className={`relative overflow-hidden ${tall ? "min-h-[86vh]" : "min-h-[70vh]"} flex items-center`}>
-      {videoId ? <WoHeroVideo videoId={videoId} poster={image} /> : <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+      {videoId ? (
+        <WoHeroVideo videoId={videoId} poster={image} posterMobile={mobileImage} />
+      ) : mobileImage ? (
+        <>
+          <img src={mobileImage} alt="" className="absolute inset-0 h-full w-full object-cover md:hidden" />
+          <img src={image} alt="" className="absolute inset-0 hidden h-full w-full object-cover md:block" />
+        </>
+      ) : (
+        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/40 to-black/75" />
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-20 text-white md:px-8 md:py-28">
         {children}
@@ -108,7 +119,7 @@ export default function WoCanvasSite({
     switch (id) {
       case "hero":
         return (
-          <Bleed key={id} image={heroImage} tall videoId={heroVideoId}>
+          <Bleed key={id} image={heroImage} mobileImage={content.hero.mobileImageUrl || undefined} tall videoId={heroVideoId}>
             <p className="text-[10px] font-label-md uppercase tracking-[0.26em] text-white/75">{content.hero.eyebrow}</p>
             <h1 className="mt-4 max-w-4xl font-display-lg text-[38px] leading-[1.02] sm:text-[52px] md:text-[76px]">
               {content.hero.headline}
@@ -127,7 +138,7 @@ export default function WoCanvasSite({
 
       case "about":
         return (
-          <Bleed key={id} id="about" image={aboutImage}>
+          <Bleed key={id} id="about" image={aboutImage} mobileImage={content.about.mobileImageUrl || undefined}>
             <div className="max-w-3xl">
               <p className="text-[10px] font-label-md uppercase tracking-[0.26em] text-white/70">Tentang</p>
               <h2 className="mt-3 font-display-lg text-3xl leading-tight md:text-[46px]">{content.about.heading}</h2>

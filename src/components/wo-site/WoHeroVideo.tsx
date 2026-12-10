@@ -65,10 +65,12 @@ function loadYouTubeApi(): Promise<YTNamespace | null> {
 export default function WoHeroVideo({
   videoId,
   poster,
+  posterMobile,
   alt = "",
 }: {
   videoId: string | null
   poster: string
+  posterMobile?: string
   alt?: string
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null)
@@ -154,12 +156,22 @@ export default function WoHeroVideo({
   return (
     <div className="absolute inset-0 overflow-hidden bg-black">
       {poster && (
-        <img
-          src={poster}
-          alt={alt}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${playing ? "opacity-0" : "opacity-100"}`}
-          draggable={false}
-        />
+        <>
+          {posterMobile ? (
+            <img
+              src={posterMobile}
+              alt={alt}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 md:hidden ${playing ? "opacity-0" : "opacity-100"}`}
+              draggable={false}
+            />
+          ) : null}
+          <img
+            src={poster}
+            alt={posterMobile ? "" : alt}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${posterMobile ? "hidden md:block" : ""} ${playing ? "opacity-0" : "opacity-100"}`}
+            draggable={false}
+          />
+        </>
       )}
       {videoId && (
         <div

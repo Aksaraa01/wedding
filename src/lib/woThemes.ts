@@ -21,6 +21,7 @@ export type WoHero = {
   headline: string
   subheadline: string
   imageUrl: string
+  mobileImageUrl: string
   ctaLabel: string
   /** Optional YouTube background video; imageUrl stays as poster/fallback. */
   youtubeUrl: string
@@ -30,6 +31,7 @@ export type WoAbout = {
   heading: string
   body: string
   imageUrl: string
+  mobileImageUrl: string
   stats: { value: string; label: string }[]
 }
 
@@ -198,6 +200,7 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
         org.description?.trim() ||
         `Kami mendampingi setiap detail ${labels.event}, dari konsep dan vendor hingga hari-H, agar Anda dan keluarga bisa menikmati momennya.`,
       imageUrl: "/templates/evermore/assets/kalyana-gallery-1.webp",
+      mobileImageUrl: "",
       ctaLabel: "Konsultasi via WhatsApp",
       youtubeUrl: "",
     },
@@ -207,6 +210,7 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
         org.description?.trim() ||
         `${name} percaya bahwa ${labels.event} yang indah lahir dari detail yang terencana. Kami bekerja dekat dengan ${labels.client} untuk memastikan setiap momen terasa utuh.`,
       imageUrl: "/templates/evermore/assets/kalyana-gallery-7.webp",
+      mobileImageUrl: "",
       stats: [
         { value: "120+", label: "Acara terselenggara" },
         { value: "8", label: "Tahun pengalaman" },
@@ -333,6 +337,7 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
       headline: asString(hero.headline, base.hero.headline),
       subheadline: asString(hero.subheadline, base.hero.subheadline),
       imageUrl: asString(hero.imageUrl, base.hero.imageUrl),
+      mobileImageUrl: asString(hero.mobileImageUrl, ""),
       ctaLabel: asString(hero.ctaLabel, base.hero.ctaLabel),
       youtubeUrl: normalizeYoutubeUrl(hero.youtubeUrl),
     },
@@ -340,6 +345,7 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
       heading: asString(about.heading, base.about.heading),
       body: asString(about.body, base.about.body),
       imageUrl: asString(about.imageUrl, base.about.imageUrl),
+      mobileImageUrl: asString(about.mobileImageUrl, ""),
       stats: about.stats,
     },
     services: { heading: asString(services.heading, base.services.heading), intro: asString(services.intro, base.services.intro), items: services.items },
