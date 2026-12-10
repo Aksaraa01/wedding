@@ -17,6 +17,7 @@ type Me = {
 const NAV = [
   { href: "/organizer/app", label: "Dashboard", icon: "space_dashboard" },
   { href: "/organizer/app/projects", label: "Proyek", icon: "view_timeline" },
+  { href: "/organizer/app/schedule", label: "Jadwal", icon: "calendar_month" },
   { href: "/organizer/app/stages", label: "Tahap", icon: "account_tree" },
   { href: "/organizer/app/leads", label: "Lead", icon: "forum" },
   { href: "/organizer/app/packages", label: "Paket", icon: "local_offer" },
