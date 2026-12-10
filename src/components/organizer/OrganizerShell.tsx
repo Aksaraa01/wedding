@@ -16,15 +16,18 @@ type Me = {
 
 const NAV = [
   { href: "/organizer/app", label: "Dashboard", icon: "space_dashboard" },
-  { href: "/organizer/app/projects", label: "Proyek", icon: "view_timeline" },
   { href: "/organizer/app/schedule", label: "Jadwal", icon: "calendar_month" },
-  { href: "/organizer/app/stages", label: "Tahap", icon: "account_tree" },
   { href: "/organizer/app/leads", label: "Lead", icon: "forum" },
+  { href: "/organizer/app/projects", label: "Proyek", icon: "view_timeline" },
   { href: "/organizer/app/packages", label: "Paket", icon: "local_offer" },
+  { href: "/organizer/app/stages", label: "Tahap", icon: "account_tree" },
   { href: "/organizer/app/catalogue", label: "Katalog", icon: "workspace_premium" },
-  { href: "/organizer/app/site", label: "Website", icon: "public" },
   { href: "/organizer/app/team", label: "Tim", icon: "group" },
+  { href: "/organizer/app/site", label: "Website", icon: "public" },
 ]
+
+const MOBILE_PRIMARY = NAV.slice(0, 4)
+const MOBILE_MORE = NAV.slice(4)
 
 export default function OrganizerShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
@@ -32,11 +35,17 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
   const [me, setMe] = useState<Me | null>(null)
   const [loading, setLoading] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const [woHost, setWoHost] = useState<string | null>(null)
 
   useEffect(() => {
     setWoHost(getOrganizerHostSlugClient())
   }, [])
+
+  useEffect(() => {
+    setMoreOpen(false)
+    setMobileOpen(false)
+  }, [pathname])
 
   const appBase = woHost ? "/app" : "/organizer/app"
   const navHref = (href: string) => (href === "/organizer/app" ? appBase : href.replace("/organizer/app", appBase))
@@ -146,9 +155,43 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
 
         <main className="mx-auto max-w-7xl px-4 md:px-6 py-8 md:py-10 pb-24 lg:pb-10">{children}</main>
 
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-brand-border bg-white/95 backdrop-blur">
+        {moreOpen && (
+          <div className="fixed inset-0 z-30 bg-black/35 lg:hidden" onClick={() => setMoreOpen(false)} aria-hidden />
+        )}
+
+        {moreOpen && (
+          <div className="fixed inset-x-0 z-50 px-3 lg:hidden" style={{ bottom: "calc(3.75rem + env(safe-area-inset-bottom))" }}>
+            <div className="rounded-3xl border border-brand-border bg-white p-3 shadow-[0_24px_60px_-20px_rgba(26,24,23,0.45)]">
+              <p className="px-2 pb-2 text-[9px] font-label-md uppercase tracking-[0.16em] text-brand-slate">Menu lain</p>
+              <div className="grid grid-cols-2 gap-2">
+                {MOBILE_MORE.map((item) => {
+                  const href = navHref(item.href)
+                  const active = pathname.startsWith(href)
+                  return (
+                    <Link
+                      key={item.href}
+                      href={href}
+                      onClick={() => setMoreOpen(false)}
+                      className={`flex items-center gap-2 rounded-2xl px-3 py-3 text-[10px] font-label-md uppercase tracking-[0.1em] ${
+                        active ? "bg-brand-terracotta text-white" : "border border-brand-border bg-brand-cream text-brand-charcoal"
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                      {item.label}
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <nav
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-border bg-white/95 backdrop-blur lg:hidden"
+          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        >
           <div className="grid grid-cols-5">
-            {NAV.slice(0, 5).map((item) => {
+            {MOBILE_PRIMARY.map((item) => {
               const href = navHref(item.href)
               const active = item.href === "/organizer/app" ? pathname === href : pathname.startsWith(href)
               return (
@@ -162,6 +205,16 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
                 </Link>
               )
             })}
+            <button
+              onClick={() => setMoreOpen((value) => !value)}
+              className={`flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider ${
+                moreOpen || MOBILE_MORE.some((item) => pathname.startsWith(item.href)) ? "text-brand-terracotta" : "text-brand-slate"
+              }`}
+              aria-expanded={moreOpen}
+            >
+              <span className="material-symbols-outlined text-[20px]">{moreOpen ? "close" : "grid_view"}</span>
+              Lainnya
+            </button>
           </div>
         </nav>
 
