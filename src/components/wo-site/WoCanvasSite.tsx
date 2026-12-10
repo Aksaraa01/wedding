@@ -105,6 +105,10 @@ export default function WoCanvasSite({
   const p1 = content.portfolio.items[0]?.imageUrl || heroImage
   const p2 = content.portfolio.items[1]?.imageUrl || aboutImage
   const p3 = content.portfolio.items[2]?.imageUrl || heroImage
+  const bleed = (key: "services" | "process" | "testimonials" | "packages", fallback: string) => ({
+    image: content.backgrounds[key]?.imageUrl || fallback,
+    mobileImage: content.backgrounds[key]?.mobileImageUrl || undefined,
+  })
   const styleVars = {
     "--wo-primary": primary,
     "--wo-accent": accent,
@@ -157,7 +161,7 @@ export default function WoCanvasSite({
 
       case "services":
         return (
-          <Bleed key={id} id="services" image={p1}>
+          <Bleed key={id} id="services" image={bleed("services", p1).image} mobileImage={bleed("services", p1).mobileImage}>
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div className="max-w-xl">
                 <p className="text-[10px] font-label-md uppercase tracking-[0.26em] text-white/70">Layanan</p>
@@ -180,7 +184,7 @@ export default function WoCanvasSite({
       case "packages":
         if (packages.length === 0) return null
         return (
-          <Bleed key={id} id="packages" image={p3}>
+          <Bleed key={id} id="packages" image={bleed("packages", p3).image} mobileImage={bleed("packages", p3).mobileImage}>
             <div className="max-w-xl">
               <p className="text-[10px] font-label-md uppercase tracking-[0.26em] text-white/70">Paket</p>
               <h2 className="mt-3 font-display-lg text-3xl leading-tight md:text-[44px]">{content.packages.heading}</h2>
@@ -276,7 +280,7 @@ export default function WoCanvasSite({
 
       case "process":
         return (
-          <Bleed key={id} image={p2}>
+          <Bleed key={id} image={bleed("process", p2).image} mobileImage={bleed("process", p2).mobileImage}>
             <div className="max-w-xl">
               <p className="text-[10px] font-label-md uppercase tracking-[0.26em] text-white/70">Proses</p>
               <h2 className="mt-3 font-display-lg text-3xl leading-tight md:text-[44px]">{content.process.heading}</h2>
@@ -296,7 +300,7 @@ export default function WoCanvasSite({
       case "testimonials":
         if (content.testimonials.items.length === 0) return null
         return (
-          <Bleed key={id} image={p3}>
+          <Bleed key={id} image={bleed("testimonials", p3).image} mobileImage={bleed("testimonials", p3).mobileImage}>
             <div className="text-center">
               <p className="text-[10px] font-label-md uppercase tracking-[0.26em] text-white/70">Testimoni</p>
               <h2 className="mt-3 font-display-lg text-3xl leading-tight md:text-[44px]">{content.testimonials.heading}</h2>
