@@ -2,6 +2,7 @@ import { cookies } from "next/headers"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import Link from "next/link"
+import { organizerSiteHref } from "@/lib/organizerUrl"
 import { supabaseAdmin } from "@/lib/supabase"
 import { canAccessProfile } from "@/lib/requireProfileAccess"
 import { coupleUrl } from "@/lib/coupleUrl"
@@ -130,7 +131,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
     <main className="min-h-screen bg-[#FBF8F3] text-[#1A1817]">
       <header className="border-b border-black/10 bg-[#FBF8F3]/95 backdrop-blur sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-2">
-          <Link href={`/o/${org.slug}`} className="flex items-center gap-2 min-w-0 flex-1">
+          <Link href={organizerSiteHref(org.slug)} className="flex items-center gap-2 min-w-0 flex-1">
             {org.logo_url ? (
               <img src={org.logo_url} alt="" className="h-8 w-8 object-cover shrink-0" />
             ) : (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
+import { organizerSiteHref } from "@/lib/organizerUrl"
 import { supabaseAdmin } from "@/lib/supabase"
 import PortalLoginForm from "@/components/portal/PortalLoginForm"
 import { getOrganizationOg } from "@/lib/orgOg"
@@ -47,7 +48,7 @@ export default async function PortalLoginPage({ params }: { params: Promise<{ sl
   return (
     <main className="min-h-screen bg-[#FBF8F3] text-[#1A1817] flex items-center justify-center px-5 py-12">
       <div className="w-full max-w-md">
-        <Link href={`/o/${org.slug}`} className="inline-flex items-center gap-2 mb-8">
+        <Link href={organizerSiteHref(org.slug)} className="inline-flex items-center gap-2 mb-8">
           {org.logo_url ? (
             <img src={org.logo_url} alt="" className="h-9 w-9 object-cover" />
           ) : (
@@ -67,7 +68,7 @@ export default async function PortalLoginPage({ params }: { params: Promise<{ sl
         <p className="mt-5 text-[11px] text-[#6b6259]">
           Lupa PIN? Hubungi organizer Anda. Halaman ini hanya untuk klien {org.name}.
         </p>
-        <Link href={`/o/${org.slug}`} className="mt-5 inline-block text-[10px] font-label-md uppercase tracking-[0.14em] text-[#6b6259]">← Kembali ke website</Link>
+        <Link href={organizerSiteHref(org.slug)} className="mt-5 inline-block text-[10px] font-label-md uppercase tracking-[0.14em] text-[#6b6259]">← Kembali ke website</Link>
       </div>
     </main>
   )
