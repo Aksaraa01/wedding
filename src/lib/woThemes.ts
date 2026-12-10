@@ -63,6 +63,12 @@ export type WoSiteContent = {
   testimonials: { heading: string; items: WoTestimonial[] }
   faq: { heading: string; items: { question: string; answer: string }[] }
   contact: { heading: string; whatsapp: string; email: string; address: string; instagram: string; tiktok: string }
+  backgrounds: {
+    services: { imageUrl: string; mobileImageUrl: string }
+    process: { imageUrl: string; mobileImageUrl: string }
+    testimonials: { imageUrl: string; mobileImageUrl: string }
+    packages: { imageUrl: string; mobileImageUrl: string }
+  }
   sectionOrder: WoSiteSectionId[]
   hiddenSections: WoSiteSectionId[]
 }
@@ -271,6 +277,12 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
       instagram: org.instagram || "",
       tiktok: org.tiktok || "",
     },
+    backgrounds: {
+      services: { imageUrl: "", mobileImageUrl: "" },
+      process: { imageUrl: "", mobileImageUrl: "" },
+      testimonials: { imageUrl: "", mobileImageUrl: "" },
+      packages: { imageUrl: "", mobileImageUrl: "" },
+    },
     sectionOrder: [...WO_THEMES.editorial.defaultOrder],
     hiddenSections: [],
   }
@@ -367,6 +379,24 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
       address: asString(contact.address, base.contact.address),
       instagram: asString(contact.instagram, base.contact.instagram),
       tiktok: asString(contact.tiktok, base.contact.tiktok),
+    },
+    backgrounds: {
+      services: {
+        imageUrl: asString((r.backgrounds as any)?.services?.imageUrl, ""),
+        mobileImageUrl: asString((r.backgrounds as any)?.services?.mobileImageUrl, ""),
+      },
+      process: {
+        imageUrl: asString((r.backgrounds as any)?.process?.imageUrl, ""),
+        mobileImageUrl: asString((r.backgrounds as any)?.process?.mobileImageUrl, ""),
+      },
+      testimonials: {
+        imageUrl: asString((r.backgrounds as any)?.testimonials?.imageUrl, ""),
+        mobileImageUrl: asString((r.backgrounds as any)?.testimonials?.mobileImageUrl, ""),
+      },
+      packages: {
+        imageUrl: asString((r.backgrounds as any)?.packages?.imageUrl, ""),
+        mobileImageUrl: asString((r.backgrounds as any)?.packages?.mobileImageUrl, ""),
+      },
     },
     sectionOrder,
     hiddenSections,
