@@ -116,7 +116,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
             <div className="relative z-10 w-full max-w-6xl mx-auto px-5 md:px-8 pb-12 md:pb-20 text-white">
               <p className="text-[9px] sm:text-[10px] font-label-md uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/80 mb-3 sm:mb-4">{content.hero.eyebrow}</p>
               <h1 className="font-display-lg text-[34px] sm:text-[42px] md:text-[68px] leading-[1.04] md:leading-[1.02] max-w-4xl">{content.hero.headline}</h1>
-              <p className="mt-4 sm:mt-5 max-w-xl text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 text-white/85 whitespace-pre-line">{content.hero.subheadline}</p>
+              <p className="mt-4 sm:mt-5 max-w-xl text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 text-white/85 whitespace-pre-wrap">{content.hero.subheadline}</p>
               <div className="cta-stack mt-6 sm:mt-7">
                 <a href="#contact" className="bg-white text-black px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]">{content.hero.ctaLabel}</a>
                 <a href="#portfolio" className="border border-white/50 px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white">Lihat portfolio</a>
@@ -133,7 +133,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                   {content.hero.headline.includes(",") ? "," : ""}
                   {content.hero.headline.includes(",") && <span className="block italic" style={{ color: primary }}>{content.hero.headline.split(",").slice(1).join(",").trim()}</span>}
                 </h1>
-                <p className="mt-4 sm:mt-5 text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 opacity-70 whitespace-pre-line">{content.hero.subheadline}</p>
+                <p className="mt-4 sm:mt-5 text-[13px] sm:text-sm md:text-base leading-6 sm:leading-7 opacity-70 whitespace-pre-wrap">{content.hero.subheadline}</p>
                 <div className="cta-stack mt-6 sm:mt-7">
                   <a href={wa(`Halo ${org.name}, saya ingin konsultasi.`)} target="_blank" rel="noreferrer" className="px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: primary }}>{content.hero.ctaLabel}</a>
                   <a href="#packages" className="border px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]" style={{ borderColor: `${primary}55` }}>Lihat paket</a>
@@ -153,7 +153,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               <div>
                 <p className="text-[10px] font-label-md uppercase tracking-[0.24em] text-white/70 mb-4">{content.hero.eyebrow}</p>
                 <h1 className="font-headline-md text-[32px] sm:text-[38px] md:text-[56px] leading-[1.04] md:leading-[1.02]">{content.hero.headline}</h1>
-                <p className="mt-4 sm:mt-5 max-w-md text-[13px] sm:text-sm leading-6 sm:leading-7 text-white/80 whitespace-pre-line">{content.hero.subheadline}</p>
+                <p className="mt-4 sm:mt-5 max-w-md text-[13px] sm:text-sm leading-6 sm:leading-7 text-white/80 whitespace-pre-wrap">{content.hero.subheadline}</p>
                 <div className="cta-stack mt-6 sm:mt-7">
                   <a href="#contact" className="bg-white text-black px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em]">{content.hero.ctaLabel}</a>
                   <a href="#services" className="border border-white/40 px-6 py-3 text-[11px] font-label-md uppercase tracking-[0.16em] text-white">Layanan</a>

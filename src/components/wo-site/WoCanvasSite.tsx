@@ -124,7 +124,7 @@ export default function WoCanvasSite({
             <h1 className="mt-4 max-w-4xl font-display-lg text-[38px] leading-[1.02] sm:text-[52px] md:text-[76px]">
               {content.hero.headline}
             </h1>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-white/85 md:text-base md:leading-8">{content.hero.subheadline}</p>
+            <p className="mt-5 max-w-xl whitespace-pre-wrap text-sm leading-7 text-white/85 md:text-base md:leading-8">{content.hero.subheadline}</p>
             <div className="mt-8 flex flex-col gap-2 sm:flex-row">
               <a href="#contact" className="rounded-full px-6 py-3 text-center text-[11px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: primary }}>
                 {content.hero.ctaLabel}
