@@ -105,6 +105,8 @@ export default function BritishGarden(profile: TemplateProps) {
   const paneRef = useRef<HTMLElement | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const toastTimer = useRef<number | null>(null)
+  const storyRef = useRef<HTMLElement | null>(null)
+  const preloadedStories = useRef<Set<string>>(new Set())
 
   const [opened, setOpened] = useState(false)
   const [gateMounted, setGateMounted] = useState(true)
@@ -112,6 +114,8 @@ export default function BritishGarden(profile: TemplateProps) {
   const [now, setNow] = useState<number | null>(null)
   const [galleryIndex, setGalleryIndex] = useState(0)
   const [storyIndex, setStoryIndex] = useState(0)
+  const [storyEpoch, setStoryEpoch] = useState(0)
+  const [storyInView, setStoryInView] = useState(false)
   const [lightbox, setLightbox] = useState<LightboxState>(null)
   const [openAccount, setOpenAccount] = useState<number | null>(null)
   const [toast, setToast] = useState("")
@@ -183,7 +187,7 @@ export default function BritishGarden(profile: TemplateProps) {
 
   const gallerySafe = Math.min(galleryIndex, Math.max(0, gallery.length - 1))
   const story = stories[Math.min(storyIndex, Math.max(0, stories.length - 1))]
-  const storyPhoto = (story?.image_url || "").trim()
+  const hasStoryPhoto = stories.some((item) => (item.image_url || "").trim())
 
   const showGuestDock =
     !profile.preview_mode &&
@@ -347,6 +351,44 @@ export default function BritishGarden(profile: TemplateProps) {
     })
     return () => io.disconnect()
   }, [])
+
+  // Love story: slick autoplay in the reference is 10s between slides, 500ms
+  // opacity crossfade, loops forever. Start only while the section is visible.
+  useEffect(() => {
+    const el = storyRef.current
+    if (!el || stories.length < 2) return
+    if (typeof IntersectionObserver === "undefined") {
+      setStoryInView(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) setStoryInView(entry.isIntersecting)
+      },
+      { threshold: 0.25 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [stories.length])
+
+  useEffect(() => {
+    if (!storyInView || stories.length < 2) return
+    const timer = window.setInterval(() => {
+      setStoryIndex((index) => (index + 1) % stories.length)
+    }, 10000)
+    return () => window.clearInterval(timer)
+  }, [storyInView, stories.length, storyEpoch])
+
+  useEffect(() => {
+    if (!storyInView) return
+    for (const item of stories) {
+      const url = (item.image_url || "").trim()
+      if (!url || preloadedStories.current.has(url)) continue
+      preloadedStories.current.add(url)
+      const image = new window.Image()
+      image.src = url
+    }
+  }, [storyInView, stories.length])
 
   useEffect(() => {
     setNow(Date.now())
@@ -770,7 +812,7 @@ export default function BritishGarden(profile: TemplateProps) {
 
           {/* 8. love story */}
           {stories.length > 0 && story ? (
-            <section className="love-story" aria-label={t("secStory", lang)}>
+            <section className="love-story" ref={storyRef} aria-label={t("secStory", lang)}>
               <div className="story-inner">
                 <div className="story-head">
                   <h1 className="story-title" data-aos="zoom-in" data-aos-duration="1200">
@@ -778,20 +820,29 @@ export default function BritishGarden(profile: TemplateProps) {
                   </h1>
                 </div>
                 <div className="story-body">
-                  {storyPhoto ? (
+                  {hasStoryPhoto ? (
                     <div className="story__slider-preview" data-aos="zoom-in" data-aos-duration="1300" data-aos-delay="100">
                       <div className="story-preview">
                         <div className="preview-wrap">
                           <Ornaments nodes={[ORNS["love-story"][0]]} />
                           <div className="story-picture">
-                            <button
-                              type="button"
-                              className="bg-photo-btn"
-                              onClick={() => openLightbox([storyPhoto], 0)}
-                              aria-label={t("openPhoto", lang).replace("{n}", String(storyIndex + 1)).replace("{total}", String(storyCount))}
-                            >
-                              <img src={storyPhoto} alt={story.title || ""} loading="lazy" decoding="async" />
-                            </button>
+                            {stories.map((item, i) => {
+                              const src = (item.image_url || "").trim()
+                              if (!src) return null
+                              return (
+                                <button
+                                  key={`${item.title || "story"}-${i}`}
+                                  type="button"
+                                  className={`bg-photo-btn${i === storyIndex ? " is-active" : ""}`}
+                                  onClick={() => openLightbox([src], 0)}
+                                  aria-label={t("openPhoto", lang).replace("{n}", String(i + 1)).replace("{total}", String(storyCount))}
+                                  aria-hidden={i !== storyIndex}
+                                  tabIndex={i === storyIndex ? 0 : -1}
+                                >
+                                  <img src={src} alt={item.title || ""} loading="lazy" decoding="async" />
+                                </button>
+                              )
+                            })}
                           </div>
                           <Ornaments nodes={[ORNS["love-story"][1]]} />
                         </div>
@@ -803,10 +854,16 @@ export default function BritishGarden(profile: TemplateProps) {
                     <div className="story__slider-caption-wrap" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="180">
                       <div className="story__slider-caption">
                         <div className="story-details-card">
-                          <div className="story-details">
-                            {story.title ? <p className="story-sub-title">{story.title}</p> : null}
-                            {story.description ? <p className="story-caption">{story.description}</p> : null}
-                          </div>
+                          {stories.map((item, i) => (
+                            <div
+                              key={`${item.title || "story"}-${i}`}
+                              className={`story-details${i === storyIndex ? " is-active" : ""}`}
+                              aria-hidden={i !== storyIndex}
+                            >
+                              {item.title ? <p className="story-sub-title">{item.title}</p> : null}
+                              {item.description ? <p className="story-caption">{item.description}</p> : null}
+                            </div>
+                          ))}
                         </div>
                       </div>
                       {storyCount > 1 ? (
@@ -816,7 +873,10 @@ export default function BritishGarden(profile: TemplateProps) {
                               type="button"
                               key={`${s.title || "story"}-${i}`}
                               className={`story-chitra__slider-nav__item__manual${i === storyIndex ? " is-active" : ""}`}
-                              onClick={() => setStoryIndex(i)}
+                              onClick={() => {
+                                setStoryIndex(i)
+                                setStoryEpoch((value) => value + 1)
+                              }}
                               aria-label={t("storyPart", lang).replace("{n}", String(i + 1))}
                             />
                           ))}

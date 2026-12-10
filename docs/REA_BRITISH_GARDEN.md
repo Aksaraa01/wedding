@@ -210,3 +210,17 @@ per-ornament garden:
 `openInvitation()` replays these targets together with `.bg-scene__orn`, using
 the reference's double-delay pattern; the background ornament timings and the
 whole garden split are untouched.
+
+### Love story: reference autoplay (2026-12-10)
+
+The reference initialises the story preview/caption sliders with
+`speed:500, autoplay:true, autoplaySpeed:10000, fade:true, infinite`,
+`pauseOnHover/Focus:false`. Ours keeps the same cadence without slick:
+- all story slides are stacked (grid) and crossfade over 500 ms `ease-in-out`
+  (jQuery swing’s midpoint ≈ CSS ease-in-out); the caption text fades out first
+  and in at the 250 ms mark so the two paragraphs never overlap;
+- the active index advances every 10 s while the section is at least 25 % in
+  view (IntersectionObserver starts/stops the interval), loops back to the
+  first panel, and a manual dot click restarts the 10 s window;
+- every story image is preloaded once the section becomes visible; the caption
+  card is grid-stacked so its height is the tallest panel and never jumps.

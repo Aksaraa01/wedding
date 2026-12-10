@@ -126,6 +126,21 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 
 /* ── love story ────────────────────────────────────────────────────────── */
 .british-garden-root .story-picture img{aspect-ratio:4/5;width:100%;height:auto;object-fit:cover}
+/* slick fade: all slides stacked, 500ms opacity crossfade (swing ≈ ease-in-out) */
+.british-garden-root .story-preview .story-picture{display:grid}
+.british-garden-root .story-picture .bg-photo-btn{
+  grid-area:1/1;opacity:0;transition:opacity 500ms ease-in-out;pointer-events:none;
+}
+.british-garden-root .story-picture .bg-photo-btn.is-active{opacity:1;pointer-events:auto}
+.british-garden-root .story-details-card{display:grid}
+.british-garden-root .story-details-card > .story-details{
+  grid-area:1/1;opacity:0;transition:opacity 250ms ease-in-out;transition-delay:0ms;pointer-events:none;
+}
+/* outgoing caption clears first, the incoming one starts at the halfway point
+   so the two texts never sit on top of each other (500ms total, like the ref) */
+.british-garden-root .story-details-card > .story-details.is-active{
+  opacity:1;pointer-events:auto;transition-delay:250ms;
+}
 .british-garden-root .story-chitra__slider-nav__item__manual{
   border:0;padding:0;cursor:pointer;height:3px;
 }
