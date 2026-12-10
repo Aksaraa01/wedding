@@ -408,3 +408,22 @@ input[type="date"]:not(:focus):not(:valid)::-webkit-datetime-edit {
     }
   }
 }
+
+/* Tenant website package grid: the organizer picks how many cards per row on
+   mobile and desktop. Flex + centred wrapping keeps a short row centred
+   instead of leaving an empty grid column on the right. */
+.pkg-grid {
+  --pkg-cols: var(--pkg-mobile, 1);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+.pkg-grid > * {
+  width: calc((100% - (var(--pkg-cols) - 1) * 1rem) / var(--pkg-cols));
+}
+@media (min-width: 768px) {
+  .pkg-grid {
+    --pkg-cols: var(--pkg-desktop, 3);
+  }
+}

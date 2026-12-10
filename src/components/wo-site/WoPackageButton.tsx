@@ -23,6 +23,7 @@ export default function WoPackageButton({
   packages,
   accent,
   primary,
+  compact,
 }: {
   slug: string
   vertical?: string | null
@@ -30,6 +31,7 @@ export default function WoPackageButton({
   packages: PkgOption[]
   accent: string
   primary: string
+  compact?: boolean
 }) {
   const [open, setOpen] = useState(false)
 
@@ -54,7 +56,9 @@ export default function WoPackageButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-5 block w-full text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.16em] text-white"
+        className={`block w-full text-center px-4 text-white font-label-md uppercase tracking-[0.16em] ${
+          compact ? "py-2 text-[9px] md:py-2.5 md:text-[10px]" : "py-2.5 text-[10px]"
+        }`}
         style={{ backgroundColor: accent }}
       >
         Pilih paket
