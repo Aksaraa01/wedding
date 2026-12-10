@@ -416,7 +416,7 @@ input[type="date"]:not(:focus):not(:valid)::-webkit-datetime-edit {
   --pkg-cols: var(--pkg-mobile, 1);
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 1rem;
 }
 .pkg-grid > * {
@@ -425,5 +425,6 @@ input[type="date"]:not(:focus):not(:valid)::-webkit-datetime-edit {
 @media (min-width: 768px) {
   .pkg-grid {
     --pkg-cols: var(--pkg-desktop, 3);
+    justify-content: center;
   }
 }
