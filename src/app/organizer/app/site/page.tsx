@@ -476,6 +476,18 @@ export default function OrganizerSitePage() {
                 <span className="material-symbols-outlined text-[14px]">add</span> Tambah
               </button>
             </div>
+            <input
+              value={content.portfolio.heading}
+              onChange={(e) => patchContent((c) => ({ ...c, portfolio: { ...c.portfolio, heading: e.target.value } }))}
+              className="w-full border border-brand-border px-3 py-2 text-sm"
+              placeholder="Judul section"
+            />
+            <input
+              value={content.portfolio.intro}
+              onChange={(e) => patchContent((c) => ({ ...c, portfolio: { ...c.portfolio, intro: e.target.value } }))}
+              className="w-full border border-brand-border px-3 py-2 text-sm"
+              placeholder="Intro singkat"
+            />
             {content.portfolio.items.map((item, idx) => (
               <div key={idx} className="border border-brand-border p-3 space-y-2">
                 <div className="grid gap-2 md:grid-cols-[1fr_1fr_1.7fr_auto] items-start">
