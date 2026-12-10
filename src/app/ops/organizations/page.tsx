@@ -379,7 +379,6 @@ export default function OpsOrganizationsPage() {
       if (slugState.status === "error") return slugState.message
       if (!form.whatsapp.trim()) return "Nomor WhatsApp organizer wajib diisi."
     }
-    if (current === 1 && !form.tagline.trim()) return "Tagline website wajib diisi."
     if (current === 4) {
       if (!form.owner_name.trim()) return "Nama owner wajib diisi."
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.owner_email.trim())) return "Email owner tidak valid."
@@ -1218,10 +1217,6 @@ export default function OpsOrganizationsPage() {
                     <span className="text-[11px] font-label-md uppercase tracking-widest text-on-surface-variant">Website lain</span>
                     <input value={editForm.website_url} onChange={(e) => setEditForm({ ...editForm, website_url: e.target.value })} className="mt-1 w-full border border-outline-variant bg-white px-3 py-2 text-sm" />
                   </label>
-                  <label className="block md:col-span-2">
-                    <span className="text-[11px] font-label-md uppercase tracking-widest text-on-surface-variant">Logo URL</span>
-                    <input value={editForm.logo_url} onChange={(e) => setEditForm({ ...editForm, logo_url: e.target.value })} className="mt-1 w-full border border-outline-variant bg-white px-3 py-2 text-sm" />
-                  </label>
                   <div className="flex gap-4 md:col-span-2">
                     <label className="block">
                       <span className="text-[11px] font-label-md uppercase tracking-widest text-on-surface-variant">Warna utama</span>
@@ -1232,14 +1227,9 @@ export default function OpsOrganizationsPage() {
                       <input type="color" value={editForm.accent_color} onChange={(e) => setEditForm({ ...editForm, accent_color: e.target.value })} className="mt-1 h-10 w-20 border border-outline-variant bg-white p-1" />
                     </label>
                   </div>
-                  <label className="block md:col-span-2">
-                    <span className="text-[11px] font-label-md uppercase tracking-widest text-on-surface-variant">Tagline</span>
-                    <input value={editForm.tagline} onChange={(e) => setEditForm({ ...editForm, tagline: e.target.value })} className="mt-1 w-full border border-outline-variant bg-white px-3 py-2 text-sm" />
-                  </label>
-                  <label className="block md:col-span-2">
-                    <span className="text-[11px] font-label-md uppercase tracking-widest text-on-surface-variant">Deskripsi</span>
-                    <textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={3} className="mt-1 w-full border border-outline-variant bg-white px-3 py-2 text-sm" />
-                  </label>
+                  <p className="md:col-span-2 text-[11px] text-on-surface-variant">
+                    Logo, tagline, dan deskripsi website diatur organizer di Website &gt; Identitas.
+                  </p>
                 </div>
               </section>
 
@@ -1449,14 +1439,9 @@ export default function OpsOrganizationsPage() {
 
               {step === 1 && (
                 <div className="space-y-4">
-                  <label className="block">
-                    <span className="text-[11px] font-label-md uppercase tracking-widest text-on-surface-variant">Tagline</span>
-                    <input value={form.tagline} onChange={(e) => update("tagline", e.target.value)} className="mt-1 w-full border border-outline-variant bg-white px-3 py-2 text-sm" placeholder="Merancang hari yang tak terlupakan." />
-                  </label>
-                  <label className="block">
-                    <span className="text-[11px] font-label-md uppercase tracking-widest text-on-surface-variant">Deskripsi singkat</span>
-                    <textarea value={form.description} onChange={(e) => update("description", e.target.value)} rows={3} className="mt-1 w-full border border-outline-variant bg-white px-3 py-2 text-sm" placeholder="Tentang organizer, pendekatan kerja, dan pengalaman." />
-                  </label>
+                  <p className="text-[12px] text-on-surface-variant">
+                    Tagline, deskripsi, logo, dan warna diatur organizer sendiri di Website &gt; Identitas.
+                  </p>
                   <div>
                     <p className="text-[11px] font-label-md uppercase tracking-widest text-on-surface-variant mb-2">Tema website</p>
                     <div className="grid gap-3 md:grid-cols-3">
