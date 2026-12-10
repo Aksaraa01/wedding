@@ -215,7 +215,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
             <div className="max-w-6xl mx-auto">
               <SectionTitle kicker="Paket" title={content.packages.heading} intro={content.packages.intro} accent={accent} center />
               <div
-                className="mt-9 grid gap-4 grid-cols-[repeat(var(--pkg-mobile),minmax(0,1fr))] md:grid-cols-[repeat(var(--pkg-desktop),minmax(0,1fr))]"
+                className="pkg-grid mt-9"
                 style={
                   {
                     "--pkg-mobile": content.packages.columnsMobile,
@@ -223,19 +223,30 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                   } as CSSProperties
                 }
               >
-                {packages.map((p) => (
-                  <article key={p.id} className={`min-w-0 overflow-hidden border ${p.is_featured ? "shadow-xl" : ""}`} style={{ backgroundColor: tokens.surfaceStrong, borderColor: p.is_featured ? primary : tokens.line }}>
-                    {p.cover_url && <SafeImage src={p.cover_url} alt={p.name} className="w-full aspect-[16/10] object-cover" />}
-                    <div className={content.packages.columnsMobile > 1 ? "p-4 md:p-6" : "p-6"}>
-                    {p.is_featured && <p className="text-[9px] font-label-md uppercase tracking-[0.18em] mb-2" style={{ color: primary }}>Paling populer</p>}
-                    <h3 className={`font-headline-sm ${content.packages.columnsMobile > 1 ? "text-[15px] leading-snug md:text-xl" : "text-xl"}`}>{p.name}</h3>
-                    <p className={`mt-2 font-headline-md ${content.packages.columnsMobile > 1 ? "text-[17px] md:text-2xl" : "text-2xl"}`}>{rupiah(p.price)}</p>
-                    {p.description && <p className="mt-2 text-[13px] leading-6 opacity-70">{p.description}</p>}
-                    <ul className="mt-4 space-y-1.5 text-[13px] opacity-80">
+                {packages.map((p) => {
+                  const compact = content.packages.columnsMobile > 1
+                  const tight = content.packages.columnsDesktop >= 4
+                  return (
+                  <article key={p.id} className={`flex min-w-0 flex-col overflow-hidden border ${p.is_featured ? "shadow-xl" : ""}`} style={{ backgroundColor: tokens.surfaceStrong, borderColor: p.is_featured ? primary : tokens.line }}>
+                    {p.cover_url && (
+                      <SafeImage
+                        src={p.cover_url}
+                        alt={p.name}
+                        className={`w-full object-cover ${compact ? "aspect-[4/3] md:aspect-[16/10]" : "aspect-[16/10]"}`}
+                      />
+                    )}
+                    <div className={`flex flex-1 flex-col ${compact ? "p-3 md:p-6" : "p-6"}`}>
+                    {p.is_featured && <p className={`font-label-md uppercase tracking-[0.18em] ${compact ? "mb-1 text-[8px] md:mb-2 md:text-[9px]" : "mb-2 text-[9px]"}`} style={{ color: primary }}>Paling populer</p>}
+                    <h3 className={`font-headline-sm ${compact ? "line-clamp-2 text-[13px] leading-snug md:text-xl" : "text-xl"} ${tight ? "md:text-lg" : ""}`}>{p.name}</h3>
+                    <p className={`font-headline-md ${compact ? "mt-1 text-[15px] md:mt-2 md:text-2xl" : "mt-2 text-2xl"} ${tight ? "md:text-xl" : ""}`}>{rupiah(p.price)}</p>
+                    {p.description && (
+                      <p className={`opacity-70 ${compact ? "mt-1 line-clamp-2 text-[11px] leading-4 md:mt-2 md:text-[13px] md:leading-6" : "mt-2 text-[13px] leading-6"}`}>{p.description}</p>
+                    )}
+                    <ul className={`opacity-80 ${compact ? "mt-2 space-y-1 text-[11px] md:mt-4 md:space-y-1.5 md:text-[13px]" : "mt-4 space-y-1.5 text-[13px]"}`}>
                       {(p.inclusions || []).map((inc) => <li key={inc}>✓ {inc}</li>)}
                     </ul>
                     {p.media?.length > 0 && (
-                      <div className="mt-4 grid grid-cols-3 gap-1">
+                      <div className={`grid grid-cols-3 gap-1 ${compact ? "mt-3 hidden md:mt-4 md:grid" : "mt-4"}`}>
                         {p.media.slice(0, 3).map((m) => (
                           m.kind === "video" ? (
                             <video key={m.url} src={m.url} className="w-full aspect-square object-cover" muted />
@@ -245,17 +256,21 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                         ))}
                       </div>
                     )}
-                    <WoPackageButton
-                      slug={org.slug}
-                      vertical={org.vertical}
-                      pkg={{ id: p.id, name: p.name, price: p.price, inclusions: p.inclusions || [] }}
-                      packages={packages.map((item) => ({ id: item.id, name: item.name }))}
-                      accent={p.is_featured ? primary : accent}
-                      primary={primary}
-                    />
+                    <div className="mt-auto pt-4">
+                      <WoPackageButton
+                        compact={compact}
+                        slug={org.slug}
+                        vertical={org.vertical}
+                        pkg={{ id: p.id, name: p.name, price: p.price, inclusions: p.inclusions || [] }}
+                        packages={packages.map((item) => ({ id: item.id, name: item.name }))}
+                        accent={p.is_featured ? primary : accent}
+                        primary={primary}
+                      />
+                    </div>
                     </div>
                   </article>
-                ))}
+                  )
+                })}
               </div>
               {content.packages.note && <p className="mt-4 text-center text-[11px] opacity-60">{content.packages.note}</p>}
             </div>

@@ -174,7 +174,7 @@ export default function WoCanvasSite({
               <p className="mt-3 text-sm leading-7 text-white/80">{content.packages.intro}</p>
             </div>
             <div
-              className="mt-8 grid gap-4 grid-cols-[repeat(var(--pkg-mobile),minmax(0,1fr))] md:grid-cols-[repeat(var(--pkg-desktop),minmax(0,1fr))]"
+              className="pkg-grid mt-8"
               style={
                 {
                   "--pkg-mobile": content.packages.columnsMobile,
@@ -182,28 +182,43 @@ export default function WoCanvasSite({
                 } as CSSProperties
               }
             >
-              {packages.map((pkg) => (
-                <article key={pkg.id} className="min-w-0 overflow-hidden rounded-2xl border border-white/20 bg-black/40 backdrop-blur-md">
-                  {pkg.cover_url && <SafeImage src={pkg.cover_url} alt={pkg.name} className="aspect-[16/10] w-full object-cover" />}
-                  <div className={content.packages.columnsMobile > 1 ? "p-4 md:p-5" : "p-5"}>
-                    {pkg.is_featured && <p className="mb-2 text-[9px] font-label-md uppercase tracking-[0.18em]" style={{ color: accent }}>Paling populer</p>}
-                    <h3 className={`font-headline-sm ${content.packages.columnsMobile > 1 ? "text-[15px] leading-snug md:text-xl" : "text-xl"}`}>{pkg.name}</h3>
-                    <p className={`mt-2 font-headline-md ${content.packages.columnsMobile > 1 ? "text-[17px] md:text-2xl" : "text-2xl"}`}>{rupiah(pkg.price)}</p>
-                    {pkg.description && <p className="mt-2 text-[12.5px] leading-6 text-white/70">{pkg.description}</p>}
-                    <ul className="mt-4 space-y-1.5 text-[12.5px] text-white/80">
+              {packages.map((pkg) => {
+                const compact = content.packages.columnsMobile > 1
+                const tight = content.packages.columnsDesktop >= 4
+                return (
+                <article key={pkg.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/20 bg-black/40 backdrop-blur-md">
+                  {pkg.cover_url && (
+                    <SafeImage
+                      src={pkg.cover_url}
+                      alt={pkg.name}
+                      className={`w-full object-cover ${compact ? "aspect-[4/3] md:aspect-[16/10]" : "aspect-[16/10]"}`}
+                    />
+                  )}
+                  <div className={`flex flex-1 flex-col ${compact ? "p-3 md:p-5" : "p-5"}`}>
+                    {pkg.is_featured && <p className={`font-label-md uppercase tracking-[0.18em] ${compact ? "mb-1 text-[8px] md:mb-2 md:text-[9px]" : "mb-2 text-[9px]"}`} style={{ color: accent }}>Paling populer</p>}
+                    <h3 className={`font-headline-sm ${compact ? "line-clamp-2 text-[13px] leading-snug md:text-xl" : "text-xl"} ${tight ? "md:text-lg" : ""}`}>{pkg.name}</h3>
+                    <p className={`font-headline-md ${compact ? "mt-1 text-[15px] md:mt-2 md:text-2xl" : "mt-2 text-2xl"} ${tight ? "md:text-xl" : ""}`}>{rupiah(pkg.price)}</p>
+                    {pkg.description && (
+                      <p className={`text-white/70 ${compact ? "mt-1 line-clamp-2 text-[11px] leading-4 md:mt-2 md:text-[12.5px] md:leading-6" : "mt-2 text-[12.5px] leading-6"}`}>{pkg.description}</p>
+                    )}
+                    <ul className={`text-white/80 ${compact ? "mt-2 space-y-1 text-[11px] md:mt-4 md:space-y-1.5 md:text-[12.5px]" : "mt-4 space-y-1.5 text-[12.5px]"}`}>
                       {(pkg.inclusions || []).map((item) => <li key={item}>✓ {item}</li>)}
                     </ul>
-                    <WoPackageButton
-                      slug={org.slug}
-                      vertical={org.vertical}
-                      pkg={{ id: pkg.id, name: pkg.name, price: pkg.price, inclusions: pkg.inclusions || [] }}
-                      packages={packages.map((item) => ({ id: item.id, name: item.name }))}
-                      accent={pkg.is_featured ? primary : accent}
-                      primary={primary}
-                    />
+                    <div className="mt-auto pt-4">
+                      <WoPackageButton
+                        compact={compact}
+                        slug={org.slug}
+                        vertical={org.vertical}
+                        pkg={{ id: pkg.id, name: pkg.name, price: pkg.price, inclusions: pkg.inclusions || [] }}
+                        packages={packages.map((item) => ({ id: item.id, name: item.name }))}
+                        accent={pkg.is_featured ? primary : accent}
+                        primary={primary}
+                      />
+                    </div>
                   </div>
                 </article>
-              ))}
+                )
+              })}
             </div>
             {content.packages.note && <p className="mt-4 text-center text-[11px] text-white/60">{content.packages.note}</p>}
           </Bleed>
