@@ -179,6 +179,28 @@ export default function OrganizerSitePage() {
 
   const published = site.status === "published"
 
+  const backgroundFields = (key: "services" | "process" | "testimonials" | "packages", label: string) => (
+    <div className="border border-brand-border p-3 space-y-2">
+      <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">{label} · latar section Canvas</p>
+      <div className="grid gap-2 md:grid-cols-2">
+        <ImageField
+          label="Latar desktop"
+          value={content.backgrounds[key].imageUrl}
+          onChange={(url) => patchContent((c) => ({ ...c, backgrounds: { ...c.backgrounds, [key]: { ...c.backgrounds[key], imageUrl: url } } }))}
+          hint="Landscape, 1920x1080"
+          compact
+        />
+        <ImageField
+          label="Latar mobile"
+          value={content.backgrounds[key].mobileImageUrl}
+          onChange={(url) => patchContent((c) => ({ ...c, backgrounds: { ...c.backgrounds, [key]: { ...c.backgrounds[key], mobileImageUrl: url } } }))}
+          hint="Vertikal, 1080x1350"
+          compact
+        />
+      </div>
+    </div>
+  )
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -596,6 +618,7 @@ export default function OrganizerSitePage() {
             <p className="text-[11px] text-brand-slate">
               Kartu paket diambil dari menu Paket. Atur berapa kartu tampil dalam satu baris di ponsel dan desktop.
             </p>
+            {backgroundFields("packages", "Paket")}
           </section>
 
           <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "layanan" ? "block" : "hidden"}`}>
@@ -615,6 +638,7 @@ export default function OrganizerSitePage() {
               </div>
             ))}
             <p className="text-[11px] text-brand-slate">Tidak ada batas 4. Tambah/remove sesuai layanan yang Anda tawarkan.</p>
+            {backgroundFields("services", "Layanan")}
           </section>
 
           <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "proses" ? "block" : "hidden"}`}>
@@ -635,6 +659,7 @@ export default function OrganizerSitePage() {
                 </button>
               </div>
             ))}
+            {backgroundFields("process", "Cara kami bekerja")}
           </section>
 
           <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "testimoni" ? "block" : "hidden"}`}>
@@ -655,6 +680,7 @@ export default function OrganizerSitePage() {
                 </button>
               </div>
             ))}
+            {backgroundFields("testimonials", "Klien")}
           </section>
 
           <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "faq" ? "block" : "hidden"}`}>
@@ -706,40 +732,7 @@ export default function OrganizerSitePage() {
             <p className="mt-3 text-[11px] text-brand-slate">Urutan section mengikuti tema. Ganti tema untuk melihat komposisi berbeda.</p>
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "tampilan" ? "block" : "hidden"}`}>
-            <div>
-              <h2 className="font-headline-sm text-xl">Latar section</h2>
-              <p className="mt-1 text-[11px] text-brand-slate">
-                Khusus tema Canvas. Tanpa gambar sendiri, latar memakai foto portfolio. Isi dua ukuran agar tidak ter-zoom.
-              </p>
-            </div>
-            {([
-              ["services", "Layanan"],
-              ["process", "Cara kami bekerja"],
-              ["testimonials", "Klien"],
-              ["packages", "Paket"],
-            ] as const).map(([key, label]) => (
-              <div key={key} className="border border-brand-border p-3 space-y-2">
-                <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">{label}</p>
-                <div className="grid gap-2 md:grid-cols-2">
-                  <ImageField
-                    label="Desktop"
-                    value={content.backgrounds[key].imageUrl}
-                    onChange={(url) => patchContent((c) => ({ ...c, backgrounds: { ...c.backgrounds, [key]: { ...c.backgrounds[key], imageUrl: url } } }))}
-                    hint="Landscape, 1920x1080"
-                    compact
-                  />
-                  <ImageField
-                    label="Mobile"
-                    value={content.backgrounds[key].mobileImageUrl}
-                    onChange={(url) => patchContent((c) => ({ ...c, backgrounds: { ...c.backgrounds, [key]: { ...c.backgrounds[key], mobileImageUrl: url } } }))}
-                    hint="Vertikal, 1080x1350"
-                    compact
-                  />
-                </div>
-              </div>
-            ))}
-          </section>
+
 
           <section className={`border border-brand-border bg-white p-5 ${mobileSection === "tampilan" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl mb-2">Preview</h2>
