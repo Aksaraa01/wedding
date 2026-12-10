@@ -423,7 +423,6 @@ export default function OrganizerProjectsPage() {
                   placeholder="Alya & Dimas"
                   required
                 />
-                <span className="text-[10px] text-brand-slate">Nama pasangan atau nama proyek. Bisa dirapikan lagi di editor undangan.</span>
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
