@@ -320,7 +320,7 @@ export default function Evermore(profile: TemplateProps) {
             <p className="evermore-preload__names">{coupleLabel}</p>
             {coupleInitials && <p className="evermore-preload__initials">{coupleInitials}</p>}
           </div>
-          <img className="evermore-preload__brand" src={A} alt={profile.brand?.name || "Aksaraa Wedding"} />
+          <img className="evermore-preload__brand" src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : A} alt={profile.brand?.name || "Aksaraa Wedding"} />
         </div>
       )}
 
@@ -708,7 +708,7 @@ export default function Evermore(profile: TemplateProps) {
             </figure>
             <footer className="thank-you-footer">
               <a href={waHref} target="_blank" rel="noopener noreferrer" aria-label={lang === "en" ? `Contact ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp` : `Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}>
-                <img className="thank-you-footer-logo" src={A} alt={profile.brand?.name || "Aksaraa Wedding"} />
+                <img className="thank-you-footer-logo" src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : A} alt={profile.brand?.name || "Aksaraa Wedding"} />
               </a>
               <p>© {new Date().getFullYear()} {coupleLabel}. All rights reserved.</p>
               <nav className="thank-you-footer-socials" aria-label={lang === "en" ? "Aksaraa links" : "Tautan Aksaraa"}>

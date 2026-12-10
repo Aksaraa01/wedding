@@ -974,7 +974,7 @@ export default function JazzVintage(profile: TemplateProps) {
               <span className="jv-footer__badge">
                 <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={t("aksaraaWedding", lang)} draggable={false} />
               </span>
-              <span className="jv-footer__cta">{t("weddingByAksaraa", lang)}</span>
+              <span className="jv-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : t("weddingByAksaraa", lang)}</span>
             </a>
           </footer>
         </section>

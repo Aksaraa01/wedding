@@ -1375,8 +1375,8 @@ export default function Olan(profile: TemplateProps) {
             <div className="footer-inner flex-column">
               <p>Wedding by</p>
               <a className="olan-brand" href={`https://wa.me/${AKSARAA_WA_NUMBER}`} target="_blank" rel="nofollow noreferrer noopener">
-                <img src={OLAN.aksaraaLogo} alt={profile.brand?.name || "Aksaraa"} />
-                <span>Aksaraa</span>
+                <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : OLAN.aksaraaLogo} alt={profile.brand?.name || "Aksaraa"} />
+                <span>{profile.brand?.name || "Aksaraa"}</span>
               </a>
             </div>
           </section>
