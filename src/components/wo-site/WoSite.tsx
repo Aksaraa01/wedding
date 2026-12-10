@@ -111,7 +111,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
       case "hero":
         return theme === "editorial" ? (
           <section key={id} className="relative min-h-[72vh] md:min-h-[78vh] flex items-end overflow-hidden">
-            <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} />
+            <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} posterMobile={content.hero.mobileImageUrl || undefined} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
             <div className="relative z-10 w-full max-w-6xl mx-auto px-5 md:px-8 pb-12 md:pb-20 text-white">
               <p className="text-[9px] sm:text-[10px] font-label-md uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/80 mb-3 sm:mb-4">{content.hero.eyebrow}</p>
@@ -142,7 +142,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               <div className="relative">
                 <div className="absolute -inset-3 opacity-20" style={{ backgroundColor: accent }} />
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[120px_16px_120px_16px]">
-                  <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} />
+                  <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} posterMobile={content.hero.mobileImageUrl || undefined} />
                 </div>
               </div>
             </div>
@@ -161,7 +161,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               </div>
             </div>
             <div className="relative min-h-[320px]">
-              <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} />
+              <WoHeroVideo videoId={heroVideoId} poster={content.hero.imageUrl} posterMobile={content.hero.mobileImageUrl || undefined} />
               <div className="absolute left-0 bottom-0 bg-white px-5 py-3 text-[10px] font-label-md uppercase tracking-[0.18em]">
                 {org.city || org.service_area || "Indonesia"}
               </div>
@@ -186,7 +186,12 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                 </div>
               </div>
               <div className={theme === "garden" ? "md:order-1" : ""}>
-                <img src={content.about.imageUrl} alt="" className={`w-full aspect-[4/5] object-cover ${theme === "studio" ? "" : "rounded-sm"}`} />
+                <div className={`relative w-full aspect-[4/5] overflow-hidden ${theme === "studio" ? "" : "rounded-sm"}`}>
+                  {content.about.mobileImageUrl ? (
+                    <img src={content.about.mobileImageUrl} alt="" className="h-full w-full object-cover md:hidden" />
+                  ) : null}
+                  <img src={content.about.imageUrl} alt="" className={`h-full w-full object-cover ${content.about.mobileImageUrl ? "hidden md:block" : ""}`} />
+                </div>
               </div>
             </div>
           </section>

@@ -204,7 +204,7 @@ export default function OrganizerSitePage() {
         </div>
       </div>
 
-      <div className="lg:hidden -mx-4 px-4 overflow-x-auto no-scrollbar">
+      <div className="sticky top-16 z-20 -mx-4 overflow-x-auto bg-brand-cream/95 px-4 py-2 backdrop-blur no-scrollbar lg:mx-0 lg:rounded-xl lg:border lg:border-brand-border">
         <div className="flex gap-1.5">
           {[
             ["tema", "Tema"],
@@ -235,7 +235,7 @@ export default function OrganizerSitePage() {
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-6">
-          <section className={`border border-brand-border bg-white p-5 ${mobileSection === "tema" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 ${mobileSection === "tema" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl mb-3">Tema</h2>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {WO_THEME_IDS.map((id) => {
@@ -301,7 +301,7 @@ export default function OrganizerSitePage() {
             </div>
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "identitas" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "identitas" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl">Identitas & kontak</h2>
             <div className="grid gap-3 md:grid-cols-2">
               <label className="block md:col-span-2">
@@ -354,7 +354,7 @@ export default function OrganizerSitePage() {
             </div>
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "hero" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "hero" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl">Hero</h2>
             <label className="block">
               <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Eyebrow</span>
@@ -374,10 +374,16 @@ export default function OrganizerSitePage() {
                 <input value={content.hero.ctaLabel} onChange={(e) => patchContent((c) => ({ ...c, hero: { ...c.hero, ctaLabel: e.target.value } }))} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" />
               </label>
               <ImageField
-                label="Hero image"
+                label="Hero image (desktop)"
                 value={content.hero.imageUrl}
                 onChange={(url) => patchContent((c) => ({ ...c, hero: { ...c.hero, imageUrl: url } }))}
-                hint="Poster dan fallback bila video tidak dipakai"
+                hint="Rasio landscape, minimal 1600x1000"
+              />
+              <ImageField
+                label="Hero image (mobile)"
+                value={content.hero.mobileImageUrl}
+                onChange={(url) => patchContent((c) => ({ ...c, hero: { ...c.hero, mobileImageUrl: url } }))}
+                hint="Rasio vertikal, mis. 1080x1920. Dipakai di ponsel agar tidak ter-zoom"
               />
             </div>
             <label className="block">
@@ -409,7 +415,7 @@ export default function OrganizerSitePage() {
             </label>
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "tentang" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "tentang" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl">Tentang</h2>
             <input value={content.about.heading} onChange={(e) => patchContent((c) => ({ ...c, about: { ...c.about, heading: e.target.value } }))} className="w-full border border-brand-border bg-white px-3 py-2 text-sm" />
             <textarea value={content.about.body} onChange={(e) => patchContent((c) => ({ ...c, about: { ...c.about, body: e.target.value } }))} rows={4} className="w-full border border-brand-border bg-white px-3 py-2 text-sm" />
@@ -463,14 +469,20 @@ export default function OrganizerSitePage() {
               </p>
             </div>
             <ImageField
-              label="Foto tentang"
+              label="Foto tentang (desktop)"
               value={content.about.imageUrl}
               onChange={(url) => patchContent((c) => ({ ...c, about: { ...c.about, imageUrl: url } }))}
-              hint="Foto portrait / suasana"
+              hint="Rasio portrait atau landscape, minimal 1200px lebar"
+            />
+            <ImageField
+              label="Foto tentang (mobile)"
+              value={content.about.mobileImageUrl}
+              onChange={(url) => patchContent((c) => ({ ...c, about: { ...c.about, mobileImageUrl: url } }))}
+              hint="Rasio vertikal, mis. 1080x1350. Dipakai di ponsel"
             />
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "portfolio" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "portfolio" ? "block" : "hidden"}`}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline-sm text-xl">Portfolio</h2>
               <button type="button" onClick={addPortfolio} className="inline-flex items-center gap-1 border border-brand-border px-2.5 py-1.5 text-[10px] font-label-md uppercase tracking-widest hover:bg-brand-cream">
@@ -535,7 +547,7 @@ export default function OrganizerSitePage() {
             <p className="text-[11px] text-brand-slate">Tidak ada batas jumlah. Setiap portfolio bisa punya foto utama + foto tambahan dan paket terkait.</p>
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "paket" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "paket" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl">Paket</h2>
             <input
               value={content.packages.heading}
@@ -586,7 +598,7 @@ export default function OrganizerSitePage() {
             </p>
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "layanan" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "layanan" ? "block" : "hidden"}`}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline-sm text-xl">Layanan</h2>
               <button type="button" onClick={addService} className="inline-flex items-center gap-1 border border-brand-border px-2.5 py-1.5 text-[10px] font-label-md uppercase tracking-widest hover:bg-brand-cream">
@@ -605,7 +617,7 @@ export default function OrganizerSitePage() {
             <p className="text-[11px] text-brand-slate">Tidak ada batas 4. Tambah/remove sesuai layanan yang Anda tawarkan.</p>
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "proses" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "proses" ? "block" : "hidden"}`}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline-sm text-xl">Proses</h2>
               <button type="button" onClick={addProcess} className="inline-flex items-center gap-1 border border-brand-border px-2.5 py-1.5 text-[10px] font-label-md uppercase tracking-widest hover:bg-brand-cream">
@@ -625,7 +637,7 @@ export default function OrganizerSitePage() {
             ))}
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "testimoni" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "testimoni" ? "block" : "hidden"}`}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline-sm text-xl">Testimoni</h2>
               <button type="button" onClick={addTestimonial} className="inline-flex items-center gap-1 border border-brand-border px-2.5 py-1.5 text-[10px] font-label-md uppercase tracking-widest hover:bg-brand-cream">
@@ -645,7 +657,7 @@ export default function OrganizerSitePage() {
             ))}
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "faq" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "faq" ? "block" : "hidden"}`}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-headline-sm text-xl">FAQ</h2>
               <button type="button" onClick={addFaq} className="inline-flex items-center gap-1 border border-brand-border px-2.5 py-1.5 text-[10px] font-label-md uppercase tracking-widest hover:bg-brand-cream">
@@ -664,7 +676,7 @@ export default function OrganizerSitePage() {
             ))}
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "kontak" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 space-y-3 ${mobileSection === "kontak" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl">Kontak</h2>
             <input value={content.contact.heading} onChange={(e) => patchContent((c) => ({ ...c, contact: { ...c.contact, heading: e.target.value } }))} className="w-full border border-brand-border bg-white px-3 py-2 text-sm" />
             <div className="grid gap-3 md:grid-cols-2">
@@ -678,7 +690,7 @@ export default function OrganizerSitePage() {
         </div>
 
         <div className="space-y-6">
-          <section className={`border border-brand-border bg-white p-5 ${mobileSection === "tampilan" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 ${mobileSection === "tampilan" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl mb-3">Section tampil</h2>
             <div className="space-y-2">
               {SECTION_LABELS.map((s) => {
@@ -694,7 +706,7 @@ export default function OrganizerSitePage() {
             <p className="mt-3 text-[11px] text-brand-slate">Urutan section mengikuti tema. Ganti tema untuk melihat komposisi berbeda.</p>
           </section>
 
-          <section className={`border border-brand-border bg-white p-5 ${mobileSection === "tampilan" ? "block" : "hidden"} lg:block`}>
+          <section className={`border border-brand-border bg-white p-5 ${mobileSection === "tampilan" ? "block" : "hidden"}`}>
             <h2 className="font-headline-sm text-xl mb-2">Preview</h2>
             <img src={WO_THEMES[theme].previewImage} alt="" className="w-full aspect-[4/3] object-cover" />
             <p className="mt-2 text-[11px] text-brand-slate">{WO_THEMES[theme].description}</p>
