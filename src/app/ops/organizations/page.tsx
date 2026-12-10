@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { ORG_VERTICALS } from "@/lib/verticals"
 import { useRouter } from "next/navigation"
 import PageTheme from "@/components/PageTheme"
 import OpsHeader from "@/components/ops/OpsHeader"
@@ -103,13 +104,7 @@ const PLANS = [
   { code: "growth", label: "Growth", projects: 25, hint: "25 proyek aktif" },
   { code: "enterprise", label: "Enterprise", projects: 100, hint: "100 proyek aktif" },
 ]
-const VERTICALS = [
-  { code: "wedding", label: "Wedding Organizer" },
-  { code: "salon", label: "Salon / Beauty" },
-  { code: "photography", label: "Photography Studio" },
-  { code: "event", label: "Event Organizer" },
-  { code: "other", label: "Lainnya" },
-]
+const VERTICALS = ORG_VERTICALS
 const BILLING_STATUSES = [
   { code: "trial", label: "Trial" },
   { code: "active", label: "Aktif" },

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
+import { isOrgVertical } from "@/lib/verticals"
 import { requireOpsEmployee } from "@/lib/ops-auth"
 import { WO_THEMES, buildDefaultSiteContent, isWoThemeId } from "@/lib/woThemes"
 import { slugifyOrganization } from "@/lib/woSlug"
@@ -93,9 +94,7 @@ export async function POST(req: Request) {
     description: String(body.description || "").trim() || null,
     city: String(body.city || "").trim() || null,
     service_area: String(body.service_area || "").trim() || null,
-    vertical: ["wedding", "salon", "photography", "event", "other"].includes(String(body.vertical))
-      ? String(body.vertical)
-      : "wedding",
+    vertical: isOrgVertical(body.vertical) ? body.vertical : "wedding",
     whatsapp: String(body.whatsapp || "").trim() || null,
     email: String(body.email || "").trim() || null,
     instagram: String(body.instagram || "").trim() || null,

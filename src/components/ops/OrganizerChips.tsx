@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { verticalLabel } from "@/lib/verticals"
 
 export type OrganizerChipData = {
   id: string
@@ -23,13 +24,7 @@ const STATUS_STYLE: Record<string, string> = {
   suspended: "border-red-300 bg-red-50 text-red-700",
 }
 
-const VERTICAL_LABEL: Record<string, string> = {
-  wedding: "Wedding Organizer",
-  salon: "Salon / Beauty",
-  photography: "Photography",
-  event: "Event Organizer",
-  other: "Lainnya",
-}
+
 
 export default function OrganizerChips({
   org,
@@ -72,7 +67,7 @@ export default function OrganizerChips({
       )}
       {showMeta && org.vertical && (
         <span className="rounded-full border border-outline-variant bg-surface-container-low px-2 py-0.5 text-[9px] font-label-md uppercase tracking-wider text-on-surface-variant">
-          {VERTICAL_LABEL[org.vertical] || org.vertical}
+          {verticalLabel(org.vertical)}
         </span>
       )}
     </span>

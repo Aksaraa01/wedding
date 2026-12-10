@@ -1,16 +1,31 @@
 "use client"
 
 import { useState } from "react"
+import { verticalUsesGuests } from "@/lib/verticals"
 
 type Pkg = { id: string; name: string }
 
-export default function WoLeadForm({ slug, accent, packages }: { slug: string; accent: string; packages: Pkg[] }) {
+export default function WoLeadForm({
+  slug,
+  accent,
+  packages,
+  initialPackage,
+  vertical,
+}: {
+  slug: string
+  accent: string
+  packages: Pkg[]
+  initialPackage?: string
+  vertical?: string | null
+}) {
+  const showGuests = verticalUsesGuests(vertical)
   const [form, setForm] = useState({
     name: "",
     phone: "",
     wedding_date: "",
     guest_count: "",
-    package_interest: "",
+    quantity: "1",
+    package_interest: initialPackage || "",
     message: "",
   })
   const [state, setState] = useState<"idle" | "saving" | "done" | "error">("idle")
@@ -27,12 +42,13 @@ export default function WoLeadForm({ slug, accent, packages }: { slug: string; a
         body: JSON.stringify({
           ...form,
           guest_count: form.guest_count ? Number(form.guest_count) : null,
+          quantity: Number(form.quantity) || 1,
         }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Gagal mengirim")
       setState("done")
-      setForm({ name: "", phone: "", wedding_date: "", guest_count: "", package_interest: "", message: "" })
+      setForm({ name: "", phone: "", wedding_date: "", guest_count: "", quantity: "1", package_interest: initialPackage || "", message: "" })
     } catch (e) {
       setError((e as Error).message)
       setState("error")
@@ -54,8 +70,21 @@ export default function WoLeadForm({ slug, accent, packages }: { slug: string; a
         <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Nama Anda" className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none" style={{ borderColor: `${accent}44` }} />
         <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Nomor WhatsApp" className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none" style={{ borderColor: `${accent}44` }} />
         <input type="date" value={form.wedding_date} onChange={(e) => setForm({ ...form, wedding_date: e.target.value })} className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none" style={{ borderColor: `${accent}44` }} />
-        <input type="number" min={1} value={form.guest_count} onChange={(e) => setForm({ ...form, guest_count: e.target.value })} placeholder="Estimasi tamu" className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none" style={{ borderColor: `${accent}44` }} />
-        <select value={form.package_interest} onChange={(e) => setForm({ ...form, package_interest: e.target.value })} className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none sm:col-span-2" style={{ borderColor: `${accent}44` }}>
+        {showGuests && (
+          <input type="number" min={1} value={form.guest_count} onChange={(e) => setForm({ ...form, guest_count: e.target.value })} placeholder="Estimasi tamu" className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none" style={{ borderColor: `${accent}44` }} />
+        )}
+        <input
+          type="number"
+          min={1}
+          max={999}
+          value={form.quantity}
+          onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+          aria-label="Jumlah paket"
+          placeholder="Jumlah"
+          className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none"
+          style={{ borderColor: `${accent}44` }}
+        />
+        <select value={form.package_interest} onChange={(e) => setForm({ ...form, package_interest: e.target.value })} className="border bg-white/95 px-3 py-2.5 text-sm text-[#1A1817] focus:outline-none" style={{ borderColor: `${accent}44` }}>
           <option value="">Pilih paket (opsional)</option>
           {packages.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
         </select>

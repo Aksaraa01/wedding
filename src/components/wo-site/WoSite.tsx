@@ -3,6 +3,7 @@ import { normalizeWoSiteContent, socialHandle, visibleSections, woContrast, yout
 import WoCanvasSite from "@/components/wo-site/WoCanvasSite"
 import WoHeroVideo from "@/components/wo-site/WoHeroVideo"
 import WoLeadForm from "@/components/wo-site/WoLeadForm"
+import WoPackageButton from "@/components/wo-site/WoPackageButton"
 import SafeImage from "@/components/wo-site/SafeImage"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
 import WoTestimonials from "@/components/wo-site/WoTestimonials"
@@ -236,9 +237,14 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                         ))}
                       </div>
                     )}
-                    <a href={wa(`Halo ${org.name}, saya tertarik paket ${p.name}.`)} target="_blank" rel="noreferrer" className="mt-5 block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.16em] text-white" style={{ backgroundColor: p.is_featured ? primary : accent }}>
-                      Tanya paket
-                    </a>
+                    <WoPackageButton
+                      slug={org.slug}
+                      vertical={org.vertical}
+                      pkg={{ id: p.id, name: p.name, price: p.price, inclusions: p.inclusions || [] }}
+                      packages={packages.map((item) => ({ id: item.id, name: item.name }))}
+                      accent={p.is_featured ? primary : accent}
+                      primary={primary}
+                    />
                     </div>
                   </article>
                 ))}
@@ -367,7 +373,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               <div className="p-5 md:p-6" style={{ backgroundColor: tokens.surfaceStrong }}>
                 <p className="font-headline-sm text-xl mb-2">Daftar / konsultasi</p>
                 <p className="text-[12px] opacity-70 mb-4">Isi data di bawah. Organizer akan menghubungi Anda untuk membahas paket dan tanggal.</p>
-                <WoLeadForm slug={org.slug} accent={accent} packages={packages.map((p) => ({ id: p.id, name: p.name }))} />
+                <WoLeadForm slug={org.slug} accent={accent} vertical={org.vertical} packages={packages.map((p) => ({ id: p.id, name: p.name }))} />
               </div>
             </div>
           </section>

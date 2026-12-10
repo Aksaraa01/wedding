@@ -25,6 +25,7 @@ export async function POST(
   const phone = String(body.phone || "").trim().slice(0, 40)
   const message = String(body.message || "").trim().slice(0, 2000)
   const packageInterest = String(body.package_interest || "").trim().slice(0, 160) || null
+  const quantity = Math.max(1, Math.min(999, Number(body.quantity) || 1))
   if (!name || !phone) {
     return NextResponse.json({ error: "Nama dan nomor WhatsApp wajib diisi." }, { status: 400 })
   }
@@ -50,6 +51,7 @@ export async function POST(
     email: String(body.email || "").trim() || null,
     wedding_date: /^\d{4}-\d{2}-\d{2}$/.test(String(body.wedding_date || "")) ? String(body.wedding_date) : null,
     guest_count: Number(body.guest_count) > 0 ? Number(body.guest_count) : null,
+    quantity,
     message: message || null,
     source: "website",
   })
