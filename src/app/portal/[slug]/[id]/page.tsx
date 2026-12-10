@@ -307,31 +307,52 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
 
             <section id="invitation" className="scroll-mt-24 border border-black/10 bg-white p-5">
               <h2 className="font-headline-sm text-xl">Undangan digital</h2>
-              <p className="mt-2 text-sm text-[#6b6259]">
-                {profile.is_published
-                  ? "Undangan aktif. Semua pengaturan ada di dashboard."
-                  : "Undangan belum aktif. Lengkapi dan publikasikan dari dashboard."}
-              </p>
-              <TransitionLink
-                href={`/dashboard/${profile.id}`}
-                label="Membuka dashboard undangan"
-                accent={accent}
-                name={org.name}
-                logo={org.logo_url}
-                className="mt-3 block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
-                style={{ backgroundColor: accent }}
-              >
-                Buka dashboard undangan
-              </TransitionLink>
-              {profile.is_published && (
-                <a
-                  href={invitationUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 block border border-black/15 px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-[#1A1817]"
-                >
-                  Lihat undangan
-                </a>
+              {profile.package_type ? (
+                <>
+                  <p className="mt-2 text-sm text-[#6b6259]">
+                    {profile.is_published
+                      ? "Undangan aktif. Semua pengaturan ada di dashboard."
+                      : "Undangan belum aktif. Lengkapi dan publikasikan dari dashboard."}
+                  </p>
+                  <TransitionLink
+                    href={`/dashboard/${profile.id}`}
+                    label="Membuka dashboard undangan"
+                    accent={accent}
+                    name={org.name}
+                    logo={org.logo_url}
+                    className="mt-3 block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+                    style={{ backgroundColor: accent }}
+                  >
+                    Buka dashboard undangan
+                  </TransitionLink>
+                  {profile.is_published && (
+                    <a
+                      href={invitationUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 block border border-black/15 px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-[#1A1817]"
+                    >
+                      Lihat undangan
+                    </a>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm text-[#6b6259]">
+                    Undangan digital belum aktif untuk proyek ini. Hubungi organizer Anda untuk menambahkannya.
+                  </p>
+                  {org.whatsapp && (
+                    <a
+                      href={`https://wa.me/${String(org.whatsapp).replace(/\D/g, "").replace(/^0/, "62")}?text=${encodeURIComponent(`Halo ${org.name}, saya ingin menambahkan undangan digital untuk proyek kami.`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+                      style={{ backgroundColor: accent }}
+                    >
+                      Hubungi organizer
+                    </a>
+                  )}
+                </>
               )}
             </section>
 

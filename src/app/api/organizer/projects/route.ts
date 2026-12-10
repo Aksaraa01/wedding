@@ -141,6 +141,10 @@ export async function POST(req: Request) {
     )
   }
 
+  if (!String(body.wo_package_id || "").trim()) {
+    return NextResponse.json({ error: "Paket organizer wajib dipilih." }, { status: 400 })
+  }
+
   let woPackage: {
     id: string
     name: string
@@ -164,15 +168,17 @@ export async function POST(req: Request) {
   }
 
   // A WO package decides its own entitlement: it may deliberately contain only
-  // buku tamu / galeri. Only a package-less project falls back to Signature.
-  let entitlement: string | null = woPackage ? woPackage.entitlement_package_code || null : "signature"
+  // buku tamu / galeri. A package without an invitation entitlement stays
+  // without one; the organizer must add an invitation before the client gets a
+  // dashboard. Never default an organizer project to Signature.
+  let entitlement: string | null = woPackage ? woPackage.entitlement_package_code || null : null
   if (entitlement) {
     const { data: entitlementRow } = await supabaseAdmin
       .from("packages")
       .select("code")
       .eq("code", entitlement)
       .maybeSingle()
-    if (!entitlementRow) entitlement = woPackage ? null : "signature"
+    if (!entitlementRow) entitlement = null
   }
 
   let slug: string
@@ -238,17 +244,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: profileError?.message || "Gagal membuat proyek." }, { status: 500 })
   }
 
-  // Ops needs every organizer project in the queue so they can prepare the
-  // invitation and mark the organizer's settlement ("lunas" in ops).
-  await supabaseAdmin.from("ops_queue").insert({
-    wedding_profile_id: profile.id,
-    status: "belum_bayar",
-    sla_started_at: new Date().toISOString(),
-  })
+  // Only a project with an Aksaraa package belongs to the Aksaraa side: queue
+  // it for ops and tell the sales group. A project without an invitation
+  // package stays entirely inside the organizer's own portal.
+  if (entitlement) {
+    await supabaseAdmin.from("ops_queue").insert({
+      wedding_profile_id: profile.id,
+      status: "belum_bayar",
+      sla_started_at: new Date().toISOString(),
+    })
 
-  // Same sales group as direct registrations, prefixed with the organizer so
-  // the team knows which partner owns the couple. Never block the response.
-  void notifyOrganizerProjectGroup({
+    // Same sales group as direct registrations, prefixed with the organizer so
+    // the team knows which partner owns the couple. Never block the response.
+    void notifyOrganizerProjectGroup({
     organization_name: guard.member.organization.name,
     organization_slug: guard.member.organization.slug,
     wedding_profile_id: profile.id,
@@ -258,7 +266,8 @@ export async function POST(req: Request) {
     package_name: woPackage?.name || null,
     price,
     payment_status: paymentStatus,
-  }).catch((error: unknown) => console.error("[organizer] group notification failed", error))
+    }).catch((error: unknown) => console.error("[organizer] group notification failed", error))
+  }
 
   const actor = guard.member.id
   await Promise.all([
