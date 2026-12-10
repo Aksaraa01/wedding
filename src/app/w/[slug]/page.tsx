@@ -88,6 +88,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return (await organizationSiteMetadata(slug)) || {}
   }
 
+  // An organizer project without an Aksaraa package has no invitation yet, so
+  // do not publish a wedding share card for it.
+  if (profile.organization_id && !(profile as { package_type?: string | null }).package_type) {
+    return { title: "Undangan belum aktif", robots: { index: false, follow: false } }
+  }
+
   const name1 = (profile.groom_full_name || profile.groom_name || "").trim()
   const name2 = (profile.bride_full_name || profile.bride_name || "").trim()
 
