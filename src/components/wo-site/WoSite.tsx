@@ -5,6 +5,7 @@ import WoHeroVideo from "@/components/wo-site/WoHeroVideo"
 import WoLeadForm from "@/components/wo-site/WoLeadForm"
 import WoPackageButton from "@/components/wo-site/WoPackageButton"
 import SafeImage from "@/components/wo-site/SafeImage"
+import WoPortfolioVideo from "@/components/wo-site/WoPortfolioVideo"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
 import WoTestimonials from "@/components/wo-site/WoTestimonials"
 import type { WoAttachment } from "@/lib/attachments"
@@ -174,7 +175,7 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
               <div className={theme === "garden" ? "md:order-2" : ""}>
                 <SectionTitle kicker="Tentang" title={content.about.heading} accent={accent} />
                 <p className="mt-4 text-sm md:text-base leading-7 opacity-75 whitespace-pre-line">{content.about.body}</p>
-                <div className="mt-7 grid grid-cols-3 gap-4">
+                <div className={`mt-7 grid grid-cols-3 gap-4 ${content.about.stats.length === 0 ? "hidden" : ""}`}>
                   {content.about.stats.map((s) => (
                     <div key={s.label} className="border-t pt-3" style={{ borderColor: `${accent}66` }}>
                       <p className="font-headline-sm text-2xl md:text-3xl" style={{ color: primary }}>{s.value}</p>
@@ -286,7 +287,13 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
                 {content.portfolio.items.map((item, i) => (
                   <figure key={`${item.title}-${i}`} className="overflow-hidden">
                     <div className="aspect-[4/5] overflow-hidden" style={{ backgroundColor: tokens.surfaceStrong }}>
-                      <SafeImage src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" placeholderClassName="w-full h-full" />
+                      <WoPortfolioVideo
+                        videoUrl={item.videoUrl}
+                        imageUrl={item.imageUrl}
+                        alt={item.title}
+                        imageClassName="h-full w-full object-cover"
+                        placeholderClassName="h-full w-full"
+                      />
                     </div>
                     {item.gallery && item.gallery.filter(Boolean).length > 0 && (
                       <div className="mt-1 grid grid-cols-4 gap-1">
