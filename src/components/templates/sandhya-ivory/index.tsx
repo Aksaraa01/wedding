@@ -521,7 +521,7 @@ export default function SandhyaIvory(profile: TemplateProps) {
             )}
           </div>
           <div className="tpl-preload-brand">
-            <img src={A} alt={t("aksaraaBrand", lang)} className="tpl-preload-brand__logo" />
+            <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : A} alt={profile.brand?.name || t("aksaraaBrand", lang)} className="tpl-preload-brand__logo" />
           </div>
         </div>
       )}
@@ -965,9 +965,9 @@ export default function SandhyaIvory(profile: TemplateProps) {
                     className="tpl-footer__link"
                   >
                     <span className="tpl-footer__badge">
-                      <img src={A} alt={t("aksaraaBrand", lang)} className="tpl-footer__logo" draggable={false} />
+                      <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : A} alt={profile.brand?.name || t("aksaraaBrand", lang)} className="tpl-footer__logo" draggable={false} />
                     </span>
-                    <span className="tpl-footer__cta">{t("weddingByAksaraa", lang)}</span>
+                    <span className="tpl-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : t("weddingByAksaraa", lang)}</span>
                   </a>
                   <p className="tpl-footer__text">{tf("sandhyaCopyright", lang, { year: new Date().getFullYear(), couple: coupleLabel })}</p>
                 </footer>

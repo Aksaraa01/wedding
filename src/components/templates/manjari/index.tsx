@@ -401,7 +401,7 @@ export default function Manjari(profile: TemplateProps) {
                   <span className="tpl-footer__badge">
                     <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} className="tpl-footer__logo" draggable={false} />
                   </span>
-                  <span className="tpl-footer__cta">{lang === "en" ? "Wedding by Aksaraa" : "Undangan Pernikahan oleh Aksaraa"}</span>
+                  <span className="tpl-footer__cta">{profile.brand ? (lang === "en" ? `Wedding by ${profile.brand.name}` : `Undangan Pernikahan oleh ${profile.brand.name}`) : (lang === "en" ? "Wedding by Aksaraa" : "Undangan Pernikahan oleh Aksaraa")}</span>
                 </a>
                 <p className="tpl-footer__text">© {new Date().getFullYear()} {coupleLabel}. All rights reserved.</p>
               </footer>

@@ -62,7 +62,7 @@ export default function Closing({ photos, coupleLabel, language, message, title,
             />
           </span>
           <span className="text-[10px] uppercase text-white/60 transition-colors duration-300 group-hover:text-white/90" style={{ letterSpacing: "0.3em" }}>
-            Wedding by Aksaraa
+            {brand ? `Wedding by ${brand.name}` : "Wedding by Aksaraa"}
           </span>
         </a>
 
