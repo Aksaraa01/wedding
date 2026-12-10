@@ -5,10 +5,10 @@ import { requireOpsEmployee } from "@/lib/ops-auth"
 import { checkOrganizationSlug } from "@/lib/orgSlugCheck"
 import { isWoThemeId } from "@/lib/woThemes"
 import { listCommissionSettings } from "@/lib/commerce"
+import { isOrgVertical } from "@/lib/verticals"
 
 export const dynamic = "force-dynamic"
 
-const VERTICALS = ["wedding", "salon", "photography", "event", "other"]
 const PLANS = ["starter", "growth", "enterprise"]
 const BILLING = ["trial", "active", "past_due", "cancelled"]
 
@@ -127,7 +127,7 @@ export async function PATCH(
   if (body.accent_color !== undefined) patch.accent_color = color(body.accent_color, "#B89058")
 
   if (body.vertical !== undefined) {
-    if (!VERTICALS.includes(String(body.vertical))) {
+    if (!isOrgVertical(body.vertical)) {
       return NextResponse.json({ error: "Jenis usaha tidak valid." }, { status: 400 })
     }
     patch.vertical = String(body.vertical)
