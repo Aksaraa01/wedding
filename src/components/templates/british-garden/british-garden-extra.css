@@ -564,7 +564,7 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 
 /* ── gift address: reference "Send us a gift" band ──────────────────────── */
 /* breathing room between the footage and the wedding-gift section */
-.british-garden-root .wedding-gift-wrap{margin:clamp(28px,5vw,56px) auto 0}
+.british-garden-root .wedding-gift-wrap{margin:clamp(36px,6vw,72px) auto 0}
 
 .british-garden-root .bg-gift-address{padding:8% 35px 7%;text-align:center;background:transparent}
 .british-garden-root .bg-gift-address__inner{
