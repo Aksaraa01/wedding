@@ -353,3 +353,19 @@ Hard rules for this page:
   Then downscale or re-encode to JPEG around 60 to 200 KB.
 - Primary actions stay terracotta (`#B34E3F`, hover `#9E3B2D`). No black CTAs.
 - No em dashes in customer copy.
+
+### Website packages, leads and verticals
+
+- **Pilih paket opens the lead form, not WhatsApp.** `WoPackageButton` shows the
+  package summary and the same `WoLeadForm` used by Daftar/konsultasi, with the
+  package preselected. Submitting writes `organization_leads` (source
+  `website`) and notifies the organizer, so the inquiry lands in the Lead list.
+- **`organization_leads.quantity`** (default 1, migration
+  `20261210000001_org_lead_quantity.sql`) records how many packages or units a
+  guest asked for.
+- **Verticals live in `src/lib/verticals.ts`**: wedding, event, photography,
+  videography, salon, bridal, decor, catering, venue, kids, corporate, other.
+  Ops forms, tenant copy (`verticalCopy`), and the lead form all read that list;
+  add a type there, never in one surface only.
+- **`usesGuests`** drives the "Estimasi tamu" field. `other` (Lainnya) does not
+  ask for a headcount; every other vertical keeps it.

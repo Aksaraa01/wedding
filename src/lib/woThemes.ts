@@ -1,6 +1,8 @@
 // WO website themes. Pure and client-safe: the public renderer, the organizer
 // editor, and the ops preview all share this registry and content normalizer.
 
+import { normalizeVertical, type OrgVerticalCode } from "@/lib/verticals"
+
 export type WoThemeId = "editorial" | "garden" | "studio" | "canvas"
 
 export type WoSiteSectionId =
@@ -113,11 +115,9 @@ export function isWoThemeId(value: unknown): value is WoThemeId {
   return typeof value === "string" && value in WO_THEMES
 }
 
-export type OrgVertical = "wedding" | "salon" | "photography" | "event" | "other"
+export type OrgVertical = OrgVerticalCode
 
-export function normalizeVertical(value: unknown): OrgVertical {
-  return value === "salon" || value === "photography" || value === "event" || value === "other" ? value : "wedding"
-}
+export { normalizeVertical }
 
 export function verticalCopy(vertical: unknown) {
   switch (normalizeVertical(vertical)) {
@@ -125,8 +125,22 @@ export function verticalCopy(vertical: unknown) {
       return { organizer: "Beauty Salon", event: "perawatan", client: "klien", portfolio: "Hasil Karya" }
     case "photography":
       return { organizer: "Photography Studio", event: "sesi foto", client: "klien", portfolio: "Portfolio Foto" }
+    case "videography":
+      return { organizer: "Videography Studio", event: "produksi video", client: "klien", portfolio: "Portfolio Video" }
+    case "bridal":
+      return { organizer: "Bridal & Makeup", event: "sesi bridal", client: "klien", portfolio: "Hasil Bridal" }
     case "event":
       return { organizer: "Event Organizer", event: "acara", client: "klien", portfolio: "Portfolio Acara" }
+    case "decor":
+      return { organizer: "Dekorasi & Florist", event: "dekorasi", client: "klien", portfolio: "Portfolio Dekorasi" }
+    case "catering":
+      return { organizer: "Katering", event: "acara", client: "klien", portfolio: "Menu & Hidangan" }
+    case "venue":
+      return { organizer: "Venue", event: "acara", client: "klien", portfolio: "Venue Kami" }
+    case "kids":
+      return { organizer: "Kids Party Planner", event: "pesta", client: "orang tua", portfolio: "Portfolio Pesta" }
+    case "corporate":
+      return { organizer: "Corporate Event", event: "acara perusahaan", client: "klien", portfolio: "Portfolio Perusahaan" }
     case "other":
       return { organizer: "Organizer", event: "layanan", client: "klien", portfolio: "Portfolio" }
     default:
@@ -166,27 +180,8 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
   const city = (org.city || org.service_area || "Indonesia").trim()
   const name = org.name || verticalCopy(org.vertical).organizer
   const labels = verticalCopy(org.vertical)
-  const services =
-    normalizeVertical(org.vertical) === "salon"
-      ? [
-          { title: "Hair & Makeup", description: "Look natural hingga glamour untuk acara Anda." },
-          { title: "Bridal Styling", description: "Konsultasi look pengantin, trial, dan hari-H." },
-          { title: "Hair Treatment", description: "Perawatan rambut dan kulit sebelum acara." },
-          { title: "Makeup Class", description: "Kelas makeup personal atau grup." },
-        ]
-      : normalizeVertical(org.vertical) === "photography"
-        ? [
-            { title: "Wedding Photography", description: "Dokumentasi akad, resepsi, dan momen keluarga." },
-            { title: "Pre-wedding Session", description: "Sesi foto konsep di studio atau luar ruang." },
-            { title: "Event Coverage", description: "Foto dan video untuk acara perusahaan atau pribadi." },
-            { title: "Product Photography", description: "Foto produk untuk brand dan katalog online." },
-          ]
-        : [
-            { title: "Full Wedding Planning", description: "Dari konsep, venue, vendor, undangan, hingga koordinasi hari-H." },
-            { title: "Partial Planning", description: "Bantuan untuk bagian tertentu: dekorasi, vendor, rundown, atau undangan." },
-            { title: "Day-of Coordination", description: "Tim profesional yang memastikan hari acara berjalan sesuai rencana." },
-            { title: "Destination Wedding", description: "Perencanaan acara di luar kota dengan koordinasi vendor lokal." },
-          ]
+  const vertical = normalizeVertical(org.vertical)
+  const services = defaultServicesFor(vertical)
   return {
     appearance: { background: "" },
     hero: {
@@ -429,4 +424,79 @@ export function socialHandle(value: unknown): string {
   const urlMatch = raw.match(/(?:instagram\.com|tiktok\.com)\/@?([A-Za-z0-9._]+)/i)
   const handle = (urlMatch ? urlMatch[1] : raw).replace(/^@+/, "")
   return /^[A-Za-z0-9._]{1,60}$/.test(handle) ? handle : ""
+}
+
+function defaultServicesFor(vertical: OrgVerticalCode): { title: string; description: string }[] {
+  switch (vertical) {
+    case "salon":
+      return [
+        { title: "Hair & Makeup", description: "Look natural hingga glamour untuk acara Anda." },
+        { title: "Bridal Styling", description: "Konsultasi look pengantin, trial, dan hari-H." },
+        { title: "Hair Treatment", description: "Perawatan rambut dan kulit sebelum acara." },
+        { title: "Makeup Class", description: "Kelas makeup personal atau grup." },
+      ]
+    case "photography":
+      return [
+        { title: "Wedding Photography", description: "Dokumentasi akad, resepsi, dan momen keluarga." },
+        { title: "Pre-wedding Session", description: "Sesi foto konsep di studio atau luar ruang." },
+        { title: "Event Coverage", description: "Foto dan video untuk acara perusahaan atau pribadi." },
+        { title: "Product Photography", description: "Foto produk untuk brand dan katalog online." },
+      ]
+    case "videography":
+      return [
+        { title: "Wedding Film", description: "Film sinematik untuk akad dan resepsi." },
+        { title: "Event Documentation", description: "Dokumentasi video acara perusahaan dan pribadi." },
+        { title: "Brand Video", description: "Video profil dan konten kampanye untuk brand." },
+        { title: "Drone Coverage", description: "Pengambilan gambar udara untuk acara outdoor." },
+      ]
+    case "bridal":
+      return [
+        { title: "Bridal Makeup", description: "Rias pengantin dengan trial sebelum hari-H." },
+        { title: "Engagement Look", description: "Rias dan styling untuk sesi pertunangan." },
+        { title: "Family Makeup", description: "Rias untuk keluarga inti di hari acara." },
+        { title: "Hair Styling", description: "Penataan rambut sesuai tema acara." },
+      ]
+    case "decor":
+      return [
+        { title: "Dekorasi Akad", description: "Konsep dekorasi akad sesuai tema pilihan." },
+        { title: "Dekorasi Resepsi", description: "Panggung, meja tamu, dan area foto." },
+        { title: "Bunga & Florist", description: "Rangkaian bunga segar untuk acara." },
+        { title: "Setup & Bongkar", description: "Tim dekorasi memasang dan membongkar di lokasi." },
+      ]
+    case "catering":
+      return [
+        { title: "Prasmanan", description: "Menu prasmanan dengan pilihan lauk dan dessert." },
+        { title: "Buffet & Stall", description: "Booth makanan untuk tamu sepanjang acara." },
+        { title: "Tasting Session", description: "Cicip menu sebelum acara untuk finalisasi." },
+        { title: "Perlengkapan Acara", description: "Meja, piring, dan layanan pramusaji." },
+      ]
+    case "venue":
+      return [
+        { title: "Indoor Venue", description: "Ruang acara tertutup dengan kapasitas fleksibel." },
+        { title: "Outdoor Venue", description: "Area terbuka untuk acara garden dan malam." },
+        { title: "Site Visit", description: "Jadwalkan kunjungan untuk melihat tata letak." },
+        { title: "Fasilitas Acara", description: "Parkir, ruang rias, dan area tamu." },
+      ]
+    case "kids":
+      return [
+        { title: "Paket Pesta", description: "Tema, dekorasi, dan permainan untuk anak." },
+        { title: "Entertainment", description: "MC, badut, dan aktivitas panggung." },
+        { title: "Katering Anak", description: "Menu dan snack yang disukai anak." },
+        { title: "Goodie Bag", description: "Bingkisan pulang untuk tamu kecil." },
+      ]
+    case "corporate":
+      return [
+        { title: "Gathering & Offsite", description: "Perencanaan acara perusahaan di dalam dan luar kota." },
+        { title: "Launching Produk", description: "Konsep acara, panggung, dan tamu undangan." },
+        { title: "Seminar & Workshop", description: "Pengaturan ruang, registrasi, dan dokumentasi." },
+        { title: "Award & Dinner", description: "Malam penghargaan dengan rundown resmi." },
+      ]
+    default:
+      return [
+        { title: "Full Wedding Planning", description: "Dari konsep, venue, vendor, undangan, hingga koordinasi hari-H." },
+        { title: "Partial Planning", description: "Bantuan untuk bagian tertentu: dekorasi, vendor, rundown, atau undangan." },
+        { title: "Day-of Coordination", description: "Tim profesional yang memastikan hari acara berjalan sesuai rencana." },
+        { title: "Destination Wedding", description: "Perencanaan acara di luar kota dengan koordinasi vendor lokal." },
+      ]
+  }
 }
