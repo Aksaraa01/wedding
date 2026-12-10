@@ -478,6 +478,48 @@ Run a local standalone build pointed at the **staging** Supabase and smoke test 
 - Testing on **production** must ONLY touch the rafi-novi couple (profile `wedding_profiles.id` `6a7ad151-c3b4-43e8-8429-0b58b4d0736b`, queue `ops_queue.id` `39936c3e-a136-405f-a39b-e469b3e7997c`, WA `+62823`, slug `rafi-novi`). Do NOT modify data of any other user/couple on prod.
 - Prod testing sometimes requires DB changes (status flips, feedback_submissions updates, payment flags, etc.). Apply them to the rafi-novi profile only, ideally via one-off scripts using `SUPABASE_SERVICE_ROLE_KEY` from `.env.local.prod`, and revert afterwards when the test is for a one-way action (e.g. status transitions with audit-log side-effects).
 
+#### Organizer test tenant (production)
+
+One organizer tenant exists in production for white-label checks. It is the only
+organizer you may create projects under, just as rafi-novi is the only couple.
+
+| Item | Value |
+|---|---|
+| Organizer | White Label Test |
+| Slug | `whitelabel-test` |
+| Owner login | `owner@whitelabel.test` |
+| Back office | `https://aksaraa.com/organizer/app` |
+| Website (subdomain) | `https://whitelabel-test.aksaraa.com` |
+| Website (path form) | `https://aksaraa.com/o/whitelabel-test` |
+| Test project | Raka & Sinta, 2027-11-20, `https://raka-sinta.aksaraa.com` |
+| Packages | Test Silver Rp25.000.000, Test Gold Rp45.000.000 |
+
+The owner password is a credential. It lives in `.env.ops` as
+`TEST_ORGANIZER_PASSWORD`, never in git, an issue, or a chat transcript. Rotate
+it after a review, and delete the tenant when the white-label work is finished.
+
+White-label checklist:
+
+1. `{slug}.aksaraa.com` serves the tenant site. Caddy rewrites `*.aksaraa.com`
+   `/` to `/w/{slug}`; `/w/[slug]` resolves a couple first and falls back to an
+   active organization with that slug, so organizer subdomains need no Caddy
+   change. The path form `/o/{slug}` uses the same loader.
+2. `<title>`, `twitter:title`, `twitter:description`, and `og:site_name` must be
+   the organizer name. Any "Aksaraa Wedding" metadata is a leak.
+3. The guest invitation on `{couple}.aksaraa.com` must show no visible Aksaraa
+   text; `og:site_name` is the organizer.
+4. Creating a project from the organizer must write a `notification_log` row
+   with `kind = organizer_project` and post to `WA_TARGET_GROUP_JID` starting
+   with `Organizer: <name>`. The message must not include a client portal link.
+5. "Pilih paket" opens the lead form with the package preselected and writes
+   `organization_leads` (source `website`, `quantity`).
+6. Delete a project created only for a notification test: `ops_queue`,
+   `project_updates`, `notification_log`, then `wedding_profiles`.
+
+Tenant site defaults must stay free of the Aksaraa brand. The package FAQ answer
+and the site twitter card were both fixed for this reason; existing tenants keep
+their stored copy until they edit it.
+
 ### Deploy
 The VPS has 2GB RAM and CANNOT run `next build`. Build locally, ship the build
 output, then restart PM2 — all handled by `npm run deploy`.
