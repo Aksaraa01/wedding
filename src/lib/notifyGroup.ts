@@ -205,6 +205,7 @@ export async function notifyFeedbackBaruGroup(payload: FeedbackPayload): Promise
 type OrganizerProjectPayload = {
   organization_name: string
   organization_slug: string
+
   wedding_profile_id: string
   couple: string
   whatsapp_number: string
@@ -245,7 +246,6 @@ export async function notifyOrganizerProjectGroup(payload: OrganizerProjectPaylo
     ...(priceLine ? [priceLine] : []),
     `Status Bayar: ${payment}`,
     `Tanggal Buat: ${formatDateWIB(new Date())}`,
-    `Portal klien: https://aksaraa.com/portal/${payload.organization_slug}/${payload.wedding_profile_id}`,
     ``,
     `Follow-up lewat organizer, cek progres di https://wedding.aksaraa.com/ops`,
   ]

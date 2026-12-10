@@ -317,12 +317,13 @@ export default function OrganizerLandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="font-label-md text-[10px] uppercase tracking-[0.24em] text-[#E8B9A5] md:text-[11px]">
-                Empat tema full bleed
+                Empat tema
               </p>
               <h2 className="mt-3 font-headline-md text-[28px] leading-tight md:text-4xl">Website yang terasa milik Anda.</h2>
               <p className="mt-3 text-[13px] leading-6 text-brand-cream/70 md:mt-4 md:text-sm md:leading-7">
                 Pilih tema, isi konten, atur warna latar, lalu publikasikan. Tanpa coding dan tanpa menunggu
-                desainer. Semua tema tampil penuh sampai tepi layar, di desktop maupun di ponsel.
+                desainer. Di bawah ini tiap tema ditampilkan dalam bingkai contoh, lengkap dengan nama dan
+                keterangannya.
               </p>
             </div>
             <p className="hidden text-[10px] uppercase tracking-[0.18em] text-brand-cream/50 md:block">
@@ -331,11 +332,25 @@ export default function OrganizerLandingPage() {
           </div>
         </div>
 
-        <div className="w-full">
+        <div className="w-full px-3 pb-2 md:px-0">
           {THEMES.map((theme, index) => (
-            <article key={theme.id} className="w-full border-t border-white/10">
-              <div className="relative w-full overflow-hidden bg-[#0f0d0b]">
-                {/* Desktop: the real desktop site, edge to edge. */}
+            <article
+              key={theme.id}
+              className="mx-auto mb-6 w-full max-w-[1400px] overflow-hidden rounded-2xl border border-white/10 bg-[#141110] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] md:mb-10 md:rounded-3xl"
+            >
+              <div className="flex items-center gap-2 border-b border-white/10 bg-[#1b1713] px-4 py-2.5">
+                <span className="flex items-center gap-1.5" aria-hidden>
+                  <span className="h-2 w-2 rounded-full bg-white/20" />
+                  <span className="h-2 w-2 rounded-full bg-white/20" />
+                  <span className="h-2 w-2 rounded-full bg-white/20" />
+                </span>
+                <span className="ml-2 truncate text-[10px] tracking-[0.12em] text-white/50">{theme.id}.aksaraa.com</span>
+                <span className="ml-auto hidden text-[9px] uppercase tracking-[0.14em] text-white/35 sm:block">
+                  Contoh website
+                </span>
+              </div>
+              <div className="relative bg-[#0f0d0b]">
+                {/* Desktop: the real desktop site inside the frame. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/organizer/themes/${theme.id}.webp`}
@@ -343,35 +358,37 @@ export default function OrganizerLandingPage() {
                   loading="lazy"
                   className="hidden aspect-[16/10] w-full object-cover object-top md:block"
                 />
-                {/* Mobile: the real mobile site, not the desktop image scaled down. */}
+                {/* Mobile: the real mobile site, cropped to its hero. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/organizer/themes/${theme.id}-mobile.webp`}
                   alt={`Contoh website organizer tema ${theme.name} di ponsel`}
                   loading="lazy"
-                  className="aspect-[640/1385] w-full object-cover object-top md:hidden"
+                  className="aspect-[4/5] w-full object-cover object-top md:hidden"
                 />
               </div>
-              <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-3 px-5 py-6 md:px-8 md:py-8">
-                <div className="max-w-xl">
-                  <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-[#E8B9A5]">
-                    Tema {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-1 font-headline-md text-2xl leading-tight md:text-[30px]">{theme.name}</h3>
-                  <p className="mt-2 text-[12.5px] leading-6 text-brand-cream/75 md:text-sm md:leading-7">
-                    {theme.description}
-                  </p>
+              <div className="border-t border-white/10 p-5 md:p-7">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div className="max-w-xl">
+                    <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-[#E8B9A5]">
+                      Tema {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="mt-1 font-headline-md text-2xl leading-tight md:text-[30px]">{theme.name}</h3>
+                    <p className="mt-2 text-[12.5px] leading-6 text-brand-cream/75 md:text-sm md:leading-7">
+                      {theme.description}
+                    </p>
+                  </div>
+                  <ul className="flex max-w-full flex-wrap gap-1.5">
+                    {theme.tags.map((tag) => (
+                      <li
+                        key={tag}
+                        className="rounded-full border border-white/25 px-3 py-1.5 text-[9px] font-label-md uppercase tracking-[0.14em] text-brand-cream/85 md:text-[10px]"
+                      >
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="flex max-w-full flex-wrap gap-1.5">
-                  {theme.tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className="rounded-full border border-white/25 px-3 py-1.5 text-[9px] font-label-md uppercase tracking-[0.14em] text-brand-cream/85 md:text-[10px]"
-                    >
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
               </div>
             </article>
           ))}
