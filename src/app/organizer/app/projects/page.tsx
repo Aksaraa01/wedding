@@ -178,6 +178,10 @@ export default function OrganizerProjectsPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError("")
+    if (!form.wo_package_id) {
+      setError("Pilih paket organizer terlebih dahulu.")
+      return
+    }
     setSaving(true)
     try {
       const res = await fetch("/api/organizer/projects", {
@@ -453,8 +457,13 @@ export default function OrganizerProjectsPage() {
               </label>
               <label className="block">
                 <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Paket</span>
-                <select value={form.wo_package_id} onChange={(e) => setForm({ ...form, wo_package_id: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm">
-                  <option value="">Belum pilih paket</option>
+                <select
+                  value={form.wo_package_id}
+                  onChange={(e) => setForm({ ...form, wo_package_id: e.target.value })}
+                  required
+                  className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">Pilih paket</option>
                   {packages.map((p) => <option key={p.id} value={p.id}>{p.name} · {rupiah(p.price)}</option>)}
                 </select>
               </label>

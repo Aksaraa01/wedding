@@ -6,6 +6,7 @@ import { copyPlainText } from "@/lib/clipboard"
 import TransitionLink from "@/components/TransitionLink"
 import { compressImage } from "@/lib/imageCompress"
 import { formatIdDate } from "@/lib/formatDate"
+import { waLink } from "@/lib/contact"
 import { coupleLabel } from "@/lib/projectName"
 import { DEFAULT_WO_STAGES, woStageLabel, woStageProgress, type WoStage } from "@/lib/woStages"
 import { normalizeAttachments, type WoAttachment } from "@/lib/attachments"
@@ -82,6 +83,7 @@ function when(iso: string) {
 export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const [project, setProject] = useState<Project | null>(null)
+  const [inviteUpsellOpen, setInviteUpsellOpen] = useState(false)
   const [updates, setUpdates] = useState<Update[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
   const [packages, setPackages] = useState<PackageRow[]>([])
@@ -346,6 +348,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const portalUrl = orgSlug ? `${origin}/portal/${orgSlug}/${id}` : ""
   const invitationUrl = project ? `${origin}/w/${project.slug}` : ""
   const currentPackage = pkgOf(project)
+  const invitationActive = Boolean(project?.package_type)
   const doneTasks = useMemo(() => tasks.filter((t) => t.status === "done").length, [tasks])
 
   if (loading) return <p className="text-sm text-brand-slate">Memuat proyek…</p>
@@ -360,24 +363,35 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
           <p className="mt-1 text-sm text-brand-slate">{formatIdDate(project.estimated_wedding_date)} · {project.estimated_guest_count} tamu · {project.whatsapp_number}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <TransitionLink
-            href={`/dashboard/${project.id}?from=organizer&project=${project.id}`}
-            label="Membuka dashboard undangan"
-            accent={orgAccent}
-            name={orgName}
-            logo={orgLogo}
-            className="bg-brand-charcoal text-brand-cream px-3 py-2 text-[10px] font-label-md uppercase tracking-widest"
-          >
-            Dashboard undangan
-          </TransitionLink>
+          {invitationActive ? (
+            <TransitionLink
+              href={`/dashboard/${project.id}?from=organizer&project=${project.id}`}
+              label="Membuka dashboard undangan"
+              accent={orgAccent}
+              name={orgName}
+              logo={orgLogo}
+              className="bg-brand-charcoal text-brand-cream px-3 py-2 text-[10px] font-label-md uppercase tracking-widest"
+            >
+              Dashboard undangan
+            </TransitionLink>
+          ) : (
+            <button
+              onClick={() => setInviteUpsellOpen(true)}
+              className="bg-brand-terracotta px-3 py-2 text-[10px] font-label-md uppercase tracking-widest text-white"
+            >
+              Aktifkan undangan
+            </button>
+          )}
           {portalUrl && (
             <button onClick={() => copyPlainText(portalUrl)} className="border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-widest hover:bg-white">
               Copy link portal
             </button>
           )}
-          <a href={invitationUrl} target="_blank" rel="noreferrer" className="border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-widest hover:bg-white">
-            Preview undangan
-          </a>
+          {invitationActive && (
+            <a href={invitationUrl} target="_blank" rel="noreferrer" className="border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-widest hover:bg-white">
+              Preview undangan
+            </a>
+          )}
         </div>
       </div>
 
@@ -800,6 +814,63 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
           </section>
         </div>
       </div>
+      {inviteUpsellOpen && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 md:items-center md:p-6" onClick={() => setInviteUpsellOpen(false)} role="presentation">
+          <div
+            className="w-full max-w-md overflow-hidden rounded-t-[28px] bg-white shadow-2xl md:rounded-3xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Aktifkan undangan digital"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="bg-gradient-to-br from-[#C05A48] via-[#A94737] to-[#6E2A22] p-5 text-white">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/40 md:hidden" aria-hidden />
+              <p className="text-[9px] font-label-md uppercase tracking-[0.18em] text-white/70">Undangan digital</p>
+              <h2 className="mt-1 font-headline-sm text-xl">Aktifkan undangan untuk klien ini</h2>
+              <p className="mt-1 text-[12px] leading-5 text-white/75">
+                Proyek ini belum punya paket undangan, jadi dashboard dan tautan undangan belum aktif.
+              </p>
+            </div>
+            <div className="space-y-3 p-5">
+              {[
+                "Pilih desain undangan dari katalog Aksaraa.",
+                "Aktifkan paket undangan, lalu dashboard klien terbuka otomatis.",
+                "Tautan undangan siap dibagikan ke tamu dengan brand organizer Anda.",
+              ].map((line) => (
+                <p key={line} className="flex gap-2 text-[12.5px] leading-5 text-brand-charcoal">
+                  <span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-terracotta" aria-hidden />
+                  {line}
+                </p>
+              ))}
+              <div className="space-y-2 pt-1">
+                <a
+                  href="https://aksaraa.com/templates"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-center rounded-full bg-brand-terracotta px-4 py-3 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+                >
+                  Lihat daftar template
+                </a>
+                <a
+                  href={waLink(`Halo Aksaraa, saya ingin menambahkan undangan digital untuk proyek ${coupleLabel(project.bride_name, project.groom_name)} (${project.slug}).`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-center gap-2 rounded-full border border-brand-border px-4 py-3 text-[10px] font-label-md uppercase tracking-[0.14em]"
+                >
+                  <span className="material-symbols-outlined text-[15px]">support_agent</span>
+                  Hubungi admin
+                </a>
+                <button
+                  onClick={() => setInviteUpsellOpen(false)}
+                  className="w-full py-2 text-[10px] font-label-md uppercase tracking-[0.14em] text-brand-slate"
+                >
+                  Nanti saja
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

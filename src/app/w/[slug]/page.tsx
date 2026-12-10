@@ -310,6 +310,22 @@ export default async function WeddingInvitation({
     notFound()
   }
 
+  // An organizer project only reaches the Aksaraa invitation once a package is
+  // attached. Without one it stays inside the organizer portal, never on
+  // wedding.aksaraa.com.
+  if (profile.organization_id && !profile.package_type) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 32, fontFamily: "Georgia, serif", textAlign: "center" }}>
+        <div>
+          <p style={{ fontSize: 22 }}>{resolveCoupleName(profile)}</p>
+          <p style={{ marginTop: 8, fontSize: 14, opacity: 0.7 }}>
+            Undangan belum aktif. Hubungi organizer Anda untuk mengaktifkan undangan digital.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   // Ops executed the invitation teardown: the link is over, regardless of date.
   // (Enforcement happens only after Ops executes — never from the computed date.)
   if ((profile as { invitation_disabled_at?: string | null }).invitation_disabled_at) {
