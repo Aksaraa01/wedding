@@ -3,6 +3,7 @@ import type { WoContrast, WoThemeId, WoSiteContent, WoSiteSectionId } from "@/li
 import WoLeadForm from "@/components/wo-site/WoLeadForm"
 import WoPackageButton from "@/components/wo-site/WoPackageButton"
 import SafeImage from "@/components/wo-site/SafeImage"
+import WoPortfolioVideo from "@/components/wo-site/WoPortfolioVideo"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
 import WoHeroVideo from "@/components/wo-site/WoHeroVideo"
 import WoTestimonials from "@/components/wo-site/WoTestimonials"
@@ -130,7 +131,7 @@ export default function WoCanvasSite({
               <p className="text-[10px] font-label-md uppercase tracking-[0.26em] text-white/70">Tentang</p>
               <h2 className="mt-3 font-display-lg text-3xl leading-tight md:text-[46px]">{content.about.heading}</h2>
               <p className="mt-5 whitespace-pre-line text-sm leading-7 text-white/85 md:text-base md:leading-8">{content.about.body}</p>
-              <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/20 pt-5">
+              <div className={`mt-8 grid grid-cols-3 gap-4 border-t border-white/20 pt-5 ${content.about.stats.length === 0 ? "hidden" : ""}`}>
                 {content.about.stats.map((stat) => (
                   <div key={stat.label}>
                     <p className="font-headline-sm text-2xl md:text-3xl">{stat.value}</p>
@@ -235,7 +236,13 @@ export default function WoCanvasSite({
             <div className="grid grid-cols-2 gap-px md:grid-cols-3" style={{ backgroundColor: tokens.line }}>
               {content.portfolio.items.map((item, index) => (
                 <figure key={`${item.title}-${index}`} className="group relative aspect-[4/5] overflow-hidden">
-                  <SafeImage src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" placeholderClassName="h-full w-full" />
+                  <WoPortfolioVideo
+                    videoUrl={item.videoUrl}
+                    imageUrl={item.imageUrl}
+                    alt={item.title}
+                    imageClassName="h-full w-full object-cover"
+                    placeholderClassName="h-full w-full"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-80" />
                   <figcaption className="absolute inset-x-0 bottom-0 p-4 text-white md:p-5">
                     <p className="font-headline-sm text-base md:text-lg">{item.title}</p>

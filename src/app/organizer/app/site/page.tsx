@@ -97,6 +97,12 @@ export default function OrganizerSitePage() {
 
   const removeAt = <T,>(items: T[], index: number): T[] => items.filter((_, i) => i !== index)
 
+  function addStat() {
+    patchContent((c) => ({ ...c, about: { ...c.about, stats: [...c.about.stats, { value: "100+", label: "Acara terselenggara" }] } }))
+  }
+  function removeStat(index: number) {
+    patchContent((c) => ({ ...c, about: { ...c.about, stats: removeAt(c.about.stats, index) } }))
+  }
   function addService() {
     patchContent((c) => ({ ...c, services: { ...c.services, items: [...c.services.items, { title: "Layanan baru", description: "" }] } }))
   }
@@ -104,7 +110,7 @@ export default function OrganizerSitePage() {
     patchContent((c) => ({ ...c, services: { ...c.services, items: removeAt(c.services.items, index) } }))
   }
   function addPortfolio() {
-    patchContent((c) => ({ ...c, portfolio: { ...c.portfolio, items: [...c.portfolio.items, { title: "Wedding baru", venue: "Venue", imageUrl: "" }] } }))
+    patchContent((c) => ({ ...c, portfolio: { ...c.portfolio, items: [...c.portfolio.items, { title: "Wedding baru", venue: "Venue", imageUrl: "", videoUrl: "" }] } }))
   }
   function removePortfolio(index: number) {
     patchContent((c) => ({ ...c, portfolio: { ...c.portfolio, items: removeAt(c.portfolio.items, index) } }))
@@ -406,6 +412,55 @@ export default function OrganizerSitePage() {
             <h2 className="font-headline-sm text-xl">Tentang</h2>
             <input value={content.about.heading} onChange={(e) => patchContent((c) => ({ ...c, about: { ...c.about, heading: e.target.value } }))} className="w-full border border-brand-border bg-white px-3 py-2 text-sm" />
             <textarea value={content.about.body} onChange={(e) => patchContent((c) => ({ ...c, about: { ...c.about, body: e.target.value } }))} rows={4} className="w-full border border-brand-border bg-white px-3 py-2 text-sm" />
+            <div className="border border-brand-border p-3 space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Angka singkat</p>
+                <button
+                  type="button"
+                  onClick={addStat}
+                  className="inline-flex items-center gap-1 border border-brand-border px-2.5 py-1.5 text-[10px] font-label-md uppercase tracking-widest hover:bg-brand-cream"
+                >
+                  <span className="material-symbols-outlined text-[14px]">add</span> Tambah
+                </button>
+              </div>
+              {content.about.stats.map((stat, idx) => (
+                <div key={idx} className="grid gap-2 md:grid-cols-[90px_1fr_auto] items-center">
+                  <input
+                    value={stat.value}
+                    onChange={(e) => patchContent((c) => {
+                      const stats = [...c.about.stats]
+                      stats[idx] = { ...stats[idx], value: e.target.value }
+                      return { ...c, about: { ...c.about, stats } }
+                    })}
+                    className="border border-brand-border px-2 py-1.5 text-xs"
+                    placeholder="120+"
+                    aria-label="Angka"
+                  />
+                  <input
+                    value={stat.label}
+                    onChange={(e) => patchContent((c) => {
+                      const stats = [...c.about.stats]
+                      stats[idx] = { ...stats[idx], label: e.target.value }
+                      return { ...c, about: { ...c.about, stats } }
+                    })}
+                    className="border border-brand-border px-2 py-1.5 text-xs"
+                    placeholder="Acara terselenggara"
+                    aria-label="Keterangan angka"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeStat(idx)}
+                    className="w-8 h-8 border border-brand-border flex items-center justify-center text-red-700 hover:bg-red-50"
+                    aria-label="Hapus angka"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">delete</span>
+                  </button>
+                </div>
+              ))}
+              <p className="text-[11px] text-brand-slate">
+                Tampil sebagai kolom angka di bawah teks Tentang. Hapus semua untuk menyembunyikannya.
+              </p>
+            </div>
             <ImageField
               label="Foto tentang"
               value={content.about.imageUrl}
@@ -431,7 +486,16 @@ export default function OrganizerSitePage() {
                     <span className="material-symbols-outlined text-[16px]">delete</span>
                   </button>
                 </div>
-                <div className="grid gap-2 md:grid-cols-[1fr_auto] items-end">
+                <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto] items-end">
+                  <label className="block">
+                    <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Video YouTube (opsional)</span>
+                    <input
+                      value={item.videoUrl || ""}
+                      onChange={(e) => patchContent((c) => { const items = [...c.portfolio.items]; items[idx] = { ...items[idx], videoUrl: e.target.value }; return { ...c, portfolio: { ...c.portfolio, items } } })}
+                      className="mt-1 w-full border border-brand-border px-2 py-1.5 text-xs"
+                      placeholder="https://youtu.be/..."
+                    />
+                  </label>
                   <label className="block">
                     <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Paket terkait</span>
                     <select value={item.packageName || ""} onChange={(e) => patchContent((c) => { const items = [...c.portfolio.items]; items[idx] = { ...items[idx], packageName: e.target.value }; return { ...c, portfolio: { ...c.portfolio, items } } })} className="mt-1 w-full border border-brand-border bg-white px-2 py-1.5 text-xs">

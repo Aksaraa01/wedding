@@ -34,7 +34,14 @@ export type WoAbout = {
 }
 
 export type WoService = { title: string; description: string }
-export type WoPortfolioItem = { title: string; venue: string; imageUrl: string; packageName?: string; gallery?: string[] }
+export type WoPortfolioItem = {
+  title: string
+  venue: string
+  imageUrl: string
+  packageName?: string
+  gallery?: string[]
+  videoUrl?: string
+}
 export type WoProcessStep = { title: string; description: string }
 export type WoTestimonial = { quote: string; author: string; event: string }
 
@@ -287,7 +294,7 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
 
   const hero = { ...base.hero, ...(r.hero && typeof r.hero === "object" ? r.hero : {}) }
   const about = { ...base.about, ...(r.about && typeof r.about === "object" ? r.about : {}) }
-  about.stats = asArray(about.stats, base.about.stats)
+  about.stats = Array.isArray(about.stats) ? (about.stats as WoAbout["stats"]) : base.about.stats
 
   const services = { ...base.services, ...(r.services && typeof r.services === "object" ? r.services : {}) }
   services.items = asArray(services.items, base.services.items)
