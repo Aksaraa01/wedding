@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ORG_VERTICALS } from "@/lib/verticals"
+import { organizerSiteLabel } from "@/lib/organizerUrl"
 import { useRouter } from "next/navigation"
 import PageTheme from "@/components/PageTheme"
 import OpsHeader from "@/components/ops/OpsHeader"
@@ -783,7 +784,7 @@ export default function OpsOrganizationsPage() {
                         )}
                       </div>
                       <p className="text-xs text-on-surface-variant mt-1">
-                        /o/{org.slug} · {org.vertical || "wedding"} · {org.city || "Kota belum diisi"} · {org.project_count} proyek · {org.new_leads} lead baru
+                        {organizerSiteLabel(org.slug)} · {org.vertical || "wedding"} · {org.city || "Kota belum diisi"} · {org.project_count} proyek · {org.new_leads} lead baru
                       </p>
                       <p className="text-[11px] text-on-surface-variant mt-1">
                         Owner: {owner ? `${owner.email} (${statusLabel(owner.status)})` : "belum diundang"}

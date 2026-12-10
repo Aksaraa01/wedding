@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import ImageField from "@/components/organizer/ImageField"
 import { WO_THEME_IDS, WO_THEMES, normalizeHexColor, youtubeVideoId, type WoThemeId, type WoSiteContent } from "@/lib/woThemes"
+import { organizerSiteHref, organizerSiteLabel } from "@/lib/organizerUrl"
 
 type Org = {
   id: string
@@ -185,15 +186,15 @@ export default function OrganizerSitePage() {
           <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-terracotta mb-2">Website</p>
           <h1 className="font-headline-md text-3xl">Website organizer</h1>
           <p className="mt-2 text-sm text-brand-slate">
-            Status: <span className={published ? "text-emerald-700" : "text-amber-700"}>{published ? "Published" : "Draft"}</span> · /o/{org.slug}
-            {!published && <span className="block text-[11px] text-amber-700 mt-1">Draft tidak bisa diakses publik. Klik “Publish website” agar /o/{org.slug} aktif.</span>}
+            Status: <span className={published ? "text-emerald-700" : "text-amber-700"}>{published ? "Published" : "Draft"}</span> · {organizerSiteLabel(org.slug)}
+            {!published && <span className="block text-[11px] text-amber-700 mt-1">Draft tidak bisa diakses publik. Klik “Publish website” agar {organizerSiteLabel(org.slug)} aktif.</span>}
           </p>
         </div>
       </div>
 
       <div className="sticky top-16 z-20 -mx-4 px-4 py-2 bg-brand-cream/95 backdrop-blur border-y border-brand-border lg:static lg:mx-0 lg:px-0 lg:py-0 lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
         <div className="action-grid">
-          <a href={`/o/${org.slug}`} target="_blank" rel="noreferrer" className="action-wide inline-flex items-center justify-center gap-1 border border-brand-border bg-white px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream">
+          <a href={organizerSiteHref(org.slug)} target="_blank" rel="noreferrer" className="action-wide inline-flex items-center justify-center gap-1 border border-brand-border bg-white px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream">
             <span className="material-symbols-outlined text-[15px]">open_in_new</span> Lihat website
           </a>
           <button onClick={() => save()} disabled={saving} className="border border-brand-border bg-white px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream disabled:opacity-50">Simpan</button>
@@ -697,7 +698,7 @@ export default function OrganizerSitePage() {
             <h2 className="font-headline-sm text-xl mb-2">Preview</h2>
             <img src={WO_THEMES[theme].previewImage} alt="" className="w-full aspect-[4/3] object-cover" />
             <p className="mt-2 text-[11px] text-brand-slate">{WO_THEMES[theme].description}</p>
-            <Link href={`/o/${org.slug}`} target="_blank" className="mt-3 hidden md:block text-center border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-widest hover:bg-brand-cream">Buka website</Link>
+            <a href={organizerSiteHref(org.slug)} target="_blank" rel="noreferrer" className="mt-3 hidden md:block text-center border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-widest hover:bg-brand-cream">Buka website</a>
           </section>
         </div>
       </div>

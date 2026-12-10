@@ -7,6 +7,7 @@ import PageTheme from "@/components/PageTheme"
 import OrganizerNotificationsBell from "@/components/organizer/OrganizerNotificationsBell"
 import OrganizerInstallPrompt from "@/components/organizer/OrganizerInstallPrompt"
 import { getOrganizerHostSlugClient } from "@/lib/woHosts"
+import { organizerSiteHref } from "@/lib/organizerUrl"
 
 type Me = {
   member: { id: string; name: string | null; email: string; role: string }
@@ -124,7 +125,7 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
             </nav>
 
             <div className="flex shrink-0 items-center gap-2">
-              <Link href={woHost ? "/" : `/o/${org.slug}`} target={woHost ? undefined : "_blank"} className="hidden sm:inline-flex lg:hidden items-center gap-1 border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.12em] hover:bg-white">
+              <Link href={woHost ? "/" : organizerSiteHref(org.slug)} target={woHost ? undefined : "_blank"} className="hidden sm:inline-flex lg:hidden items-center gap-1 border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-[0.12em] hover:bg-white">
                 <span className="material-symbols-outlined text-[14px]">open_in_new</span> Website
               </Link>
               <OrganizerNotificationsBell />
