@@ -27,6 +27,7 @@ export type OrganizationSiteData = {
   packages: {
     id: string
     name: string
+    group_name: string | null
     description: string | null
     price: number
     inclusions: string[]
@@ -61,7 +62,7 @@ export async function loadOrganizationSite(slug: string): Promise<OrganizationSi
 
   const { data: packages } = await supabaseAdmin
     .from("wo_packages")
-    .select("id, name, description, price, inclusions, cover_url, media, is_featured")
+    .select("id, name, group_name, description, price, inclusions, cover_url, media, is_featured")
     .eq("organization_id", data.id)
     .eq("is_active", true)
     .order("sort_order", { ascending: true })

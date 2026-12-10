@@ -43,7 +43,7 @@ export async function GET(req: Request) {
 
   const { data, error } = await supabaseAdmin
     .from("wo_packages")
-    .select("id, name, description, price, inclusions, entitlement_package_code, included_package_codes, cover_url, media, is_featured, is_active, sort_order, created_at")
+    .select("id, name, group_name, description, price, inclusions, entitlement_package_code, included_package_codes, cover_url, media, is_featured, is_active, sort_order, created_at")
     .eq("organization_id", guard.member.organization_id)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true })
@@ -85,6 +85,7 @@ export async function POST(req: Request) {
     .insert({
       organization_id: guard.member.organization_id,
       name,
+      group_name: String(body.group_name || "").trim().slice(0, 80) || null,
       description: String(body.description || "").trim() || null,
       price: Math.max(0, Number(body.price) || 0),
       inclusions: parseInclusions(body.inclusions),
@@ -124,6 +125,7 @@ export async function PATCH(req: Request) {
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() }
   if (body.name !== undefined) patch.name = String(body.name).trim().slice(0, 120)
+  if (body.group_name !== undefined) patch.group_name = String(body.group_name).trim().slice(0, 80) || null
   if (body.description !== undefined) patch.description = String(body.description).trim() || null
   if (body.price !== undefined) patch.price = Math.max(0, Number(body.price) || 0)
   if (body.inclusions !== undefined) patch.inclusions = parseInclusions(body.inclusions)

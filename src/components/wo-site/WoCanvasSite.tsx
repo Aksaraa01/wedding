@@ -4,6 +4,7 @@ import WoLeadForm from "@/components/wo-site/WoLeadForm"
 import WoPackageButton from "@/components/wo-site/WoPackageButton"
 import SafeImage from "@/components/wo-site/SafeImage"
 import WoPortfolioVideo from "@/components/wo-site/WoPortfolioVideo"
+import { groupPackages } from "@/lib/packageGroups"
 import WoMobileTabs, { type WoMobileTab } from "@/components/wo-site/WoMobileTabs"
 import WoHeroVideo from "@/components/wo-site/WoHeroVideo"
 import WoTestimonials from "@/components/wo-site/WoTestimonials"
@@ -25,7 +26,7 @@ type Org = {
   instagram: string | null
   tiktok: string | null
 }
-type Pkg = { id: string; name: string; description: string | null; price: number; inclusions: string[]; cover_url: string | null; media: WoAttachment[]; is_featured: boolean }
+type Pkg = { id: string; name: string; group_name: string | null; description: string | null; price: number; inclusions: string[]; cover_url: string | null; media: WoAttachment[]; is_featured: boolean }
 
 function waHref(phone: string | null | undefined, text: string): string {
   const digits = String(phone || "").replace(/\D/g, "")
@@ -174,16 +175,21 @@ export default function WoCanvasSite({
               <h2 className="mt-3 font-display-lg text-3xl leading-tight md:text-[44px]">{content.packages.heading}</h2>
               <p className="mt-3 text-sm leading-7 text-white/80">{content.packages.intro}</p>
             </div>
-            <div
-              className="pkg-grid mt-8"
-              style={
-                {
-                  "--pkg-mobile": content.packages.columnsMobile,
-                  "--pkg-desktop": content.packages.columnsDesktop,
-                } as CSSProperties
-              }
-            >
-              {packages.map((pkg) => {
+            {groupPackages(packages).map((group) => (
+              <div key={group.name || "ungrouped"} className="mt-8">
+                {group.name && (
+                  <h3 className="mb-4 font-headline-sm text-lg text-white/90 md:text-xl">{group.name}</h3>
+                )}
+                <div
+                  className="pkg-grid"
+                  style={
+                    {
+                      "--pkg-mobile": content.packages.columnsMobile,
+                      "--pkg-desktop": content.packages.columnsDesktop,
+                    } as CSSProperties
+                  }
+                >
+              {group.items.map((pkg) => {
                 const compact = content.packages.columnsMobile > 1
                 const tight = content.packages.columnsDesktop >= 4
                 return (
@@ -220,7 +226,9 @@ export default function WoCanvasSite({
                 </article>
                 )
               })}
-            </div>
+                </div>
+              </div>
+            ))}
             {content.packages.note && <p className="mt-4 text-center text-[11px] text-white/60">{content.packages.note}</p>}
           </Bleed>
         )

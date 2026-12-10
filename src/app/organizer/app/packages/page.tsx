@@ -8,6 +8,7 @@ import type { WoAttachment } from "@/lib/attachments"
 type Pkg = {
   id: string
   name: string
+  group_name?: string | null
   description: string | null
   price: number
   inclusions: string[]
@@ -36,6 +37,7 @@ const INVITATION_CODES = new Set(["essential", "signature", "prestige", "elite"]
 const EMPTY = {
   id: "",
   name: "",
+  group_name: "",
   description: "",
   price: 0,
   inclusions: "",
@@ -84,6 +86,7 @@ export default function OrganizerPackagesPage() {
     setForm({
       id: p.id,
       name: p.name,
+      group_name: p.group_name || "",
       description: p.description || "",
       price: p.price,
       inclusions: (p.inclusions || []).join("\n"),
@@ -197,6 +200,7 @@ export default function OrganizerPackagesPage() {
               <div className="p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
+                  {p.group_name && <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-terracotta">{p.group_name}</p>}
                   <h2 className="font-headline-sm text-xl">{p.name}</h2>
                   <p className="font-headline-md text-2xl mt-1">{rupiah(p.price)}</p>
                 </div>
@@ -241,6 +245,22 @@ export default function OrganizerPackagesPage() {
               <label className="block">
                 <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nama paket</span>
                 <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="Gold - Full Planning" required />
+              </label>
+              <label className="block">
+                <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Grup paket (opsional)</span>
+                <input
+                  value={form.group_name}
+                  onChange={(e) => setForm({ ...form, group_name: e.target.value })}
+                  list="package-group-options"
+                  className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm"
+                  placeholder="Contoh: Wedding, Salon, Corporate"
+                />
+                <datalist id="package-group-options">
+                  {[...new Set(packages.map((p) => (p.group_name || "").trim()).filter(Boolean))].map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
+                <span className="text-[10px] text-brand-slate">Paket dengan grup yang sama tampil berkelompok di website organizer.</span>
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">

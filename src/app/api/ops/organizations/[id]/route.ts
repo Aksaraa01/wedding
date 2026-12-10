@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { supabaseAdmin } from "@/lib/supabase"
 import { invalidateCachedRead } from "@/lib/refCache"
 import { requireOpsEmployee } from "@/lib/ops-auth"
@@ -83,7 +84,7 @@ export async function PATCH(
 
   const { data: existing } = await supabaseAdmin
     .from("organizations")
-    .select("id, slug, name")
+    .select("id, slug, name, whatsapp, email, instagram, tiktok, city, service_area")
     .eq("id", id)
     .maybeSingle()
   if (!existing) return NextResponse.json({ error: "Organizer tidak ditemukan." }, { status: 404 })
@@ -173,6 +174,48 @@ export async function PATCH(
   }
 
   invalidateCachedRead([`org-brand:${id}`])
+
+  // Ops owns the organizer's contact details. Mirror a changed value into the
+  // website contact section unless the organizer already typed their own copy.
+  const contactKeys = ["whatsapp", "email", "instagram", "tiktok"] as const
+  const contactTouched =
+    contactKeys.some((key) => body[key] !== undefined) || body.city !== undefined || body.service_area !== undefined
+  if (contactTouched) {
+    const { data: site } = await supabaseAdmin
+      .from("organization_sites")
+      .select("id, content")
+      .eq("organization_id", id)
+      .maybeSingle()
+    if (site?.id) {
+      const content = site.content && typeof site.content === "object" ? (site.content as Record<string, unknown>) : {}
+      const currentContact =
+        content.contact && typeof content.contact === "object" ? { ...(content.contact as Record<string, unknown>) } : {}
+      const before = existing as unknown as Record<string, string | null>
+      const after = data as unknown as Record<string, string | null>
+      for (const key of contactKeys) {
+        const oldValue = String(before[key] || "")
+        const newValue = String(after[key] || "")
+        const currentValue = String(currentContact[key] || "")
+        if (!currentValue || currentValue === oldValue) currentContact[key] = newValue
+      }
+      const oldAddress = String(existing.service_area || existing.city || "")
+      const newAddress = String(data.service_area || data.city || "")
+      if (!currentContact.address || String(currentContact.address) === oldAddress) currentContact.address = newAddress
+      await supabaseAdmin
+        .from("organization_sites")
+        .update({ content: { ...content, contact: currentContact }, updated_at: new Date().toISOString() })
+        .eq("id", site.id)
+    }
+  }
+
+  // Tenant pages are ISR; refresh both host forms so an ops edit shows up now.
+  for (const slug of [existing.slug, data.slug]) {
+    if (!slug) continue
+    revalidatePath(`/o/${slug}`)
+    revalidatePath(`/w/${slug}`)
+    revalidatePath(`/${slug}`)
+  }
+
 
   if (themeId) {
     await supabaseAdmin

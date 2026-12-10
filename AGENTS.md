@@ -485,12 +485,12 @@ organizer you may create projects under, just as rafi-novi is the only couple.
 
 | Item | Value |
 |---|---|
-| Organizer | White Label Test |
-| Slug | `whitelabel-test` |
+| Organizer | Conrad 7 Project |
+| Slug | `conrad-7-project` |
 | Owner login | `owner@whitelabel.test` |
 | Back office | `https://aksaraa.com/organizer/app` |
-| Website (subdomain) | `https://whitelabel-test.aksaraa.com` |
-| Website (path form) | `https://aksaraa.com/o/whitelabel-test` |
+| Website (subdomain) | `https://conrad-7-project.aksaraa.com` |
+| Website (path form) | `https://aksaraa.com/o/conrad-7-project` |
 | Test project | Raka & Sinta, 2027-11-20, `https://raka-sinta.aksaraa.com` |
 | Packages | Test Silver Rp25.000.000, Test Gold Rp45.000.000 |
 
