@@ -448,6 +448,19 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
   }
 }
 .british-garden-root .bg-scene-fit img{display:block;width:100%;height:100%}
+
+/* Hero frame + text: the reference's stock AOS geometry (restored). Scoped to
+   the head, the frame body and the frame florals so the garden ornaments keep
+   their own entrance untouched. */
+.british-garden-root section.cover .head [data-aos],
+.british-garden-root section.cover .body.highlight[data-aos],
+.british-garden-root section.cover .orn-cover-frame [data-aos]{
+  transition-timing-function:ease;
+}
+.british-garden-root section.cover .head [data-aos="fade-down"]:not(.aos-animate){translate:0 -100px}
+.british-garden-root section.cover .head [data-aos="fade-up"]:not(.aos-animate){translate:0 100px}
+.british-garden-root section.cover .body.highlight[data-aos="zoom-in"]:not(.aos-animate){scale:.6}
+.british-garden-root section.cover .orn-cover-frame [data-aos="zoom-in"]:not(.aos-animate){scale:.6}
 .british-garden-root .bg-scene__base{position:absolute;inset:0;object-fit:fill}
 .british-garden-root .bg-scene__orn{position:absolute}
 /* Reference cover-ornament behaviour: zoom-in from .6 on the plain ease. */

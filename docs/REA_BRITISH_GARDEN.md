@@ -198,3 +198,15 @@ foreground grass strip. Each is a transparent webp placed as a percentage of a
 
 `.wedding-gift-wrap` carries a `clamp(28px,5vw,56px)` top margin so the wedding
 gift band breathes after The Footage instead of butting against its ornaments.
+
+### Hero frame/photo/text entrance (2026-12-10)
+
+Restored the reference cover sequence for the frame group only, on top of the
+per-ornament garden:
+- text (initials, "The Wedding of", names): `fade-down` 3200 ms @ 2500 ms;
+  date `fade-up` 3200 ms @ 2500 ms — 100 px travel, plain `ease`;
+- frame + photo: `zoom-in` 1200 ms @ 500 ms, scale `.6`;
+- frame florals: the reference's 1700/1800/2100 ms @ 1300/1500/1900 ms.
+`openInvitation()` replays these targets together with `.bg-scene__orn`, using
+the reference's double-delay pattern; the background ornament timings and the
+whole garden split are untouched.

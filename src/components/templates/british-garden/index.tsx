@@ -234,13 +234,17 @@ export default function BritishGarden(profile: TemplateProps) {
     if (pane) pane.scrollTop = 0
     window.scrollTo(0, 0)
 
-    // Replay the garden ornaments only (text/frame keep their own entrance):
-    // hide with no transition, then let each ornament re-enter after its delay,
-    // exactly like the reference's cover ornaments.
+    // Replay the cover ornaments, the frame/photo and the text exactly like the
+    // reference's startTheJourney(): hide with no transition, then let each
+    // target re-enter after its own delay.
     window.setTimeout(() => {
       const root = rootRef.current
       if (!root) return
-      root.querySelectorAll<HTMLElement>(".bg-scene__orn").forEach((el) => {
+      root
+        .querySelectorAll<HTMLElement>(
+          ".bg-scene__orn, .head [data-aos], .body.highlight[data-aos], .orn-cover-frame [data-aos]"
+        )
+        .forEach((el) => {
         if (!el.classList.contains("aos-animate")) return
         const duration = parseInt(el.dataset.aosDuration || "0", 10)
         const delay = parseInt(el.dataset.aosDelay || "0", 10)
@@ -475,24 +479,24 @@ export default function BritishGarden(profile: TemplateProps) {
             <div className="inner">
               <div className="head">
                 {initials ? (
-                  <div className="logo-wrap bg-monogram" data-aos="fade-down" data-aos-duration="1400">
+                  <div className="logo-wrap bg-monogram" data-aos="fade-down" data-aos-duration="3200" data-aos-delay="2500">
                     {initials}
                   </div>
                 ) : null}
-                <p className="top-text" data-aos="fade-down" data-aos-duration="1400" data-aos-delay="100">
+                <p className="top-text" data-aos="fade-down" data-aos-duration="3200" data-aos-delay="2500">
                   {tc.cover_kicker || t("theWeddingOf", lang)}
                 </p>
-                <h1 className="prime-title" data-aos="fade-down" data-aos-duration="1400" data-aos-delay="180">
+                <h1 className="prime-title" data-aos="fade-down" data-aos-duration="3200" data-aos-delay="2500">
                   {groomShort} &amp;<br />
                   {brideShort}
                 </h1>
                 {dateText ? (
-                  <p className="date" data-aos="fade-up" data-aos-duration="1400" data-aos-delay="260">
+                  <p className="date" data-aos="fade-up" data-aos-duration="3200" data-aos-delay="2500">
                     {dateText}
                   </p>
                 ) : null}
               </div>
-              <div className="body highlight" data-aos="zoom-in" data-aos-duration="1600" data-aos-delay="150">
+              <div className="body highlight" data-aos="zoom-in" data-aos-duration="1200" data-aos-delay="500">
                 <div className="orn-cover-frame">
                   <div className="cover-frame">
                     <div className="cover-picture">
