@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { canAccessProfile } from "@/lib/requireProfileAccess"
 import { coupleUrl } from "@/lib/coupleUrl"
 import { formatIdDate } from "@/lib/formatDate"
+import { coupleLabel } from "@/lib/projectName"
 import { woStageLabel } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
 import { normalizeAttachments } from "@/lib/attachments"
@@ -164,7 +165,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[9px] font-label-md uppercase tracking-[0.22em] mb-2" style={{ color: accent }}>Portal klien</p>
-                <h1 className="font-headline-md text-2xl sm:text-3xl leading-tight">{profile.bride_name} & {profile.groom_name}</h1>
+                <h1 className="font-headline-md text-2xl sm:text-3xl leading-tight">{coupleLabel(profile.bride_name, profile.groom_name)}</h1>
                 <p className="mt-1.5 text-[12px] text-[#6b6259]">{formatIdDate(profile.estimated_wedding_date)} · {profile.estimated_guest_count} tamu</p>
               </div>
               <div className="shrink-0 text-right">

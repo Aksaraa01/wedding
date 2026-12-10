@@ -6,6 +6,7 @@ import { copyPlainText } from "@/lib/clipboard"
 import TransitionLink from "@/components/TransitionLink"
 import { compressImage } from "@/lib/imageCompress"
 import { formatIdDate } from "@/lib/formatDate"
+import { coupleLabel } from "@/lib/projectName"
 import { DEFAULT_WO_STAGES, woStageLabel, woStageProgress, type WoStage } from "@/lib/woStages"
 import { normalizeAttachments, type WoAttachment } from "@/lib/attachments"
 import { PACKAGE_LABELS } from "@/lib/packages"
@@ -355,7 +356,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link href="/organizer/app/projects" className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate hover:text-brand-charcoal">← Semua proyek</Link>
-          <h1 className="font-headline-md text-3xl mt-2">{project.bride_name} & {project.groom_name}</h1>
+          <h1 className="font-headline-md text-3xl mt-2">{coupleLabel(project.bride_name, project.groom_name)}</h1>
           <p className="mt-1 text-sm text-brand-slate">{formatIdDate(project.estimated_wedding_date)} · {project.estimated_guest_count} tamu · {project.whatsapp_number}</p>
         </div>
         <div className="flex flex-wrap gap-2">

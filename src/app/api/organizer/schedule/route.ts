@@ -4,6 +4,7 @@ import { requireWoMember } from "@/lib/woAuth"
 import { woStageLabel } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
 import { projectAmounts } from "@/lib/projectReport"
+import { coupleLabel } from "@/lib/projectName"
 
 export const dynamic = "force-dynamic"
 
@@ -94,10 +95,10 @@ function toDayProject(project: RawProject, stages: Awaited<ReturnType<typeof get
   const pkg = Array.isArray(project.wo_packages) ? project.wo_packages[0] : project.wo_packages
   const total = Number(project.wo_project_price ?? project.total_project_cost ?? pkg?.price ?? 0)
   const amounts = projectAmounts(total, project.dp_amount, project.payment_status)
-  const couple = `${project.bride_name || ""} & ${project.groom_name || ""}`.replace(/^ & | & $/g, "").trim()
+  const couple = coupleLabel(project.bride_name, project.groom_name)
   return {
     id: project.id,
-    couple: couple || "Tanpa nama",
+    couple,
     slug: project.slug,
     date: (project.estimated_wedding_date || "").slice(0, 10),
     stage_label: woStageLabel(project.wo_stage, stages),

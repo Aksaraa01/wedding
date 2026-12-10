@@ -9,6 +9,7 @@ import { getOrganizationStages } from "@/lib/woStagesServer"
 import { claimExpiry, createClaimToken, hashClaimToken } from "@/lib/claimToken"
 import { applyReportDateFilter, projectAmounts } from "@/lib/projectReport"
 import { reportFiltersFromRequest } from "@/lib/woProjectReport"
+import { splitCoupleName } from "@/lib/projectName"
 
 export const dynamic = "force-dynamic"
 
@@ -101,13 +102,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Data tidak valid." }, { status: 400 })
   }
 
-  const bride = String(body.bride_name || "").trim().slice(0, 120)
-  const groom = String(body.groom_name || "").trim().slice(0, 120)
+  const explicitBride = String(body.bride_name || "").trim()
+  const explicitGroom = String(body.groom_name || "").trim()
+  const singleName = String(body.name || "").trim()
+  let bride = explicitBride.slice(0, 120)
+  let groom = explicitGroom.slice(0, 120)
+  if (singleName && !explicitBride && !explicitGroom) {
+    const split = splitCoupleName(singleName)
+    bride = split.bride.slice(0, 120)
+    groom = split.groom.slice(0, 120)
+  }
   const date = String(body.wedding_date || "").trim()
   const phoneRaw = String(body.whatsapp || "").trim()
   const guestCount = Math.max(1, Math.min(10000, Number(body.guest_count) || 200))
 
-  if (!bride && !groom) return NextResponse.json({ error: "Nama pasangan wajib diisi." }, { status: 400 })
+  if (!bride && !groom) return NextResponse.json({ error: "Nama proyek wajib diisi." }, { status: 400 })
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return NextResponse.json({ error: "Tanggal pernikahan wajib diisi." }, { status: 400 })
   }
