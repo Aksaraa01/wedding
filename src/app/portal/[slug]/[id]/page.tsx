@@ -14,6 +14,7 @@ import { normalizeAttachments } from "@/lib/attachments"
 import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
 import PortalTaskList from "@/components/portal/PortalTaskList"
 import PortalNotificationsBell from "@/components/portal/PortalNotificationsBell"
+import PortalInstallPrompt from "@/components/portal/PortalInstallPrompt"
 import { getOrganizationOg } from "@/lib/orgOg"
 import TransitionLink from "@/components/TransitionLink"
 
@@ -370,6 +371,8 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
 
         <p className="text-center text-[10px] uppercase tracking-[0.14em] text-[#9a9188]">© {new Date().getFullYear()} {org.name} · Portal klien</p>
       </div>
+
+      <PortalInstallPrompt profileId={profile.id} accent={accent} />
 
       <nav className="md:hidden fixed inset-x-0 bottom-0 z-40 px-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <div className="mx-auto flex max-w-md items-center gap-1 rounded-[26px] border border-white/10 bg-gradient-to-b from-[#2E2520] to-[#171310] p-1.5 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65)] backdrop-blur-xl">
