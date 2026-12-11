@@ -281,7 +281,7 @@ export default function TicketDetail({
               <p className="mb-1.5 font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">
                 Pindah kolom
               </p>
-              <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+              <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
                 {TICKET_COLUMNS.map((col) => {
                   const active = ticket.status === col.key
                   return (
