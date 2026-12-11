@@ -40,23 +40,9 @@ export function proxy(req: NextRequest) {
     const url = new URL(req.url)
     const path = url.pathname
 
-    // Canonicalize links that still carry the old platform paths.
-    let canonical: string | null = null
-    if (path === `/o/${organizerSlug}`) canonical = "/"
-    else if (path === `/portal/${organizerSlug}`) canonical = "/portal"
-    else if (path.startsWith(`/portal/${organizerSlug}/`)) {
-      canonical = `/portal${path.slice(`/portal/${organizerSlug}`.length)}`
-    } else if (path === "/organizer/app") canonical = "/app"
-    else if (path.startsWith("/organizer/app/")) canonical = `/app${path.slice("/organizer/app".length)}`
-    else if (path === "/organizer/login") canonical = "/app/login"
-
-    if (canonical) {
-      const host = req.headers.get("host") || req.nextUrl.host
-      const proto = req.headers.get("x-forwarded-proto") || "http"
-      const target = new URL(canonical, `${proto}://${host}`)
-      target.search = req.nextUrl.search
-      return withOrganizerCookie(withSecurityHeaders(NextResponse.redirect(target, 308)), organizerSlug)
-    }
+    // No canonical redirects here: the rewrites below run through the
+    // middleware a second time, so redirecting the rewritten path to the clean
+    // one would loop. Both the clean and old path forms render fine.
 
     if (path === "/" || path === "") {
       url.pathname = `/o/${organizerSlug}`
