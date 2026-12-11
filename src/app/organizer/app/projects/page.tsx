@@ -58,6 +58,8 @@ function rupiah(n: number | null | undefined) {
   return `Rp${Math.round(Number(n) || 0).toLocaleString("id-ID")}`
 }
 
+const ALL_PROJECTS_FILTER = { dateField: "project" as const, from: "", to: "" }
+
 export default function OrganizerProjectsPage() {
   const searchParams = useSearchParams()
   const leadId = searchParams.get("lead") || ""
@@ -73,7 +75,7 @@ export default function OrganizerProjectsPage() {
   const [filter, setFilter] = useState("all")
   // Date filtering and the Excel download live on the dashboard; the list here
   // always shows every project and only narrows by stage.
-  const applied = { dateField: "project" as const, from: "", to: "" }
+  const applied = ALL_PROJECTS_FILTER
   const [open, setOpen] = useState(false)
   const [dateConflicts, setDateConflicts] = useState<{ date: string; projects: DateConflict[] } | null>(null)
   const [conflictSeen, setConflictSeen] = useState("")
