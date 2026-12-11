@@ -31,7 +31,7 @@ export async function GET(req: Request) {
       supabaseAdmin
         .from("wedding_profiles")
         .select(
-          "id, bride_name, groom_name, estimated_wedding_date, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, updated_at, created_at, wo_packages (name, price)",
+          "id, bride_name, groom_name, estimated_wedding_date, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, package_type, updated_at, created_at, wo_packages (name, price)",
         )
         .eq("organization_id", orgId)
         .eq("wo_archived", false)
@@ -80,7 +80,9 @@ export async function GET(req: Request) {
   const pendingTasks = tasks.filter((t) => t.status !== "done")
   const overdueTasks = pendingTasks.filter((t) => t.due_date && t.due_date < today)
   const unpaid = projects.filter((p) => p.payment_status === "UNPAID")
-  const draftInvitations = projects.filter((p) => !p.is_published)
+  // A project without an invitation package has nothing to publish; it must
+  // not show up as a draft invitation in the attention list.
+  const draftInvitations = projects.filter((p) => p.package_type && !p.is_published)
   const staleProjects = projects.filter((p) => p.updated_at && p.updated_at < weekAgo)
   const newLeads = leads.filter((l) => l.status === "new")
   const pipeline = projects.reduce((sum, p) => sum + (Number(p.wo_project_price) || 0), 0)

@@ -136,12 +136,10 @@ export default function OrganizerDashboardPage() {
   if (loading || !me || !data) return <p className="text-sm text-brand-slate">Memuat dashboard…</p>
 
   const kpis = [
-    { key: "active", label: "Proyek aktif", value: data.kpis.active_projects, hint: "klien berjalan" },
-    { key: "upcoming", label: "Acara 30 hari", value: data.kpis.upcoming_30, hint: "perlu persiapan" },
-    { key: "overdue", label: "Task terlambat", value: data.kpis.overdue_tasks, hint: "ikuti tindakan", danger: data.kpis.overdue_tasks > 0 },
-    { key: "leads", label: "Lead baru", value: data.kpis.new_leads, hint: "belum dihubungi" },
-    { key: "pipeline", label: "Nilai pipeline", value: rupiah(data.kpis.pipeline_value), hint: "total harga proyek" },
-    { key: "draft", label: "Undangan draft", value: data.kpis.draft_invitations, hint: "belum publish" },
+    { key: "active", label: "Proyek aktif", value: data.kpis.active_projects, hint: "klien berjalan", danger: false },
+    { key: "upcoming", label: "Acara 30 hari", value: data.kpis.upcoming_30, hint: "perlu persiapan", danger: false },
+    { key: "leads", label: "Lead baru", value: data.kpis.new_leads, hint: "belum dihubungi", danger: false },
+    { key: "pipeline", label: "Nilai pipeline", value: rupiah(data.kpis.pipeline_value), hint: "total harga proyek", danger: false },
   ]
 
   const totalPayments = data.payments.unpaid + data.payments.partial + data.payments.paid || 1
@@ -164,7 +162,7 @@ export default function OrganizerDashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {kpis.map((kpi) => (
           <div key={kpi.key} className={`border bg-white p-4 ${kpi.danger ? "border-red-200" : "border-brand-border"}`}>
             <div className="flex items-center justify-between gap-2">
@@ -356,6 +354,9 @@ export default function OrganizerDashboardPage() {
             <h2 className="font-headline-sm text-lg">Butuh perhatian</h2>
             <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">{data.attention.length}</span>
           </div>
+          <p className="border-b border-brand-border px-4 py-2 text-[10px] leading-4 text-brand-slate">
+            Pembayaran belum masuk, task terlambat, proyek tanpa update 7+ hari, atau undangan belum dipublish. Maksimal 5.
+          </p>
           {data.attention.length === 0 ? (
             <p className="p-5 text-sm text-brand-slate">Tidak ada hal mendesak. Semua proyek terlihat terkendali.</p>
           ) : (
