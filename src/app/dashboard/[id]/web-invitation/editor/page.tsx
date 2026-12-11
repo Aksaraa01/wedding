@@ -1140,12 +1140,22 @@ function EditorInner({ id }: { id: string }) {
   type Track = { id: string; title: string; artist: string | null; mood_category: string; audio_url: string; is_custom?: boolean; is_public?: boolean; uploaded_by?: string | null }
   const [allTracks, setAllTracks] = useState<Track[]>([])
   const [trackSearch, setTrackSearch] = useState("")
+  const [showAllTracks, setShowAllTracks] = useState(false)
   const [autoPlay, setAutoPlay] = useState(false)
   const [musicUploading, setMusicUploading] = useState(false)
   const [musicUploadError, setMusicUploadError] = useState("")
   const [showMusicConfirm, setShowMusicConfirm] = useState(false)
   const [pendingMusicFile, setPendingMusicFile] = useState<File | null>(null)
   const musicFileRef = useRef<HTMLInputElement>(null)
+
+  // Single preview player for the track list: only one track can be auditioned
+  // at a time, and nothing is downloaded until the guest taps Play
+  // (preload="none" — same egress rule as the invitation players).
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null)
+  const [previewTrackId, setPreviewTrackId] = useState<string | null>(null)
+  const [previewPlaying, setPreviewPlaying] = useState(false)
+  const [previewLoading, setPreviewLoading] = useState(false)
+  const [previewError, setPreviewError] = useState("")
 
   useEffect(() => {
     fetch(`/api/tracks?wedding_profile_id=${id}`).then(r => r.ok && r.json()).then(res => {
@@ -1166,20 +1176,89 @@ function EditorInner({ id }: { id: string }) {
 
   const selectedTrack = allTracks.find(t => t.id === data.selected_track_id)
 
+  // App-style list: five rows by default, "Lihat semua" expands in place.
+  // A search always shows every matching row.
+  const searching = trackSearch.trim().length > 0
+  const visibleTracks = searching || showAllTracks ? filteredTracks : filteredTracks.slice(0, 5)
+  const hasMoreTracks = !searching && filteredTracks.length > 5
+
   const myCustomTrack = allTracks.find(t => t.is_custom === true && t.uploaded_by === id && t.is_public !== true)
 
   const handleSelectTrack = (trackId: string) => {
     if (data.is_published === true || reviewMode) return
     const newId = data.selected_track_id === trackId ? null : trackId
     setData(prev => ({ ...prev, selected_track_id: newId }))
-    pendingUpdates.current = { ...pendingUpdates.current, selected_track_id: newId }
-    if (saveTimer.current) clearTimeout(saveTimer.current)
-    fetch(`/api/dashboard/${id}/web-invitation`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ selected_track_id: newId }),
-    }).then(() => setSaveStatus("saved")).catch(() => setSaveStatus("error"))
+    // Route through save() so any other debounced edit in pendingUpdates is
+    // merged instead of being dropped when the timer is cancelled.
+    save({ selected_track_id: newId })
   }
+
+  const stopPreview = useCallback(() => {
+    const el = previewAudioRef.current
+    if (el) {
+      el.pause()
+      el.removeAttribute("src")
+      el.load()
+    }
+    setPreviewTrackId(null)
+    setPreviewPlaying(false)
+    setPreviewLoading(false)
+  }, [])
+
+  const togglePreview = async (track: Track) => {
+    const el = previewAudioRef.current
+    if (!el || !track.audio_url) return
+    setPreviewError("")
+
+    // Same track: toggle pause/resume. Other track: the single element is
+    // re-pointed, so the previous preview stops automatically.
+    if (previewTrackId === track.id) {
+      if (el.paused) {
+        setPreviewLoading(true)
+        try {
+          await el.play()
+        } catch (err) {
+          // A pause/stop/src change aborts the pending play() promise; that is
+          // not a playback failure, so never surface it to the couple.
+          if (err instanceof DOMException && err.name === "AbortError") return
+          setPreviewError("Preview tidak dapat diputar. Periksa koneksi Anda.")
+          setPreviewLoading(false)
+        }
+      } else {
+        el.pause()
+      }
+      return
+    }
+
+    el.pause()
+    el.src = track.audio_url
+    el.load()
+    try {
+      el.currentTime = 0
+    } catch {
+      // Metadata is not ready yet; playback starts at 0 anyway.
+    }
+    setPreviewTrackId(track.id)
+    setPreviewLoading(true)
+    try {
+      await el.play()
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return
+      setPreviewError("Preview tidak dapat diputar. Periksa koneksi Anda.")
+      setPreviewLoading(false)
+    }
+  }
+
+  // Leaving the MUSIC accordion stops the audition.
+  useEffect(() => {
+    if (activeSection !== "music") stopPreview()
+  }, [activeSection, stopPreview])
+
+  useEffect(() => {
+    return () => {
+      previewAudioRef.current?.pause()
+    }
+  }, [])
 
   const handleMusicFilePick = (file: File) => {
     if (data.is_published === true || reviewMode || musicUploading) return
@@ -1732,8 +1811,14 @@ function EditorInner({ id }: { id: string }) {
       <PageTheme mode="light" />
       {/* Fixed to the viewport, not 100dvh: on mobile the dynamic toolbar makes
           dvh lag behind the visible height, which leaves the cream body showing
-          below the shell after a re-render and makes the layout look shifted up. */}
-      <div className="fixed inset-0 flex flex-col text-on-surface font-body-md overflow-hidden" style={DASH_SATIN_BG}>
+          below the shell after a re-render and makes the layout look shifted up.
+
+          overflow-clip, NOT overflow-hidden: a hidden box is still a scroll
+          container, so focusing a visually-hidden SectionToggle made the browser
+          scrollIntoView() this shell (scrollHeight > clientHeight), shifting the
+          whole editor up and exposing the shell background at the bottom until a
+          refresh. overflow-clip cannot be scrolled programmatically. */}
+      <div className="fixed inset-0 flex flex-col text-on-surface font-body-md overflow-clip" style={DASH_SATIN_BG}>
 
         {/* TOP BAR */}
         <header className="border-b border-outline-variant flex items-center px-6 lg:px-8 w-full h-20 z-50 shrink-0 gap-4" style={DASH_HERO_BG}>
@@ -3043,15 +3128,22 @@ function EditorInner({ id }: { id: string }) {
                 </div>
               </>)}
               {renderSection("music", "music_note", "MUSIC", <>
-                <div className="space-y-4">
+                <div className="pt-7 pb-1 space-y-5">
                   {musicUploadError && (
                     <p className="text-[11px] text-error font-medium">{musicUploadError}</p>
                   )}
-                  <div>
+                  {previewError && (
+                    <p className="flex items-start gap-1.5 text-[11px] text-error font-medium">
+                      <span className="material-symbols-outlined text-[14px] leading-tight shrink-0">error</span>
+                      <span>{previewError}</span>
+                    </p>
+                  )}
+                  <div className="space-y-1.5">
                     <button
                       onClick={() => musicFileRef.current?.click()}
                       disabled={data.is_published === true || musicUploading}
-                      className="w-full py-3.5 bg-secondary text-white rounded-full font-label-md text-[11px] tracking-widest uppercase hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label="Unggah file MP3"
+                      className="w-full h-11 bg-white border border-[#E2D9CF] text-[#6B4A3A] rounded-full font-label-md text-[10px] tracking-[0.18em] uppercase hover:border-secondary hover:text-secondary active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <span className={`material-symbols-outlined text-[18px] ${musicUploading ? "animate-spin" : ""}`}>
                         {musicUploading ? "progress_activity" : "upload_file"}
@@ -3069,71 +3161,123 @@ function EditorInner({ id }: { id: string }) {
                         e.target.value = ""
                       }}
                     />
-                    <p className="text-[10px] text-on-surface-variant mt-2">
+                    <p className="text-[10px] text-on-surface-variant text-center">
                       {myCustomTrack
-                        ? "Kamu memiliki 1 lagu unggahan. Unggah lagi akan mengganti lagu tersebut."
-                        : "Maksimal 1 lagu unggahan. Lagu unggahan akan tampil di atas daftar."}
+                        ? "1 lagu unggahan · unggah ulang akan menggantinya"
+                        : "Maksimal 1 lagu unggahan"}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 bg-surface-container-low px-3 py-2 border border-outline-variant">
-                    <span className="material-symbols-outlined text-[20px] text-on-surface-variant">search</span>
+                  <div className="flex items-center gap-2 h-11 rounded-full bg-[#F7F3EC] border border-[#E8DFD3] px-4 transition-colors focus-within:border-secondary">
+                    <span className="material-symbols-outlined text-[19px] text-[#9A8F83]">search</span>
                     <input
-                      className="bg-transparent border-none focus:ring-0 font-label-md text-label-md w-full text-on-surface"
+                      className="flex-1 min-w-0 bg-transparent border-0 p-0 focus:ring-0 font-label-md text-[12px] text-on-surface placeholder:text-[#A89E92]"
                       placeholder="Cari lagu..."
                       value={trackSearch}
                       onChange={e => setTrackSearch(e.target.value)}
                     />
+                    {trackSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setTrackSearch("")}
+                        aria-label="Hapus pencarian"
+                        className="shrink-0 text-[#9A8F83] hover:text-primary transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[17px]">close</span>
+                      </button>
+                    )}
                   </div>
-                  <div className="space-y-1 max-h-64 overflow-y-auto custom-scrollbar -mx-4 px-4">
-                    {filteredTracks.map(track => {
+                  <div className="rounded-2xl border border-[#EDE6DC] bg-white overflow-hidden">
+                    {visibleTracks.map((track, index) => {
                       const isSelected = track.id === data.selected_track_id
                       const isCustom = track.is_custom === true
                       const isMine = isCustom && track.uploaded_by === id && track.is_public !== true
+                      const isPreviewing = previewPlaying && previewTrackId === track.id
+                      const isLoadingPreview = previewLoading && previewTrackId === track.id
+                      const hasAudio = !!track.audio_url
+                      const canEditMusic = data.is_published !== true && !reviewMode
+                      const subtitle = isMine ? "★ Lagu Saya" : (track.artist?.trim() || "")
+                      const subtitleText = [subtitle, hasAudio ? "" : "Preview belum tersedia"].filter(Boolean).join(" · ")
                       return (
                         <div
                           key={track.id}
-                          onClick={() => handleSelectTrack(track.id)}
-                          className={`flex items-center justify-between p-3 cursor-pointer transition-colors ${
-                            isSelected
-                              ? "bg-secondary-container/30 border border-secondary ring-1 ring-secondary"
-                              : "border border-transparent hover:bg-surface-container-low"
-                          } ${isMine ? "border-l-2 border-l-secondary" : ""}`}
+                          className={`flex items-center gap-3 px-3 py-3 transition-colors ${
+                            index > 0 ? "border-t border-[#F4EEE6]" : ""
+                          } ${isSelected ? "bg-[#B34E3F]/5" : ""}`}
                         >
-                          <div className="flex flex-col">
-                            <span className="font-label-md text-primary flex items-center gap-2">
-                              {track.title}
-                              {isSelected && (
-                                <span className="inline-flex items-center gap-1 bg-secondary text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 shrink-0">
-                                  <span className="material-symbols-outlined text-[11px]">check</span>
-                                  Dipilih
-                                </span>
-                              )}
+                          <button
+                            type="button"
+                            onClick={() => togglePreview(track)}
+                            disabled={!hasAudio}
+                            aria-label={
+                              !hasAudio
+                                ? `Preview ${track.title} belum tersedia`
+                                : isPreviewing
+                                  ? `Jeda preview ${track.title}`
+                                  : `Putar preview ${track.title}`
+                            }
+                            aria-pressed={isPreviewing}
+                            title={hasAudio ? (isPreviewing ? "Jeda preview" : "Putar preview") : "Preview belum tersedia untuk lagu ini"}
+                            className={`shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/60 disabled:opacity-40 disabled:cursor-not-allowed ${
+                              isPreviewing
+                                ? "bg-secondary text-white"
+                                : "bg-[#F7F3EC] text-[#5A4033] hover:bg-[#EFE6DA]"
+                            }`}
+                          >
+                            <span className={`material-symbols-outlined text-[20px] leading-none ${isLoadingPreview ? "animate-spin" : ""}`}>
+                              {isLoadingPreview ? "progress_activity" : isPreviewing ? "pause" : "play_arrow"}
                             </span>
-                            {(() => {
-                              const subtitle = isMine ? "★ Lagu Saya" : (track.artist?.trim() || "")
-                              return subtitle ? (
-                                <span className="text-[10px] text-on-surface-variant">
-                                  {subtitle}
-                                </span>
-                              ) : null
-                            })()}
+                          </button>
+                          <div className="min-w-0 flex-1">
+                            <span className="block truncate font-label-md text-[13px] leading-tight text-primary">{track.title}</span>
+                            {subtitleText && (
+                              <span className="mt-1 block truncate text-[9px] sm:text-[10px] text-on-surface-variant">
+                                {subtitleText}
+                              </span>
+                            )}
                           </div>
-                          <div className="flex items-center gap-2">
-                            <span className={`material-symbols-outlined ${isSelected ? "text-secondary" : "text-on-surface-variant"}`}>
-                              {isSelected ? "pause" : "play_arrow"}
+                          {isSelected ? (
+                            <span
+                              aria-current="true"
+                              className="shrink-0 inline-flex h-9 min-w-[68px] items-center justify-center gap-0.5 rounded-full bg-[#F4E7E1] px-2.5 font-label-md text-[8px] font-semibold uppercase tracking-wide text-[#A34E3C]"
+                            >
+                              <span className="material-symbols-outlined text-[12px] leading-none">check</span>
+                              Terpasang
                             </span>
-                          </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleSelectTrack(track.id)}
+                              disabled={!canEditMusic}
+                              aria-label={`Pakai ${track.title} di undangan`}
+                              title={canEditMusic ? undefined : "Undangan sudah dikonfirmasi — musik tidak dapat diubah"}
+                              className="shrink-0 inline-flex h-9 min-w-[64px] sm:min-w-[72px] items-center justify-center rounded-full px-3 sm:px-4 font-label-md text-[10px] uppercase tracking-widest transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-secondary text-white hover:opacity-90 active:scale-[0.98]"
+                            >
+                              Pakai
+                            </button>
+                          )}
                         </div>
                       )
                     })}
+                    {hasMoreTracks && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllTracks(v => !v)}
+                        className="w-full border-t border-[#F4EEE6] py-3 font-label-md text-[10px] uppercase tracking-[0.16em] text-secondary hover:bg-[#FBF8F3] transition-colors"
+                      >
+                        {showAllTracks ? "Tampilkan lebih sedikit" : `Lihat semua ${filteredTracks.length} lagu`}
+                      </button>
+                    )}
                     {filteredTracks.length === 0 && (
-                      <p className="text-on-surface-variant font-body-md text-sm py-4 text-center">Tidak ada lagu ditemukan.</p>
+                      <p className="text-on-surface-variant font-body-md text-sm py-10 text-center">Tidak ada lagu ditemukan.</p>
                     )}
                   </div>
-                  <div className="pt-4 border-t border-outline-variant space-y-4">
+                  <div className="pt-1">
                     <div className="flex justify-between items-center">
-                      <span className="font-label-md text-label-md">Putar Otomatis</span>
+                      <span className="font-label-md text-[11px] uppercase tracking-widest text-on-surface">Putar Otomatis</span>
                       <button
+                        role="switch"
+                        aria-checked={autoPlay}
+                        aria-label="Putar otomatis"
                         onClick={() => setAutoPlay(!autoPlay)}
                         className={`w-10 h-5 rounded-full relative transition-colors ${autoPlay ? "bg-secondary" : "bg-outline-variant"}`}
                       >
@@ -3747,6 +3891,33 @@ function EditorInner({ id }: { id: string }) {
           </div>
         </div>
       )}
+      {/* Single audition player for the MUSIC picker. preload="none" keeps the
+          MP3 from downloading until Play is pressed (egress rule), and having
+          one element guarantees only one preview can play at a time. */}
+      <audio
+        ref={previewAudioRef}
+        preload="none"
+        onPlaying={() => {
+          setPreviewPlaying(true)
+          setPreviewLoading(false)
+          setPreviewError("")
+        }}
+        onWaiting={() => setPreviewLoading(true)}
+        onPause={() => {
+          setPreviewPlaying(false)
+          setPreviewLoading(false)
+        }}
+        onEnded={() => {
+          setPreviewPlaying(false)
+          setPreviewLoading(false)
+        }}
+        onError={() => {
+          if (previewTrackId) setPreviewError("Preview tidak dapat diputar. Periksa koneksi Anda.")
+          setPreviewPlaying(false)
+          setPreviewLoading(false)
+        }}
+        className="hidden"
+      />
       {uploadError && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] max-w-[92vw] sm:max-w-md">
           <div className="flex items-start gap-3 bg-[#2C2A29] text-white rounded-lg shadow-2xl px-4 py-3 border border-white/10">
