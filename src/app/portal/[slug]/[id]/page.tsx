@@ -177,7 +177,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
         <section id="overview" className="scroll-mt-24 space-y-3">
           <div
             className="relative overflow-hidden border border-white/10 p-5 text-white shadow-[0_22px_48px_-28px_rgba(23,19,16,0.7)]"
-            style={{ background: `linear-gradient(140deg, #171310 0%, ${accent} 82%, ${accent} 100%)` }}
+            style={{ background: `linear-gradient(135deg, ${accent} 0%, #2A211B 62%, #171310 100%)` }}
           >
             <div className="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full border border-white/10 bg-white/[0.04]" aria-hidden />
             <div className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-white/[0.05]" aria-hidden />
