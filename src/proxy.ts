@@ -71,7 +71,13 @@ export function proxy(req: NextRequest) {
     }
     if (url.pathname !== path) {
       url.search = req.nextUrl.search
-      return withOrganizerCookie(withSecurityHeaders(NextResponse.rewrite(url)), organizerSlug)
+      // Never rewrite to the URL Next rebuilt from the socket. In the
+      // standalone runtime it can come out as https://localhost:3002, which
+      // Caddy's plain-HTTP upstream answers with EPROTO. Use the real host.
+      const host = req.headers.get("host") || hostname
+      const proto = req.headers.get("x-forwarded-proto") || "http"
+      const target = new URL(url.pathname + url.search, `${proto}://${host}`)
+      return withOrganizerCookie(withSecurityHeaders(NextResponse.rewrite(target)), organizerSlug)
     }
     return withOrganizerCookie(withSecurityHeaders(NextResponse.next()), organizerSlug)
   }
