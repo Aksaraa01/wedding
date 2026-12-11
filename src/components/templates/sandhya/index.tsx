@@ -75,12 +75,14 @@ function useCountdown(iso?: string) {
     if (!p) return null
     return Date.UTC(p.y, p.m, p.d, 1, 0, 0)
   }, [iso])
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState<number | null>(null)
   useEffect(() => {
+    if (!target) return
+    setNow(Date.now())
     const id = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(id)
-  }, [])
-  if (!target) return null
+  }, [target])
+  if (!target || now === null) return null
   const diff = Math.max(0, target - now)
   const pad = (n: number) => String(n).padStart(2, "0")
   return {
