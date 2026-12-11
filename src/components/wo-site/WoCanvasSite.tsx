@@ -226,6 +226,17 @@ export default function WoCanvasSite({
                     <ul className={`text-white/80 ${compact ? "mt-2 space-y-1 text-[11px] md:mt-4 md:space-y-1.5 md:text-[12.5px]" : "mt-4 space-y-1.5 text-[12.5px]"}`}>
                       {(pkg.inclusions || []).map((item) => <li key={item}>✓ {item}</li>)}
                     </ul>
+                    {pkg.media?.length > 0 && (
+                      <div className={`grid grid-cols-3 gap-1 ${compact ? "mt-3 hidden md:mt-4 md:grid" : "mt-4"}`}>
+                        {pkg.media.slice(0, 3).map((m) =>
+                          m.kind === "video" ? (
+                            <video key={m.url} src={m.url} className="aspect-square w-full rounded object-cover" muted />
+                          ) : (
+                            <SafeImage key={m.url} src={m.url} alt="" className="aspect-square w-full rounded object-cover" />
+                          ),
+                        )}
+                      </div>
+                    )}
                     <div className="mt-auto pt-4">
                       <WoPackageButton
                         compact={compact}
