@@ -273,39 +273,8 @@ export default function OrganizerDashboardPage() {
             <p className="mt-1 break-words font-headline-sm text-lg leading-tight tabular-nums md:text-xl">{rupiah(financials.remaining)}</p>
           </div>
         </div>
-      </section>
 
-      <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
-        <section className="border border-brand-border bg-white">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-brand-border">
-            <h2 className="font-headline-sm text-lg">Butuh perhatian</h2>
-            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">{data.attention.length}</span>
-          </div>
-          {data.attention.length === 0 ? (
-            <p className="p-5 text-sm text-brand-slate">Tidak ada hal mendesak. Semua proyek terlihat terkendali.</p>
-          ) : (
-            <div className="divide-y divide-brand-border">
-              {data.attention.map((item, i) => (
-                <Link key={`${item.kind}-${i}`} href={item.href} className="flex items-center gap-3 px-4 py-3 hover:bg-brand-cream">
-                  <span className={`w-8 h-8 shrink-0 flex items-center justify-center ${item.kind === "overdue" || item.kind === "payment" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
-                    <span className="material-symbols-outlined text-[17px]">{item.kind === "payment" ? "payments" : item.kind === "invitation" ? "public" : item.kind === "stale" ? "schedule" : "warning"}</span>
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-semibold">{item.title}</p>
-                    <p className="text-[11px] text-brand-slate truncate">{item.detail}</p>
-                  </div>
-                  <span className="material-symbols-outlined text-[16px] text-brand-slate">chevron_right</span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="border border-brand-border bg-white p-4 md:p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-headline-sm text-lg">Ringkasan bisnis</h2>
-            <Link href="/organizer/app/projects" className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Detail</Link>
-          </div>
+        <div className="mt-4 grid gap-4 border-t border-brand-border pt-4 md:grid-cols-2">
           <div className="mt-5">
             <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran</p>
             <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-brand-goldMuted/20">
@@ -342,6 +311,33 @@ export default function OrganizerDashboardPage() {
                   )
                 })}
               </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <div className="grid gap-5">
+        <section className="border border-brand-border bg-white">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-brand-border">
+            <h2 className="font-headline-sm text-lg">Butuh perhatian</h2>
+            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">{data.attention.length}</span>
+          </div>
+          {data.attention.length === 0 ? (
+            <p className="p-5 text-sm text-brand-slate">Tidak ada hal mendesak. Semua proyek terlihat terkendali.</p>
+          ) : (
+            <div className="divide-y divide-brand-border">
+              {data.attention.map((item, i) => (
+                <Link key={`${item.kind}-${i}`} href={item.href} className="flex items-center gap-3 px-4 py-3 hover:bg-brand-cream">
+                  <span className={`w-8 h-8 shrink-0 flex items-center justify-center ${item.kind === "overdue" || item.kind === "payment" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
+                    <span className="material-symbols-outlined text-[17px]">{item.kind === "payment" ? "payments" : item.kind === "invitation" ? "public" : item.kind === "stale" ? "schedule" : "warning"}</span>
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[12px] font-semibold">{item.title}</p>
+                    <p className="text-[11px] text-brand-slate truncate">{item.detail}</p>
+                  </div>
+                  <span className="material-symbols-outlined text-[16px] text-brand-slate">chevron_right</span>
+                </Link>
+              ))}
             </div>
           )}
         </section>
