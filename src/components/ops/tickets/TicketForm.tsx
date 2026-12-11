@@ -198,7 +198,7 @@ export default function TicketForm({
                     type="button"
                     onClick={() => setPriority(key)}
                     className={`flex items-center justify-center gap-1.5 border px-2 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
-                      active ? `${meta.chip} ring-1 ring-current` : "border-outline-variant bg-white text-on-surface-variant"
+                      active ? `${meta.chip} border-primary ring-1 ring-primary` : "border-outline-variant bg-white text-on-surface-variant"
                     }`}
                   >
                     <span className={`material-symbols-outlined text-[15px] ${active ? "" : "opacity-50"}`}>
@@ -225,7 +225,7 @@ export default function TicketForm({
                     type="button"
                     onClick={() => setCategory(key)}
                     className={`border px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                      active ? `${meta.chip} ring-1 ring-current` : "border-outline-variant bg-white text-on-surface-variant"
+                      active ? `${meta.chip} border-primary ring-1 ring-primary` : "border-outline-variant bg-white text-on-surface-variant"
                     }`}
                   >
                     {meta.label}
