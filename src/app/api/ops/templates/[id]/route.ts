@@ -17,7 +17,7 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
     return NextResponse.json({ error: "Data tidak valid" }, { status: 400 })
   }
 
-  const existing = await supabaseAdmin.from("web_templates").select("id, code, demo_url").eq("id", id).maybeSingle()
+  const existing = await supabaseAdmin.from("web_templates").select("id, code, demo_url, source_type").eq("id", id).maybeSingle()
   if (!existing.data) return NextResponse.json({ error: "Template tidak ditemukan" }, { status: 404 })
 
   const demoUrl = typeof body.demo_url === "string" ? body.demo_url.trim() : (existing.data.demo_url || "")
@@ -80,7 +80,16 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   if ("preview_image_url" in body) patch.preview_image_url = body.preview_image_url || null
   if ("demo_url" in body) patch.demo_url = demoUrl || null
   if ("is_active" in body) patch.is_active = body.is_active !== false
-  if ("show_for_organizers" in body) patch.show_for_organizers = body.show_for_organizers !== false
+  const nextSourceType =
+    "source_type" in body
+      ? body.source_type === "inhouse"
+        ? "inhouse"
+        : "wp"
+      : existing.data.source_type === "inhouse"
+        ? "inhouse"
+        : "wp"
+  if (nextSourceType !== "inhouse") patch.show_for_organizers = false
+  else if ("show_for_organizers" in body) patch.show_for_organizers = body.show_for_organizers !== false
   if ("sort_order" in body) patch.sort_order = typeof body.sort_order === "number" ? body.sort_order : 0
   if ("package_eligibility" in body) patch.package_eligibility = Array.isArray(body.package_eligibility) ? body.package_eligibility : []
   if ("category" in body) patch.category = body.category ? String(body.category).trim() : null

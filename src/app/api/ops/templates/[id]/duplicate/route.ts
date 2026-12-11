@@ -70,7 +70,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         preview_image_url: source.preview_image_url,
         demo_url: null,
         is_active: false,
-        show_for_organizers: source.show_for_organizers !== false,
+        show_for_organizers: source.source_type === "inhouse" ? source.show_for_organizers !== false : false,
         sort_order: sortOrder,
         package_eligibility: Array.isArray(source.package_eligibility) ? source.package_eligibility : [],
         category: source.category,

@@ -1018,13 +1018,18 @@ export default function OpsTemplatesPage() {
                   {t.wp_master_slug && (
                     <p className="text-[10px] text-secondary font-mono truncate">WP: /{t.wp_master_slug}/</p>
                   )}
-                  <label className="flex items-center gap-1.5 text-[10px] font-label-md uppercase tracking-wider text-on-surface-variant">
+                  <label
+                    className="flex items-center gap-1.5 text-[10px] font-label-md uppercase tracking-wider text-on-surface-variant"
+                    title={t.source_type === "inhouse" ? "Tampilkan template ini di daftar template project organizer" : "Template WordPress hanya untuk klien langsung, bukan organizer"}
+                  >
                     <input
                       type="checkbox"
-                      checked={t.show_for_organizers !== false}
+                      checked={t.source_type === "inhouse" && t.show_for_organizers !== false}
+                      disabled={t.source_type !== "inhouse"}
                       onChange={() => toggleOrganizer(t)}
                     />
                     Tampil di organizer
+                    {t.source_type !== "inhouse" && <span className="normal-case tracking-normal">· in-house saja</span>}
                   </label>
                   <div className="flex flex-wrap gap-2 mt-auto pt-2 border-t border-outline-variant/30">
                     {t.demo_url && (
@@ -1227,7 +1232,7 @@ export default function OpsTemplatesPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        onClick={() => setForm({ ...form, source_type: "wp" })}
+                        onClick={() => setForm({ ...form, source_type: "wp", show_for_organizers: false })}
                         className={`px-4 py-2.5 border text-left font-label-md text-[12px] uppercase tracking-wider ${
                           form.source_type === "wp" ? "bg-primary text-white border-primary" : "border-outline-variant text-on-surface-variant hover:border-primary"
                         }`}
@@ -1405,10 +1410,14 @@ export default function OpsTemplatesPage() {
                       <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
                       Aktif
                     </label>
-                    <label className="flex items-center gap-2 text-sm cursor-pointer" title="Tampil di daftar template organizer">
+                    <label
+                      className={`flex items-center gap-2 text-sm ${form.source_type === "inhouse" ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}
+                      title={form.source_type === "inhouse" ? "Tampil di daftar template organizer" : "Template WordPress hanya untuk klien langsung, bukan organizer"}
+                    >
                       <input
                         type="checkbox"
-                        checked={form.show_for_organizers !== false}
+                        checked={form.source_type === "inhouse" && form.show_for_organizers !== false}
+                        disabled={form.source_type !== "inhouse"}
                         onChange={(e) => setForm({ ...form, show_for_organizers: e.target.checked })}
                       />
                       Tampil di organizer
