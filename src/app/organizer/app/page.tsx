@@ -212,10 +212,11 @@ export default function OrganizerDashboardPage() {
             </div>
             <a
               href={`/api/organizer/projects/export${dashboardQuery(applied) ? `?${dashboardQuery(applied)}` : ""}`}
-              className="hidden shrink-0 items-center gap-2 border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream sm:inline-flex"
+              aria-label="Unduh Excel"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 border border-brand-border text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
             >
-              <span className="material-symbols-outlined text-[15px]">download</span>
-              Unduh Excel
+              <span className="material-symbols-outlined text-[17px] sm:text-[15px]">download</span>
+              <span className="hidden sm:inline">Unduh Excel</span>
             </a>
           </div>
 
@@ -288,13 +289,6 @@ export default function OrganizerDashboardPage() {
                 Semua waktu
               </button>
             </div>
-            <a
-              href={`/api/organizer/projects/export${dashboardQuery(applied) ? `?${dashboardQuery(applied)}` : ""}`}
-              className="col-span-2 inline-flex items-center justify-center gap-2 border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream sm:hidden"
-            >
-              <span className="material-symbols-outlined text-[15px]">download</span>
-              Unduh Excel
-            </a>
           </div>
         </div>
 

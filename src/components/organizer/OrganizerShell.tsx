@@ -35,7 +35,6 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
   const pathname = usePathname()
   const [me, setMe] = useState<Me | null>(null)
   const [loading, setLoading] = useState(true)
-  const [mobileOpen, setMobileOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [woHost, setWoHost] = useState<string | null>(null)
 
@@ -45,7 +44,6 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
 
   useEffect(() => {
     setMoreOpen(false)
-    setMobileOpen(false)
   }, [pathname])
 
   const appBase = woHost ? "/app" : "/organizer/app"
@@ -132,26 +130,9 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
               <button onClick={logout} className="w-9 h-9 border border-brand-border flex items-center justify-center hover:bg-white" aria-label="Keluar">
                 <span className="material-symbols-outlined text-[18px]">logout</span>
               </button>
-              <button onClick={() => setMobileOpen((v) => !v)} className="lg:hidden w-9 h-9 border border-brand-border flex items-center justify-center" aria-label="Menu">
-                <span className="material-symbols-outlined text-[18px]">{mobileOpen ? "close" : "menu"}</span>
-              </button>
             </div>
           </div>
 
-          {mobileOpen && (
-            <nav className="lg:hidden border-t border-brand-border bg-brand-cream px-4 py-3 grid grid-cols-2 gap-2">
-              {NAV.map((item) => {
-                const href = navHref(item.href)
-                const active = item.href === "/organizer/app" ? pathname === href : pathname.startsWith(href)
-                return (
-                  <Link key={item.href} href={href} onClick={() => setMobileOpen(false)} className={`px-3 py-2 text-[11px] font-label-md uppercase tracking-[0.12em] flex items-center gap-2 ${active ? "bg-brand-charcoal text-brand-cream" : "border border-brand-border"}`}>
-                    <span className="material-symbols-outlined text-[16px]">{item.icon}</span>
-                    {item.label}
-                  </Link>
-                )
-              })}
-            </nav>
-          )}
         </header>
 
         <main className="mx-auto max-w-7xl px-4 md:px-6 py-8 md:py-10 pb-24 lg:pb-10">{children}</main>
@@ -161,11 +142,21 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
         )}
 
         {moreOpen && (
-          <div className="fixed inset-x-0 z-50 px-3 lg:hidden" style={{ bottom: "calc(6.5rem + env(safe-area-inset-bottom))" }}>
-            <div className="rounded-3xl border border-brand-border bg-white p-3 shadow-[0_24px_60px_-20px_rgba(26,24,23,0.45)]">
-              <p className="px-2 pb-2 text-[9px] font-label-md uppercase tracking-[0.16em] text-brand-slate">Menu lain</p>
+          <div className="fixed inset-x-0 z-50 px-3 lg:hidden" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+            <div className="max-h-[72vh] overflow-y-auto rounded-3xl border border-brand-border bg-white p-3 shadow-[0_24px_60px_-20px_rgba(26,24,23,0.45)]">
+              <div className="flex items-center justify-between px-2 pb-2">
+                <p className="text-[9px] font-label-md uppercase tracking-[0.16em] text-brand-slate">Menu lain</p>
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen(false)}
+                  aria-label="Tutup menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-brand-border text-brand-charcoal"
+                >
+                  <span className="material-symbols-outlined text-[16px]">close</span>
+                </button>
+              </div>
               <div className="grid grid-cols-2 gap-2">
-                {MOBILE_MORE.map((item) => {
+                {MOBILE_MORE.map((item, index) => {
                   const href = navHref(item.href)
                   const active = pathname.startsWith(href)
                   return (
@@ -174,6 +165,8 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
                       href={href}
                       onClick={() => setMoreOpen(false)}
                       className={`flex items-center gap-2 rounded-2xl px-3 py-3 text-[10px] font-label-md uppercase tracking-[0.1em] ${
+                        MOBILE_MORE.length % 2 === 1 && index === MOBILE_MORE.length - 1 ? "col-span-2" : ""
+                      } ${
                         active ? "bg-brand-terracotta text-white" : "border border-brand-border bg-brand-cream text-brand-charcoal"
                       }`}
                     >
@@ -188,7 +181,9 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
         )}
 
         <nav
-          className="fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden"
+          className={`fixed inset-x-0 bottom-0 z-40 px-3 transition-all duration-200 lg:hidden ${
+            moreOpen ? "pointer-events-none translate-y-3 opacity-0" : "translate-y-0 opacity-100"
+          }`}
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
           <div className="mx-auto flex max-w-md items-center gap-1 rounded-[26px] border border-white/10 bg-gradient-to-b from-[#2E2520] to-[#171310] p-1.5 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65)] backdrop-blur-xl">
