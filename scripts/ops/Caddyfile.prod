@@ -97,7 +97,7 @@ ceriavite.aksaraa.com {
 		rewrite /led/ /led/{re.couple.slug}
 		rewrite / /w/{re.couple.slug}
 
-		@coupleCatchall not path / /api/* /_next/* /_static/* /fonts/* /templates/* /media/* /images/* /_vercel/* /favicon.ico /icon* /defaults/* /w/* /dashboard/* /qr/* /q/* /welcome/* /scanner/* /led/*
+		@coupleCatchall not path / /api/* /_next/* /_static/* /fonts/* /templates/* /media/* /images/* /_vercel/* /favicon.ico /icon* /defaults/* /w/* /dashboard/* /portal/* /app/* /qr/* /q/* /welcome/* /scanner/* /led/*
 		rewrite @coupleCatchall /w/{re.couple.slug}{path}
 		redir /templates/* https://cdn.aksaraa.com{uri} 302
 		redir /fonts/* https://cdn.aksaraa.com{uri} 302
@@ -125,7 +125,7 @@ wedding.aksaraa.com, *.wedding.aksaraa.com {
 		rewrite /led/ /led/{re.couple.slug}
 		rewrite / /w/{re.couple.slug}
 
-		@coupleCatchall not path / /api/* /_next/* /_static/* /fonts/* /templates/* /media/* /images/* /_vercel/* /favicon.ico /icon* /defaults/* /w/* /dashboard/* /qr/* /q/* /welcome/* /scanner/* /led/*
+		@coupleCatchall not path / /api/* /_next/* /_static/* /fonts/* /templates/* /media/* /images/* /_vercel/* /favicon.ico /icon* /defaults/* /w/* /dashboard/* /portal/* /app/* /qr/* /q/* /welcome/* /scanner/* /led/*
 		rewrite @coupleCatchall /w/{re.couple.slug}{path}
 		redir /templates/* https://cdn.aksaraa.com{uri} 302
 		redir /fonts/* https://cdn.aksaraa.com{uri} 302

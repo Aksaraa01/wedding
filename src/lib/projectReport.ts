@@ -45,7 +45,7 @@ export function summarizeProjects(rows: Pick<ProjectReportRow, "total_amount" | 
 export function formatReportDate(value: string | null | undefined): string {
   const raw = String(value || "").trim()
   if (!raw) return ""
-  const dateOnly = raw.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  const dateOnly = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/)
   if (dateOnly) return `${dateOnly[3]}/${dateOnly[2]}/${dateOnly[1]}`
   const date = new Date(raw)
   if (!Number.isFinite(date.getTime())) return ""

@@ -45,16 +45,21 @@ export async function GET(req: Request) {
   if (!guard.ok) return guard.res
 
   const filters = reportFiltersFromRequest(req)
+  const url = new URL(req.url)
+  const page = Math.max(1, Number(url.searchParams.get("page")) || 1)
+  const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 50))
   let query = supabaseAdmin
     .from("wedding_profiles")
     .select(
       "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, created_at, wo_packages (id, name, price)",
+      { count: "exact" },
     )
     .eq("organization_id", guard.member.organization_id)
     .eq("wo_archived", false)
     .order("created_at", { ascending: false })
 
-  const { data, error } = await applyReportDateFilter(query, filters)
+  const from = (page - 1) * limit
+  const { data, error, count } = await applyReportDateFilter(query, filters).range(from, from + limit - 1)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   const stages = await getOrganizationStages(guard.member.organization_id)
@@ -86,6 +91,10 @@ export async function GET(req: Request) {
       }
     }),
     stages,
+    page,
+    limit,
+    total: count || 0,
+    has_more: (count || 0) > from + (data?.length || 0),
   })
 }
 

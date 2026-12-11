@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ORG_VERTICALS } from "@/lib/verticals"
-import { organizerSiteAbsolute, organizerSiteHref, organizerSiteLabel } from "@/lib/organizerUrl"
+import { organizerPortalHref, organizerSiteAbsolute, organizerSiteHref, organizerSiteLabel } from "@/lib/organizerUrl"
 import { useRouter } from "next/navigation"
 import PageTheme from "@/components/PageTheme"
 import OpsHeader from "@/components/ops/OpsHeader"
@@ -799,7 +799,7 @@ export default function OpsOrganizationsPage() {
                         <span className="material-symbols-outlined text-[15px]">public</span> Website
                       </a>
                       <a
-                        href={`/portal/${org.slug}`}
+                        href={organizerPortalHref(org.slug)}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 border border-outline-variant px-3 py-2 text-[11px] font-label-md uppercase tracking-widest hover:bg-surface-container"
@@ -879,7 +879,7 @@ export default function OpsOrganizationsPage() {
                       <span className="material-symbols-outlined text-[15px]">public</span> Website
                     </a>
                     <a
-                      href={`/portal/${detail.organization.slug}`}
+                      href={organizerPortalHref(detail.organization.slug)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center justify-center gap-1 border border-outline-variant px-3 py-2 text-[11px] font-label-md uppercase tracking-widest hover:bg-surface-container"

@@ -73,6 +73,7 @@ export async function loadProjectReport(organizationId: string, filters: Project
     .eq("organization_id", organizationId)
     .eq("wo_archived", false)
     .order("created_at", { ascending: false })
+    .limit(5001)
 
   const [{ data, error }, stages] = await Promise.all([
     applyReportDateFilter(query, filters),

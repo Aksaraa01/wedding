@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { organizerPortalAbsolute } from "@/lib/organizerUrl"
 import { supabaseAdmin } from "@/lib/supabase"
 import { hashClaimToken, pinError } from "@/lib/claimToken"
 import { COUPLE_COOKIE, COUPLE_TTL_SECONDS, setSessionCookie, signSession } from "@/lib/sessionToken"
@@ -148,7 +149,7 @@ export async function POST(
   const session = await signSession({ sub: profile.id, scope: "couple" }, COUPLE_TTL_SECONDS)
   const res = NextResponse.json({
     success: true,
-    redirect: `/portal/${org.slug}/${profile.id}`,
+    redirect: organizerPortalAbsolute(org.slug, profile.id),
     wedding_profile_id: profile.id,
   })
   setSessionCookie(res, COUPLE_COOKIE, session, COUPLE_TTL_SECONDS)
