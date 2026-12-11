@@ -251,3 +251,10 @@ muted (browser autoplay policy) the moment the section appears, keeps the
 controls, and unloads the captions module (`clean` + `cc_load_policy:0`).
 Direct-file videos use the local `SectionVideo` wrapper with the same
 IntersectionObserver behaviour.
+
+### Music control follows Sandhya (2026-12-11)
+
+The music button now uses the Sandhya vinyl artwork: a translucent blurred
+circle holding a spinning record (grooves + white label) and a tonearm that
+drops onto the disc while the track plays (`is-playing`) and lifts when paused.
+Bottom-left placement is unchanged; reduced motion disables only the spin.

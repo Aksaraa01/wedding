@@ -52,7 +52,7 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 .british-garden-root [data-aos].aos-animate{opacity:1;translate:0 0;scale:1}
 @media (prefers-reduced-motion:reduce){
   .british-garden-root [data-aos]{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}
-  .british-garden-root .bg-music__disc{animation:none!important}
+  .british-garden-root .bg-vinyl{animation:none!important}
 }
 @media (scripting:none){
   .british-garden-root [data-aos]{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}
@@ -301,22 +301,67 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 .bg-footer .tpl-footer__link:hover .tpl-footer__cta{color:#fffbed}
 
 /* ── music ────────────────────────────────────────────────────────────── */
+/* Vinyl + tonearm artwork follows the Sandhya control. */
 .bg-music{
   position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
-  z-index:60;width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;
-  background:#2f2a25;box-shadow:0 8px 20px rgba(0,0,0,.3);
-  display:flex;align-items:center;justify-content:center;padding:0;
+  z-index:60;width:44px;height:44px;border:none;border-radius:50%;
+  background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 4px 15px rgba(0,0,0,.3);padding:0;
+  transition:transform .3s ease,background .3s ease;
 }
-.bg-music__disc{
-  display:block;width:30px;height:30px;border-radius:50%;
+.bg-music:hover{transform:scale(1.1);background:rgba(255,255,255,.3)}
+.bg-vinyl{
+  position:relative;display:block;width:26px;height:26px;border-radius:50%;
   background:
-    radial-gradient(circle at 50% 50%, #d9b06a 0 9%, #fffbed 9.5% 12%, #2f2a25 12.5% 100%),
-    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.18) 0 1px, transparent 1px 4px);
-  animation:bg-spin 7s linear infinite;
+    radial-gradient(circle at 72% 28%,rgba(255,255,255,.22) 0,rgba(255,255,255,.05) 18%,transparent 40%),
+    radial-gradient(circle at 25% 75%,rgba(255,255,255,.08) 0,transparent 30%),
+    radial-gradient(circle at center,#1a1a1a 0,#0a0a0a 70%,#000 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  animation:bgVinylSpin 2s linear infinite;
   animation-play-state:paused;
 }
-.bg-music.is-playing .bg-music__disc{animation-play-state:running}
-@keyframes bg-spin{to{rotate:360deg}}
+.bg-music.is-playing .bg-vinyl{animation-play-state:running}
+.bg-vinyl-groove{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  border-radius:50%;border:1px solid rgba(255,255,255,.1);pointer-events:none;
+}
+.bg-vinyl-groove-1{width:80%;height:80%}
+.bg-vinyl-groove-2{width:55%;height:55%}
+.bg-vinyl-label{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:38%;height:38%;border-radius:50%;
+  background:radial-gradient(circle at 30% 35%,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 18%,transparent 20%),#fff;
+  opacity:.9;
+}
+.bg-vinyl-hole{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:10%;height:10%;border-radius:50%;background:#000;
+}
+.bg-tonearm{
+  position:absolute;top:5px;right:5px;width:3px;height:19px;
+  transform-origin:50% 2px;transform:rotate(8deg);
+  transition:transform .45s cubic-bezier(.34,1.3,.64,1);
+  pointer-events:none;z-index:2;
+}
+.bg-music.is-playing .bg-tonearm{transform:rotate(38deg)}
+.bg-tonearm-pivot{
+  position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+  width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#e0e0e0,#808080);
+  box-shadow:0 0 2px rgba(0,0,0,.45);
+}
+.bg-tonearm-arm{
+  position:absolute;left:50%;top:1px;transform:translateX(-50%);
+  width:2px;height:16px;border-radius:1px;
+  background:linear-gradient(180deg,#d0d0d0,#a0a0a0 60%,#888);
+}
+.bg-tonearm-head{
+  position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);
+  width:5px;height:4px;background:#3a3a3a;border-radius:1px;
+  box-shadow:0 1px 1px rgba(0,0,0,.5);
+}
+@keyframes bgVinylSpin{0%{transform:rotate(0)}to{transform:rotate(1turn)}}
 @media only screen and (max-width:960px){
   .bg-music{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }

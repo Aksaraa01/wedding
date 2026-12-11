@@ -1409,7 +1409,17 @@ export default function BritishGarden(profile: TemplateProps) {
           onClick={toggleMusic}
           aria-label={playing ? t("pauseMusic", lang) : t("playMusic", lang)}
         >
-          <span className="bg-music__disc" aria-hidden />
+          <span className="bg-vinyl" aria-hidden>
+            <span className="bg-vinyl-groove bg-vinyl-groove-1" />
+            <span className="bg-vinyl-groove bg-vinyl-groove-2" />
+            <span className="bg-vinyl-label" />
+            <span className="bg-vinyl-hole" />
+          </span>
+          <span className="bg-tonearm" aria-hidden>
+            <span className="bg-tonearm-pivot" />
+            <span className="bg-tonearm-arm" />
+            <span className="bg-tonearm-head" />
+          </span>
         </button>
       ) : null}
 
