@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
 import { enqueueCleanup, enqueueDuplicate, hasOpenWpChain } from "@/lib/wpSyncWorker"
+import { requireProfileAccess } from "@/lib/requireProfileAccess"
 
 // POST /api/web-invitation/template-select
 // Sets the couple's template by source:
@@ -14,6 +15,11 @@ export async function POST(req: Request) {
     if (!profile_id || !template_id) {
       return NextResponse.json({ error: "profile_id dan template_id wajib diisi" }, { status: 400 })
     }
+
+    // Only the couple, an ops employee, or the owning organizer may switch a
+    // profile's template; the UUID alone is not permission.
+    const denied = await requireProfileAccess(req, String(profile_id))
+    if (denied) return denied
 
     const [profileRes, tplRes] = await Promise.all([
       supabaseAdmin
