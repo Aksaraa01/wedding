@@ -8,6 +8,7 @@ import type { WoAttachment } from "@/lib/attachments"
 type Pkg = {
   id: string
   name: string
+  group_id?: string | null
   group_name?: string | null
   description: string | null
   price: number
@@ -34,9 +35,12 @@ type CatalogueGroup = { key: string; label: string; note: string; items: Catalog
 
 const INVITATION_CODES = new Set(["essential", "signature", "prestige", "elite"])
 
+type PackageGroup = { id: string; name: string }
+
 const EMPTY = {
   id: "",
   name: "",
+  group_id: "",
   group_name: "",
   description: "",
   price: 0,
@@ -62,6 +66,9 @@ export default function OrganizerPackagesPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [catalogue, setCatalogue] = useState<CatalogueGroup[]>([])
+  const [groups, setGroups] = useState<PackageGroup[]>([])
+  const [newGroup, setNewGroup] = useState(false)
+  const [groupNote, setGroupNote] = useState("")
 
   async function load() {
     setLoading(true)
@@ -71,6 +78,7 @@ export default function OrganizerPackagesPage() {
     ])
     const data = await pkgRes.json()
     setPackages(data.packages || [])
+    setGroups(data.groups || [])
     if (catRes.ok) {
       const cat = await catRes.json()
       setCatalogue(cat.groups || [])
@@ -86,7 +94,8 @@ export default function OrganizerPackagesPage() {
     setForm({
       id: p.id,
       name: p.name,
-      group_name: p.group_name || "",
+      group_id: p.group_id || "",
+      group_name: "",
       description: p.description || "",
       price: p.price,
       inclusions: (p.inclusions || []).join("\n"),
@@ -102,6 +111,7 @@ export default function OrganizerPackagesPage() {
       is_active: p.is_active,
       sort_order: p.sort_order,
     })
+    setNewGroup(false)
     setError("")
     setOpen(true)
   }
@@ -116,6 +126,8 @@ export default function OrganizerPackagesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          group_id: newGroup ? "" : form.group_id,
+          group_name: newGroup ? form.group_name : "",
           inclusions: form.inclusions.split("\n").map((v) => v.trim()).filter(Boolean),
         }),
       })
@@ -123,6 +135,7 @@ export default function OrganizerPackagesPage() {
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan paket")
       setOpen(false)
       setForm({ ...EMPTY })
+      setNewGroup(false)
       await load()
     } catch (e) {
       setError((e as Error).message)
@@ -153,6 +166,41 @@ export default function OrganizerPackagesPage() {
     })
   }
 
+  async function renameGroup(group: PackageGroup, next: string) {
+    const name = next.trim().slice(0, 80)
+    if (!name || name === group.name) return
+    setGroupNote("")
+    const res = await fetch("/api/organizer/packages/groups", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: group.id, name }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      setGroupNote(data.error || "Gagal mengganti nama grup.")
+      return
+    }
+    setGroupNote(`Grup "${name}" diperbarui untuk semua paketnya.`)
+    await load()
+  }
+
+  async function deleteGroup(group: PackageGroup) {
+    if (!confirm(`Hapus grup "${group.name}"? Paket di dalamnya tetap ada tanpa grup.`)) return
+    setGroupNote("")
+    const res = await fetch("/api/organizer/packages/groups", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: group.id }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      setGroupNote(data.error || "Gagal menghapus grup.")
+      return
+    }
+    setGroupNote(`Grup "${group.name}" dihapus.`)
+    await load()
+  }
+
   async function archive(p: Pkg) {
     if (!confirm(`Nonaktifkan paket "${p.name}"?`)) return
     await fetch("/api/organizer/packages", {
@@ -177,6 +225,37 @@ export default function OrganizerPackagesPage() {
         </div>
         <button onClick={() => { setForm({ ...EMPTY }); setError(""); setOpen(true) }} className="bg-brand-charcoal text-brand-cream px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]">+ Paket baru</button>
       </div>
+
+      {groups.length > 0 && (
+        <div className="border border-brand-border bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border px-4 py-3">
+            <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Grup paket</p>
+            <span className="text-[10px] text-brand-slate">Ubah nama di tempat, atau hapus untuk melepas paketnya.</span>
+          </div>
+          <ul className="divide-y divide-brand-border">
+            {groups.map((group) => (
+              <li key={group.id} className="flex items-center gap-2 px-4 py-2">
+                <input
+                  defaultValue={group.name}
+                  onBlur={(e) => renameGroup(group, e.target.value)}
+                  maxLength={80}
+                  aria-label={`Nama grup ${group.name}`}
+                  className="min-w-0 flex-1 border border-transparent bg-transparent px-2 py-1.5 text-sm hover:border-brand-border focus:border-brand-border focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => deleteGroup(group)}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center border border-brand-border hover:bg-brand-cream"
+                  aria-label={`Hapus grup ${group.name}`}
+                >
+                  <span className="material-symbols-outlined text-[16px]">delete</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {groupNote && <p className="border-t border-brand-border px-4 py-2 text-[11px] text-brand-slate">{groupNote}</p>}
+        </div>
+      )}
 
       {loading ? (
         <p className="text-sm text-brand-slate">Memuat paket…</p>
@@ -248,18 +327,36 @@ export default function OrganizerPackagesPage() {
               </label>
               <label className="block">
                 <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Grup paket (opsional)</span>
-                <input
-                  value={form.group_name}
-                  onChange={(e) => setForm({ ...form, group_name: e.target.value })}
-                  list="package-group-options"
+                <select
+                  value={newGroup ? "__new" : form.group_id}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    if (value === "__new") {
+                      setNewGroup(true)
+                      setForm({ ...form, group_id: "", group_name: "" })
+                      return
+                    }
+                    setNewGroup(false)
+                    setForm({ ...form, group_id: value, group_name: "" })
+                  }}
                   className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm"
-                  placeholder="Contoh: Wedding, Salon, Corporate"
-                />
-                <datalist id="package-group-options">
-                  {[...new Set(packages.map((p) => (p.group_name || "").trim()).filter(Boolean))].map((name) => (
-                    <option key={name} value={name} />
+                >
+                  <option value="">Tanpa grup</option>
+                  {groups.map((g) => (
+                    <option key={g.id} value={g.id}>{g.name}</option>
                   ))}
-                </datalist>
+                  <option value="__new">+ Grup baru</option>
+                </select>
+                {newGroup && (
+                  <input
+                    value={form.group_name}
+                    onChange={(e) => setForm({ ...form, group_name: e.target.value })}
+                    className="mt-2 w-full border border-brand-border bg-white px-3 py-2 text-sm"
+                    placeholder="Contoh: Wedding, Salon, Corporate"
+                    maxLength={80}
+                    required
+                  />
+                )}
                 <span className="text-[10px] text-brand-slate">Paket dengan grup yang sama tampil berkelompok di website organizer.</span>
               </label>
               <div className="grid grid-cols-2 gap-3">

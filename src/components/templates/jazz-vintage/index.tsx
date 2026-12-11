@@ -1,5 +1,6 @@
 "use client"
 
+import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { TemplateProps } from "@/types/template"
 import { ASSETS } from "@/lib/assets"
@@ -971,10 +972,14 @@ export default function JazzVintage(profile: TemplateProps) {
           </div>
           <footer className="jv-footer">
             <a className="jv-footer__link" href={waHref} target="_blank" rel="noopener noreferrer" aria-label={t("contactAksaraa", lang)}>
-              <span className="jv-footer__badge">
-                <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={t("aksaraaWedding", lang)} draggable={false} />
-              </span>
-              <span className="jv-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : t("weddingByAksaraa", lang)}</span>
+              <BrandFooterMark
+                profile={profile}
+                fallbackLogo={ASSETS.galeriEnvelope.aksaraaLogo}
+                badgeClassName="jv-footer__badge"
+                ctaClassName="jv-footer__cta"
+              >
+                {profile.brand ? `Wedding by ${profile.brand.name}` : t("weddingByAksaraa", lang)}
+              </BrandFooterMark>
             </a>
           </footer>
         </section>

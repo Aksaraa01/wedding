@@ -1,5 +1,6 @@
 "use client"
 
+import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { TemplateProps } from "@/types/template"
 import { ASSETS } from "@/lib/assets"
@@ -683,10 +684,14 @@ export default function LoveLine(profile: TemplateProps) {
 
           <footer className="ll-footer">
             <a className="ll-footer__link" href={waHref} target="_blank" rel="noopener noreferrer" aria-label={`Contact ${profile.brand?.name || "Aksaraa Wedding"} on WhatsApp`}>
-              <span className="ll-footer__badge">
-                <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
-              </span>
-              <span className="ll-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
+              <BrandFooterMark
+                profile={profile}
+                fallbackLogo={ASSETS.galeriEnvelope.aksaraaLogo}
+                badgeClassName="ll-footer__badge"
+                ctaClassName="ll-footer__cta"
+              >
+                {profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}
+              </BrandFooterMark>
             </a>
           </footer>
         </main>

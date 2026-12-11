@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
 import { canEditPackages, requireWoMember } from "@/lib/woAuth"
 import { normalizeAttachments } from "@/lib/attachments"
+import { findPackageGroup, listPackageGroups, resolvePackageGroup } from "@/lib/woPackageGroups"
 
 export const dynamic = "force-dynamic"
 
@@ -41,15 +42,19 @@ export async function GET(req: Request) {
   const guard = await requireWoMember(req)
   if (!guard.ok) return guard.res
 
-  const { data, error } = await supabaseAdmin
-    .from("wo_packages")
-    .select("id, name, group_name, description, price, inclusions, entitlement_package_code, included_package_codes, cover_url, media, is_featured, is_active, sort_order, created_at")
-    .eq("organization_id", guard.member.organization_id)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true })
+  const organizationId = guard.member.organization_id
+  const [{ data, error }, groups] = await Promise.all([
+    supabaseAdmin
+      .from("wo_packages")
+      .select("id, name, group_id, group_name, description, price, inclusions, entitlement_package_code, included_package_codes, cover_url, media, is_featured, is_active, sort_order, created_at")
+      .eq("organization_id", organizationId)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
+    listPackageGroups(organizationId),
+  ])
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ packages: data || [] })
+  return NextResponse.json({ packages: data || [], groups })
 }
 
 export async function POST(req: Request) {
@@ -69,6 +74,9 @@ export async function POST(req: Request) {
   const name = String(body.name || "").trim().slice(0, 120)
   if (!name) return NextResponse.json({ error: "Nama paket wajib diisi." }, { status: 400 })
 
+  const group = body.group_id
+    ? await findPackageGroup(guard.member.organization_id, body.group_id)
+    : await resolvePackageGroup(guard.member.organization_id, body.group_name)
   const includedCodes = await validProductCodes(body.included_package_codes)
   const invitationCode = includedCodes.find((code) => INVITATION_CODES.has(code)) || null
   // A package may contain only buku tamu or galeri. Only fall back to the
@@ -85,7 +93,8 @@ export async function POST(req: Request) {
     .insert({
       organization_id: guard.member.organization_id,
       name,
-      group_name: String(body.group_name || "").trim().slice(0, 80) || null,
+      group_id: group?.id || null,
+      group_name: group?.name || null,
       description: String(body.description || "").trim() || null,
       price: Math.max(0, Number(body.price) || 0),
       inclusions: parseInclusions(body.inclusions),
@@ -125,7 +134,13 @@ export async function PATCH(req: Request) {
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() }
   if (body.name !== undefined) patch.name = String(body.name).trim().slice(0, 120)
-  if (body.group_name !== undefined) patch.group_name = String(body.group_name).trim().slice(0, 80) || null
+  if (body.group_id !== undefined || body.group_name !== undefined) {
+    const group = body.group_id
+      ? await findPackageGroup(guard.member.organization_id, body.group_id)
+      : await resolvePackageGroup(guard.member.organization_id, body.group_name)
+    patch.group_id = group?.id || null
+    patch.group_name = group?.name || null
+  }
   if (body.description !== undefined) patch.description = String(body.description).trim() || null
   if (body.price !== undefined) patch.price = Math.max(0, Number(body.price) || 0)
   if (body.inclusions !== undefined) patch.inclusions = parseInclusions(body.inclusions)
