@@ -10,6 +10,7 @@ import { formatIdDate } from "@/lib/formatDate"
 import { coupleLabel } from "@/lib/projectName"
 import { woStageLabel } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
+import { getFeatureIncluded } from "@/lib/featureGates"
 import { normalizeAttachments } from "@/lib/attachments"
 import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
 import PortalTaskList from "@/components/portal/PortalTaskList"
@@ -81,6 +82,12 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
   )
   if (!allowed) redirect(`/portal/${slug}`)
 
+  // Guests belong to the invitation. A package without guest/RSVP features must
+  // not show a guest count, and its rows are not even fetched.
+  const featureSet = profile.package_type ? await getFeatureIncluded(profile.package_type) : null
+  const guestsIncluded =
+    !!featureSet && ["reservation_automation", "qr_code_book", "unique_link_generator"].some((key) => featureSet.has(key))
+
   const [updates, tasks, guests, pkgRow, stages] = await Promise.all([
     supabaseAdmin
       .from("project_updates")
@@ -95,7 +102,9 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
       .eq("wedding_profile_id", profile.id)
       .eq("client_visible", true)
       .order("sort_order", { ascending: true }),
-    supabaseAdmin.from("guests").select("rsvp_status, is_checked_in").eq("wedding_profile_id", profile.id),
+    guestsIncluded
+      ? supabaseAdmin.from("guests").select("rsvp_status, is_checked_in").eq("wedding_profile_id", profile.id)
+      : Promise.resolve({ data: [] as { rsvp_status: string; is_checked_in: boolean }[] }),
     profile.wo_packages,
     getOrganizationStages(org.id),
   ])
@@ -183,9 +192,16 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               <div className="mt-1.5 h-2 bg-black/5"><div className="h-full" style={{ width: `${profile.wo_progress}%`, backgroundColor: accent }} /></div>
             </div>
             <p className="mt-2 text-[10px] text-[#6b6259] truncate">{pkg?.name || "Paket belum dipilih"}</p>
+            <div className="mt-4 border-t border-black/10 pt-4">
+              <div className="hidden md:grid gap-2 md:grid-cols-4">{stageItems}</div>
+              <details className="md:hidden">
+                <summary className="cursor-pointer text-[10px] font-label-md uppercase tracking-widest text-[#6b6259]">Lihat semua tahap</summary>
+                <div className="mt-3 grid gap-2">{stageItems}</div>
+              </details>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Task</p>
@@ -194,17 +210,6 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               <div className="mt-2">
                 <p className="font-headline-md text-2xl leading-none">{tasksDone}/{tasksTotal}</p>
                 <p className="text-[10px] text-[#6b6259] mt-1">{tasksTotal - tasksDone} perlu disiapkan</p>
-              </div>
-            </div>
-
-            <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Tamu</p>
-                <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>group</span>
-              </div>
-              <div className="mt-2">
-                <p className="font-headline-md text-2xl leading-none">{guestRows.length}</p>
-                <p className="text-[10px] text-[#6b6259] mt-1">{rsvpHadir} RSVP · {checkedIn} check-in</p>
               </div>
             </div>
 
@@ -219,7 +224,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               </div>
             </div>
 
-            <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
+            <div className="col-span-2 flex min-h-[98px] flex-col justify-between border border-black/10 bg-white p-4 sm:col-span-1">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Pembayaran</p>
                 <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>payments</span>
@@ -229,19 +234,6 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                 <p className="text-[10px] text-[#6b6259] mt-1">{profile.payment_status === "FULLY_PAID" ? "Sudah lunas" : profile.payment_status === "PARTIAL_DP" ? "Sudah DP" : "Belum ada pembayaran"}</p>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section id="progress" className="scroll-mt-24 border border-black/10 bg-white p-5">
-          <div className="h-2 bg-black/5"><div className="h-full" style={{ width: `${profile.wo_progress}%`, backgroundColor: accent }} /></div>
-          <div className="mt-5 hidden md:grid gap-2 md:grid-cols-4">{stageItems}</div>
-          <div className="md:hidden mt-4">
-            <p className="text-[11px] font-semibold">{woStageLabel(profile.wo_stage, stages)}</p>
-            <p className="text-[10px] text-[#6b6259]">{profile.wo_progress}% selesai</p>
-            <details className="mt-3">
-              <summary className="cursor-pointer text-[10px] font-label-md uppercase tracking-widest text-[#6b6259]">Lihat semua tahap</summary>
-              <div className="mt-3 grid gap-2">{stageItems}</div>
-            </details>
           </div>
         </section>
 
@@ -308,6 +300,16 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
 
             <section id="invitation" className="scroll-mt-24 border border-black/10 bg-white p-5">
               <h2 className="font-headline-sm text-xl">Undangan digital</h2>
+              {guestsIncluded && (
+                <div className="mt-3 border border-black/10 bg-[#FBF8F3] px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Tamu</p>
+                    <span className="material-symbols-outlined text-[16px]" style={{ color: accent }}>group</span>
+                  </div>
+                  <p className="mt-1 font-headline-md text-2xl leading-none">{guestRows.length}</p>
+                  <p className="mt-1 text-[10px] text-[#6b6259]">{rsvpHadir} RSVP · {checkedIn} check-in</p>
+                </div>
+              )}
               {profile.package_type ? (
                 <>
                   <p className="mt-2 text-sm text-[#6b6259]">
