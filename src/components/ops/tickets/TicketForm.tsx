@@ -188,7 +188,7 @@ export default function TicketForm({
             <p className="mb-1.5 font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">
               Prioritas
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="flex flex-wrap gap-1.5">
               {TICKET_PRIORITIES.map((key) => {
                 const meta = TICKET_PRIORITY_META[key]
                 const active = priority === key
@@ -197,13 +197,10 @@ export default function TicketForm({
                     key={key}
                     type="button"
                     onClick={() => setPriority(key)}
-                    className={`flex items-center justify-center gap-1.5 border px-2 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
-                      active ? `${meta.chip} border-primary ring-1 ring-primary` : "border-outline-variant bg-white text-on-surface-variant"
+                    className={`border px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${meta.chip} ${
+                      active ? "border-primary ring-1 ring-primary" : "opacity-65 hover:opacity-100"
                     }`}
                   >
-                    <span className={`material-symbols-outlined text-[15px] ${active ? "" : "opacity-50"}`}>
-                      {meta.icon}
-                    </span>
                     {meta.label}
                   </button>
                 )
