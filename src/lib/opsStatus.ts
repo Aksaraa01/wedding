@@ -5,6 +5,7 @@ export const OPS_COLUMNS = [
   { key: "feedback_progress", label: "Feedback On Progress", icon: "hourglass_top" },
   { key: "feedback_selesai", label: "Feedback Selesai", icon: "task_alt" },
   { key: "project_selesai", label: "Project Selesai", icon: "verified" },
+  { key: "dibatalkan", label: "Dibatalkan", icon: "cancel" },
 ] as const
 
 export type OpsStatusKey = (typeof OPS_COLUMNS)[number]["key"]

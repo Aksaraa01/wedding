@@ -96,6 +96,18 @@ export async function GET(
       registrationPin = (account as any)?.pin || null
     }
 
+    // The organizer product order is the Aksaraa side of this project. It is
+    // the only payment status that belongs in ops; the couple's payment to the
+    // organizer is separate and never drives this queue.
+    const { data: organizerOrder } = await supabaseAdmin
+      .from("organizer_orders")
+      .select("id, package_code, price, commission_amount, net_amount, status, paid_at, created_at")
+      .eq("wedding_profile_id", wp.id)
+      .in("status", ["pending_payment", "paid"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
     const { data: featureActions } = await supabaseAdmin
       .from("feature_actions")
       .select("*")
@@ -300,6 +312,7 @@ export async function GET(
         galeri_prev_tier: (wp as any).galeri_prev_tier ?? null,
         galeri_prev_price: (wp as any).galeri_prev_price || 0,
       },
+      organizer_order: organizerOrder || null,
       feature_actions: featureActions || [],
       feature_set: featureSet,
       employees: allEmployees || [],

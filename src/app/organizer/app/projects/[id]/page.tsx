@@ -32,6 +32,9 @@ type Project = {
   is_published: boolean
   organization_id: string
   wo_package_id: string | null
+  galeri_addon?: boolean | null
+  galeri_photos_per_guest?: number | null
+  galeri_guest_count?: number | null
   wo_stage: string
   wo_progress: number
   wo_project_price: number | null
@@ -654,22 +657,14 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                           {rupiah(order.price)} · komisi {rupiah(order.commission_amount)} · setor {rupiah(order.net_amount)}
                         </p>
                         {order.status === "pending_payment" && (
-                          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => updateOrder(order.id, "pay")}
-                              disabled={productBusy}
-                              className="bg-brand-charcoal px-2 py-1.5 text-[9px] font-label-md uppercase tracking-widest text-brand-cream disabled:opacity-50"
-                            >
-                              Tandai lunas
-                            </button>
+                          <div className="mt-1.5">
                             <button
                               type="button"
                               onClick={() => updateOrder(order.id, "cancel")}
                               disabled={productBusy}
-                              className="border border-brand-border px-2 py-1.5 text-[9px] font-label-md uppercase tracking-widest disabled:opacity-50"
+                              className="w-full border border-brand-border px-2 py-1.5 text-[9px] font-label-md uppercase tracking-widest disabled:opacity-50"
                             >
-                              Batalkan
+                              Batalkan order
                             </button>
                           </div>
                         )}
@@ -713,9 +708,64 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                   </button>
                 </form>
                 <p className="text-[10px] text-brand-slate">
-                  Order tercatat sebagai menunggu pembayaran. Setelah ditandai lunas, entitlement aktif dan komisi masuk ledger.
+                  Produk aktif segera. Pembayaran ke Aksaraa dikonfirmasi oleh tim Aksaraa; organizer tidak dapat menandai lunas.
                 </p>
               </div>
+            </div>
+          </section>
+
+          <section className={`border border-brand-border bg-white ${mobileTab === "package" ? "block" : "hidden"} lg:block`}>
+            <div className="px-4 py-3 border-b border-brand-border">
+              <h2 className="font-headline-sm text-lg">Galeri tamu</h2>
+            </div>
+            <div className="p-4 space-y-3">
+              {(() => {
+                const paid = orders.some((o) => o.status === "paid")
+                return (
+                  <>
+                    <label className="flex items-center justify-between gap-2 text-sm">
+                      <span>Aktifkan galeri tamu</span>
+                      <input
+                        type="checkbox"
+                        checked={project.galeri_addon === true}
+                        disabled={paid}
+                        onChange={(e) => patch({ galeri_addon: e.target.checked })}
+                      />
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="block">
+                        <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Foto per tamu</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          defaultValue={project.galeri_photos_per_guest ?? 0}
+                          disabled={paid || project.galeri_addon !== true}
+                          onBlur={(e) => patch({ galeri_photos_per_guest: Number(e.target.value) })}
+                          className="mt-1 w-full border border-brand-border bg-white px-2 py-2 text-sm disabled:opacity-50"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Jumlah tamu</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={10000}
+                          defaultValue={project.galeri_guest_count ?? 0}
+                          disabled={paid || project.galeri_addon !== true}
+                          onBlur={(e) => patch({ galeri_guest_count: Number(e.target.value) })}
+                          className="mt-1 w-full border border-brand-border bg-white px-2 py-2 text-sm disabled:opacity-50"
+                        />
+                      </label>
+                    </div>
+                    <p className="text-[10px] text-brand-slate">
+                      {paid
+                        ? "Perubahan galeri setelah lunas ditinjau oleh Aksaraa. Hubungi Aksaraa untuk menyesuaikan kuota."
+                        : "Kuota galeri menentukan jumlah foto yang bisa diunggah tamu."}
+                    </p>
+                  </>
+                )
+              })()}
             </div>
           </section>
 
