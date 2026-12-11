@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 type YTPlayer = {
   mute: () => void
   playVideo: () => void
+  getPlayerState: () => number
   destroy: () => void
 }
 type YTNamespace = {
@@ -74,6 +75,7 @@ export default function WoHeroVideo({
   alt?: string
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null)
+  const playerRef = useRef<YTPlayer | null>(null)
   const startedRef = useRef(false)
   const [playing, setPlaying] = useState(false)
 
@@ -125,6 +127,7 @@ export default function WoHeroVideo({
           },
         },
       })
+      playerRef.current = player
     }
 
     const w = window as Window & {
@@ -150,6 +153,35 @@ export default function WoHeroVideo({
           /* already gone */
         }
       }
+      playerRef.current = null
+    }
+  }, [videoId])
+
+  // Browsers pause background media when the tab is hidden or restored from the
+  // back/forward cache. Resume on return instead of leaving the poster up until
+  // the guest reloads the page.
+  useEffect(() => {
+    if (!videoId) return
+    const resume = () => {
+      if (document.visibilityState === "hidden") return
+      const player = playerRef.current
+      if (!player) return
+      try {
+        const state = typeof player.getPlayerState === "function" ? player.getPlayerState() : null
+        if (state === 1) return
+        player.mute()
+        player.playVideo()
+      } catch {
+        /* player not ready yet */
+      }
+    }
+    document.addEventListener("visibilitychange", resume)
+    window.addEventListener("pageshow", resume)
+    window.addEventListener("focus", resume)
+    return () => {
+      document.removeEventListener("visibilitychange", resume)
+      window.removeEventListener("pageshow", resume)
+      window.removeEventListener("focus", resume)
     }
   }, [videoId])
 

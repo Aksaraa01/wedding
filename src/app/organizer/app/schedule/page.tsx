@@ -183,7 +183,7 @@ export default function OrganizerSchedulePage() {
               <button
                 onClick={() => setMonth(currentMonth())}
                 disabled={isCurrentMonth}
-                className="rounded-full border border-white/30 px-3 py-1.5 text-[9px] font-label-md uppercase tracking-[0.12em] text-white/90 disabled:opacity-40"
+                className="whitespace-nowrap rounded-full border border-white/30 px-3 py-1.5 text-[9px] font-label-md uppercase tracking-[0.12em] text-white/90 disabled:opacity-40"
               >
                 Hari ini
               </button>

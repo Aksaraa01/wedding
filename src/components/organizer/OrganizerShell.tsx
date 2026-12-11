@@ -161,7 +161,7 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
         )}
 
         {moreOpen && (
-          <div className="fixed inset-x-0 z-50 px-3 lg:hidden" style={{ bottom: "calc(3.75rem + env(safe-area-inset-bottom))" }}>
+          <div className="fixed inset-x-0 z-50 px-3 lg:hidden" style={{ bottom: "calc(6.5rem + env(safe-area-inset-bottom))" }}>
             <div className="rounded-3xl border border-brand-border bg-white p-3 shadow-[0_24px_60px_-20px_rgba(26,24,23,0.45)]">
               <p className="px-2 pb-2 text-[9px] font-label-md uppercase tracking-[0.16em] text-brand-slate">Menu lain</p>
               <div className="grid grid-cols-2 gap-2">
@@ -188,10 +188,10 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
         )}
 
         <nav
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-border bg-white/95 backdrop-blur lg:hidden"
-          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+          className="fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
-          <div className="grid grid-cols-5">
+          <div className="mx-auto flex max-w-md items-center gap-1 rounded-[26px] border border-white/10 bg-gradient-to-b from-[#2E2520] to-[#171310] p-1.5 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65)] backdrop-blur-xl">
             {MOBILE_PRIMARY.map((item) => {
               const href = navHref(item.href)
               const active = item.href === "/organizer/app" ? pathname === href : pathname.startsWith(href)
@@ -199,22 +199,43 @@ export default function OrganizerShell({ children }: { children: React.ReactNode
                 <Link
                   key={item.href}
                   href={href}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider ${active ? "text-brand-terracotta" : "text-brand-slate"}`}
+                  className={`flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 transition-all duration-200 active:scale-95 ${
+                    active
+                      ? "bg-brand-terracotta text-white shadow-[0_10px_22px_-10px_rgba(179,78,63,0.95)]"
+                      : "text-white/55 hover:text-white/90"
+                  }`}
                 >
-                  <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
-                  {item.label}
+                  <span
+                    className="material-symbols-outlined text-[22px] leading-none"
+                    style={{ fontVariationSettings: active ? "'FILL' 1, 'wght' 500" : "'FILL' 0, 'wght' 400" }}
+                  >
+                    {item.icon}
+                  </span>
+                  <span className="text-[8px] font-label-md uppercase tracking-[0.08em]">{item.label}</span>
                 </Link>
               )
             })}
             <button
               onClick={() => setMoreOpen((value) => !value)}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider ${
-                moreOpen || MOBILE_MORE.some((item) => pathname.startsWith(item.href)) ? "text-brand-terracotta" : "text-brand-slate"
+              className={`flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 transition-all duration-200 active:scale-95 ${
+                moreOpen || MOBILE_MORE.some((item) => pathname.startsWith(item.href))
+                  ? "bg-brand-terracotta text-white shadow-[0_10px_22px_-10px_rgba(179,78,63,0.95)]"
+                  : "text-white/55 hover:text-white/90"
               }`}
               aria-expanded={moreOpen}
             >
-              <span className="material-symbols-outlined text-[20px]">{moreOpen ? "close" : "grid_view"}</span>
-              Lainnya
+              <span
+                className="material-symbols-outlined text-[22px] leading-none"
+                style={{
+                  fontVariationSettings:
+                    moreOpen || MOBILE_MORE.some((item) => pathname.startsWith(item.href))
+                      ? "'FILL' 1, 'wght' 500"
+                      : "'FILL' 0, 'wght' 400",
+                }}
+              >
+                {moreOpen ? "close" : "grid_view"}
+              </span>
+              <span className="text-[8px] font-label-md uppercase tracking-[0.08em]">Lainnya</span>
             </button>
           </div>
         </nav>
