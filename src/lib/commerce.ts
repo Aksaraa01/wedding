@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase"
 import { getAksaraaCatalogue, type CatalogueItem } from "@/lib/aksaraaCatalogue"
+import { seedQueueFeatureActions } from "@/lib/featureActions"
 
 export const INVITATION_PRODUCT_CODES = new Set(["essential", "signature", "prestige", "elite"])
 
@@ -51,6 +52,48 @@ export async function listProjectProducts(profileId: string, organizationId: str
   return { products: products.data || [], orders: orders.data || [] }
 }
 
+async function seedFeaturesForProfile(profileId: string): Promise<void> {
+  const { data: profile } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select("package_type, undangan_fisik, galeri_addon")
+    .eq("id", profileId)
+    .maybeSingle()
+  if (!profile?.package_type) return
+  const { data: queue } = await supabaseAdmin
+    .from("ops_queue")
+    .select("id")
+    .eq("wedding_profile_id", profileId)
+    .maybeSingle()
+  if (!queue) return
+  await seedQueueFeatureActions({
+    queueId: queue.id,
+    profileId,
+    packageType: profile.package_type,
+    undanganFisik: profile.undangan_fisik,
+    galeriAddon: profile.galeri_addon,
+  })
+}
+
+/** Reactivation reuses the same queue; a cancelled queue goes back to unpaid. */
+async function ensureQueue(profileId: string, organizationId: string): Promise<void> {
+  const { data: queue } = await supabaseAdmin
+    .from("ops_queue")
+    .select("id, status")
+    .eq("wedding_profile_id", profileId)
+    .maybeSingle()
+  if (!queue) {
+    await supabaseAdmin.from("ops_queue").insert({
+      wedding_profile_id: profileId,
+      status: "belum_bayar",
+      sla_started_at: new Date().toISOString(),
+    })
+    return
+  }
+  if (queue.status === "dibatalkan") {
+    await supabaseAdmin.from("ops_queue").update({ status: "belum_bayar" }).eq("id", queue.id)
+  }
+}
+
 export async function createOrder(input: {
   organizationId: string
   profileId: string
@@ -79,6 +122,22 @@ export async function createOrder(input: {
     .single()
 
   if (error || !data) return { error: error?.message || "Gagal membuat order." }
+
+  // The organizer gets the product immediately; the order is only the Aksaraa
+  // receivable. Ops marking it paid no longer decides whether the client has an
+  // invitation.
+  await applyEntitlement({
+    organizationId: input.organizationId,
+    profileId: input.profileId,
+    orderId: data.id,
+    code: String(item.code),
+  })
+  await ensureQueue(input.profileId, input.organizationId)
+  await seedFeaturesForProfile(input.profileId)
+  if (item.code === "gt") {
+    await supabaseAdmin.from("wedding_profiles").update({ galeri_addon: true }).eq("id", input.profileId)
+  }
+
   return { order: data as OrganizerOrder }
 }
 
@@ -159,6 +218,7 @@ export async function markOrderPaid(input: {
     orderId: order.id,
     code: String(order.package_code),
   })
+  await seedFeaturesForProfile(order.wedding_profile_id)
 
   if (Number(order.commission_amount) > 0) {
     await supabaseAdmin.from("organizer_commissions").upsert(
@@ -218,14 +278,14 @@ export async function cancelOrder(input: {
 }): Promise<{ error?: string }> {
   const { data: order } = await supabaseAdmin
     .from("organizer_orders")
-    .select("id, status")
+    .select("id, status, wedding_profile_id, package_code")
     .eq("id", input.orderId)
     .eq("organization_id", input.organizationId)
     .maybeSingle()
 
   if (!order) return { error: "Order tidak ditemukan." }
   if (order.status === "paid") {
-    return { error: "Order sudah lunas. Gunakan refund (belum tersedia)." }
+    return { error: "Order sudah lunas. Perubahan hanya dapat dilakukan oleh Aksaraa." }
   }
   if (order.status !== "pending_payment") return { error: "Order ini sudah diproses." }
 
@@ -234,8 +294,53 @@ export async function cancelOrder(input: {
     .update({ status: "cancelled", updated_at: new Date().toISOString() })
     .eq("id", order.id)
     .eq("organization_id", input.organizationId)
+  if (error) return { error: error.message }
 
-  return error ? { error: error.message } : {}
+  const profileId = String(order.wedding_profile_id)
+  const code = String(order.package_code)
+
+  await supabaseAdmin
+    .from("project_products")
+    .update({ status: "cancelled" })
+    .eq("wedding_profile_id", profileId)
+    .eq("package_code", code)
+
+  if (INVITATION_PRODUCT_CODES.has(code)) {
+    await supabaseAdmin
+      .from("wedding_profiles")
+      .update({ package_type: null, is_published: false })
+      .eq("id", profileId)
+      .eq("package_type", code)
+  }
+  if (code === "gt") {
+    await supabaseAdmin.from("wedding_profiles").update({ galeri_addon: false }).eq("id", profileId)
+  }
+
+  // Keep the queue, but mark it cancelled. Reactivation reuses the same row.
+  const { data: remaining } = await supabaseAdmin
+    .from("project_products")
+    .select("package_code")
+    .eq("wedding_profile_id", profileId)
+    .eq("status", "active")
+  if (!remaining?.length) {
+    const { data: queue } = await supabaseAdmin
+      .from("ops_queue")
+      .select("id, status")
+      .eq("wedding_profile_id", profileId)
+      .maybeSingle()
+    if (queue && queue.status !== "dibatalkan") {
+      await supabaseAdmin.from("ops_queue").update({ status: "dibatalkan" }).eq("id", queue.id)
+      await supabaseAdmin.from("ops_queue_status_log").insert({
+        ops_queue_id: queue.id,
+        kind: "cancelled",
+        previous_status: queue.status,
+        new_status: "dibatalkan",
+        details: `Order ${code} dibatalkan oleh organizer`,
+      })
+    }
+  }
+
+  return {}
 }
 
 export async function commissionSummary(organizationId: string) {

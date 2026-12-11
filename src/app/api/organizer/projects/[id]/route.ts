@@ -109,6 +109,14 @@ export async function PATCH(
 
   if (body.wo_archived !== undefined) patch.wo_archived = body.wo_archived === true
 
+  if (body.galeri_addon !== undefined) patch.galeri_addon = body.galeri_addon === true
+  if (body.galeri_photos_per_guest !== undefined) {
+    patch.galeri_photos_per_guest = Math.max(0, Math.min(100, Number(body.galeri_photos_per_guest) || 0)) || null
+  }
+  if (body.galeri_guest_count !== undefined) {
+    patch.galeri_guest_count = Math.max(0, Math.min(10000, Number(body.galeri_guest_count) || 0)) || null
+  }
+
   if (body.payment_status !== undefined) {
     const status = String(body.payment_status)
     if (!["UNPAID", "PARTIAL_DP", "FULLY_PAID"].includes(status)) {

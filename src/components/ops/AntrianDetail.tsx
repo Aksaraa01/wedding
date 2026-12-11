@@ -154,6 +154,16 @@ type QueueDetail = {
     primary_color?: string | null
   } | null
   wedding_profile: QueueItem["wedding_profile"]
+  organizer_order?: {
+    id: string
+    package_code: string
+    price: number
+    commission_amount: number
+    net_amount: number
+    status: "pending_payment" | "paid"
+    paid_at?: string | null
+    created_at?: string
+  } | null
   feature_actions: FeatureAction[]
   feature_set?: string[]
   employees: Employee[]
@@ -618,6 +628,7 @@ export default function AntrianDetail({ id }: { id: string }) {
   const router = useRouter()
   const [employee, setEmployee] = useState<OpsEmployee | null>(null)
   const [detail, setDetail] = useState<QueueDetail | null>(null)
+  const [orderBusy, setOrderBusy] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [feedbackSubmissions, setFeedbackSubmissions] = useState<FeedbackSubmission[]>([])
   const [loading, setLoading] = useState(true)
@@ -2183,6 +2194,25 @@ export default function AntrianDetail({ id }: { id: string }) {
     )
   }
 
+  async function markAksaraaPaid() {
+    if (!detail?.organizer_order) return
+    setOrderBusy(true)
+    try {
+      const res = await fetch(`/api/ops/queue/${id}/order`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-ops-phone": employee?.phone_number || "",
+          "x-ops-role": employee?.role || "",
+        },
+        body: JSON.stringify({ order_id: detail.organizer_order.id }),
+      })
+      if (res.ok) window.location.reload()
+    } finally {
+      setOrderBusy(false)
+    }
+  }
+
   const flowIndex = OPS_COLUMNS.findIndex((c) => c.key === derived)
 
   return (
@@ -2488,6 +2518,33 @@ export default function AntrianDetail({ id }: { id: string }) {
                     </div>
                   )}
                 </div>
+                {detail.organization && detail.organizer_order ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-label-md uppercase tracking-widest text-[10px] opacity-60">Biaya Aksaraa:</span>
+                    <span className="font-bold text-primary">{formatCurrency(detail.organizer_order.net_amount)}</span>
+                    <span className="text-[10px] text-on-surface-variant">
+                      {formatCurrency(detail.organizer_order.price)} − komisi {formatCurrency(detail.organizer_order.commission_amount)}
+                    </span>
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest ${
+                      detail.organizer_order.status === "paid"
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                        : "border-amber-300 bg-amber-50 text-amber-700"
+                    }`}>
+                      {detail.organizer_order.status === "paid" ? "Lunas" : "Menunggu bayar"}
+                    </span>
+                    {detail.organizer_order.status === "pending_payment" &&
+                      (employee?.role === "admin" || employee?.role === "sales") && (
+                      <button
+                        type="button"
+                        onClick={markAksaraaPaid}
+                        disabled={orderBusy}
+                        className="bg-brand-charcoal px-3 py-1.5 text-[9px] font-label-md uppercase tracking-widest text-white disabled:opacity-50"
+                      >
+                        {orderBusy ? "Memproses…" : "Tandai lunas"}
+                      </button>
+                    )}
+                  </div>
+                ) : (
                 <div className="flex items-center gap-2">
                   <span className="font-label-md uppercase tracking-widest text-[10px] opacity-60">Estimasi Biaya:</span>
                   {liveEstimate != null ? (
@@ -2511,6 +2568,7 @@ export default function AntrianDetail({ id }: { id: string }) {
                     <span className="font-bold text-primary">{formatCurrency(currentWp.total_project_cost)}</span>
                   )}
                 </div>
+                )}
                 {!!currentWp.voucher_code ? (
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-50 border border-green-300 text-green-800 font-label-md text-[10px] uppercase tracking-widest rounded-full">

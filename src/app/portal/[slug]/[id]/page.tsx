@@ -67,7 +67,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
     .select(
-      "id, bride_name, groom_name, slug, event_type, estimated_wedding_date, estimated_guest_count, is_published, wo_stage, wo_progress, wo_project_price, payment_status, package_type, organization_id, wo_packages (name, price, inclusions, cover_url, media)",
+      "id, bride_name, groom_name, slug, event_type, estimated_wedding_date, estimated_guest_count, is_published, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, package_type, organization_id, wo_packages (name, price, inclusions, cover_url, media)",
     )
     .eq("id", id)
     .eq("organization_id", org.id)
@@ -214,7 +214,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3">
             <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Task</p>
@@ -226,25 +226,19 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               </div>
             </div>
 
-            <div className="border border-black/10 bg-white p-4 flex flex-col justify-between min-h-[98px]">
+            <div className="flex min-h-[98px] flex-col justify-between border border-black/10 bg-white p-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Undangan</p>
-                <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>favorite</span>
-              </div>
-              <div className="mt-2">
-                <p className="font-headline-sm text-lg leading-none">{profile.is_published ? "Aktif" : "Disiapkan"}</p>
-                <p className="text-[10px] text-[#6b6259] mt-1">{profile.is_published ? "Siap dibagikan" : "Belum dipublish"}</p>
-              </div>
-            </div>
-
-            <div className="col-span-2 flex min-h-[98px] flex-col justify-between border border-black/10 bg-white p-4 sm:col-span-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Pembayaran</p>
+                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Pembayaran ke organizer</p>
                 <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>payments</span>
               </div>
               <div className="mt-2">
                 <p className="font-headline-sm text-lg leading-none">{profile.payment_status === "FULLY_PAID" ? "Lunas" : profile.payment_status === "PARTIAL_DP" ? "DP" : "Belum bayar"}</p>
-                <p className="text-[10px] text-[#6b6259] mt-1">{profile.payment_status === "FULLY_PAID" ? "Sudah lunas" : profile.payment_status === "PARTIAL_DP" ? "Sudah DP" : "Belum ada pembayaran"}</p>
+                <p className="text-[10px] text-[#6b6259] mt-1">
+                  {Number(profile.dp_amount) > 0 ? `${rupiah(Number(profile.dp_amount))} dibayar` : "Belum ada pembayaran"}
+                  {Number(profile.wo_project_price) > 0
+                    ? ` · sisa ${rupiah(Math.max(0, Number(profile.wo_project_price) - Number(profile.dp_amount || 0)))}`
+                    : ""}
+                </p>
               </div>
             </div>
           </div>
