@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
+import { seedQueueFeatureActions } from "@/lib/featureActions"
 import { canEditProjects, requireWoMember } from "@/lib/woAuth"
 import { normalizePhone } from "@/lib/packages"
 import { isReservedSlug } from "@/lib/reservedSlugs"
@@ -257,11 +258,27 @@ export async function POST(req: Request) {
   // it for ops and tell the sales group. A project without an invitation
   // package stays entirely inside the organizer's own portal.
   if (entitlement) {
-    await supabaseAdmin.from("ops_queue").insert({
-      wedding_profile_id: profile.id,
-      status: "belum_bayar",
-      sla_started_at: new Date().toISOString(),
-    })
+    const { data: queueItem } = await supabaseAdmin
+      .from("ops_queue")
+      .insert({
+        wedding_profile_id: profile.id,
+        status: "belum_bayar",
+        sla_started_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single()
+
+    // The ops workspace renders one card per feature_actions row. A project
+    // created here never passed the registration route, so seed them now.
+    if (queueItem) {
+      await seedQueueFeatureActions({
+        queueId: queueItem.id,
+        profileId: profile.id,
+        packageType: entitlement,
+        undanganFisik: profile.undangan_fisik,
+        galeriAddon: profile.galeri_addon,
+      })
+    }
 
     // Same sales group as direct registrations, prefixed with the organizer so
     // the team knows which partner owns the couple. Never block the response.
