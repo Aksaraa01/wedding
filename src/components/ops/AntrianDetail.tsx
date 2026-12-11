@@ -1177,6 +1177,21 @@ export default function AntrianDetail({ id }: { id: string }) {
     window.open(`/dashboard/${wpId}/web-invitation/feedback`, "_blank")
   }
 
+  // Internal ticket (not couple feedback): opens the ops Internal board with
+  // the create form prefilled and the couple linked. Never touches
+  // feedback_submissions, so it works for UNPAID couples too.
+  const handleCreateInternalTicket = (wpId: string) => {
+    if (!wpId) return
+    const couple = detail?.wedding_profile
+      ? [detail.wedding_profile.groom_name, detail.wedding_profile.bride_name]
+          .filter(Boolean)
+          .join(" & ")
+      : ""
+    const qs = new URLSearchParams({ new: "1", profile: wpId })
+    if (couple) qs.set("couple", couple)
+    window.open(`/ops/internal?${qs.toString()}`, "_blank")
+  }
+
   const fetchInvitationData = async (wpId: string) => {
     setInvLoading(true)
     try {
@@ -2917,15 +2932,26 @@ export default function AntrianDetail({ id }: { id: string }) {
                             <span className="material-symbols-outlined text-[14px]">rate_review</span>
                             Feedback Terbaru
                           </h5>
-                          <button
-                            type="button"
-                            onClick={() => handleAddFeedback(fa.wedding_profile_id)}
-                            title="Tambah feedback baru untuk undangan ini"
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary text-white font-label-md text-[10px] uppercase tracking-widest hover:opacity-90 active:scale-95 transition-all shrink-0"
-                          >
-                            <span className="material-symbols-outlined text-[14px]">add</span>
-                            Tambah Feedback
-                          </button>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleAddFeedback(fa.wedding_profile_id)}
+                              title="Tambah feedback baru untuk undangan ini"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary text-white font-label-md text-[10px] uppercase tracking-widest hover:opacity-90 active:scale-95 transition-all shrink-0"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">add</span>
+                              Tambah Feedback
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCreateInternalTicket(fa.wedding_profile_id)}
+                              title="Buat tiket internal untuk tim ops (tidak terlihat oleh couple)"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-outline-variant bg-white text-on-surface font-label-md text-[10px] uppercase tracking-widest hover:border-primary hover:text-primary active:scale-95 transition-all shrink-0"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">add_task</span>
+                              Buat Tiket
+                            </button>
+                          </div>
                         </div>
                     {feedbackSubmissions.length > 0 ? (
                       <>

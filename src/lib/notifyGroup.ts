@@ -282,3 +282,71 @@ export async function notifyOrganizerProjectGroup(payload: OrganizerProjectPaylo
     })
   } catch {}
 }
+
+type InternalTicketPayload = {
+  ticket_id: string
+  number: number
+  title: string
+  description?: string | null
+  category: string
+  category_label: string
+  priority: string
+  priority_label: string
+  created_by_name: string
+  created_by_role?: string | null
+  assigned_to_name?: string | null
+  couple?: string | null
+}
+
+// Internal ops tickets (Feedback Internal board). Fired once, when the ticket
+// is created — never on assignment, and never on comments/status moves.
+// Target is the ops group (the same JID the couple-feedback alerts use).
+export async function notifyInternalTicketGroup(payload: InternalTicketPayload): Promise<boolean> {
+  const targetJid = process.env.WA_FEEDBACK_GROUP_JID || ""
+  if (!targetJid) {
+    console.error("[notifyGroup] missing WA_FEEDBACK_GROUP_JID — internal ticket notification skipped")
+    return false
+  }
+
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://wedding.aksaraa.com").replace(/\/$/, "")
+  const desc = (payload.description || "").trim().slice(0, 1200)
+  const roleSuffix = payload.created_by_role ? ` (${payload.created_by_role})` : ""
+
+  const text = [
+    `🗂️ Internal Feedback Baru — OPS-${payload.number}`,
+    `Judul: ${payload.title}`,
+    `Kategori: ${payload.category_label}`,
+    `Prioritas: ${payload.priority_label}`,
+    `Pelapor: ${payload.created_by_name}${roleSuffix}`,
+    `Penanggung jawab: ${payload.assigned_to_name || "Belum di-assign"}`,
+    ...(payload.couple ? [`Couple: ${payload.couple}`] : []),
+    ``,
+    `Deskripsi:`,
+    desc || "(tanpa deskripsi)",
+    ``,
+    `Dibuat: ${formatDateWIB(new Date())}`,
+    `Buka board: ${site}/ops/internal?ticket=${payload.ticket_id}`,
+  ].join("\n")
+
+  const apiUrl = process.env.WA_SCHOOL_API_URL || "http://127.0.0.1:3001/send"
+  const maxAttempts = 3
+  let lastError: unknown = null
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: targetJid, message: text }),
+      })
+      if (!res.ok) throw new Error(`WA send ${res.status} ${await res.text()}`)
+      lastError = null
+      break
+    } catch (e) {
+      lastError = e
+      console.error(`[notifyGroup] internal ticket WA send failed (attempt ${attempt}/${maxAttempts})`, e)
+      if (attempt < maxAttempts) await new Promise((r) => setTimeout(r, 2000 * attempt))
+    }
+  }
+  if (lastError) throw lastError
+  return true
+}

@@ -7,8 +7,9 @@ import { TAB_ROLES } from "@/lib/opsRoles"
 
 type OpsEmployee = { name: string; role: string }
 
-const NAV_ITEMS: { key: "antrian" | "organizations" | "cs" | "music" | "template" | "voucher" | "clearance"; label: string; href: string }[] = [
+const NAV_ITEMS: { key: "antrian" | "internal" | "organizations" | "cs" | "music" | "template" | "voucher" | "clearance"; label: string; href: string }[] = [
   { key: "antrian", label: "Antrian", href: "/ops" },
+  { key: "internal", label: "Internal", href: "/ops/internal" },
   { key: "organizations", label: "Organizer", href: "/ops/organizations" },
   { key: "cs", label: "CS", href: "/ops/cs" },
   { key: "music", label: "Music", href: "/ops/music" },
@@ -56,7 +57,7 @@ export default function OpsHeader({
         >
           <span className="material-symbols-outlined">{mobileNavOpen ? "close" : "menu"}</span>
         </button>
-        <nav className="hidden md:flex gap-10">
+        <nav className="hidden md:flex gap-4 lg:gap-8">
           {NAV_ITEMS.map((item) => {
             const allowed = TAB_ROLES[item.key]
             if (allowed && !allowed.includes(employee.role as any)) return null
