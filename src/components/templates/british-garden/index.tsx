@@ -1,5 +1,6 @@
 "use client"
 
+import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { TemplateProps } from "@/types/template"
 import { AKSARAA_WA_NUMBER } from "@/lib/contact"
@@ -1283,10 +1284,15 @@ export default function BritishGarden(profile: TemplateProps) {
               rel="nofollow noopener noreferrer"
               aria-label={t("contactWhatsapp", lang)}
             >
-              <span className="tpl-footer__badge">
-                <img className="tpl-footer__logo" src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : BG.aksaraaLogo} alt={profile.brand?.name || t("aksaraaBrand", lang)} loading="lazy" decoding="async" />
-              </span>
-              <span className="tpl-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : t("weddingByAksaraa", lang)}</span>
+              <BrandFooterMark
+                profile={profile}
+                fallbackLogo={BG.aksaraaLogo}
+                badgeClassName="tpl-footer__badge"
+                logoClassName="tpl-footer__logo"
+                ctaClassName="tpl-footer__cta"
+              >
+                {profile.brand ? `Wedding by ${profile.brand.name}` : t("weddingByAksaraa", lang)}
+              </BrandFooterMark>
             </a>
           </footer>
         </section>

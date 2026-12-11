@@ -1,5 +1,6 @@
 "use client"
 
+import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { TemplateProps } from "@/types/template"
 import { ASSETS } from "@/lib/assets"
@@ -932,10 +933,14 @@ export default function SilverGelatin(profile: TemplateProps) {
               rel="noopener noreferrer"
               aria-label={`Contact ${profile.brand?.name || "Aksaraa Wedding"} on WhatsApp`}
             >
-              <span className="sg-footer__badge">
-                <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
-              </span>
-              <span className="sg-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
+              <BrandFooterMark
+                profile={profile}
+                fallbackLogo={ASSETS.galeriEnvelope.aksaraaLogo}
+                badgeClassName="sg-footer__badge"
+                ctaClassName="sg-footer__cta"
+              >
+                {profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}
+              </BrandFooterMark>
             </a>
             <p className="sg-footer__text">© {new Date().getFullYear()} {coupleLabel}. All rights reserved.</p>
           </footer>

@@ -1,5 +1,6 @@
 "use client"
 
+import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { TemplateProps } from "@/types/template"
 import { ASSETS } from "@/lib/assets"
@@ -866,10 +867,15 @@ export default function NiharaMist(profile: TemplateProps) {
                     aria-label={`Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}
                     className="tpl-footer__link"
                   >
-                    <span className="tpl-footer__badge">
-                      <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : A} alt={profile.brand?.name || "Aksaraa Wedding"} className="tpl-footer__logo" draggable={false} />
-                    </span>
-                    <span className="tpl-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
+                    <BrandFooterMark
+                      profile={profile}
+                      fallbackLogo={A}
+                      badgeClassName="tpl-footer__badge"
+                      logoClassName="tpl-footer__logo"
+                      ctaClassName="tpl-footer__cta"
+                    >
+                      {profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}
+                    </BrandFooterMark>
                   </a>
                   <p className="tpl-footer__text">© {new Date().getFullYear()} {coupleLabel}. All rights reserved.</p>
                 </footer>

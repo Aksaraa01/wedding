@@ -1,5 +1,6 @@
 "use client"
 
+import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import type { TemplateProps } from "@/types/template"
@@ -964,10 +965,15 @@ export default function SandhyaIvory(profile: TemplateProps) {
                     aria-label={t("sandhyaContactAksaraa", lang)}
                     className="tpl-footer__link"
                   >
-                    <span className="tpl-footer__badge">
-                      <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : A} alt={profile.brand?.name || t("aksaraaBrand", lang)} className="tpl-footer__logo" draggable={false} />
-                    </span>
-                    <span className="tpl-footer__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : t("weddingByAksaraa", lang)}</span>
+                    <BrandFooterMark
+                      profile={profile}
+                      fallbackLogo={A}
+                      badgeClassName="tpl-footer__badge"
+                      logoClassName="tpl-footer__logo"
+                      ctaClassName="tpl-footer__cta"
+                    >
+                      {profile.brand ? `Wedding by ${profile.brand.name}` : t("weddingByAksaraa", lang)}
+                    </BrandFooterMark>
                   </a>
                   <p className="tpl-footer__text">{tf("sandhyaCopyright", lang, { year: new Date().getFullYear(), couple: coupleLabel })}</p>
                 </footer>

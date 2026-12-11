@@ -1,5 +1,6 @@
 "use client"
 
+import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { TemplateProps } from "@/types/template"
 import { ASSETS } from "@/lib/assets"
@@ -746,10 +747,15 @@ export default function NFilm(profile: TemplateProps) {
             rel="noopener noreferrer"
             aria-label={`Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}
           >
-            <span className="nf-foot__badge">
-              <img className="nf-foot__logo" src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
-            </span>
-            <span className="nf-foot__cta">{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
+            <BrandFooterMark
+              profile={profile}
+              fallbackLogo={ASSETS.galeriEnvelope.aksaraaLogo}
+              badgeClassName="nf-foot__badge"
+              logoClassName="nf-foot__logo"
+              ctaClassName="nf-foot__cta"
+            >
+              {profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}
+            </BrandFooterMark>
           </a>
           <p className="nf-foot__text">
             © {new Date().getFullYear()} {coupleLabel}. All rights reserved.

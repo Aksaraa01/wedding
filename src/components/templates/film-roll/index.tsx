@@ -1,5 +1,6 @@
 "use client"
 
+import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { TemplateProps } from "@/types/template"
 import { ASSETS } from "@/lib/assets"
@@ -1939,8 +1940,9 @@ export default function FilmRoll(profile: TemplateProps) {
                     </span>
                   </button>
                   <a className="fr-brand" href={waHref} target="_blank" rel="noopener noreferrer">
-                    <img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} draggable={false} />
-                    <span>{profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}</span>
+                    <BrandFooterMark profile={profile} fallbackLogo={ASSETS.galeriEnvelope.aksaraaLogo}>
+                      {profile.brand ? `Wedding by ${profile.brand.name}` : "Wedding by Aksaraa"}
+                    </BrandFooterMark>
                   </a>
                   <span className="fr-end__c">
                     ©{new Date().getFullYear()} {coupleLabel}. All rights reserved.
