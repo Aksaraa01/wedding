@@ -525,13 +525,13 @@ export default function OrganizerLandingPage() {
       <OrganizerFooter />
 
       <div
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-border bg-brand-cream/95 p-3 backdrop-blur md:hidden"
-        style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
+        className="fixed inset-x-0 bottom-0 z-40 px-3 md:hidden"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
-        <div className="grid grid-cols-2 gap-2">
+        <div className="mx-auto flex max-w-md items-center gap-1.5 rounded-full border border-white/10 bg-gradient-to-b from-[#2E2520] to-[#171310] p-1.5 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65)] backdrop-blur-xl">
           <Link
             href="/organizer/login"
-            className="rounded-full border border-brand-charcoal/20 px-4 py-3 text-center text-[10px] font-label-md uppercase tracking-[0.14em]"
+            className="flex-1 rounded-full px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-white/75 transition hover:text-white"
           >
             Masuk
           </Link>
@@ -539,7 +539,7 @@ export default function OrganizerLandingPage() {
             href={waLink(ORGANIZER_DEMO_TEXT)}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full bg-brand-terracotta px-4 py-3 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+            className="flex-1 rounded-full bg-brand-terracotta px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-white shadow-[0_10px_22px_-10px_rgba(179,78,63,0.95)] active:scale-95"
           >
             Jadwalkan demo
           </a>

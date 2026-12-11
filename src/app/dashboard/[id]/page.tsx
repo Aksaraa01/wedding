@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
+import { organizerPortalHref } from "@/lib/organizerUrl"
 import Image from "next/image"
 import PageTheme from "@/components/PageTheme"
 import ProfileMenu from "@/components/ProfileMenu"
@@ -448,7 +449,7 @@ function DashboardInner({ id }: { id: string }) {
           <div className="flex items-center gap-2 pl-1">
             {orgSlug && !fromOrganizer && (
               <Link
-                href={onOrgHost ? `/portal/${id}` : `/portal/${orgSlug}/${id}`}
+                href={onOrgHost ? `/portal/${id}` : organizerPortalHref(orgSlug, id)}
                 className="flex h-9 items-center gap-1 whitespace-nowrap rounded-lg bg-[#ece2d4]/80 px-3 text-[10px] font-label-md uppercase tracking-widest text-slate-700 transition hover:bg-[#dfd3c3]"
                 aria-label="Kembali ke portal klien"
               >

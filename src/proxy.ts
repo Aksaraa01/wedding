@@ -24,7 +24,18 @@ export function proxy(req: NextRequest) {
 
   // Organizer tenant host, e.g. ever-after.aksaraa.com (locally
   // ever-after.localhost). Clean paths: / website, /portal, /app back office.
-  const organizerSlug = organizerSlugFromHost(req.headers.get("host") || hostname)
+  const hostHeader = req.headers.get("host") || hostname
+  let organizerSlug = organizerSlugFromHost(hostHeader)
+  if (!organizerSlug) {
+    // /portal and /app are organizer-only paths, so any {slug}.aksaraa.com host
+    // that asks for them is a tenant even when it is not in WO_HOST_SLUGS.
+    const label = hostHeader.split(":")[0].toLowerCase().match(/^([a-z0-9-]+)\.aksaraa\.com$/)
+    const reserved = new Set(["www", "app", "api", "cdn", "wp", "wedding", "education", "ceriavite"])
+    const path = new URL(req.url).pathname
+    if (label && !reserved.has(label[1]) && (path === "/portal" || path.startsWith("/portal/") || path === "/app" || path.startsWith("/app/"))) {
+      organizerSlug = label[1]
+    }
+  }
   if (organizerSlug) {
     const url = new URL(req.url)
     const path = url.pathname

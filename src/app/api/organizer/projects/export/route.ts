@@ -25,7 +25,9 @@ export async function GET(req: Request) {
 
   try {
     const filters = reportFiltersFromRequest(req)
-    const { rows, summary } = await loadProjectReport(guard.member.organization_id, filters)
+    const { rows: loaded, summary } = await loadProjectReport(guard.member.organization_id, filters)
+    const rows = loaded.slice(0, 5000)
+    const truncated = loaded.length > rows.length
 
     const body = rows.map((row) => [
       row.couple,
@@ -38,8 +40,9 @@ export async function GET(req: Request) {
       formatReportDate(row.wedding_date),
     ])
     const totalRow = ["TOTAL", "", "", "", summary.total, summary.paid, summary.remaining, ""]
+    const noteRow = truncated ? ["Data dipotong pada 5000 baris pertama. Persempit rentang tanggal untuk file lengkap."] : []
 
-    const sheet = XLSX.utils.aoa_to_sheet([HEADER, ...body, [], totalRow])
+    const sheet = XLSX.utils.aoa_to_sheet([HEADER, ...body, [], totalRow, ...(noteRow.length ? [noteRow] : [])])
     sheet["!cols"] = [
       { wch: 30 },
       { wch: 15 },
@@ -77,6 +80,7 @@ export async function GET(req: Request) {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Content-Disposition": `attachment; filename="${filename}"`,
         "Cache-Control": "no-store",
+        ...(truncated ? { "X-Export-Truncated": "1" } : {}),
       },
     })
   } catch (error) {

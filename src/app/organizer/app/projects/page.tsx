@@ -67,6 +67,9 @@ export default function OrganizerProjectsPage() {
   const [leads, setLeads] = useState<Lead[]>([])
   const [prefillDone, setPrefillDone] = useState("")
   const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [filter, setFilter] = useState("all")
   const [dateField, setDateField] = useState<"project" | "wedding">("project")
   const [dateFrom, setDateFrom] = useState("")
@@ -104,23 +107,34 @@ export default function OrganizerProjectsPage() {
     setLeads(leadRes.leads || [])
   }
 
-  async function loadProjects(filters: { dateField: "project" | "wedding"; from: string; to: string }) {
-    setLoading(true)
+  async function loadProjects(
+    filters: { dateField: "project" | "wedding"; from: string; to: string },
+    targetPage = 1,
+    append = false,
+  ) {
+    if (append) setLoadingMore(true)
+    else setLoading(true)
     const params = new URLSearchParams()
     if (filters.from) params.set("from", filters.from)
     if (filters.to) params.set("to", filters.to)
     if (filters.dateField === "wedding") params.set("date_field", "wedding")
-    const query = params.toString()
-    const res = await fetch(`/api/organizer/projects${query ? `?${query}` : ""}`, { cache: "no-store" })
+    params.set("page", String(targetPage))
+    params.set("limit", "50")
+    const res = await fetch(`/api/organizer/projects?${params.toString()}`, { cache: "no-store" })
     const data = await res.json()
     if (!res.ok) {
       setError(data.error || "Gagal memuat proyek")
       setLoading(false)
+      setLoadingMore(false)
       return
     }
-    setProjects(data.projects || [])
+    const incoming = data.projects || []
+    setProjects((prev) => (append ? [...prev, ...incoming] : incoming))
     setStages(data.stages?.length ? data.stages : DEFAULT_WO_STAGES)
+    setHasMore(Boolean(data.has_more))
+    setPage(targetPage)
     setLoading(false)
+    setLoadingMore(false)
   }
 
   useEffect(() => {
@@ -399,6 +413,18 @@ export default function OrganizerProjectsPage() {
             </tbody>
           </table>
         </div>
+          {hasMore && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => loadProjects(applied, page + 1, true)}
+                disabled={loadingMore}
+                className="border border-brand-border bg-white px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream disabled:opacity-50"
+              >
+                {loadingMore ? "Memuat…" : "Muat lebih banyak"}
+              </button>
+            </div>
+          )}
         </>
       )}
 

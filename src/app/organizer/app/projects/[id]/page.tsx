@@ -7,6 +7,7 @@ import TransitionLink from "@/components/TransitionLink"
 import { compressImage } from "@/lib/imageCompress"
 import { formatIdDate } from "@/lib/formatDate"
 import { waLink } from "@/lib/contact"
+import { organizerPortalAbsolute } from "@/lib/organizerUrl"
 import { coupleLabel } from "@/lib/projectName"
 import { DEFAULT_WO_STAGES, woStageLabel, woStageProgress, type WoStage } from "@/lib/woStages"
 import { normalizeAttachments, type WoAttachment } from "@/lib/attachments"
@@ -345,7 +346,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   }
 
   const origin = typeof window !== "undefined" ? window.location.origin : ""
-  const portalUrl = orgSlug ? `${origin}/portal/${orgSlug}/${id}` : ""
+  const portalUrl = orgSlug ? organizerPortalAbsolute(orgSlug, id) : ""
   const invitationUrl = project ? `${origin}/w/${project.slug}` : ""
   const currentPackage = pkgOf(project)
   const invitationActive = Boolean(project?.package_type)

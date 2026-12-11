@@ -371,27 +371,38 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
         <p className="text-center text-[10px] uppercase tracking-[0.14em] text-[#9a9188]">© {new Date().getFullYear()} {org.name} · Portal klien</p>
       </div>
 
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-black/10 bg-white/95 backdrop-blur" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="grid grid-cols-5">
-          <a href="#overview" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
-            <span className="material-symbols-outlined text-[20px]">space_dashboard</span> Ringkasan
-          </a>
-          <a href="#updates" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
-            <span className="material-symbols-outlined text-[20px]">forum</span> Update
-          </a>
-          <a href="#tasks" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
-            <span className="material-symbols-outlined text-[20px]">task_alt</span> Task
-          </a>
-          <a href="#invitation" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
-            <span className="material-symbols-outlined text-[20px]">favorite</span> Undangan
-          </a>
+      <nav className="md:hidden fixed inset-x-0 bottom-0 z-40 px-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+        <div className="mx-auto flex max-w-md items-center gap-1 rounded-[26px] border border-white/10 bg-gradient-to-b from-[#2E2520] to-[#171310] p-1.5 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+          {[
+            ["#overview", "space_dashboard", "Ringkasan"],
+            ["#updates", "forum", "Update"],
+            ["#tasks", "task_alt", "Task"],
+            ["#invitation", "favorite", "Undangan"],
+          ].map(([href, icon, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 text-white/60 transition-all duration-200 hover:text-white active:scale-95"
+            >
+              <span className="material-symbols-outlined text-[22px] leading-none" style={{ fontVariationSettings: "'FILL' 0, 'wght' 400" }}>{icon}</span>
+              <span className="text-[8px] font-label-md uppercase tracking-[0.08em]">{label}</span>
+            </a>
+          ))}
           {waDigits ? (
-            <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#6b6259]">
-              <span className="material-symbols-outlined text-[20px]">chat</span> WO
+            <a
+              href={`https://wa.me/${waDigits}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 text-white transition-all duration-200 active:scale-95"
+              style={{ backgroundColor: accent, boxShadow: `0 10px 22px -10px ${accent}` }}
+            >
+              <span className="material-symbols-outlined text-[22px] leading-none" style={{ fontVariationSettings: "'FILL' 1, 'wght' 500" }}>chat</span>
+              <span className="text-[8px] font-label-md uppercase tracking-[0.08em]">WO</span>
             </a>
           ) : (
-            <span className="flex flex-col items-center gap-0.5 py-2 text-[9px] font-label-md uppercase tracking-wider text-[#9a9188]">
-              <span className="material-symbols-outlined text-[20px]">chat</span> WO
+            <span className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 text-white/35">
+              <span className="material-symbols-outlined text-[22px] leading-none">chat</span>
+              <span className="text-[8px] font-label-md uppercase tracking-[0.08em]">WO</span>
             </span>
           )}
         </div>
