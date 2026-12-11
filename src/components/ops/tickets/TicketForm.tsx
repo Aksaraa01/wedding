@@ -53,7 +53,7 @@ export default function TicketForm({
     ticket?.priority && isTicketPriority(ticket.priority) ? ticket.priority : "normal",
   )
   const [status, setStatus] = useState<TicketStatus>(
-    ticket?.status || (prefill?.status && isTicketStatus(prefill.status) ? prefill.status : "backlog"),
+    ticket?.status || (prefill?.status && isTicketStatus(prefill.status) ? prefill.status : "todo"),
   )
   const [assignedTo, setAssignedTo] = useState<string>(ticket?.assigned_to || "")
   const [dueDate, setDueDate] = useState<string>(ticket?.due_date || "")

@@ -359,7 +359,7 @@ export default function TicketDetail({
                   className="w-full border border-outline-variant px-2.5 py-2 font-body-md text-[13px] outline-none focus:border-primary disabled:opacity-60"
                 />
               </div>
-              {ticket.assigned_to && ticket.assigned_to === me.id && ticket.status === "backlog" && (
+              {ticket.assigned_to && ticket.assigned_to === me.id && ticket.status === "todo" && (
                 <div className="flex items-end">
                   <button
                     type="button"

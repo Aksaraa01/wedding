@@ -45,7 +45,7 @@ export default function TicketsApp({
   const [filterCategory, setFilterCategory] = useState("all")
   const [filterPriority, setFilterPriority] = useState("all")
 
-  const [mobileColumn, setMobileColumn] = useState<TicketStatus>("backlog")
+  const [mobileColumn, setMobileColumn] = useState<TicketStatus>("todo")
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [detailVersion, setDetailVersion] = useState(0)
@@ -109,7 +109,7 @@ export default function TicketsApp({
       setForm({
         mode: "create",
         prefill: {
-          status: isTicketStatus(status) ? status : "backlog",
+          status: isTicketStatus(status) ? status : "todo",
           profileId: params.get("profile") || undefined,
           couple: params.get("couple") || undefined,
         },
@@ -256,7 +256,7 @@ export default function TicketsApp({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setForm({ mode: "create", prefill: { status: "backlog" } })}
+                    onClick={() => setForm({ mode: "create", prefill: { status: "todo" } })}
                     className="inline-flex items-center gap-1.5 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-white hover:opacity-90"
                   >
                     <span className="material-symbols-outlined text-[16px]">add_task</span>
@@ -491,7 +491,7 @@ export default function TicketsApp({
         <button
           type="button"
           onClick={() =>
-            setForm({ mode: "create", prefill: { status: activeMobile?.key || "backlog" } })
+            setForm({ mode: "create", prefill: { status: activeMobile?.key || "todo" } })
           }
           aria-label="Buat tiket baru"
           className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg active:scale-95 lg:hidden"
