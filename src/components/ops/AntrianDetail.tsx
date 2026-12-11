@@ -164,6 +164,14 @@ type QueueDetail = {
     paid_at?: string | null
     created_at?: string
   } | null
+  review_requests?: {
+    id: string
+    kind: "package" | "gallery"
+    current_package_type: string | null
+    requested_package_type: string | null
+    note: string | null
+    created_at: string
+  }[]
   feature_actions: FeatureAction[]
   feature_set?: string[]
   employees: Employee[]
@@ -629,6 +637,7 @@ export default function AntrianDetail({ id }: { id: string }) {
   const [employee, setEmployee] = useState<OpsEmployee | null>(null)
   const [detail, setDetail] = useState<QueueDetail | null>(null)
   const [orderBusy, setOrderBusy] = useState(false)
+  const [reviewBusy, setReviewBusy] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [feedbackSubmissions, setFeedbackSubmissions] = useState<FeedbackSubmission[]>([])
   const [loading, setLoading] = useState(true)
@@ -2194,6 +2203,24 @@ export default function AntrianDetail({ id }: { id: string }) {
     )
   }
 
+  async function reviewRequest(reviewId: string, action: "approve" | "reject") {
+    setReviewBusy(true)
+    try {
+      const res = await fetch(`/api/ops/queue/${id}/review`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-ops-phone": employee?.phone_number || "",
+          "x-ops-role": employee?.role || "",
+        },
+        body: JSON.stringify({ review_id: reviewId, action }),
+      })
+      if (res.ok) window.location.reload()
+    } finally {
+      setReviewBusy(false)
+    }
+  }
+
   async function markAksaraaPaid() {
     if (!detail?.organizer_order) return
     setOrderBusy(true)
@@ -2568,6 +2595,41 @@ export default function AntrianDetail({ id }: { id: string }) {
                     <span className="font-bold text-primary">{formatCurrency(currentWp.total_project_cost)}</span>
                   )}
                 </div>
+                )}
+                {!!detail.review_requests?.length && (
+                  <div className="mt-3 space-y-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-900">
+                    <p className="font-label-md text-[9px] uppercase tracking-widest">Tinjau perubahan</p>
+                    {detail.review_requests.map((r) => (
+                      <div key={r.id} className="flex flex-wrap items-center gap-2">
+                        <span className="min-w-0 flex-1">
+                          {r.kind === "gallery" ? "Galeri tamu" : "Produk undangan"}:{" "}
+                          {PACKAGE_LABELS[r.current_package_type || ""] || r.current_package_type || "—"}
+                          {" → "}
+                          {PACKAGE_LABELS[r.requested_package_type || ""] || r.requested_package_type || "—"}
+                        </span>
+                        {employee?.role !== "creative" && (
+                          <span className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => reviewRequest(r.id, "approve")}
+                              disabled={reviewBusy}
+                              className="bg-emerald-700 px-2.5 py-1 text-[9px] font-label-md uppercase tracking-widest text-white disabled:opacity-50"
+                            >
+                              Setujui
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => reviewRequest(r.id, "reject")}
+                              disabled={reviewBusy}
+                              className="border border-amber-400 px-2.5 py-1 text-[9px] font-label-md uppercase tracking-widest disabled:opacity-50"
+                            >
+                              Tolak
+                            </button>
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 )}
                 {!!currentWp.voucher_code ? (
                   <div className="flex items-center gap-2">

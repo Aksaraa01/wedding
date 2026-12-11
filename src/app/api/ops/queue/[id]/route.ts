@@ -5,6 +5,7 @@ import { resolveDerivedStatus } from "@/lib/opsStatus"
 import { hasVipQuotaBase } from "@/lib/packages"
 import { getFeatureIncluded } from "@/lib/featureGates"
 import { normalizeLanguage } from "@/lib/i18n"
+import { getPendingReviews } from "@/lib/packageReview"
 
 export async function GET(
   _req: Request,
@@ -107,6 +108,8 @@ export async function GET(
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle()
+
+    const reviewRequests = await getPendingReviews(wp.id)
 
     const { data: featureActions } = await supabaseAdmin
       .from("feature_actions")
@@ -313,6 +316,7 @@ export async function GET(
         galeri_prev_price: (wp as any).galeri_prev_price || 0,
       },
       organizer_order: organizerOrder || null,
+      review_requests: reviewRequests,
       feature_actions: featureActions || [],
       feature_set: featureSet,
       employees: allEmployees || [],
