@@ -25,7 +25,10 @@ export async function GET(req: Request) {
   }
 
   if (organizerOnly) {
-    query = query.eq("show_for_organizers", true)
+    // Organizer projects always render an in-house component. A WordPress
+    // duplicate is a direct-couple template, so it never belongs in this list
+    // even if someone re-checks the ops flag.
+    query = query.eq("show_for_organizers", true).eq("source_type", "inhouse")
   }
 
   // WP template management: users only see templates eligible for their package.
