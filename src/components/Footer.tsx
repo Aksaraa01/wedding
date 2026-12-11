@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 export default function Footer() {
   return (
     <footer className="bg-white border-t border-outline-variant/20 relative z-10">
@@ -30,6 +32,12 @@ export default function Footer() {
           >
             Syarat &amp; Ketentuan
           </a>
+          <Link
+            className="text-on-surface/70 hover:text-secondary transition-colors"
+            href="/organizer"
+          >
+            Untuk Organizer
+          </Link>
           <a
             className="text-on-surface/70 hover:text-secondary transition-colors"
             href="#"
