@@ -3,7 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { requireWoMember } from "@/lib/woAuth"
 import { getOrganizationStages } from "@/lib/woStagesServer"
 import { woStageLabel } from "@/lib/woStages"
-import { projectAmounts } from "@/lib/projectReport"
+import { applyReportDateFilter, projectAmounts } from "@/lib/projectReport"
+import { reportFiltersFromRequest } from "@/lib/woProjectReport"
 import { coupleLabel } from "@/lib/projectName"
 
 export const dynamic = "force-dynamic"
@@ -23,16 +24,20 @@ export async function GET(req: Request) {
   const guard = await requireWoMember(req)
   if (!guard.ok) return guard.res
   const orgId = guard.member.organization_id
+  const filters = reportFiltersFromRequest(req)
 
   const [projectsRes, tasksRes, leadsRes, stages] = await Promise.all([
-    supabaseAdmin
-      .from("wedding_profiles")
-      .select(
-        "id, bride_name, groom_name, estimated_wedding_date, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, updated_at, created_at, wo_packages (name, price)",
-      )
-      .eq("organization_id", orgId)
-      .eq("wo_archived", false)
-      .order("estimated_wedding_date", { ascending: true }),
+    applyReportDateFilter(
+      supabaseAdmin
+        .from("wedding_profiles")
+        .select(
+          "id, bride_name, groom_name, estimated_wedding_date, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, updated_at, created_at, wo_packages (name, price)",
+        )
+        .eq("organization_id", orgId)
+        .eq("wo_archived", false)
+        .order("estimated_wedding_date", { ascending: true }),
+      filters,
+    ),
     supabaseAdmin
       .from("project_tasks")
       .select("id, wedding_profile_id, title, status, due_date, client_visible")
@@ -100,24 +105,10 @@ export async function GET(req: Request) {
     overdueByProject.set(task.wedding_profile_id, (overdueByProject.get(task.wedding_profile_id) || 0) + 1)
   }
 
+  // Five items at most, and never a wall of invitations: money and late work
+  // come first, one nudge per other kind.
   const attention: { kind: string; title: string; detail: string; href: string }[] = []
-  for (const [projectId, count] of overdueByProject) {
-    attention.push({
-      kind: "overdue",
-      title: `${count} task terlambat`,
-      detail: projectName.get(projectId) || "Proyek",
-      href: `/organizer/app/projects/${projectId}`,
-    })
-  }
-  for (const project of staleProjects.slice(0, 3)) {
-    attention.push({
-      kind: "stale",
-      title: "Belum ada update 7+ hari",
-      detail: coupleLabel(project.bride_name, project.groom_name),
-      href: `/organizer/app/projects/${project.id}`,
-    })
-  }
-  for (const project of unpaid.slice(0, 3)) {
+  for (const project of unpaid.slice(0, 2)) {
     attention.push({
       kind: "payment",
       title: "Pembayaran belum masuk",
@@ -125,7 +116,26 @@ export async function GET(req: Request) {
       href: `/organizer/app/projects/${project.id}`,
     })
   }
-  for (const project of draftInvitations.slice(0, 3)) {
+  let overdueAdded = 0
+  for (const [projectId, count] of overdueByProject) {
+    if (overdueAdded >= 2) break
+    attention.push({
+      kind: "overdue",
+      title: `${count} task terlambat`,
+      detail: projectName.get(projectId) || "Proyek",
+      href: `/organizer/app/projects/${projectId}`,
+    })
+    overdueAdded += 1
+  }
+  for (const project of staleProjects.slice(0, 1)) {
+    attention.push({
+      kind: "stale",
+      title: "Belum ada update 7+ hari",
+      detail: coupleLabel(project.bride_name, project.groom_name),
+      href: `/organizer/app/projects/${project.id}`,
+    })
+  }
+  for (const project of draftInvitations.slice(0, 1)) {
     attention.push({
       kind: "invitation",
       title: "Undangan belum dipublish",
@@ -161,7 +171,7 @@ export async function GET(req: Request) {
     },
     upcoming: upcoming.slice(0, 6),
     leads: leads.slice(0, 5),
-    attention: attention.slice(0, 8),
+    attention: attention.slice(0, 5),
     package_mix: packageMix,
     financials,
     payments: {

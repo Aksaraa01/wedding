@@ -591,22 +591,46 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
               </a>
 
               <div className="border-t border-brand-border pt-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Produk Aksaraa</p>
-                  <span className="text-[10px] text-brand-slate">{products.filter((p) => p.status === "active").length} aktif</span>
-                </div>
+                {(() => {
+                  const activeProducts = products.filter((p) => p.status === "active")
+                  const includedCode = currentPackage?.entitlement_package_code || null
+                  const includedOrder = includedCode
+                    ? orders.find((o) => o.package_code === includedCode && (o.status === "pending_payment" || o.status === "paid"))
+                    : null
+                  return (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Produk Aksaraa</p>
+                        <span className="text-[10px] text-brand-slate">
+                          {activeProducts.length > 0 ? `${activeProducts.length} aktif` : includedCode ? "Termasuk paket" : "0 aktif"}
+                        </span>
+                      </div>
 
-                {products.filter((p) => p.status === "active").length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {products.filter((p) => p.status === "active").map((p) => (
-                      <span key={p.id} className="border border-brand-border bg-brand-cream px-2 py-0.5 text-[10px] font-label-md uppercase tracking-widest">
-                        {PACKAGE_LABELS[p.package_code] || p.package_code}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-[11px] text-brand-slate">Belum ada produk Aksaraa yang aktif di proyek ini.</p>
-                )}
+                      {activeProducts.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {activeProducts.map((p) => (
+                            <span key={p.id} className="border border-brand-border bg-brand-cream px-2 py-0.5 text-[10px] font-label-md uppercase tracking-widest">
+                              {PACKAGE_LABELS[p.package_code] || p.package_code}
+                            </span>
+                          ))}
+                        </div>
+                      ) : includedCode ? (
+                        <p className="text-[11px] text-brand-slate">
+                          Termasuk: <span className="font-semibold text-brand-charcoal">{PACKAGE_LABELS[includedCode] || includedCode}</span>
+                          {includedOrder
+                            ? ` · ${includedOrder.status === "paid" ? "Lunas" : "Menunggu pembayaran"}`
+                            : " · belum ada order"}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-brand-slate">Belum ada produk Aksaraa yang aktif di proyek ini.</p>
+                      )}
+
+                      {activeProducts.length === 0 && includedCode && !includedOrder && (
+                        <p className="text-[10px] text-amber-700">Order untuk produk ini belum tercatat. Simpan ulang paket klien untuk membuatnya.</p>
+                      )}
+                    </>
+                  )
+                })()}
 
                 {orders.length > 0 && (
                   <div className="space-y-1.5">

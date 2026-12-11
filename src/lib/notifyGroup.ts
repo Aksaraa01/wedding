@@ -152,7 +152,7 @@ export async function notifyFeedbackBaruGroup(payload: FeedbackPayload): Promise
     `🔔 Feedback Baru Masuk`,
     `Couple: ${payload.couple}`,
     `Paket: ${label}`,
-    `Status Bayar: ${payment}`,
+    `Status Bayar ke Aksaraa: ${payment}`,
     ``,
     ``,
     `Feedback ${roundLabel}:`,
@@ -210,9 +210,9 @@ type OrganizerProjectPayload = {
   couple: string
   whatsapp_number: string
   event_date: string
-  package_name?: string | null
-  price?: number | null
-  payment_status?: string | null
+  aksaraa_package?: string | null
+  aksaraa_price?: number | null
+  aksaraa_payment_status?: string | null
 }
 
 /**
@@ -227,12 +227,15 @@ export async function notifyOrganizerProjectGroup(payload: OrganizerProjectPaylo
     return
   }
 
-  const payment = PAYMENT_LABELS[payload.payment_status || ""] || payload.payment_status || "Belum Bayar (UNPAID)"
-  const priceLine = payload.package_name
-    ? `Paket: ${payload.package_name} — Rp ${formatIDR(Number(payload.price) || 0)}`
-    : payload.price
-      ? `Nilai Proyek: Rp ${formatIDR(Number(payload.price))}`
-      : null
+  const payment =
+    payload.aksaraa_payment_status === "paid"
+      ? "Lunas"
+      : payload.aksaraa_payment_status === "cancelled"
+        ? "Dibatalkan"
+        : "Menunggu Pembayaran"
+  const priceLine = payload.aksaraa_package
+    ? `Paket Aksaraa: ${payload.aksaraa_package} — Rp ${formatIDR(Number(payload.aksaraa_price) || 0)}`
+    : null
   const eventDate = payload.event_date
     ? new Date(`${payload.event_date}T00:00:00+07:00`).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
     : "-"
@@ -244,7 +247,7 @@ export async function notifyOrganizerProjectGroup(payload: OrganizerProjectPaylo
     `Nomor Handphone: ${payload.whatsapp_number}`,
     `Tanggal Acara: ${eventDate}`,
     ...(priceLine ? [priceLine] : []),
-    `Status Bayar: ${payment}`,
+    `Status Bayar ke Aksaraa: ${payment}`,
     `Tanggal Buat: ${formatDateWIB(new Date())}`,
     ``,
     `Follow-up lewat organizer, cek progres di https://wedding.aksaraa.com/ops`,
