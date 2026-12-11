@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
 import { seedQueueFeatureActions } from "@/lib/featureActions"
+import { syncIncludedOrder } from "@/lib/commerce"
+import { PACKAGE_LABELS } from "@/lib/opsConstants"
 import { canEditProjects, requireWoMember } from "@/lib/woAuth"
 import { normalizePhone } from "@/lib/packages"
 import { isReservedSlug } from "@/lib/reservedSlugs"
@@ -280,18 +282,30 @@ export async function POST(req: Request) {
       })
     }
 
+    // The Aksaraa product included in the organizer package is an order the
+    // organizer still has to pay, so it starts pending_payment.
+    const includedOrder = await syncIncludedOrder({
+      organizationId: orgId,
+      profileId: profile.id,
+      packageCode: entitlement,
+      memberId: guard.member.id,
+      note: "Termasuk paket organizer",
+    })
+
     // Same sales group as direct registrations, prefixed with the organizer so
-    // the team knows which partner owns the couple. Never block the response.
+    // the team knows which partner owns the couple. The message reports the
+    // Aksaraa product and the organizer's payment to Aksaraa, never the price
+    // the couple pays the organizer. Never block the response.
     void notifyOrganizerProjectGroup({
-    organization_name: guard.member.organization.name,
-    organization_slug: guard.member.organization.slug,
-    wedding_profile_id: profile.id,
-    couple: coupleLabel(bride, groom),
-    whatsapp_number: phone,
-    event_date: date,
-    package_name: woPackage?.name || null,
-    price,
-    payment_status: paymentStatus,
+      organization_name: guard.member.organization.name,
+      organization_slug: guard.member.organization.slug,
+      wedding_profile_id: profile.id,
+      couple: coupleLabel(bride, groom),
+      whatsapp_number: phone,
+      event_date: date,
+      aksaraa_package: PACKAGE_LABELS[entitlement] || entitlement,
+      aksaraa_price: includedOrder?.price ?? null,
+      aksaraa_payment_status: includedOrder?.status ?? "pending_payment",
     }).catch((error: unknown) => console.error("[organizer] group notification failed", error))
   }
 

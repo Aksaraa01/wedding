@@ -71,14 +71,9 @@ export default function OrganizerProjectsPage() {
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [filter, setFilter] = useState("all")
-  const [dateField, setDateField] = useState<"project" | "wedding">("project")
-  const [dateFrom, setDateFrom] = useState("")
-  const [dateTo, setDateTo] = useState("")
-  const [applied, setApplied] = useState<{ dateField: "project" | "wedding"; from: string; to: string }>({
-    dateField: "project",
-    from: "",
-    to: "",
-  })
+  // Date filtering and the Excel download live on the dashboard; the list here
+  // always shows every project and only narrows by stage.
+  const applied = { dateField: "project" as const, from: "", to: "" }
   const [open, setOpen] = useState(false)
   const [dateConflicts, setDateConflicts] = useState<{ date: string; projects: DateConflict[] } | null>(null)
   const [conflictSeen, setConflictSeen] = useState("")
@@ -233,19 +228,6 @@ export default function OrganizerProjectsPage() {
   }
 
   const origin = typeof window !== "undefined" ? window.location.origin : ""
-  const hasDateFilter = Boolean(applied.from || applied.to)
-  function resetDateFilter() {
-    setDateField("project")
-    setDateFrom("")
-    setDateTo("")
-    setApplied({ dateField: "project", from: "", to: "" })
-  }
-  const exportParams = new URLSearchParams()
-  if (applied.from) exportParams.set("from", applied.from)
-  if (applied.to) exportParams.set("to", applied.to)
-  if (applied.dateField === "wedding") exportParams.set("date_field", "wedding")
-  const exportHref = `/api/organizer/projects/export${exportParams.toString() ? `?${exportParams}` : ""}`
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -259,57 +241,13 @@ export default function OrganizerProjectsPage() {
         </button>
       </div>
 
-      <div className="border border-brand-border bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-slate">Filter tanggal</p>
-          <a
-            href={exportHref}
-            className="inline-flex items-center gap-2 border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
-          >
-            <span className="material-symbols-outlined text-[15px]">download</span>
-            Unduh Excel
-          </a>
-        </div>
-        <div className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="block">
-            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Jenis tanggal</span>
-            <select
-              value={dateField}
-              onChange={(e) => setDateField(e.target.value === "wedding" ? "wedding" : "project")}
-              className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm sm:w-[190px]"
-            >
-              <option value="project">Tanggal proyek</option>
-              <option value="wedding">Tanggal pernikahan</option>
-            </select>
-          </label>
-          <label className="block">
-            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Dari</span>
-            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm sm:w-[170px]" />
-          </label>
-          <label className="block">
-            <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Sampai</span>
-            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm sm:w-[170px]" />
-          </label>
-          <button
-            onClick={() => setApplied({ dateField, from: dateFrom, to: dateTo })}
-            className="bg-brand-terracotta px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
-          >
-            Terapkan
-          </button>
-          <button
-            onClick={resetDateFilter}
-            disabled={!hasDateFilter}
-            className="border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] disabled:opacity-40"
-          >
-            Reset
-          </button>
-        </div>
-        <p className="mt-2 text-[10px] text-brand-slate">
-          {hasDateFilter
-            ? `Menampilkan ${applied.dateField === "wedding" ? "tanggal pernikahan" : "tanggal proyek"} ${applied.from ? `dari ${formatIdDate(applied.from)}` : ""}${applied.from && applied.to ? " " : ""}${applied.to ? `sampai ${formatIdDate(applied.to)}` : ""}. Unduhan Excel mengikuti filter ini.`
-            : "Filter memakai tanggal proyek atau tanggal pernikahan. Unduhan Excel mengikuti filter yang diterapkan."}
-        </p>
-      </div>
+      <Link
+        href="/organizer/app"
+        className="inline-flex items-center gap-2 border border-brand-border bg-white px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
+      >
+        <span className="material-symbols-outlined text-[15px]">tune</span>
+        Filter tanggal & unduh Excel ada di Dashboard
+      </Link>
 
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
         <button onClick={() => setFilter("all")} className={`shrink-0 px-3 py-1.5 text-[10px] font-label-md uppercase tracking-widest border ${filter === "all" ? "bg-brand-charcoal text-brand-cream border-brand-charcoal" : "border-brand-border"}`}>Semua</button>
@@ -324,17 +262,9 @@ export default function OrganizerProjectsPage() {
         <p className="text-sm text-brand-slate">Memuat proyek…</p>
       ) : filtered.length === 0 ? (
         <div className="border border-dashed border-brand-border p-10 text-center">
-          <p className="font-headline-sm text-xl">{hasDateFilter ? "Tidak ada proyek pada rentang ini" : "Belum ada proyek"}</p>
-          <p className="mt-2 text-sm text-brand-slate">
-            {hasDateFilter
-              ? "Ubah atau reset filter tanggal untuk melihat proyek lain."
-              : "Tambah klien pertama untuk membuat portal dan undangan."}
-          </p>
-          {hasDateFilter ? (
-            <button onClick={resetDateFilter} className="mt-4 border border-brand-border px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Reset filter</button>
-          ) : (
-            <button onClick={() => setOpen(true)} className="mt-4 bg-brand-charcoal text-brand-cream px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Tambah proyek</button>
-          )}
+          <p className="font-headline-sm text-xl">Belum ada proyek</p>
+          <p className="mt-2 text-sm text-brand-slate">Tambah klien pertama untuk membuat portal dan undangan.</p>
+          <button onClick={() => setOpen(true)} className="mt-4 bg-brand-charcoal text-brand-cream px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Tambah proyek</button>
         </div>
       ) : (
         <>

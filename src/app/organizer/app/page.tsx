@@ -31,6 +31,30 @@ type Dashboard = {
 }
 type Site = { status: string; theme_id: string }
 
+type DashboardFilters = { dateField: "project" | "wedding"; from: string; to: string }
+
+function isoDay(date: Date): string {
+  // Local calendar day: toISOString() would shift WIB midnight to the previous
+  // UTC day and make "Bulan ini" start on the last day of the previous month.
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
+function startOfMonth(): string {
+  const now = new Date()
+  return isoDay(new Date(now.getFullYear(), now.getMonth(), 1))
+}
+
+function dashboardQuery(filters: DashboardFilters): string {
+  const params = new URLSearchParams()
+  if (filters.from) params.set("from", filters.from)
+  if (filters.to) params.set("to", filters.to)
+  if (filters.dateField === "wedding") params.set("date_field", "wedding")
+  return params.toString()
+}
+
 function rupiah(n: number | null | undefined): string {
   return `Rp${Math.round(Number(n) || 0).toLocaleString("id-ID")}`
 }
@@ -49,12 +73,17 @@ export default function OrganizerDashboardPage() {
   const [data, setData] = useState<Dashboard | null>(null)
   const [site, setSite] = useState<Site | null>(null)
   const [loading, setLoading] = useState(true)
+  const [applied, setApplied] = useState<DashboardFilters>({ dateField: "project", from: startOfMonth(), to: isoDay(new Date()) })
+  const [dateField, setDateField] = useState<"project" | "wedding">("project")
+  const [dateFrom, setDateFrom] = useState(startOfMonth())
+  const [dateTo, setDateTo] = useState(isoDay(new Date()))
+  const [refreshing, setRefreshing] = useState(false)
 
   useEffect(() => {
     let alive = true
     Promise.all([
       fetch("/api/organizer/me", { cache: "no-store" }).then((r) => r.json()),
-      fetch("/api/organizer/dashboard", { cache: "no-store" }).then((r) => r.json()),
+      fetch(`/api/organizer/dashboard?${dashboardQuery({ dateField: "project", from: startOfMonth(), to: isoDay(new Date()) })}`, { cache: "no-store" }).then((r) => r.json()),
       fetch("/api/organizer/site", { cache: "no-store" }).then((r) => r.json()),
     ])
       .then(([meData, dashData, siteData]) => {
@@ -68,6 +97,20 @@ export default function OrganizerDashboardPage() {
       alive = false
     }
   }, [])
+
+  async function applyFilters(next: DashboardFilters) {
+    setRefreshing(true)
+    try {
+      const res = await fetch(`/api/organizer/dashboard?${dashboardQuery(next)}`, { cache: "no-store" })
+      const nextData = await res.json()
+      if (res.ok) {
+        setData(nextData)
+        setApplied(next)
+      }
+    } finally {
+      setRefreshing(false)
+    }
+  }
 
   const checklist = useMemo(() => {
     if (!me) return []
@@ -90,7 +133,6 @@ export default function OrganizerDashboardPage() {
     { key: "draft", label: "Undangan draft", value: data.kpis.draft_invitations, hint: "belum publish" },
   ]
 
-  const taskPercent = data.kpis.tasks_total > 0 ? Math.round((data.kpis.tasks_done / data.kpis.tasks_total) * 100) : 0
   const totalPayments = data.payments.unpaid + data.payments.partial + data.payments.paid || 1
   const financials = data.financials || { total: data.kpis.pipeline_value, paid: 0, remaining: data.kpis.pipeline_value }
 
@@ -141,38 +183,96 @@ export default function OrganizerDashboardPage() {
 
       <section className="border border-brand-border bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-slate">Rekap proyek</p>
+          <div className="min-w-0">
+            <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-slate">Ringkasan</p>
             <h2 className="mt-1 font-headline-sm text-lg md:text-xl">Total, dibayar, dan sisa</h2>
             <p className="mt-1 text-[11px] text-brand-slate">
-              Ringkasan semua proyek aktif. Untuk filter tanggal, buka halaman proyek.
+              {applied.from === startOfMonth() && applied.to === isoDay(new Date())
+                ? "Bulan ini"
+                : applied.from || applied.to
+                  ? `${applied.dateField === "wedding" ? "Tanggal pernikahan" : "Tanggal proyek"}${applied.from ? ` dari ${formatIdDate(applied.from)}` : ""}${applied.to ? ` sampai ${formatIdDate(applied.to)}` : ""}`
+                  : "Semua waktu"}
+              . Filter yang sama dipakai untuk ringkasan dan file Excel.
             </p>
           </div>
           <a
-            href="/api/organizer/projects/export"
+            href={`/api/organizer/projects/export${dashboardQuery(applied) ? `?${dashboardQuery(applied)}` : ""}`}
             className="inline-flex items-center gap-2 border border-brand-border px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
           >
             <span className="material-symbols-outlined text-[15px]">download</span>
             Unduh Excel
           </a>
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-3">
-          <div className="border border-brand-border bg-brand-cream/40 p-3">
+
+        <div className="mt-4 flex flex-wrap items-end gap-2">
+          <label className="block">
+            <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Jenis tanggal</span>
+            <select
+              value={dateField}
+              onChange={(e) => setDateField(e.target.value === "wedding" ? "wedding" : "project")}
+              className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm sm:w-[180px]"
+            >
+              <option value="project">Tanggal proyek</option>
+              <option value="wedding">Tanggal pernikahan</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Dari</span>
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm sm:w-[160px]" />
+          </label>
+          <label className="block">
+            <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Sampai</span>
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm sm:w-[160px]" />
+          </label>
+          <button
+            type="button"
+            onClick={() => applyFilters({ dateField, from: dateFrom, to: dateTo })}
+            disabled={refreshing}
+            className="bg-brand-terracotta px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white disabled:opacity-50"
+          >
+            {refreshing ? "Memuat…" : "Terapkan"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const from = startOfMonth()
+              const to = isoDay(new Date())
+              setDateField("project")
+              setDateFrom(from)
+              setDateTo(to)
+              applyFilters({ dateField: "project", from, to })
+            }}
+            className="border border-brand-border px-3 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
+          >
+            Bulan ini
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDateFrom("")
+              setDateTo("")
+              applyFilters({ dateField, from: "", to: "" })
+            }}
+            className="border border-brand-border px-3 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
+          >
+            Semua waktu
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="min-w-0 border border-brand-border bg-brand-cream/40 p-3">
             <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Total</p>
-            <p className="mt-1 font-headline-sm text-base md:text-lg">{rupiah(financials.total)}</p>
+            <p className="mt-1 break-words font-headline-sm text-lg leading-tight tabular-nums md:text-xl">{rupiah(financials.total)}</p>
           </div>
-          <div className="border border-brand-border bg-brand-cream/40 p-3">
+          <div className="min-w-0 border border-brand-border bg-brand-cream/40 p-3">
             <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Dibayar</p>
-            <p className="mt-1 font-headline-sm text-base md:text-lg">{rupiah(financials.paid)}</p>
+            <p className="mt-1 break-words font-headline-sm text-lg leading-tight tabular-nums md:text-xl">{rupiah(financials.paid)}</p>
           </div>
-          <div className="border border-brand-border bg-brand-cream/40 p-3">
+          <div className="min-w-0 border border-brand-border bg-brand-cream/40 p-3">
             <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Sisa</p>
-            <p className="mt-1 font-headline-sm text-base md:text-lg">{rupiah(financials.remaining)}</p>
+            <p className="mt-1 break-words font-headline-sm text-lg leading-tight tabular-nums md:text-xl">{rupiah(financials.remaining)}</p>
           </div>
         </div>
-        <Link href="/organizer/app/projects" className="mt-3 inline-block text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">
-          Atur filter tanggal
-        </Link>
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
@@ -205,12 +305,6 @@ export default function OrganizerDashboardPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-headline-sm text-lg">Ringkasan bisnis</h2>
             <Link href="/organizer/app/projects" className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Detail</Link>
-          </div>
-          <div className="mt-4">
-            <div className="flex items-center justify-between text-[10px] font-label-md uppercase tracking-widest text-brand-slate">
-              <span>Task selesai</span><span>{data.kpis.tasks_done}/{data.kpis.tasks_total} · {taskPercent}%</span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-goldMuted/30"><div className="h-full rounded-full bg-brand-terracotta" style={{ width: `${taskPercent}%` }} /></div>
           </div>
           <div className="mt-5">
             <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran</p>

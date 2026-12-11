@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
 import { syncQueueForProfile } from "@/lib/featureActions"
+import { syncIncludedOrder } from "@/lib/commerce"
 import { canEditProjects, requireWoProject } from "@/lib/woAuth"
 import { isWoStageCode, woStageLabel, woStageProgress } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
@@ -162,9 +163,19 @@ export async function PATCH(
     return NextResponse.json({ error: error?.message || "Gagal memperbarui proyek." }, { status: 500 })
   }
 
-  if (previousPackage !== (profile.package_type ?? null)) {
-    // Refreshing the same package must not reset the ops progress.
+  const packageChanged =
+    body.wo_package_id !== undefined && previousPackage !== (profile.package_type ?? null)
+  if (packageChanged) {
+    // Refreshing the same package must not reset the ops progress or duplicate
+    // the Aksaraa order; only a real entitlement change does that.
     await syncQueueForProfile(profile)
+    await syncIncludedOrder({
+      organizationId: orgId,
+      profileId: id,
+      packageCode: profile.package_type ?? null,
+      memberId: guard.member.id,
+      note: "Perubahan paket organizer",
+    })
   }
 
   if (autoUpdate) {

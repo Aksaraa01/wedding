@@ -82,6 +82,53 @@ export async function createOrder(input: {
   return { order: data as OrganizerOrder }
 }
 
+/**
+ * The Aksaraa product an organizer package includes becomes an order as soon as
+ * the project exists: the organizer still owes Aksaraa for it, so it starts as
+ * pending_payment and only activates on payment. Pending orders for products
+ * the project no longer includes are cancelled; paid ones stay as history.
+ */
+export async function syncIncludedOrder(input: {
+  organizationId: string
+  profileId: string
+  packageCode: string | null
+  memberId: string
+  note?: string
+}): Promise<OrganizerOrder | null> {
+  const now = new Date().toISOString()
+  let cancel = supabaseAdmin
+    .from("organizer_orders")
+    .update({ status: "cancelled", updated_at: now })
+    .eq("organization_id", input.organizationId)
+    .eq("wedding_profile_id", input.profileId)
+    .eq("status", "pending_payment")
+  if (input.packageCode) cancel = cancel.neq("package_code", input.packageCode)
+  await cancel
+
+  if (!input.packageCode) return null
+
+  const { data: existing } = await supabaseAdmin
+    .from("organizer_orders")
+    .select("*")
+    .eq("organization_id", input.organizationId)
+    .eq("wedding_profile_id", input.profileId)
+    .eq("package_code", input.packageCode)
+    .in("status", ["pending_payment", "paid"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (existing) return existing as OrganizerOrder
+
+  const result = await createOrder({
+    organizationId: input.organizationId,
+    profileId: input.profileId,
+    code: input.packageCode,
+    memberId: input.memberId,
+    note: input.note,
+  })
+  return result.order ?? null
+}
+
 export async function markOrderPaid(input: {
   organizationId: string
   orderId: string

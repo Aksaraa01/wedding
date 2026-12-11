@@ -69,6 +69,7 @@ export default function OrganizerPackagesPage() {
   const [groups, setGroups] = useState<PackageGroup[]>([])
   const [newGroup, setNewGroup] = useState(false)
   const [groupNote, setGroupNote] = useState("")
+  const [search, setSearch] = useState("")
 
   async function load() {
     setLoading(true)
@@ -143,6 +144,15 @@ export default function OrganizerPackagesPage() {
       setSaving(false)
     }
   }
+
+  const query = search.trim().toLowerCase()
+  const filteredPackages = query
+    ? packages.filter((p) =>
+        [p.name, p.group_name, ...(p.inclusions || [])].some((value) =>
+          String(value || "").toLowerCase().includes(query),
+        ),
+      )
+    : packages
 
   const selectedItems = catalogue.flatMap((g) => g.items).filter((i) => form.included_package_codes.includes(i.code))
   const officialTotal = selectedItems.reduce((n, i) => n + i.price, 0)
@@ -226,6 +236,22 @@ export default function OrganizerPackagesPage() {
         <button onClick={() => { setForm({ ...EMPTY }); setError(""); setOpen(true) }} className="bg-brand-charcoal text-brand-cream px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]">+ Paket baru</button>
       </div>
 
+      <div className="flex items-center gap-2 border border-brand-border bg-white px-3 py-2.5">
+        <span className="material-symbols-outlined text-[18px] text-brand-slate">search</span>
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Cari paket, grup, atau inklusi…"
+          aria-label="Cari paket"
+          className="min-w-0 flex-1 border-none bg-transparent text-sm focus:ring-0"
+        />
+        {search && (
+          <button type="button" onClick={() => setSearch("")} className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate hover:text-brand-charcoal">
+            Bersihkan
+          </button>
+        )}
+      </div>
+
       {groups.length > 0 && (
         <div className="border border-brand-border bg-white">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border px-4 py-3">
@@ -259,15 +285,19 @@ export default function OrganizerPackagesPage() {
 
       {loading ? (
         <p className="text-sm text-brand-slate">Memuat paket…</p>
-      ) : packages.length === 0 ? (
+      ) : filteredPackages.length === 0 ? (
         <div className="border border-dashed border-brand-border p-10 text-center">
-          <p className="font-headline-sm text-xl">Belum ada paket</p>
-          <p className="mt-2 text-sm text-brand-slate">Buat paket pertama agar bisa dipilih saat menambah proyek.</p>
+          <p className="font-headline-sm text-xl">{packages.length === 0 ? "Belum ada paket" : "Paket tidak ditemukan"}</p>
+          <p className="mt-2 text-sm text-brand-slate">
+            {packages.length === 0
+              ? "Buat paket pertama agar bisa dipilih saat menambah proyek."
+              : `Tidak ada paket yang cocok dengan “${search}”. Coba kata lain.`}
+          </p>
           <button onClick={() => setOpen(true)} className="mt-4 bg-brand-charcoal text-brand-cream px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Buat paket</button>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {packages.map((p) => (
+          {filteredPackages.map((p) => (
             <article key={p.id} className={`border bg-white ${p.is_active ? "border-brand-border" : "border-dashed opacity-60"}`}>
               {p.cover_url ? (
                 <img src={p.cover_url} alt="" className="w-full aspect-[16/10] object-cover" />
