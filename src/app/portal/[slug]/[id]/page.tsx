@@ -124,12 +124,15 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
     const done = currentIndex >= 0 && i <= currentIndex
     return (
       <div key={s.code} className="flex items-start gap-2">
-        <span className="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0" style={done ? { backgroundColor: accent, borderColor: accent } : { borderColor: "rgba(0,0,0,0.2)" }}>
-          {done && <span className="material-symbols-outlined text-[11px] text-white">check</span>}
+        <span
+          className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+          style={done ? { backgroundColor: "rgba(255,255,255,0.92)", borderColor: "rgba(255,255,255,0.92)" } : { borderColor: "rgba(255,255,255,0.3)" }}
+        >
+          {done && <span className="material-symbols-outlined text-[11px]" style={{ color: accent }}>check</span>}
         </span>
         <div>
-          <p className={`text-[11px] font-semibold ${done ? "" : "text-[#6b6259]"}`}>{s.label}</p>
-          <p className="text-[10px] text-[#6b6259] leading-snug">{s.description}</p>
+          <p className={`text-[11px] font-semibold ${done ? "text-white" : "text-white/65"}`}>{s.label}</p>
+          <p className="text-[10px] leading-snug text-white/50">{s.description}</p>
         </div>
       </div>
     )
@@ -172,32 +175,42 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
 
       <div className="max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-8 md:py-12 pb-32 md:pb-12 space-y-8">
         <section id="overview" className="scroll-mt-24 space-y-3">
-          <div className="border border-black/10 bg-white p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[9px] font-label-md uppercase tracking-[0.22em] mb-2" style={{ color: accent }}>Portal klien</p>
-                <h1 className="font-headline-md text-2xl sm:text-3xl leading-tight">{coupleLabel(profile.bride_name, profile.groom_name)}</h1>
-                <p className="mt-1.5 text-[12px] text-[#6b6259]">{formatIdDate(profile.estimated_wedding_date)} · {profile.estimated_guest_count} tamu</p>
+          <div
+            className="relative overflow-hidden border border-white/10 p-5 text-white shadow-[0_22px_48px_-28px_rgba(23,19,16,0.7)]"
+            style={{ background: `linear-gradient(140deg, #171310 0%, ${accent} 82%, ${accent} 100%)` }}
+          >
+            <div className="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full border border-white/10 bg-white/[0.04]" aria-hidden />
+            <div className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-white/[0.05]" aria-hidden />
+            <div className="relative">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="mb-2 text-[9px] font-label-md uppercase tracking-[0.22em] text-white/60">Portal klien</p>
+                  <h1 className="font-headline-md text-2xl leading-tight sm:text-3xl">{coupleLabel(profile.bride_name, profile.groom_name)}</h1>
+                  <p className="mt-1.5 text-[12px] text-white/70">{formatIdDate(profile.estimated_wedding_date)} · {profile.estimated_guest_count} tamu</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-[9px] font-label-md uppercase tracking-widest text-white/60">Hitung mundur</p>
+                  <p className="mt-1 font-headline-md text-3xl leading-none">{countdown}</p>
+                </div>
               </div>
-              <div className="shrink-0 text-right">
-                <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Hitung mundur</p>
-                <p className="font-headline-md text-3xl leading-none mt-1" style={{ color: accent }}>{countdown}</p>
+              <div className="mt-4">
+                <div className="flex items-center justify-between gap-2 text-[10px] font-label-md uppercase tracking-widest text-white/75">
+                  <span className="truncate">{woStageLabel(profile.wo_stage, stages)}</span>
+                  <span className="shrink-0">{profile.wo_progress}%</span>
+                </div>
+                <div className="mt-1.5 h-2 bg-white/15"><div className="h-full bg-white" style={{ width: `${profile.wo_progress}%` }} /></div>
               </div>
-            </div>
-            <div className="mt-4">
-              <div className="flex items-center justify-between gap-2 text-[10px] font-label-md uppercase tracking-widest text-[#6b6259]">
-                <span className="truncate">{woStageLabel(profile.wo_stage, stages)}</span>
-                <span className="shrink-0">{profile.wo_progress}%</span>
+              <p className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] text-white/80">
+                <span className="material-symbols-outlined text-[13px]">redeem</span>
+                <span className="truncate">{pkg?.name || "Paket belum dipilih"}</span>
+              </p>
+              <div className="mt-4 border-t border-white/15 pt-4">
+                <div className="hidden gap-2 md:grid md:grid-cols-4">{stageItems}</div>
+                <details className="md:hidden">
+                  <summary className="cursor-pointer text-[10px] font-label-md uppercase tracking-widest text-white/75">Lihat semua tahap</summary>
+                  <div className="mt-3 grid gap-2">{stageItems}</div>
+                </details>
               </div>
-              <div className="mt-1.5 h-2 bg-black/5"><div className="h-full" style={{ width: `${profile.wo_progress}%`, backgroundColor: accent }} /></div>
-            </div>
-            <p className="mt-2 text-[10px] text-[#6b6259] truncate">{pkg?.name || "Paket belum dipilih"}</p>
-            <div className="mt-4 border-t border-black/10 pt-4">
-              <div className="hidden md:grid gap-2 md:grid-cols-4">{stageItems}</div>
-              <details className="md:hidden">
-                <summary className="cursor-pointer text-[10px] font-label-md uppercase tracking-widest text-[#6b6259]">Lihat semua tahap</summary>
-                <div className="mt-3 grid gap-2">{stageItems}</div>
-              </details>
             </div>
           </div>
 
