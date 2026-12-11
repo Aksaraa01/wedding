@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { enqueueDuplicate, hasOpenWpChain } from "@/lib/wpSyncWorker"
 import { supabaseAdmin } from "@/lib/supabase"
+import { requireProfileAccess } from "@/lib/requireProfileAccess"
 
 const WP_ORIGIN = process.env.NEXT_PUBLIC_WP_ORIGIN || ""
 const WP_SECRET = process.env.WP_INTERNAL_SECRET || ""
@@ -17,6 +18,9 @@ export async function POST(req: Request) {
     if (!template_id || !profile_id) {
       return NextResponse.json({ error: "template_id dan profile_id wajib diisi" }, { status: 400 })
     }
+
+    const denied = await requireProfileAccess(req, String(profile_id))
+    if (denied) return denied
 
     // Clearance ran: masa aktif ended, the WP post was deleted. Do not let the
     // couple spin up a fresh invitation — only Ops can reopen the profile.

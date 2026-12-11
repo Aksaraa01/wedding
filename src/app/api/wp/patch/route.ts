@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { enqueuePatch, enqueueDuplicate } from "@/lib/wpSyncWorker"
 import { supabaseAdmin } from "@/lib/supabase"
+import { requireProfileAccess } from "@/lib/requireProfileAccess"
 
 const WP_ORIGIN = process.env.NEXT_PUBLIC_WP_ORIGIN || ""
 const WP_SECRET = process.env.WP_INTERNAL_SECRET || ""
@@ -18,6 +19,9 @@ export async function POST(req: Request) {
     if (!profile_id) {
       return NextResponse.json({ error: "profile_id wajib diisi" }, { status: 400 })
     }
+
+    const denied = await requireProfileAccess(req, String(profile_id))
+    if (denied) return denied
 
     // An explicit post_id pins the patch target (duplicate→patch chains pass
     // the fresh post_id so a rapid re-pick can't redirect the patch).
