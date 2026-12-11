@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
+import { syncQueueForProfile } from "@/lib/featureActions"
 import { canEditProjects, requireWoProject } from "@/lib/woAuth"
 import { isWoStageCode, woStageLabel, woStageProgress } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
@@ -131,9 +132,22 @@ export async function PATCH(
       patch.wo_package_id = pkg.id
       patch.wo_project_price = Number(pkg.price) || 0
       patch.total_project_cost = Number(pkg.price) || 0
-      if (pkg.entitlement_package_code) patch.package_type = pkg.entitlement_package_code
+      // A package without an invitation entitlement clears the previous one;
+      // keeping it would leave stale invitation features in the ops workspace.
+      patch.package_type = pkg.entitlement_package_code || null
       autoUpdate = { title: "Paket diperbarui", body: `Paket proyek sekarang: ${pkg.name}.` }
     }
+  }
+
+  let previousPackage: string | null = null
+  if (body.wo_package_id !== undefined) {
+    const { data: before } = await supabaseAdmin
+      .from("wedding_profiles")
+      .select("package_type")
+      .eq("id", id)
+      .eq("organization_id", orgId)
+      .maybeSingle()
+    previousPackage = before?.package_type ?? null
   }
 
   const { data: profile, error } = await supabaseAdmin
@@ -146,6 +160,11 @@ export async function PATCH(
 
   if (error || !profile) {
     return NextResponse.json({ error: error?.message || "Gagal memperbarui proyek." }, { status: 500 })
+  }
+
+  if (previousPackage !== (profile.package_type ?? null)) {
+    // Refreshing the same package must not reset the ops progress.
+    await syncQueueForProfile(profile)
   }
 
   if (autoUpdate) {
