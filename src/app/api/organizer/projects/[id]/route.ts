@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
 import { syncQueueForProfile } from "@/lib/featureActions"
 import { syncIncludedOrder } from "@/lib/commerce"
+import { getPendingReviews, requestPackageReview } from "@/lib/packageReview"
 import { canEditProjects, requireWoProject } from "@/lib/woAuth"
 import { isWoStageCode, woStageLabel, woStageProgress } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
@@ -50,7 +51,10 @@ export async function GET(
 
   const stages = await getOrganizationStages(guard.member.organization_id)
 
+  const pendingReview = await getPendingReviews(id)
+
   return NextResponse.json({
+    pending_review: pendingReview,
     project: {
       ...profile.data,
       stage_label: woStageLabel(profile.data.wo_stage, stages),
@@ -87,6 +91,24 @@ export async function PATCH(
   }
 
   const orgId = guard.member.organization_id
+  const [{ data: beforeProfile }, { data: paidOrder }] = await Promise.all([
+    supabaseAdmin
+      .from("wedding_profiles")
+      .select("package_type, galeri_addon, galeri_photos_per_guest, galeri_guest_count")
+      .eq("id", id)
+      .eq("organization_id", orgId)
+      .maybeSingle(),
+    supabaseAdmin
+      .from("organizer_orders")
+      .select("id, package_code")
+      .eq("wedding_profile_id", id)
+      .eq("organization_id", orgId)
+      .eq("status", "paid"),
+  ])
+  const paidOrders = (paidOrder || []) as { id: string; package_code: string }[]
+  const invitationPaid = paidOrders.some((o) => ["essential", "signature", "prestige", "elite"].includes(o.package_code))
+  const productLocked = invitationPaid
+  const galleryLocked = paidOrders.length > 0
   const stages = await getOrganizationStages(orgId)
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() }
   let autoUpdate: { title: string; body: string } | null = null
@@ -109,12 +131,43 @@ export async function PATCH(
 
   if (body.wo_archived !== undefined) patch.wo_archived = body.wo_archived === true
 
-  if (body.galeri_addon !== undefined) patch.galeri_addon = body.galeri_addon === true
-  if (body.galeri_photos_per_guest !== undefined) {
-    patch.galeri_photos_per_guest = Math.max(0, Math.min(100, Number(body.galeri_photos_per_guest) || 0)) || null
+  const galleryTouched =
+    body.galeri_addon !== undefined ||
+    body.galeri_photos_per_guest !== undefined ||
+    body.galeri_guest_count !== undefined
+  if (galleryTouched && galleryLocked) {
+    await requestPackageReview({
+      organizationId: orgId,
+      profileId: id,
+      kind: "gallery",
+      currentPackageType: beforeProfile?.package_type ?? null,
+      requestedPackageType: beforeProfile?.package_type ?? null,
+      currentGallery: {
+        addon: beforeProfile?.galeri_addon === true,
+        photos: beforeProfile?.galeri_photos_per_guest ?? null,
+        guests: beforeProfile?.galeri_guest_count ?? null,
+      },
+      requestedGallery: {
+        addon: body.galeri_addon !== undefined ? body.galeri_addon === true : beforeProfile?.galeri_addon === true,
+        photos: body.galeri_photos_per_guest !== undefined ? Number(body.galeri_photos_per_guest) || 0 : beforeProfile?.galeri_photos_per_guest ?? null,
+        guests: body.galeri_guest_count !== undefined ? Number(body.galeri_guest_count) || 0 : beforeProfile?.galeri_guest_count ?? null,
+      },
+      memberId: guard.member.id,
+    })
+  } else {
+    if (body.galeri_addon !== undefined) patch.galeri_addon = body.galeri_addon === true
+    if (body.galeri_photos_per_guest !== undefined) {
+      patch.galeri_photos_per_guest = Math.max(0, Math.min(100, Number(body.galeri_photos_per_guest) || 0)) || null
+    }
+    if (body.galeri_guest_count !== undefined) {
+      patch.galeri_guest_count = Math.max(0, Math.min(10000, Number(body.galeri_guest_count) || 0)) || null
+    }
   }
-  if (body.galeri_guest_count !== undefined) {
-    patch.galeri_guest_count = Math.max(0, Math.min(10000, Number(body.galeri_guest_count) || 0)) || null
+
+  if (body.dp_amount !== undefined) {
+    const total = Number((body.total_project_cost as number) ?? 0)
+    patch.dp_amount = Math.max(0, Number(body.dp_amount) || 0)
+    if (total > 0) patch.dp_amount = Math.min(total, patch.dp_amount as number)
   }
 
   if (body.payment_status !== undefined) {
@@ -141,10 +194,25 @@ export async function PATCH(
       patch.wo_package_id = pkg.id
       patch.wo_project_price = Number(pkg.price) || 0
       patch.total_project_cost = Number(pkg.price) || 0
-      // A package without an invitation entitlement clears the previous one;
-      // keeping it would leave stale invitation features in the ops workspace.
-      patch.package_type = pkg.entitlement_package_code || null
-      autoUpdate = { title: "Paket diperbarui", body: `Paket proyek sekarang: ${pkg.name}.` }
+      const requestedEntitlement = pkg.entitlement_package_code || null
+      if (productLocked && requestedEntitlement !== (beforeProfile?.package_type ?? null)) {
+        // The paid Aksaraa product is one-way from ops. Keep the current
+        // product and send the change to the review queue.
+        await requestPackageReview({
+          organizationId: orgId,
+          profileId: id,
+          kind: "package",
+          currentPackageType: beforeProfile?.package_type ?? null,
+          requestedPackageType: requestedEntitlement,
+          memberId: guard.member.id,
+        })
+        autoUpdate = { title: "Perubahan paket diajukan", body: `Paket organizer menjadi ${pkg.name}. Produk Aksaraa sedang ditinjau.` }
+      } else {
+        // A package without an invitation entitlement clears the previous one;
+        // keeping it would leave stale invitation features in the ops workspace.
+        patch.package_type = requestedEntitlement
+        autoUpdate = { title: "Paket diperbarui", body: `Paket proyek sekarang: ${pkg.name}.` }
+      }
     }
   }
 

@@ -96,6 +96,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [claim, setClaim] = useState<{ claimed: boolean; claimed_at: string | null; expires_at: string | null } | null>(null)
   const [products, setProducts] = useState<ProjectProduct[]>([])
   const [orders, setOrders] = useState<ProjectOrder[]>([])
+  const [pendingReview, setPendingReview] = useState<{ id: string; kind: string; requested_package_type: string | null }[]>([])
   const [catalogueGroups, setCatalogueGroups] = useState<CatalogueGroupOption[]>([])
   const [productCode, setProductCode] = useState("")
   const [productBusy, setProductBusy] = useState(false)
@@ -200,6 +201,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       return
     }
     setProject(pData.project)
+    setPendingReview(pData.pending_review || [])
     setUpdates(pData.updates || [])
     setTasks(pData.tasks || [])
     setPackages((pkgData.packages || []).filter((p: PackageRow) => p.id))
@@ -413,12 +415,26 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
           <p className="text-[11px] text-brand-slate mt-1">{rupiah(project.wo_project_price)}</p>
         </div>
         <div className="border border-brand-border bg-white p-4">
-          <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran</p>
+          <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran ke organizer</p>
           <select value={project.payment_status} onChange={(e) => patch({ payment_status: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-2 py-1 text-xs">
             <option value="UNPAID">UNPAID</option>
             <option value="PARTIAL_DP">PARTIAL DP</option>
             <option value="FULLY_PAID">FULLY PAID</option>
           </select>
+          <label className="mt-2 block">
+            <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Nominal dibayar</span>
+            <input
+              type="number"
+              min={0}
+              max={Number(project.total_project_cost) || undefined}
+              defaultValue={project.dp_amount ?? 0}
+              onBlur={(e) => patch({ dp_amount: Number(e.target.value) })}
+              className="mt-1 w-full border border-brand-border bg-white px-2 py-1 text-xs"
+            />
+          </label>
+          <p className="mt-1 text-[10px] text-brand-slate">
+            Sisa {rupiah(Math.max(0, Number(project.total_project_cost) - Number(project.dp_amount || 0)))}
+          </p>
         </div>
         <div className="border border-brand-border bg-white p-4">
           <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Task</p>
@@ -587,6 +603,15 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
               <p className="text-[10px] text-brand-slate">Harga ini adalah harga organizer ke klien. Biaya Aksaraa dihitung terpisah.</p>
+
+              {pendingReview.length > 0 && (
+                <div className="border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-900">
+                  <p className="font-semibold">Sedang ditinjau Aksaraa</p>
+                  <p className="mt-0.5 leading-5">
+                    Perubahan paket/produk Aksaraa menunggu persetujuan tim Aksaraa. Hubungi Aksaraa untuk mempercepat proses.
+                  </p>
+                </div>
+              )}
 
               <a href="/organizer/app/catalogue" className="inline-flex items-center gap-1 text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta underline">
                 Buka katalog Aksaraa
