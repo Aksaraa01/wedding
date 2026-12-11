@@ -347,23 +347,6 @@ export default function TicketDetail({
               </div>
               <div>
                 <p className="mb-1 font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">
-                  Prioritas
-                </p>
-                <select
-                  value={ticket.priority}
-                  disabled={busy || !editable}
-                  onChange={(e) => patch({ priority: e.target.value })}
-                  className="w-full border border-outline-variant bg-white px-2.5 py-2 font-body-md text-[13px] outline-none focus:border-primary disabled:opacity-60"
-                >
-                  {TICKET_PRIORITIES.map((key) => (
-                    <option key={key} value={key}>
-                      {TICKET_PRIORITY_META[key].label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <p className="mb-1 font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">
                   Tenggat
                 </p>
                 <input
@@ -386,6 +369,30 @@ export default function TicketDetail({
                   </button>
                 </div>
               )}
+              <div className="sm:col-span-2">
+                <p className="mb-1 font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">
+                  Prioritas
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {TICKET_PRIORITIES.map((key) => {
+                    const meta = TICKET_PRIORITY_META[key]
+                    const active = ticket.priority === key
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        disabled={busy || !editable}
+                        onClick={() => !active && patch({ priority: key })}
+                        className={`border px-2.5 py-2 text-[10px] font-bold uppercase tracking-wider transition-colors ${meta.chip} ${
+                          active ? "border-primary ring-1 ring-primary" : "opacity-65 hover:opacity-100"
+                        } disabled:cursor-not-allowed`}
+                      >
+                        {meta.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
             </div>
 
             <div>
