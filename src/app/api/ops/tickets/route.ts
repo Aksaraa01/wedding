@@ -90,7 +90,7 @@ export async function GET(req: Request) {
       query = query.or(clauses.join(","))
     }
 
-    const { data, error } = await query.order("updated_at", { ascending: false }).limit(500)
+    const { data, error } = await query.order("created_at", { ascending: true }).limit(500)
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
@@ -129,7 +129,7 @@ export async function POST(req: Request) {
     }
 
     const description = body.description ? String(body.description).slice(0, 5000) : null
-    const status = isTicketStatus(body.status) ? body.status : "backlog"
+    const status = isTicketStatus(body.status) ? body.status : "todo"
     const priority = isTicketPriority(body.priority) ? body.priority : "normal"
     const category = isTicketCategory(body.category) ? body.category : "other"
     const assignedTo = body.assigned_to ? String(body.assigned_to) : null

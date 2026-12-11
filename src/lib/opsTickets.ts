@@ -3,7 +3,6 @@
 // page imports it in a client component.
 
 export const TICKET_STATUSES = [
-  "backlog",
   "todo",
   "in_progress",
   "review",
@@ -23,7 +22,6 @@ export type TicketColumn = {
 }
 
 export const TICKET_COLUMNS: TicketColumn[] = [
-  { key: "backlog", label: "Backlog", icon: "inventory_2", hint: "Belum dijadwalkan" },
   { key: "todo", label: "Todo", icon: "checklist", hint: "Siap dikerjakan" },
   { key: "in_progress", label: "Dikerjakan", icon: "hourglass_top", hint: "Sedang berjalan" },
   { key: "review", label: "Review", icon: "rate_review", hint: "Menunggu pengecekan" },
@@ -147,17 +145,16 @@ export function priorityRank(priority: string): number {
   return (TICKET_PRIORITY_META as Record<string, PriorityMeta>)[priority]?.rank ?? 0
 }
 
-/** Urgent first; then due date (soonest, empty last); then oldest first. */
-export function sortTickets<T extends { priority: string; due_date: string | null; created_at: string; updated_at?: string | null }>(
+/** Oldest first (FIFO), so the ticket that has waited longest is on top. */
+export function sortTickets<T extends { priority: string; created_at: string; updated_at?: string | null }>(
   a: T,
   b: T,
 ): number {
-  const pr = priorityRank(b.priority) - priorityRank(a.priority)
-  if (pr !== 0) return pr
-  const da = a.due_date ? new Date(a.due_date).getTime() : Number.POSITIVE_INFINITY
-  const db = b.due_date ? new Date(b.due_date).getTime() : Number.POSITIVE_INFINITY
+  const da = new Date(a.created_at).getTime()
+  const db = new Date(b.created_at).getTime()
   if (da !== db) return da - db
-  return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  // Only a tie-break: two tickets created in the same instant.
+  return priorityRank(b.priority) - priorityRank(a.priority)
 }
 
 export function isOverdue(dueDate: string | null, status: string): boolean {
