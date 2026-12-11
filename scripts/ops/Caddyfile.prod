@@ -95,6 +95,16 @@ ceriavite.aksaraa.com {
 		rewrite /scanner/ /scanner/{re.couple.slug}
 		rewrite /led /led/{re.couple.slug}
 		rewrite /led/ /led/{re.couple.slug}
+		# Organizer portal and back office on the tenant host. Caddy knows the
+		# slug, so these rewrites live here instead of a Next middleware rewrite
+		# (which resolves to the standalone bind host and fails with EPROTO).
+		rewrite /portal /portal/{re.couple.slug}
+		rewrite /portal/ /portal/{re.couple.slug}
+		@portalProfile path_regexp ^/portal/([0-9a-f-]{36})/?$
+		rewrite @portalProfile /portal/{re.couple.slug}/{re.portalProfile.1}
+		rewrite /app /organizer/app
+		@appSub path_regexp ^/app/(.*)$
+		rewrite @appSub /organizer/{re.appSub.1}
 		rewrite / /w/{re.couple.slug}
 
 		@coupleCatchall not path / /api/* /_next/* /_static/* /fonts/* /templates/* /media/* /images/* /_vercel/* /favicon.ico /icon* /defaults/* /w/* /dashboard/* /portal /portal/* /app /app/* /qr/* /q/* /welcome/* /scanner/* /led/*
@@ -123,6 +133,16 @@ wedding.aksaraa.com, *.wedding.aksaraa.com {
 		rewrite /scanner/ /scanner/{re.couple.slug}
 		rewrite /led /led/{re.couple.slug}
 		rewrite /led/ /led/{re.couple.slug}
+		# Organizer portal and back office on the tenant host. Caddy knows the
+		# slug, so these rewrites live here instead of a Next middleware rewrite
+		# (which resolves to the standalone bind host and fails with EPROTO).
+		rewrite /portal /portal/{re.couple.slug}
+		rewrite /portal/ /portal/{re.couple.slug}
+		@portalProfile path_regexp ^/portal/([0-9a-f-]{36})/?$
+		rewrite @portalProfile /portal/{re.couple.slug}/{re.portalProfile.1}
+		rewrite /app /organizer/app
+		@appSub path_regexp ^/app/(.*)$
+		rewrite @appSub /organizer/{re.appSub.1}
 		rewrite / /w/{re.couple.slug}
 
 		@coupleCatchall not path / /api/* /_next/* /_static/* /fonts/* /templates/* /media/* /images/* /_vercel/* /favicon.ico /icon* /defaults/* /w/* /dashboard/* /portal /portal/* /app /app/* /qr/* /q/* /welcome/* /scanner/* /led/*
