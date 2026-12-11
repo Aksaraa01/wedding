@@ -7,6 +7,7 @@ import {
   TICKET_PRIORITIES,
   TICKET_PRIORITY_META,
   TICKET_STATUS_LABELS,
+  canAssignAnyone,
   canEditTicket,
   eventLabel,
   formatTicketDate,
@@ -72,7 +73,8 @@ export default function TicketDetail({
   const ticket = data?.ticket || null
   const editable = ticket ? canEditTicket(ticket, me) : false
   const canDelete = me.role === "admin"
-  const assignable = me.role === "admin" ? employees : employees.filter((e) => e.id === me.id)
+  const canAssign = canAssignAnyone(me.role)
+  const assignable = canAssign ? employees : employees.filter((e) => e.id === me.id)
 
   const ticketAttachments = useMemo(
     () => (data?.attachments || []).filter((a) => !a.comment_id),
@@ -310,7 +312,7 @@ export default function TicketDetail({
                 <p className="mb-1 font-label-md text-[10px] uppercase tracking-widest text-on-surface-variant">
                   Penanggung jawab
                 </p>
-                {me.role === "admin" ? (
+                {canAssign ? (
                   <select
                     value={ticket.assigned_to || ""}
                     disabled={busy}

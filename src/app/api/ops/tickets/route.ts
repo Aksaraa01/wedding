@@ -6,6 +6,7 @@ import {
   TICKET_CATEGORY_META,
   TICKET_PRIORITY_META,
   attachmentKind,
+  canAssignAnyone,
   isTicketCategory,
   isTicketPriority,
   isTicketStatus,
@@ -140,9 +141,9 @@ export async function POST(req: Request) {
     }
 
     if (assignedTo) {
-      if (auth.employee.role !== "admin" && assignedTo !== auth.employee.id) {
+      if (!canAssignAnyone(auth.employee.role) && assignedTo !== auth.employee.id) {
         return NextResponse.json(
-          { error: "Hanya admin yang bisa menugaskan tiket ke petugas lain." },
+          { error: "Anda tidak bisa menugaskan tiket ini ke petugas lain." },
           { status: 403 },
         )
       }

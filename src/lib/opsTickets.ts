@@ -125,12 +125,20 @@ export function canEditTicket(ticket: TicketLike, me: OpsActor): boolean {
   return ticket.assigned_to === me.id
 }
 
+/** Roles that triage tickets: they may set any employee as the assignee. */
+export const TICKET_ASSIGNER_ROLES = ["admin", "sales"] as const
+
+export function canAssignAnyone(role: string): boolean {
+  return (TICKET_ASSIGNER_ROLES as readonly string[]).includes(role)
+}
+
 /**
- * Admin may assign anyone. Everyone else may only claim the ticket for
- * themselves, or release it when it is theirs.
+ * Admin and sales may assign anyone (and reassign a ticket they do not own).
+ * Everyone else may only claim the ticket for themselves, or release it when
+ * it is theirs.
  */
 export function canAssignTicket(ticket: TicketLike, me: OpsActor, targetId: string | null): boolean {
-  if (me.role === "admin") return true
+  if (canAssignAnyone(me.role)) return true
   if (targetId === me.id) return true
   return targetId === null && ticket.assigned_to === me.id
 }

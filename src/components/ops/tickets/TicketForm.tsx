@@ -7,6 +7,7 @@ import {
   TICKET_COLUMNS,
   TICKET_PRIORITIES,
   TICKET_PRIORITY_META,
+  canAssignAnyone,
   isTicketCategory,
   isTicketPriority,
   isTicketStatus,
@@ -67,9 +68,11 @@ export default function TicketForm({
     : prefill?.couple || ""
   const profileId = ticket?.wedding_profile_id || prefill?.profileId || null
 
-  // Non-admin can only assign themselves (server enforces this too).
-  const assignableEmployees =
-    me.role === "admin" ? employees : employees.filter((e) => e.id === me.id)
+  // Admin and sales may assign anyone; everyone else only themselves.
+  // The server enforces the same rule.
+  const assignableEmployees = canAssignAnyone(me.role)
+    ? employees
+    : employees.filter((e) => e.id === me.id)
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return
@@ -268,9 +271,9 @@ export default function TicketForm({
                   </option>
                 ))}
               </select>
-              {me.role !== "admin" && (
+              {!canAssignAnyone(me.role) && (
                 <p className="mt-1 text-[10px] text-on-surface-variant/70">
-                  Hanya admin yang bisa menugaskan ke petugas lain.
+                  Hanya admin dan sales yang bisa menugaskan ke petugas lain.
                 </p>
               )}
             </div>

@@ -160,7 +160,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       if (assignedTo !== current.assigned_to) {
         if (!canAssignTicket(current as any, me, assignedTo)) {
           return NextResponse.json(
-            { error: "Hanya admin yang bisa menugaskan tiket ke petugas lain." },
+            { error: "Anda tidak bisa menugaskan tiket ini ke petugas lain." },
             { status: 403 },
           )
         }
