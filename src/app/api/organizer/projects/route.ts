@@ -51,6 +51,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url)
   const page = Math.max(1, Number(url.searchParams.get("page")) || 1)
   const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 50))
+  const q = String(url.searchParams.get("q") || "").trim().slice(0, 60)
   let query = supabaseAdmin
     .from("wedding_profiles")
     .select(
@@ -60,6 +61,21 @@ export async function GET(req: Request) {
     .eq("organization_id", guard.member.organization_id)
     .eq("wo_archived", false)
     .order("created_at", { ascending: false })
+
+  if (q) {
+    // Kept as substrings, never as a raw filter: commas/parentheses would break
+    // the or() expression and % / _ are LIKE wildcards.
+    const text = q.replace(/[(),%_]/g, " ").trim()
+    const digits = q.replace(/\D/g, "").replace(/^0+/, "")
+    const clauses: string[] = []
+    if (text) {
+      for (const column of ["bride_name", "groom_name", "display_name"]) {
+        clauses.push(`${column}.ilike.%${text}%`)
+      }
+    }
+    if (digits) clauses.push(`whatsapp_number.ilike.%${digits}%`)
+    if (clauses.length > 0) query = query.or(clauses.join(","))
+  }
 
   const from = (page - 1) * limit
   const { data, error, count } = await applyReportDateFilter(query, filters).range(from, from + limit - 1)

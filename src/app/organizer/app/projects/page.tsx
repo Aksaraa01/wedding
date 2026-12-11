@@ -13,6 +13,7 @@ type Project = {
   bride_name: string
   groom_name: string
   slug: string
+  whatsapp_number?: string | null
   estimated_wedding_date: string
   estimated_guest_count: number
   wo_stage: string
@@ -76,6 +77,8 @@ export default function OrganizerProjectsPage() {
   // Date filtering and the Excel download live on the dashboard; the list here
   // always shows every project and only narrows by stage.
   const applied = ALL_PROJECTS_FILTER
+  const [query, setQuery] = useState("")
+  const [search, setSearch] = useState("")
   const [open, setOpen] = useState(false)
   const [dateConflicts, setDateConflicts] = useState<{ date: string; projects: DateConflict[] } | null>(null)
   const [conflictSeen, setConflictSeen] = useState("")
@@ -115,6 +118,7 @@ export default function OrganizerProjectsPage() {
     if (filters.from) params.set("from", filters.from)
     if (filters.to) params.set("to", filters.to)
     if (filters.dateField === "wedding") params.set("date_field", "wedding")
+    if (search) params.set("q", search)
     params.set("page", String(targetPage))
     params.set("limit", "50")
     const res = await fetch(`/api/organizer/projects?${params.toString()}`, { cache: "no-store" })
@@ -139,8 +143,13 @@ export default function OrganizerProjectsPage() {
   }, [])
 
   useEffect(() => {
+    const timer = setTimeout(() => setSearch(query.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [query])
+
+  useEffect(() => {
     loadProjects(applied)
-  }, [applied])
+  }, [applied, search])
 
   useEffect(() => {
     if (!leadId || loading || prefillDone === leadId) return
@@ -243,13 +252,25 @@ export default function OrganizerProjectsPage() {
         </button>
       </div>
 
-      <Link
-        href="/organizer/app"
-        className="inline-flex items-center gap-2 border border-brand-border bg-white px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] hover:bg-brand-cream"
-      >
-        <span className="material-symbols-outlined text-[15px]">tune</span>
-        Filter tanggal & unduh Excel ada di Dashboard
-      </Link>
+      <div className="flex items-center gap-2 border border-brand-border bg-white px-3 py-2.5">
+        <span className="material-symbols-outlined text-[18px] text-brand-slate">search</span>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari nama atau nomor WhatsApp…"
+          aria-label="Cari proyek"
+          className="min-w-0 flex-1 border-none bg-transparent text-sm focus:ring-0"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate hover:text-brand-charcoal"
+          >
+            Bersihkan
+          </button>
+        )}
+      </div>
 
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
         <button onClick={() => setFilter("all")} className={`shrink-0 px-3 py-1.5 text-[10px] font-label-md uppercase tracking-widest border ${filter === "all" ? "bg-brand-charcoal text-brand-cream border-brand-charcoal" : "border-brand-border"}`}>Semua</button>
@@ -264,9 +285,17 @@ export default function OrganizerProjectsPage() {
         <p className="text-sm text-brand-slate">Memuat proyek…</p>
       ) : filtered.length === 0 ? (
         <div className="border border-dashed border-brand-border p-10 text-center">
-          <p className="font-headline-sm text-xl">Belum ada proyek</p>
-          <p className="mt-2 text-sm text-brand-slate">Tambah klien pertama untuk membuat portal dan undangan.</p>
-          <button onClick={() => setOpen(true)} className="mt-4 bg-brand-charcoal text-brand-cream px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Tambah proyek</button>
+          <p className="font-headline-sm text-xl">{search ? "Proyek tidak ditemukan" : "Belum ada proyek"}</p>
+          <p className="mt-2 text-sm text-brand-slate">
+            {search
+              ? `Tidak ada nama atau nomor WhatsApp yang cocok dengan “${search}”.`
+              : "Tambah klien pertama untuk membuat portal dan undangan."}
+          </p>
+          {search ? (
+            <button onClick={() => setQuery("")} className="mt-4 border border-brand-border px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Bersihkan pencarian</button>
+          ) : (
+            <button onClick={() => setOpen(true)} className="mt-4 bg-brand-charcoal text-brand-cream px-4 py-2 text-[10px] font-label-md uppercase tracking-widest">Tambah proyek</button>
+          )}
         </div>
       ) : (
         <>
