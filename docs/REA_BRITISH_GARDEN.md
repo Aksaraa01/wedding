@@ -240,3 +240,14 @@ address texts use `pre-wrap` as well.
 *static* sections and used to intercept every click there, so the Copy Address
 button never fired. It is now `pointer-events:none`; the button copies through
 `copyPlainText()` (the only allowed clipboard path) and shows the toast.
+
+### Footage autoplay (2026-12-11)
+
+The film no longer waits for a click: `AutoplayYouTube` gained `playOnView`
+(start only while its frame is at least 35% visible, pause when it leaves) and
+`loop` (defaults to `autoplay`, so background films keep looping). British
+Garden passes `autoplay playOnView loop={false} clean`, which starts the film
+muted (browser autoplay policy) the moment the section appears, keeps the
+controls, and unloads the captions module (`clean` + `cc_load_policy:0`).
+Direct-file videos use the local `SectionVideo` wrapper with the same
+IntersectionObserver behaviour.

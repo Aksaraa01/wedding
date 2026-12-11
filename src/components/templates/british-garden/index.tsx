@@ -88,6 +88,51 @@ function igHandle(value?: string | null): string {
 
 type LightboxState = { photos: string[]; index: number } | null
 
+function SectionVideo({ src, poster, title }: { src: string; poster?: string; title: string }) {
+  const ref = useRef<HTMLVideoElement | null>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (typeof IntersectionObserver === "undefined") {
+      el.muted = true
+      void el.play().catch(() => {})
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          try {
+            if (entry.isIntersecting) {
+              el.muted = true
+              void el.play().catch(() => {})
+            } else {
+              el.pause()
+            }
+          } catch {
+            /* ignore */
+          }
+        }
+      },
+      { threshold: 0.35 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <video
+      ref={ref}
+      className="bg-video__player"
+      src={src}
+      title={title}
+      controls
+      playsInline
+      muted
+      preload="metadata"
+      poster={poster}
+    />
+  )
+}
+
 export default function BritishGarden(profile: TemplateProps) {
   const lang = normalizeLanguage(profile.language)
   const gates = profile.feature_gates || {}
@@ -440,11 +485,21 @@ export default function BritishGarden(profile: TemplateProps) {
   const renderVideoPlayer = () => {
     if (!video) return null
     if (video.kind === "file") {
-      return <video className="bg-video__player" src={video.src} controls playsInline preload="metadata" poster={poster} />
+      return <SectionVideo src={video.src} poster={poster} title={t("secVideo", lang)} />
     }
     const id = youtubeId(profile.video_url)
     if (id) {
-      return <AutoplayYouTube videoId={id} title={t("secVideo", lang)} controls autoplay={false} />
+      return (
+        <AutoplayYouTube
+          videoId={id}
+          title={t("secVideo", lang)}
+          controls
+          autoplay
+          playOnView
+          loop={false}
+          clean
+        />
+      )
     }
     return (
       <iframe
