@@ -180,6 +180,24 @@ const FAQ = [
 export default function OrganizerLandingPage() {
   return (
     <main className="bg-brand-cream pb-24 text-brand-charcoal lg:pb-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: "Aksaraa Organizer",
+            alternateName: "Aksaraa WO",
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            url: "https://aksaraa.com/organizer",
+            description:
+              "Platform organizer: website berbranding, katalog paket, back office proyek, portal klien, dan undangan digital.",
+            areaServed: "ID",
+            publisher: { "@type": "Organization", name: "Aksaraa", url: "https://aksaraa.com" },
+          }),
+        }}
+      />
       <OrganizerHeader active="beranda" />
 
       <section className="relative isolate w-full overflow-hidden bg-[#171310] text-brand-cream">

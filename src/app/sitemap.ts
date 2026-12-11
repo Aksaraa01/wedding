@@ -24,12 +24,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // not the wedding host (which the rest of this sitemap still covers).
   if (host === "aksaraa.com" || host === "www.aksaraa.com") {
     const apex = "https://aksaraa.com"
-    const pages = ["/", "/landing", "/customize", "/portofolio", "/artikel"]
+    const pages = ["/", "/organizer", "/landing", "/customize", "/portofolio", "/artikel"]
     return pages.map((path) => ({
       url: `${apex}${path}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
-      priority: path === "/" ? 1 : 0.8,
+      priority: path === "/" ? 1 : path === "/organizer" ? 0.9 : 0.8,
     }))
   }
 

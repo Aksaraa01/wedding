@@ -14,7 +14,9 @@ export const dynamic = "force-dynamic"
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const host = (await headers()).get("host") || ""
-  const disallow = ["/dashboard/", "/ops/", "/api/", "/preview/", "/scanner/"]
+  // /organizer is the public marketing page; its login and app are gated, so
+  // they stay out of the crawl without touching the landing page.
+  const disallow = ["/dashboard/", "/ops/", "/api/", "/preview/", "/scanner/", "/organizer/app", "/organizer/login"]
   const apex = host === "aksaraa.com" || host === "www.aksaraa.com"
   return {
     rules: [
