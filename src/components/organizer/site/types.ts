@@ -5,6 +5,7 @@ export type Org = {
   id: string
   slug: string
   name: string
+  app_name?: string | null
   tagline: string | null
   description: string | null
   logo_url: string | null
