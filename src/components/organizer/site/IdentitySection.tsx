@@ -12,6 +12,17 @@ export default function IdentitySection({ ctx }: { ctx: SiteEditorContext }) {
             <h2 className="font-headline-sm text-xl">Identitas & kontak</h2>
             <div className="grid gap-3 md:grid-cols-2">
               <label className="block md:col-span-2">
+                <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nama aplikasi (home screen)</span>
+                <input
+                  value={org.app_name || ""}
+                  onChange={(e) => setOrg({ ...org, app_name: e.target.value })}
+                  maxLength={60}
+                  className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm"
+                  placeholder="Contoh: Portal Conrad"
+                />
+                <span className="text-[10px] text-brand-slate">Nama yang muncul saat klien memasang portal di home screen.</span>
+              </label>
+              <label className="block md:col-span-2">
                 <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nama organizer</span>
                 <input value={org.name} onChange={(e) => setOrg({ ...org, name: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" />
               </label>

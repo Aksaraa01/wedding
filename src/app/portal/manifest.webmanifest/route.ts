@@ -12,15 +12,17 @@ export async function GET() {
   const slug = cookieSlug || (match && !["www", "app", "api", "cdn", "wp", "wedding"].includes(match[1]) ? match[1] : "")
 
   let name = "Portal Klien"
+  let appName = "Portal Klien"
   let theme = "#B34E3F"
   let background = "#FBF8F3"
   if (slug) {
     const { data } = await supabaseAdmin
       .from("organizations")
-      .select("name, primary_color, accent_color")
+      .select("name, app_name, primary_color, accent_color, logo_url")
       .eq("slug", slug)
       .maybeSingle()
-    if (data?.name) name = `${data.name} · Portal Klien`
+    appName = data?.app_name?.trim() || data?.name || "Portal Klien"
+    name = appName
     theme = data?.primary_color || theme
     background = "#FBF8F3"
   }
@@ -28,14 +30,15 @@ export async function GET() {
   return NextResponse.json(
     {
       name,
-      short_name: "Portal Klien",
+      short_name: appName.slice(0, 12),
       start_url: "/portal",
       scope: "/portal",
       display: "standalone",
       background_color: background,
       theme_color: theme,
       icons: [
-        { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+        { src: "/portal/icon", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: "/portal/icon", sizes: "512x512", type: "image/png", purpose: "maskable" },
       ],
     },
     { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=300" } },
