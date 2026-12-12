@@ -169,6 +169,8 @@ type QueueDetail = {
     kind: "package" | "gallery"
     current_package_type: string | null
     requested_package_type: string | null
+    current_gallery?: { addon?: boolean; photos?: number | null; guests?: number | null } | null
+    requested_gallery?: { addon?: boolean; photos?: number | null; guests?: number | null } | null
     note: string | null
     created_at: string
   }[]
@@ -2240,6 +2242,9 @@ export default function AntrianDetail({ id }: { id: string }) {
     }
   }
 
+  const galleryLabel = (g?: { addon?: boolean; photos?: number | null; guests?: number | null } | null) =>
+    !g || g.addon !== true ? "Nonaktif" : `${g.photos ?? 0} foto/tamu · ${g.guests ?? 0} tamu`
+
   const flowIndex = OPS_COLUMNS.findIndex((c) => c.key === derived)
 
   return (
@@ -2601,12 +2606,17 @@ export default function AntrianDetail({ id }: { id: string }) {
                     <p className="font-label-md text-[9px] uppercase tracking-widest">Tinjau perubahan</p>
                     {detail.review_requests.map((r) => (
                       <div key={r.id} className="flex flex-wrap items-center gap-2">
-                        <span className="min-w-0 flex-1">
-                          {r.kind === "gallery" ? "Galeri tamu" : "Produk undangan"}:{" "}
-                          {PACKAGE_LABELS[r.current_package_type || ""] || r.current_package_type || "—"}
-                          {" → "}
-                          {PACKAGE_LABELS[r.requested_package_type || ""] || r.requested_package_type || "—"}
-                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p>
+                            {r.kind === "gallery"
+                              ? `Galeri tamu: ${galleryLabel(r.current_gallery)} → ${galleryLabel(r.requested_gallery)}`
+                              : `Produk undangan: ${PACKAGE_LABELS[r.current_package_type || ""] || "Tanpa produk"} → ${PACKAGE_LABELS[r.requested_package_type || ""] || "Tanpa produk"}`}
+                          </p>
+                          <p className="mt-0.5 text-[9px] opacity-70">
+                            Diajukan {formatDateTime(r.created_at)}
+                            {r.note ? ` · ${r.note}` : ""}
+                          </p>
+                        </div>
                         {employee?.role !== "creative" && (
                           <span className="flex gap-1.5">
                             <button
