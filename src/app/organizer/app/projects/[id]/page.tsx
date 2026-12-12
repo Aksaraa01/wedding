@@ -135,6 +135,15 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       (["essential", "signature", "prestige", "elite"].includes(p.package_code) || p.package_code.startsWith("dgb_")),
   )
 
+  const productGroups = catalogueGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => ["essential", "signature", "prestige", "elite"].includes(item.code) || item.code.startsWith("dgb_"),
+      ),
+    }))
+    .filter((group) => group.items.length > 0)
+
   async function createProductOrder(e: React.FormEvent) {
     e.preventDefault()
     if (!productCode) return
