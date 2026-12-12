@@ -727,11 +727,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                   </div>
                 )}
 
-                {hasStandaloneActive && (
-                  <p className="text-[10px] text-brand-slate">
-                    Undangan atau buku tamu sudah aktif. Untuk menggantinya, gunakan Ganti Paket di atas; tambah produk di sini hanya untuk galeri tamu.
-                  </p>
-                )}
                 {hasStandaloneActive ? (
                   <div className="space-y-1.5">
                     <select
