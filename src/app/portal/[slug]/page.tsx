@@ -1,10 +1,12 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
+import { cookies, headers } from "next/headers"
 import Link from "next/link"
 import { organizerSiteHref } from "@/lib/organizerUrl"
 import { supabaseAdmin } from "@/lib/supabase"
 import PortalLoginForm from "@/components/portal/PortalLoginForm"
 import { getOrganizationOg } from "@/lib/orgOg"
+import { COUPLE_COOKIE, verifySession } from "@/lib/sessionToken"
 
 export const dynamic = "force-dynamic"
 
@@ -42,6 +44,26 @@ export default async function PortalLoginPage({ params }: { params: Promise<{ sl
     .maybeSingle()
 
   if (!org || !org.is_active || org.status === "suspended") notFound()
+
+  // A valid session must not land on the login sheet again, especially when
+  // the portal is opened from the installed app (start_url is /portal).
+  const session = await verifySession((await cookies()).get(COUPLE_COOKIE)?.value, "couple")
+  if (session?.sub) {
+    const { data: ownProfile } = await supabaseAdmin
+      .from("wedding_profiles")
+      .select("id")
+      .eq("id", session.sub)
+      .eq("organization_id", org.id)
+      .maybeSingle()
+    if (ownProfile) {
+      const host = ((await headers()).get("host") || "").split(":")[0].toLowerCase()
+      const label = host.split(".")[0]
+      const onTenantHost =
+        /^[a-z0-9-]+\.aksaraa\.com$/.test(host) &&
+        !["www", "app", "api", "cdn", "wp", "wedding", "education", "ceriavite"].includes(label)
+      redirect(onTenantHost ? `/portal/${ownProfile.id}` : `/portal/${org.slug}/${ownProfile.id}`)
+    }
+  }
 
   const accent = org.primary_color || "#8D4D39"
 
