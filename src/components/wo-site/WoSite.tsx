@@ -448,8 +448,8 @@ export default function WoSite({ org, site, packages }: { org: Org; site: Site; 
             <a href="#contact">Kontak</a>
           </nav>
           <a href={`/portal/${org.slug}`} className="shrink-0 whitespace-nowrap border px-2.5 py-2 text-[9px] font-label-md uppercase tracking-[0.12em] sm:px-3 sm:text-[10px] sm:tracking-[0.16em]" style={{ borderColor: tokens.line }}>
-            <span className="sm:hidden">Login</span>
-            <span className="hidden sm:inline">Login Klien</span>
+            <span className="sm:hidden">Masuk</span>
+            <span className="hidden sm:inline">Masuk</span>
           </a>
         </div>
       </header>

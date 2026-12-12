@@ -90,6 +90,18 @@ export default async function PortalLoginPage({ params }: { params: Promise<{ sl
         <p className="mt-5 text-[11px] text-[#6b6259]">
           Lupa PIN? Hubungi organizer Anda. Halaman ini hanya untuk klien {org.name}.
         </p>
+        {org.whatsapp && (
+          <a
+            href={`https://wa.me/${String(org.whatsapp).replace(/\D/g, "").replace(/^0/, "62")}?text=${encodeURIComponent(`Halo ${org.name}, saya lupa PIN portal klien. Mohon bantuannya.`)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+            style={{ backgroundColor: accent }}
+          >
+            <span className="material-symbols-outlined text-[16px]">chat</span>
+            Hubungi organizer
+          </a>
+        )}
         <Link href={organizerSiteHref(org.slug)} className="mt-5 inline-block text-[10px] font-label-md uppercase tracking-[0.14em] text-[#6b6259]">← Kembali ke website</Link>
       </div>
     </main>
