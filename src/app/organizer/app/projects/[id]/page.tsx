@@ -96,7 +96,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [claim, setClaim] = useState<{ claimed: boolean; claimed_at: string | null; expires_at: string | null } | null>(null)
   const [products, setProducts] = useState<ProjectProduct[]>([])
   const [orders, setOrders] = useState<ProjectOrder[]>([])
-  const [pendingReview, setPendingReview] = useState<{ id: string; kind: string; requested_package_type: string | null }[]>([])
+  const [pendingReview, setPendingReview] = useState<
+    { id: string; kind: string; current_package_type: string | null; requested_package_type: string | null }[]
+  >([])
   const [catalogueGroups, setCatalogueGroups] = useState<CatalogueGroupOption[]>([])
   const [productCode, setProductCode] = useState("")
   const [productBusy, setProductBusy] = useState(false)
@@ -144,6 +146,28 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       }
       setProductCode("")
       await load()
+    } finally {
+      setProductBusy(false)
+    }
+  }
+
+  async function changeProduct() {
+    if (!productCode) return
+    setProductBusy(true)
+    try {
+      const res = await fetch(`/api/organizer/projects/${id}/products/change`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: productCode }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        alert(data.error || "Gagal mengganti produk")
+        return
+      }
+      setProductCode("")
+      await load()
+      if (data.review) alert("Perubahan produk diajukan ke Aksaraa untuk ditinjau.")
     } finally {
       setProductBusy(false)
     }
@@ -607,9 +631,14 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
               {pendingReview.length > 0 && (
                 <div className="border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-900">
                   <p className="font-semibold">Sedang ditinjau Aksaraa</p>
-                  <p className="mt-0.5 leading-5">
-                    Perubahan paket/produk Aksaraa menunggu persetujuan tim Aksaraa. Hubungi Aksaraa untuk mempercepat proses.
-                  </p>
+                  {pendingReview.map((review) => (
+                    <p key={review.id} className="mt-0.5 leading-5">
+                      {review.kind === "gallery"
+                        ? "Perubahan kuota galeri tamu menunggu persetujuan Aksaraa."
+                        : `Perubahan produk: ${PACKAGE_LABELS[review.current_package_type || ""] || "Tanpa produk"} → ${PACKAGE_LABELS[review.requested_package_type || ""] || "Tanpa produk"}.`}
+                    </p>
+                  ))}
+                  <p className="mt-1 text-[10px]">Hubungi Aksaraa untuk mempercepat proses.</p>
                 </div>
               )}
 
@@ -703,6 +732,37 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     Undangan atau buku tamu sudah aktif. Untuk menggantinya, gunakan Ganti Paket di atas; tambah produk di sini hanya untuk galeri tamu.
                   </p>
                 )}
+                {hasStandaloneActive ? (
+                  <div className="space-y-1.5">
+                    <select
+                      value={productCode}
+                      onChange={(e) => setProductCode(e.target.value)}
+                      className="w-full border border-brand-border bg-white px-2 py-2 text-xs"
+                    >
+                      <option value="">Ganti produk Aksaraa…</option>
+                      {productGroups.map((group) => (
+                        <optgroup key={group.key} label={group.label}>
+                          {group.items.map((item) => (
+                            <option key={item.code} value={item.code}>
+                              {item.name} · {rupiah(item.price)}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={changeProduct}
+                      disabled={!productCode || productBusy}
+                      className="w-full border border-brand-border px-3 py-2 text-[9px] font-label-md uppercase tracking-widest hover:bg-brand-cream disabled:opacity-50"
+                    >
+                      {productBusy ? "Memproses…" : "Ganti produk"}
+                    </button>
+                    <p className="text-[10px] text-brand-slate">
+                      Harga paket organizer tidak berubah. Produk yang sudah lunas akan diajukan ke Aksaraa untuk ditinjau.
+                    </p>
+                  </div>
+                ) : (
                 <form onSubmit={createProductOrder} className="space-y-1.5">
                   <select
                     value={productCode}
@@ -737,6 +797,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     {productBusy ? "Memproses…" : "Buat order"}
                   </button>
                 </form>
+                )}
                 <p className="text-[10px] text-brand-slate">
                   Produk aktif segera. Pembayaran ke Aksaraa dikonfirmasi oleh tim Aksaraa; organizer tidak dapat menandai lunas.
                 </p>
@@ -758,7 +819,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                       <input
                         type="checkbox"
                         checked={project.galeri_addon === true}
-                        disabled={paid}
                         onChange={(e) => patch({ galeri_addon: e.target.checked })}
                       />
                     </label>
@@ -770,7 +830,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                           min={0}
                           max={100}
                           defaultValue={project.galeri_photos_per_guest ?? 0}
-                          disabled={paid || project.galeri_addon !== true}
+                          disabled={project.galeri_addon !== true}
                           onBlur={(e) => patch({ galeri_photos_per_guest: Number(e.target.value) })}
                           className="mt-1 w-full border border-brand-border bg-white px-2 py-2 text-sm disabled:opacity-50"
                         />
@@ -782,7 +842,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                           min={0}
                           max={10000}
                           defaultValue={project.galeri_guest_count ?? 0}
-                          disabled={paid || project.galeri_addon !== true}
+                          disabled={project.galeri_addon !== true}
                           onBlur={(e) => patch({ galeri_guest_count: Number(e.target.value) })}
                           className="mt-1 w-full border border-brand-border bg-white px-2 py-2 text-sm disabled:opacity-50"
                         />
@@ -790,7 +850,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     </div>
                     <p className="text-[10px] text-brand-slate">
                       {paid
-                        ? "Perubahan galeri setelah lunas ditinjau oleh Aksaraa. Hubungi Aksaraa untuk menyesuaikan kuota."
+                        ? "Perubahan kuota galeri setelah lunas akan diajukan ke Aksaraa untuk ditinjau."
                         : "Kuota galeri menentukan jumlah foto yang bisa diunggah tamu."}
                     </p>
                   </>
