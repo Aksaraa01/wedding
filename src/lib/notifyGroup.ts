@@ -353,3 +353,82 @@ export async function notifyInternalTicketGroup(payload: InternalTicketPayload):
   if (lastError) throw lastError
   return true
 }
+
+type ConfirmedProjectPayload = {
+  wedding_profile_id: string
+  organization_name: string
+  couple: string
+  package_name: string
+  product_code: string
+  event_date: string
+  project_price: number
+  slug: string
+}
+
+/**
+ * Posted to the sales group the moment an organizer confirms a project whose
+ * package carries an Aksaraa product. One message per product profile, so a
+ * project with two products posts twice.
+ */
+export async function notifyConfirmedProjectGroup(payload: ConfirmedProjectPayload): Promise<boolean> {
+  const targetJid = process.env.WA_SALES_GROUP_JID || process.env.WA_TARGET_GROUP_JID || ""
+  if (!targetJid) {
+    console.error("[notifyGroup] missing WA_SALES_GROUP_JID — sales notification skipped")
+    return false
+  }
+
+  try {
+    const { data: existing } = await supabaseAdmin
+      .from("notification_log")
+      .select("wedding_profile_id")
+      .eq("wedding_profile_id", payload.wedding_profile_id)
+      .eq("kind", "project_confirmed")
+      .maybeSingle()
+    if (existing) return false
+  } catch {}
+
+  const label = PACKAGE_LABELS[payload.product_code] || payload.product_code
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://wedding.aksaraa.com").replace(/\/$/, "")
+  const text = [
+    "🏁 Proyek baru dikonfirmasi organizer",
+    `Organizer: ${payload.organization_name}`,
+    `Klien: ${payload.couple}`,
+    `Paket: ${payload.package_name}`,
+    `Produk Aksaraa: ${label}`,
+    `Tanggal acara: ${payload.event_date}`,
+    `Nilai proyek: Rp ${formatIDR(Number(payload.project_price) || 0)}`,
+    `Dashboard: ${site}/dashboard`,
+    `Undangan: ${site}/w/${payload.slug}`,
+  ].join("\n")
+
+  const apiUrl = process.env.WA_SCHOOL_API_URL || "http://127.0.0.1:3001/send"
+  try {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: targetJid, message: text }),
+        })
+        if (!res.ok) throw new Error(`WA send ${res.status} ${await res.text()}`)
+        break
+      } catch (error) {
+        if (attempt === 3) throw error
+        await new Promise((resolve) => setTimeout(resolve, 2000 * attempt))
+      }
+    }
+  } catch (error) {
+    console.error("[notifyGroup] sales WA send failed", error)
+    return false
+  }
+
+  try {
+    await supabaseAdmin.from("notification_log").insert({
+      wedding_profile_id: payload.wedding_profile_id,
+      kind: "project_confirmed",
+      channel: "wa_group",
+      payload: { ...payload, text },
+    })
+  } catch {}
+  return true
+}

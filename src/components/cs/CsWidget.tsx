@@ -107,10 +107,8 @@ function CsWidgetInner() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [conversationId, setConversationId] = useState("")
-  const [uploading, setUploading] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
   const polledAt = useRef(new Date().toISOString())
 
   // Balasan manusia dari /ops/cs (dan balasan bot yang telat) masuk lewat polling.
@@ -154,31 +152,6 @@ function CsWidgetInner() {
       window.clearInterval(timer)
     }
   }, [open, conversationId])
-
-  const upload = useCallback(async (file: File) => {
-    if (uploading) return
-    setUploading(true)
-    setError("")
-    setMessages((current) => [...current, { id: newId(), role: "user", text: "📷 Foto terkirim" }])
-    try {
-      const form = new FormData()
-      form.append("file", file)
-      const res = await fetch("/api/cs/upload", { method: "POST", body: form })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        setError(data.error || "Foto gagal diunggah.")
-        return
-      }
-      if (data.reply) {
-        setMessages((current) => [...current, { id: newId(), role: "assistant", text: String(data.reply) }])
-      }
-    } catch {
-      setError("Foto gagal diunggah. Coba lagi ya.")
-    } finally {
-      setUploading(false)
-      if (fileRef.current) fileRef.current.value = ""
-    }
-  }, [uploading])
 
   useEffect(() => {
     if (!open) return
@@ -402,25 +375,6 @@ function CsWidgetInner() {
           >
             <div className="flex items-center gap-2">
               <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(event) => {
-                  const file = event.target.files?.[0]
-                  if (file) void upload(file)
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                disabled={uploading}
-                aria-label="Kirim foto"
-                className="h-10 w-10 shrink-0 rounded-full border border-[#EAD9C7] bg-[#FFFBF6] text-[#8D4D39] flex items-center justify-center disabled:opacity-40"
-              >
-                <span className="material-symbols-outlined text-[18px]">add_photo_alternate</span>
-              </button>
-              <input
                 ref={inputRef}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
@@ -431,7 +385,7 @@ function CsWidgetInner() {
               />
               <button
                 type="submit"
-                disabled={busy || uploading || !text.trim()}
+                disabled={busy || !text.trim()}
                 aria-label="Kirim pesan"
                 className="h-10 w-10 shrink-0 rounded-full text-white flex items-center justify-center disabled:opacity-40 transition-transform active:scale-95"
                 style={{ background: "linear-gradient(135deg, #C25A46 0%, #8D4D39 100%)" }}

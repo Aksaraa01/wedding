@@ -149,10 +149,12 @@ export async function POST(req: NextRequest) {
           .from("ops_queue")
           .select("id")
           .eq("wedding_profile_id", wedding_profile_id)
-          .maybeSingle(),
+          .order("created_at", { ascending: false })
+          .limit(1),
       ])
       const prof = profRes.data
-      if (prof && queueRes.data) {
+      const queueId = queueRes.data?.[0]?.id
+      if (prof && queueId) {
         notifyFeedbackBaruGroup({
           wedding_profile_id,
           feedback_id: data.id,
@@ -162,7 +164,7 @@ export async function POST(req: NextRequest) {
           round_number: data.round_number ?? roundNumber,
           area: data.area,
           description: data.description,
-          queue_id: queueRes.data.id,
+          queue_id: queueId,
         }).catch((e) => console.error("[feedback-notify] failed", e))
       }
     } catch (e) {

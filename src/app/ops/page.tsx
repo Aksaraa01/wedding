@@ -17,6 +17,8 @@ type QueueItem = {
   registration_date: string | null
   assigned_to: string | null
   assigned_name: string | null
+  profile_package_id?: string | null
+  package?: { id: string; name: string; product: string | null } | null
   organization?: {
     id: string
     name: string
@@ -54,6 +56,16 @@ function EventBadge({ event }: { event?: string | null }) {
     >
       {view.kids ? view.labels.eventNoun : "Wedding"}
     </span>
+  )
+}
+
+function QueuePackageLabel({ item }: { item: QueueItem }) {
+  const product = item.package?.product
+  if (!product) return null
+  return (
+    <p className="mb-1 text-[9px] font-label-md uppercase tracking-widest text-secondary">
+      Produk Aksaraa · {PACKAGE_LABELS[product] || product} · {getPackageCategory(product)}
+    </p>
   )
 }
 
@@ -295,6 +307,7 @@ export default function OpsBoardPage() {
                                 <span className="inline-flex items-center text-[9px] font-bold uppercase tracking-wider bg-amber-50 border border-amber-300 text-amber-800 px-1.5 py-0.5 rounded-full shrink-0" title="Layanan Kilat 24 Jam">Kilat</span>
                               )}
                             </div>
+                            <QueuePackageLabel item={item} />
                             <div className="space-y-1 text-[11px] text-on-surface-variant font-body-md">
                               <div className="flex items-center gap-1.5">
                                 <span className="material-symbols-outlined text-[13px] opacity-60">call</span>
@@ -310,6 +323,7 @@ export default function OpsBoardPage() {
                                   <OrganizerChips org={item.organization} />
                                 </div>
                               )}
+                              {!item.package?.product && (
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className="material-symbols-outlined text-[13px] opacity-60">workspace_premium</span>
                                 <span>{PACKAGE_LABELS[wp.package_type] || wp.package_type}</span>
@@ -317,6 +331,7 @@ export default function OpsBoardPage() {
                                   {getPackageCategory(wp.package_type)}
                                 </span>
                               </div>
+                              )}
                               {((wp as any).wa_blast_tier > 0 || (wp as any).galeri_addon) && (
                                 <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                                   <span className="material-symbols-outlined text-[13px] opacity-60">add_circle</span>
@@ -383,6 +398,7 @@ export default function OpsBoardPage() {
                                 <span className="inline-flex items-center text-[9px] font-bold uppercase tracking-wider bg-amber-50 border border-amber-300 text-amber-800 px-1.5 py-0.5 rounded-full shrink-0">Kilat</span>
                               )}
                           </div>
+                          <QueuePackageLabel item={item} />
                           <div className="space-y-1 text-[11px] text-on-surface-variant">
                             <div className="flex items-center gap-1.5">
                               <span className="material-symbols-outlined text-[13px] opacity-60">call</span>
@@ -398,6 +414,7 @@ export default function OpsBoardPage() {
                                 <OrganizerChips org={item.organization} />
                               </div>
                             )}
+                            {!item.package?.product && (
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="material-symbols-outlined text-[13px] opacity-60">workspace_premium</span>
                               <span>{PACKAGE_LABELS[wp.package_type] || wp.package_type}</span>
@@ -405,6 +422,7 @@ export default function OpsBoardPage() {
                                 {getPackageCategory(wp.package_type)}
                               </span>
                             </div>
+                            )}
                             {((wp as any).wa_blast_tier > 0 || (wp as any).galeri_addon) && (
                               <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                                 <span className="material-symbols-outlined text-[13px] opacity-60">add_circle</span>

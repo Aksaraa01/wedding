@@ -65,6 +65,20 @@ export async function PUT(
       return NextResponse.json({ error: updateError.message }, { status: 500 })
     }
 
+    // One antrian per profile: keep the payment column in sync, but never pull a
+    // project out of a later pipeline stage (feedback/progress/selesai).
+    const { data: stageRow } = await supabaseAdmin
+      .from("ops_queue")
+      .select("status")
+      .eq("id", id)
+      .maybeSingle()
+    if (stageRow && ["belum_bayar", "sudah_bayar"].includes(String(stageRow.status))) {
+      await supabaseAdmin
+        .from("ops_queue")
+        .update({ status: payment_status === "FULLY_PAID" ? "sudah_bayar" : "belum_bayar" })
+        .eq("id", id)
+    }
+
     let qrGenerated = 0
     if (wasUnpaid && nowPaid) {
       const { data: guests } = await supabaseAdmin

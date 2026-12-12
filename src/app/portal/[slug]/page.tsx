@@ -39,7 +39,7 @@ export default async function PortalLoginPage({ params }: { params: Promise<{ sl
   const { slug } = await params
   const { data: org } = await supabaseAdmin
     .from("organizations")
-    .select("id, slug, name, logo_url, primary_color, accent_color, status, is_active")
+    .select("id, slug, name, logo_url, primary_color, accent_color, whatsapp, status, is_active")
     .eq("slug", slug)
     .maybeSingle()
 
