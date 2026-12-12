@@ -3,9 +3,9 @@ import type { NextResponse } from "next/server"
 export const COUPLE_COOKIE = "aksaraa_session"
 export const OPS_COOKIE = "aksaraa_ops"
 export const WO_COOKIE = "aksaraa_wo"
-export const COUPLE_TTL_SECONDS = 7 * 24 * 60 * 60
+export const COUPLE_TTL_SECONDS = 30 * 24 * 60 * 60
 export const OPS_TTL_SECONDS = 12 * 60 * 60
-export const WO_TTL_SECONDS = 12 * 60 * 60
+export const WO_TTL_SECONDS = 30 * 24 * 60 * 60
 
 export type SessionScope = "couple" | "ops" | "wo"
 
