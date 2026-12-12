@@ -129,6 +129,12 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [taskRequiresAttachment, setTaskRequiresAttachment] = useState(false)
   const [taskPrompt, setTaskPrompt] = useState("")
 
+  const hasStandaloneActive = products.some(
+    (p) =>
+      p.status === "active" &&
+      (["essential", "signature", "prestige", "elite"].includes(p.package_code) || p.package_code.startsWith("dgb_")),
+  )
+
   async function createProductOrder(e: React.FormEvent) {
     e.preventDefault()
     if (!productCode) return
