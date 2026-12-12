@@ -349,6 +349,13 @@ kids rite). Code: `src/app/design/page.tsx` (metadata, `revalidate = 300`) +
 3. Follow font/color tokens from tailwind.config.ts
 4. Use `Navigation` component for header
 
+### Organizer order flow (planned)
+
+The e-commerce order flow (multi-package orders, website claim, draft projects,
+organizer confirmation) is specified in `docs/ORGANIZER_ECOMMERCE_SPEC.md`.
+Read that file before changing the client portal, organizer Pesanan, or website
+package flow. It records the vertical rules, claim resilience and data model.
+
 ### Add or port an in-house template
 Read `docs/INHOUSE_TEMPLATE_PLAYBOOK.md` first. It covers the full
 reference → component → migration → editor → ops → wishes/floating dock →
