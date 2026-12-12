@@ -698,6 +698,11 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                   </div>
                 )}
 
+                {hasStandaloneActive && (
+                  <p className="text-[10px] text-brand-slate">
+                    Undangan atau buku tamu sudah aktif. Untuk menggantinya, gunakan Ganti Paket di atas; tambah produk di sini hanya untuk galeri tamu.
+                  </p>
+                )}
                 <form onSubmit={createProductOrder} className="space-y-1.5">
                   <select
                     value={productCode}
@@ -705,7 +710,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     className="w-full border border-brand-border bg-white px-2 py-2 text-xs"
                   >
                     <option value="">Tambah produk Aksaraa…</option>
-                    {catalogueGroups.map((group) => (
+                    {productGroups.map((group) => (
                       <optgroup key={group.key} label={group.label}>
                         {group.items.map((item) => (
                           <option key={item.code} value={item.code}>

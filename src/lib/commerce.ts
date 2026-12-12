@@ -101,7 +101,45 @@ export async function createOrder(input: {
   memberId: string
   note?: string
 }): Promise<{ order?: OrganizerOrder; error?: string }> {
-  const item = await findCatalogueItem(input.code, input.organizationId)
+  const code = String(input.code || "")
+  const standalone = INVITATION_PRODUCT_CODES.has(code) || code.startsWith("dgb_")
+
+  if (standalone || code === "gt") {
+    const { data: active } = await supabaseAdmin
+      .from("project_products")
+      .select("package_code")
+      .eq("wedding_profile_id", input.profileId)
+      .eq("status", "active")
+    const activeCodes = (active || []).map((row) => String(row.package_code))
+    const activeStandalone = activeCodes.find(
+      (value) => INVITATION_PRODUCT_CODES.has(value) || value.startsWith("dgb_"),
+    )
+
+    if (code === "gt" && !activeStandalone) {
+      return { error: "Pilih undangan atau buku tamu dulu sebelum menambah galeri." }
+    }
+    if (standalone && activeStandalone) {
+      if (activeStandalone === code) return { error: "Produk ini sudah aktif di proyek." }
+      const { data: paid } = await supabaseAdmin
+        .from("organizer_orders")
+        .select("id")
+        .eq("wedding_profile_id", input.profileId)
+        .eq("package_code", activeStandalone)
+        .eq("status", "paid")
+        .limit(1)
+        .maybeSingle()
+      if (paid) {
+        return {
+          error: "Produk standalone sudah lunas. Gunakan Ganti Paket untuk mengajukan perubahan produk.",
+        }
+      }
+    }
+    if (code === "gt" && activeCodes.includes("gt")) {
+      return { error: "Galeri tamu sudah aktif. Ajukan perubahan kuota lewat tinjauan." }
+    }
+  }
+
+  const item = await findCatalogueItem(code, input.organizationId)
   if (!item) return { error: "Produk Aksaraa tidak tersedia." }
 
   const { data, error } = await supabaseAdmin
