@@ -329,7 +329,6 @@ export default function OrganizerProjectsPage() {
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] text-brand-slate">
                   <span className="border border-brand-border px-2 py-1">{p.package_name || pkgOf(p)?.name || "Tanpa paket"}</span>
                   <span className="border border-brand-border px-2 py-1">{p.tasks_done || 0}/{p.tasks_total || 0} task</span>
-                  <span className="border border-brand-border px-2 py-1">{p.payment_status === "FULLY_PAID" ? "Lunas" : p.payment_status === "PARTIAL_DP" ? "DP" : "Unpaid"}</span>
                 </div>
               </Link>
             )
@@ -455,41 +454,6 @@ export default function OrganizerProjectsPage() {
                 </select>
               </label>
 
-              <div className="border-t border-brand-border pt-3">
-                <p className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran dari klien</p>
-                <div className="mt-2 grid grid-cols-2 gap-3">
-                  <label className="block">
-                    <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Status</span>
-                    <select value={form.payment_status} onChange={(e) => setForm({ ...form, payment_status: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm">
-                      <option value="UNPAID">Belum bayar</option>
-                      <option value="PARTIAL_DP">DP</option>
-                      <option value="FULLY_PAID">Lunas</option>
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Nominal DP</span>
-                    <input type="number" min={0} value={form.dp_amount} onChange={(e) => setForm({ ...form, dp_amount: Number(e.target.value) })} disabled={form.payment_status !== "PARTIAL_DP"} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm disabled:opacity-50" />
-                  </label>
-                  <label className="block">
-                    <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Metode</span>
-                    <select value={form.payment_method} onChange={(e) => setForm({ ...form, payment_method: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm">
-                      <option value="">Belum dipilih</option>
-                      <option value="transfer">Transfer</option>
-                      <option value="cash">Tunai</option>
-                      <option value="qris">QRIS</option>
-                      <option value="lainnya">Lainnya</option>
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Tanggal bayar</span>
-                    <input type="date" value={form.paid_at} onChange={(e) => setForm({ ...form, paid_at: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" />
-                  </label>
-                </div>
-                <label className="mt-3 block">
-                  <span className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate">Catatan</span>
-                  <input value={form.payment_note} onChange={(e) => setForm({ ...form, payment_note: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-3 py-2 text-sm" placeholder="Nomor referensi, bank, atau catatan lain" />
-                </label>
-              </div>
               {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 px-3 py-2">{error}</p>}
             </div>
             <div className="form-actions border-t border-brand-border px-5 py-4">
@@ -535,14 +499,8 @@ export default function OrganizerProjectsPage() {
 
             <div className="space-y-2 overflow-y-auto p-4">
               {dateConflicts.projects.map((project) => {
-                const badge =
-                  project.payment_status === "FULLY_PAID"
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : project.payment_status === "PARTIAL_DP"
-                      ? "border-amber-200 bg-amber-50 text-amber-700"
-                      : "border-rose-200 bg-rose-50 text-rose-700"
-                const label =
-                  project.payment_status === "FULLY_PAID" ? "Lunas" : project.payment_status === "PARTIAL_DP" ? "DP" : "Belum bayar"
+                const badge = "border-brand-border bg-brand-cream text-brand-slate"
+                const label = project.package_name ? "Paket" : "Tanpa paket"
                 return (
                   <div key={project.id} className="rounded-2xl border border-brand-border bg-white p-3.5">
                     <div className="flex items-start justify-between gap-3">

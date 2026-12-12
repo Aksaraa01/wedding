@@ -90,6 +90,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [inviteUpsellOpen, setInviteUpsellOpen] = useState(false)
   const [updates, setUpdates] = useState<Update[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
+  const [clientOrderId, setClientOrderId] = useState<string | null>(null)
   const [packages, setPackages] = useState<PackageRow[]>([])
   const [stages, setStages] = useState<WoStage[]>(DEFAULT_WO_STAGES)
   const [clientPin, setClientPin] = useState<string | null>(null)
@@ -243,6 +244,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     setPendingReview(pData.pending_review || [])
     setUpdates(pData.updates || [])
     setTasks(pData.tasks || [])
+    setClientOrderId(pData.client_order_id || null)
     setPackages((pkgData.packages || []).filter((p: PackageRow) => p.id))
     if (prodRes.ok) {
       const prodData = await prodRes.json()
@@ -442,49 +444,47 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
       {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 px-3 py-2">{error}</p>}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="space-y-3">
         <div className="border border-brand-border bg-white p-4">
-          <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Tahap</p>
-          <p className="font-headline-sm text-lg mt-1">{woStageLabel(project.wo_stage, stages)}</p>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Tahap</p>
+              <p className="font-headline-sm text-lg mt-1">{woStageLabel(project.wo_stage, stages)}</p>
+            </div>
+            <button
+              onClick={() => setUpdateOpen(true)}
+              className="inline-flex shrink-0 items-center gap-1 border border-brand-border px-2 py-1 text-[8px] font-label-md uppercase tracking-widest text-brand-terracotta transition-colors hover:border-brand-terracotta"
+            >
+              <span className="material-symbols-outlined text-[13px]">edit</span>
+              Update
+            </button>
+          </div>
           <div className="mt-2 h-1.5 bg-brand-goldMuted/30"><div className="h-full bg-brand-terracotta" style={{ width: `${project.wo_progress}%` }} /></div>
         </div>
-        <div className="border border-brand-border bg-white p-4">
-          <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Paket</p>
-          <p className="font-headline-sm text-lg mt-1">{currentPackage?.name || "Belum dipilih"}</p>
-          <p className="text-[11px] text-brand-slate mt-1">{rupiah(project.wo_project_price)}</p>
-        </div>
-        <div className="border border-brand-border bg-white p-4">
-          <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran ke organizer</p>
-          <select value={project.payment_status} onChange={(e) => patch({ payment_status: e.target.value })} className="mt-1 w-full border border-brand-border bg-white px-2 py-1 text-xs">
-            <option value="UNPAID">UNPAID</option>
-            <option value="PARTIAL_DP">PARTIAL DP</option>
-            <option value="FULLY_PAID">FULLY PAID</option>
-          </select>
-          <label className="mt-2 block">
-            <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Nominal dibayar</span>
-            <input
-              type="number"
-              min={0}
-              max={Number(project.total_project_cost) || undefined}
-              defaultValue={project.dp_amount ?? 0}
-              onBlur={(e) => patch({ dp_amount: Number(e.target.value) })}
-              className="mt-1 w-full border border-brand-border bg-white px-2 py-1 text-xs"
-            />
-          </label>
-          <p className="mt-1 text-[10px] text-brand-slate">
-            Sisa {rupiah(Math.max(0, Number(project.total_project_cost) - Number(project.dp_amount || 0)))}
-          </p>
-        </div>
-        <div className="border border-brand-border bg-white p-4">
-          <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Task</p>
-          <p className="font-headline-sm text-lg mt-1">{doneTasks}/{tasks.length} selesai</p>
-          <p className="text-[11px] text-brand-slate mt-1">{project.is_published ? "Undangan aktif" : "Undangan belum aktif"}</p>
-        </div>
-      </div>
 
-      <button onClick={() => setUpdateOpen(true)} className="lg:hidden w-full bg-brand-terracotta text-white px-4 py-3 text-[10px] font-label-md uppercase tracking-widest">
-        + Update status proyek
-      </button>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="border border-brand-border bg-white p-4">
+            <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Paket</p>
+            <p className="font-headline-sm text-lg mt-1">{currentPackage?.name || "Belum dipilih"}</p>
+            <p className="text-[11px] text-brand-slate mt-1">{rupiah(project.wo_project_price)}</p>
+          </div>
+          <div className="border border-brand-border bg-white p-4">
+            <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Task</p>
+            <p className="font-headline-sm text-lg mt-1">{doneTasks}/{tasks.length} selesai</p>
+            <p className="text-[11px] text-brand-slate mt-1">{project.is_published ? "Undangan aktif" : "Undangan belum aktif"}</p>
+          </div>
+        </div>
+
+        <a
+          href={clientOrderId ? `/organizer/app/orders/${clientOrderId}` : "/organizer/app/orders"}
+          className="flex items-center justify-between border border-brand-border bg-white px-4 py-3 text-[11px] text-brand-slate hover:border-brand-charcoal"
+        >
+          <span>
+            Pembayaran klien ke organizer dikelola di <span className="font-semibold text-brand-charcoal">Pesanan</span>
+          </span>
+          <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+        </a>
+      </div>
 
       <div className="lg:hidden sticky top-16 z-20 -mx-4 px-4 py-2 bg-brand-cream/95 backdrop-blur border-y border-brand-border">
         <div className="flex gap-1 overflow-x-auto no-scrollbar">

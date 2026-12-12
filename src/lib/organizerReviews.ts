@@ -77,40 +77,6 @@ export async function submitPaymentReview(input: {
   return {}
 }
 
-/** A package swap changed the Aksaraa product; ops must review it. */
-export async function createPackageChangeReview(input: {
-  organizationId: string
-  profileId: string
-  packageRowId: string
-  fromPackageId: string | null
-  toPackageId: string | null
-  fromProductCode: string | null
-  toProductCode: string | null
-  memberId: string
-}): Promise<{ reviewId?: string; error?: string; conflict?: boolean }> {
-  if (await pendingFor("profile_package_id", input.packageRowId)) {
-    return { error: "Perubahan paket ini masih menunggu tinjauan ops.", conflict: true }
-  }
-
-  const { data, error } = await supabaseAdmin
-    .from("organizer_reviews")
-    .insert({
-      organization_id: input.organizationId,
-      wedding_profile_id: input.profileId,
-      kind: "package",
-      status: "pending",
-      profile_package_id: input.packageRowId,
-      from_wo_package_id: input.fromPackageId,
-      to_wo_package_id: input.toPackageId,
-      from_product_code: input.fromProductCode,
-      to_product_code: input.toProductCode,
-      created_by: input.memberId,
-    })
-    .select("id")
-    .single()
-  if (error) return { error: error.message }
-  return { reviewId: data.id as string }
-}
 
 export async function listReviewsForProfile(organizationId: string, profileId: string) {
   const { data } = await supabaseAdmin

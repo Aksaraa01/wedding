@@ -53,8 +53,17 @@ export async function GET(
 
   const pendingReview = await getPendingReviews(id)
 
+  const { data: orderLink } = await supabaseAdmin
+    .from("client_order_items")
+    .select("order_id")
+    .eq("wedding_profile_id", id)
+    .not("order_id", "is", null)
+    .limit(1)
+    .maybeSingle()
+
   return NextResponse.json({
     pending_review: pendingReview,
+    client_order_id: orderLink?.order_id || null,
     project: {
       ...profile.data,
       stage_label: woStageLabel(profile.data.wo_stage, stages),
@@ -164,20 +173,6 @@ export async function PATCH(
     }
   }
 
-  if (body.dp_amount !== undefined) {
-    const total = Number((body.total_project_cost as number) ?? 0)
-    patch.dp_amount = Math.max(0, Number(body.dp_amount) || 0)
-    if (total > 0) patch.dp_amount = Math.min(total, patch.dp_amount as number)
-  }
-
-  if (body.payment_status !== undefined) {
-    const status = String(body.payment_status)
-    if (!["UNPAID", "PARTIAL_DP", "FULLY_PAID"].includes(status)) {
-      return NextResponse.json({ error: "Status pembayaran tidak valid." }, { status: 400 })
-    }
-    patch.payment_status = status
-  }
-
   if (body.wo_package_id !== undefined) {
     if (!body.wo_package_id) {
       patch.wo_package_id = null
@@ -283,28 +278,6 @@ export async function PATCH(
       title: autoUpdate.title,
       body: autoUpdate.body,
       href: "#progress",
-    })
-  }
-
-  if (body.payment_status !== undefined) {
-    await notifyOrganization({
-      organizationId: orgId,
-      excludeMemberId: guard.member.id,
-      type: "payment_update",
-      title: "Status pembayaran diperbarui",
-      body: `${profile.bride_name} & ${profile.groom_name}: ${String(body.payment_status)}`,
-      href: `/organizer/app/projects/${id}`,
-    })
-
-    const status = String(body.payment_status)
-    await notifyClient({
-      organizationId: orgId,
-      profileId: id,
-      type: "payment",
-      title: "Status pembayaran diperbarui",
-      body: PAYMENT_LABEL[status] || status,
-      href: "#progress",
-      metadata: { payment_status: status },
     })
   }
 
