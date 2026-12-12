@@ -165,6 +165,91 @@ orders do not use leads.
 8. Local seed + end-to-end test (claim, miss cache, duplicate submit, partial confirm).
 9. Deploy staging -> rehearse -> prod.
 
+## Acceptance checklist per phase
+
+### Phase 1 — schema
+- [ ] `client_orders`, `client_order_items`, `client_order_drafts`,
+      `profile_packages`, `client_order_item_payments` exist with the listed columns.
+- [ ] Unique `idempotency_key`, unique `wedding_profile_id` on drafts, indexes on
+      organization/status/claimed_at and user/created_at.
+- [ ] `npm run db:reset` (or migration up) succeeds locally; `scripts/check-schema.mjs`
+      passes for staging.
+- [ ] No existing table is dropped; the change is expand-only.
+
+### Phase 2 — order flow config
+- [ ] `src/lib/orderFlow.ts` lists all 12 verticals.
+- [ ] WO/Event: one package = one draft; other verticals: one date = one draft.
+- [ ] `usesGuests` hides the guest field for verticals without guests.
+- [ ] Unit test covers draft mode, lead mode (if kept), and field lists.
+
+### Phase 3 — client package page
+- [ ] Catalogue shows qty steppers; total updates with qty.
+- [ ] Sticky order bar shows item count and total on a 390px viewport.
+- [ ] Same date: one date + one event form.
+- [ ] Different dates: date + qty per line and one event form per date.
+- [ ] Submit creates one order, items and initial drafts; no duplicate on double submit.
+- [ ] Order page shows status `pending`/`unclaimed` correctly.
+
+### Phase 4 — website checkout + claim
+- [ ] Website package selection uses the same component as the portal.
+- [ ] Form has name + WhatsApp + notes only; no email.
+- [ ] Submit creates/finds the user, order `unclaimed`, claim token, `order_claim` cookie.
+- [ ] Claim page prefills the phone; new phone sets a PIN; existing phone verifies
+      the existing PIN.
+- [ ] Forgotten PIN shows the WhatsApp **Hubungi organizer** button.
+- [ ] Success sets a user-scoped session and redirects to `/portal/{slug}`.
+- [ ] Logged-in visitor skips the claim page and the order is `pending`.
+- [ ] Refresh, back button, or a lost redirect resumes from the cookie banner.
+- [ ] `unclaimed` orders do not appear in the organizer portal.
+- [ ] Claimed order appears immediately in organizer Pesanan.
+- [ ] Unclaimed older than 7 days is cancelled by the cron.
+
+### Phase 5 — organizer Pesanan
+- [ ] Pesanan list shows only claimed/pending/confirmed orders.
+- [ ] Order detail shows client, total, payment, items and drafts.
+- [ ] Draft merge works for the same date; split moves items to a new draft.
+- [ ] Empty drafts cannot be confirmed.
+- [ ] Confirm creates one `wedding_profiles` per draft, links items, sets project
+      price, allocates DP, marks the order confirmed.
+- [ ] Confirmation is idempotent; a repeated click does not create duplicates.
+- [ ] Client and organizer notifications are written.
+- [ ] Mobile 390px: drafts are cards, actions reachable, no horizontal scroll.
+
+### Phase 6 — client portal orders
+- [ ] Portal home lists orders and confirmed projects.
+- [ ] Order detail shows status, items, payment, and project cards when confirmed.
+- [ ] Confirmed order with one project opens the existing project page.
+- [ ] Confirmed order with several projects shows project cards.
+- [ ] Repeat order creates a new order/profile; previous projects stay accessible.
+- [ ] User can access only their own orders and profiles.
+
+### Phase 7 — auth
+- [ ] Login no longer redirects to the first profile; it opens the portal home.
+- [ ] Couple session is user-scoped; legacy profile-scoped tokens still work.
+- [ ] `canAccessProfile` accepts `profile.user_id === sub`.
+- [ ] Cross-profile access from another user returns 401/redirect.
+
+### Phase 8 — local end-to-end
+- [ ] Local Supabase seeded with one organizer, 3 packages, and a test client.
+- [ ] Walkthrough: website cart -> order -> claim -> portal -> organizer confirm ->
+      project page.
+- [ ] Walkthrough: different dates -> two drafts/projects.
+- [ ] Walkthrough: repeat order.
+- [ ] Walkthrough: duplicate submit, refresh on claim, lost redirect via cookie.
+- [ ] Walkthrough: unclaimed hidden from organizer; claimed visible.
+- [ ] `tsc`, unit tests and `check-material-icons` pass.
+- [ ] No route uses ISR/cache for order, claim or organizer Pesanan.
+
+### Phase 9 — deploy
+- [ ] Staging build passes and the smoke test is green.
+- [ ] Prod-branch rehearsal on staging is recorded in `releases/ledger.jsonl`.
+- [ ] Prod deploy after local walkthrough and rehearsal; no deploy on a dirty tree.
+
+## Definition of done
+
+The feature is done only when the Phase 8 walkthrough passes on a phone viewport
+and the same flow also passes on staging. Do not deploy a partial phase.
+
 ## Local review
 
 - Start local Supabase and `npm run dev`; seed one organizer with 3 packages and
