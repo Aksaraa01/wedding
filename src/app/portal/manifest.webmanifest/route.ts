@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   const slug =
     orgParam ||
     cookieSlug ||
-    (match && !["www", "app", "api", "cdn", "wp", "wedding"].includes(match[1]) ? match[1] : "")
+    (match && !["www", "app", "api", "cdn", "wp", "wedding", "wedding-stg", "stg", "education", "ceriavite", "art", "admin", "ops"].includes(match[1]) ? match[1] : "")
 
   let name = "Portal Klien"
   let appName = "Portal Klien"

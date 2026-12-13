@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   const host = ((await headers()).get("host") || "").split(":")[0].toLowerCase()
   const cookieSlug = (await cookies()).get("wo_host")?.value || ""
   const match = host.match(/^([a-z0-9-]+)\.aksaraa\.com$/)
-  const reserved = ["www", "app", "api", "cdn", "wp", "wedding", "education", "ceriavite"]
+  const reserved = ["www", "app", "api", "cdn", "wp", "wedding", "wedding-stg", "stg", "education", "ceriavite", "art", "admin", "ops"]
   const orgParam = new URL(req.url).searchParams.get("org") || ""
   const slug = orgParam || cookieSlug || (match && !reserved.includes(match[1]) ? match[1] : "")
 
