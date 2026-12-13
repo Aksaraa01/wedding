@@ -125,6 +125,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [packagesTotal, setPackagesTotal] = useState(0)
   const [rowSwap, setRowSwap] = useState<Record<string, string>>({})
   const [rowBusy, setRowBusy] = useState("")
+  const [pickerFor, setPickerFor] = useState("")
   const [productCode, setProductCode] = useState("")
   const [productBusy, setProductBusy] = useState(false)
   const [claimLink, setClaimLink] = useState("")
@@ -408,6 +409,20 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     }
   }
 
+  async function createOrderForProduct(code: string) {
+    setProductBusy(true)
+    setError("")
+    const res = await fetch(`/api/organizer/projects/${id}/products`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) setError(data.error || "Gagal membuat order.")
+    setProductBusy(false)
+    await load()
+  }
+
   async function swapPackageRow(packageRowId: string) {
     const nextId = rowSwap[packageRowId]
     if (!nextId) return
@@ -423,6 +438,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     else if (data.review_required) setError("Paket diganti. Perubahan produk diajukan ke Aksaraa untuk ditinjau.")
     setRowBusy("")
     setRowSwap((prev) => ({ ...prev, [packageRowId]: "" }))
+    setPickerFor("")
     await load()
   }
 
@@ -682,103 +698,154 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
               {projectPackages.map((row) => {
                 const qty = Number(row.qty) || 1
                 const rowPkg = Array.isArray(row.wo_packages) ? row.wo_packages[0] : row.wo_packages
-                const entitlement = row.product_code || rowPkg?.entitlement_package_code || null
-                const rowOrder = entitlement
-                  ? orders.find(
-                      (order) =>
-                        order.package_code === entitlement &&
-                        (order.status === "paid" || order.status === "pending_payment"),
-                    )
+                const product = row.product_code || rowPkg?.entitlement_package_code || null
+                const rowOrder = product
+                  ? orders.find((order) => order.package_code === product && order.status !== "cancelled")
                   : null
-                const rowReview =
-                  reviews.find(
-                    (review) =>
-                      review.kind === "package" &&
-                      (review.requested_package_type || null) === (entitlement || null),
-                  ) || null
+                const related = reviews.filter(
+                  (review) =>
+                    review.kind === "package" &&
+                    (review.requested_package_type === product || review.current_package_type === product),
+                )
+                const pendingRow = related.find((review) => review.status === "pending") || null
+                const rejectedRow = related.find((review) => review.status === "rejected") || null
+                const badge = rowOrder
+                  ? rowOrder.status === "paid"
+                    ? "Lunas"
+                    : rowOrder.status === "pending_payment"
+                      ? "Menunggu bayar"
+                      : rowOrder.status
+                  : "Belum ada order"
+                const badgeClass =
+                  rowOrder?.status === "paid"
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    : rowOrder?.status === "pending_payment"
+                      ? "border-amber-300 bg-amber-50 text-amber-800"
+                      : "border-brand-border bg-brand-cream text-brand-slate"
                 return (
-                  <div key={row.id} className="border border-brand-border p-2.5 space-y-2">
+                  <div key={row.id} className="space-y-2.5 rounded-2xl border border-brand-border bg-white p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold leading-tight">
+                        <p className="text-[15px] font-semibold leading-tight">
                           {row.package_name}
                           {qty > 1 ? ` × ${qty}` : ""}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-brand-slate">
+                        <p className="mt-0.5 text-[13px] text-brand-slate">
                           {rupiah((Number(row.price) || 0) * qty)}
                         </p>
                       </div>
-                      {entitlement && (
-                        <div className="flex flex-wrap items-center justify-end gap-1">
-                          <span className="border border-brand-border bg-brand-cream px-1.5 py-0.5 text-[8px] font-label-md uppercase tracking-widest">
-                            {PACKAGE_LABELS[entitlement] || entitlement}
-                          </span>
-                          {rowOrder && (
-                            <span
-                              className={`border px-1.5 py-0.5 text-[8px] font-label-md uppercase tracking-widest ${
-                                rowOrder.status === "paid"
-                                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                                  : "border-amber-300 bg-amber-50 text-amber-800"
-                              }`}
-                            >
-                              {rowOrder.status === "paid" ? "Lunas" : "Menunggu bayar"}
-                            </span>
-                          )}
-                        </div>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPickerFor(pickerFor === row.id ? "" : row.id)}
+                        className="h-8 shrink-0 rounded-full border border-brand-border px-3 text-[9px] font-label-md uppercase tracking-widest"
+                      >
+                        Ganti
+                      </button>
                     </div>
 
-                    {rowReview && (
-                      <p
-                        className={`px-2 py-1 text-[9px] leading-4 ${
-                          rowReview.status === "rejected"
-                            ? "border border-red-200 bg-red-50 text-red-700"
-                            : rowReview.status === "approved"
-                              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
-                              : "border border-sky-200 bg-sky-50 text-sky-800"
-                        }`}
-                      >
-                        {`Tinjauan produk ${PACKAGE_LABELS[rowReview.current_package_type || ""] || rowReview.current_package_type || "tanpa produk"} → ${PACKAGE_LABELS[rowReview.requested_package_type || ""] || rowReview.requested_package_type || "tanpa produk"}: `}
-                        {rowReview.status === "rejected"
-                          ? "ditolak"
-                          : rowReview.status === "approved"
-                            ? "disetujui"
-                            : "menunggu Aksaraa"}
-                        {rowReview.note ? ` · ${rowReview.note}` : ""}
+                    {product ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[9px] font-label-md uppercase tracking-[0.14em] text-brand-slate">
+                          Aksaraa {PACKAGE_LABELS[product] || product}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[9px] font-label-md uppercase tracking-widest ${badgeClass}`}
+                        >
+                          {badge}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <p className="text-[9px] font-label-md uppercase tracking-[0.14em] text-brand-slate">
+                          Tanpa produk Aksaraa
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            document.getElementById("produk-aksaraa")?.scrollIntoView({ behavior: "smooth", block: "center" })
+                          }
+                          className="rounded-lg border border-brand-terracotta/40 px-3 py-1.5 text-[9px] font-label-md uppercase tracking-widest text-brand-terracotta"
+                        >
+                          + Tambah produk Aksaraa
+                        </button>
+                        <p className="text-[11px] text-brand-slate">Paket ini tidak termasuk produk undangan.</p>
+                      </div>
+                    )}
+
+                    {pendingRow && (
+                      <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-900">
+                        {`Perubahan paket Aksaraa (${PACKAGE_LABELS[pendingRow.current_package_type || ""] || pendingRow.current_package_type || "tanpa produk"} → ${PACKAGE_LABELS[pendingRow.requested_package_type || ""] || pendingRow.requested_package_type || "tanpa produk"}) menunggu tinjauan ops`}
                       </p>
                     )}
 
-                    <div className="flex gap-1.5">
-                      <select
-                        value={rowSwap[row.id] ?? ""}
-                        onChange={(e) => setRowSwap((prev) => ({ ...prev, [row.id]: e.target.value }))}
-                        className="h-9 min-w-0 flex-1 border border-brand-border bg-white px-2 text-[11px]"
-                      >
-                        <option value="">Ganti paket…</option>
-                        {packages.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.name} · {rupiah(option.price)}
-                          </option>
-                        ))}
-                      </select>
+                    {rejectedRow && (
+                      <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] leading-5 text-red-700">
+                        Perubahan paket Aksaraa ditolak{rejectedRow.note ? `: ${rejectedRow.note}` : "."}
+                      </p>
+                    )}
+
+                    {product && !rowOrder && (
                       <button
                         type="button"
-                        onClick={() => swapPackageRow(row.id)}
-                        disabled={rowBusy !== "" || !rowSwap[row.id]}
-                        className="h-9 shrink-0 border border-brand-border px-2.5 text-[8px] font-label-md uppercase tracking-widest hover:bg-brand-cream disabled:opacity-40"
+                        onClick={() => createOrderForProduct(product)}
+                        disabled={productBusy}
+                        className="rounded-lg border border-brand-border px-3 py-2 text-[9px] font-label-md uppercase tracking-widest disabled:opacity-50"
                       >
-                        {rowBusy === row.id ? "Menyimpan…" : "Simpan"}
+                        {productBusy ? "Memproses…" : "Buat order"}
                       </button>
-                    </div>
+                    )}
+
+                    {pickerFor === row.id && (
+                      <div className="flex gap-1.5 rounded-lg border border-brand-border bg-brand-cream/60 p-2">
+                        <select
+                          value={rowSwap[row.id] ?? ""}
+                          onChange={(e) => setRowSwap((prev) => ({ ...prev, [row.id]: e.target.value }))}
+                          className="h-9 min-w-0 flex-1 border border-brand-border bg-white px-2 text-[11px]"
+                        >
+                          <option value="">Pilih paket…</option>
+                          {packages.map((option) => (
+                            <option key={option.id} value={option.id}>
+                              {option.name} · {rupiah(option.price)}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => swapPackageRow(row.id)}
+                          disabled={rowBusy !== "" || !rowSwap[row.id]}
+                          className="h-9 shrink-0 bg-brand-charcoal px-3 text-[8px] font-label-md uppercase tracking-widest text-brand-cream disabled:opacity-40"
+                        >
+                          {rowBusy === row.id ? "Menyimpan…" : "Simpan"}
+                        </button>
+                      </div>
+                    )}
+
+                    {product && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <a
+                          href={`${origin}/w/${project.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-lg border border-brand-border py-2 text-center text-[9px] font-label-md uppercase tracking-widest"
+                        >
+                          Preview undangan
+                        </a>
+                        <Link
+                          href={`/dashboard/${project.id}?from=organizer&project=${project.id}`}
+                          className="rounded-lg bg-brand-charcoal py-2 text-center text-[9px] font-label-md uppercase tracking-widest text-brand-cream"
+                        >
+                          Dashboard
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 )
               })}
 
-              {packageCount > 1 && (
-                <p className="border border-brand-border bg-brand-cream px-3 py-2 text-[11px] font-semibold">
-                  Total {packageCount} paket: {rupiah(packageTotal)}
-                </p>
-              )}
+              <div className="flex items-center justify-between border-t border-brand-border pt-2 text-[12px]">
+                <span className="text-brand-slate">{packageCount} paket</span>
+                <span className="font-semibold">{rupiah(packageTotal)}</span>
+              </div>
 
               <p className="text-[10px] text-brand-slate">Harga ini adalah harga organizer ke klien. Biaya Aksaraa dihitung terpisah.</p>
 
@@ -801,7 +868,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 <span className="material-symbols-outlined text-[14px]">open_in_new</span>
               </a>
 
-              <div className="border-t border-brand-border pt-3 space-y-2">
+              <div id="produk-aksaraa" className="border-t border-brand-border pt-3 space-y-2">
                 {(() => {
                   const activeProducts = products.filter((p) => p.status === "active")
                   const includedCode = currentPackage?.entitlement_package_code || null

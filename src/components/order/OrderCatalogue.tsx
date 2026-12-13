@@ -85,6 +85,10 @@ export default function OrderCatalogue({
   const [error, setError] = useState("")
   const [result, setResult] = useState<SubmitResult | null>(null)
 
+  // A signed-in client orders as themselves; the contact form is only for a
+  // website visitor who has no account yet.
+  const needsContactForm = source === "website" && !loggedIn
+
   const selected = packages.filter((pkg) => (qty[pkg.id] || 0) > 0)
   const unitCount = selected.reduce((sum, pkg) => sum + (qty[pkg.id] || 0), 0)
   const total = selected.reduce((sum, pkg) => sum + orderItemSubtotal(pkg.price, qty[pkg.id] || 0), 0)
@@ -200,8 +204,10 @@ export default function OrderCatalogue({
         }
       }
     }
-    if (!contact.name.trim()) return setError("Nama pemesan wajib diisi.")
-    if (String(contact.phone).replace(/\D/g, "").length < 8) return setError("Nomor WhatsApp wajib diisi.")
+    if (needsContactForm && !contact.name.trim()) return setError("Nama pemesan wajib diisi.")
+    if (needsContactForm && String(contact.phone).replace(/\D/g, "").length < 8) {
+      return setError("Nomor WhatsApp wajib diisi.")
+    }
 
     const storageKey = `aksaraa_order_idem_${org.slug}`
     let idempotencyKey = ""
@@ -675,25 +681,34 @@ export default function OrderCatalogue({
 
               <section className="space-y-2">
                 <p className="text-[9px] font-label-md uppercase tracking-[0.14em] text-brand-slate">Kontak</p>
-                <label className="block">
-                  <span className="text-[9px] font-label-md uppercase tracking-[0.12em] text-brand-slate">Nama pemesan<RequiredMark /></span>
-                  <input
-                    value={contact.name}
-                    onChange={(e) => setContact({ ...contact, name: e.target.value })}
-                    className="mt-1 h-10 w-full border border-brand-border bg-white px-2.5 text-[13px]"
-                    placeholder="Nama Anda"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-[9px] font-label-md uppercase tracking-[0.12em] text-brand-slate">Nomor WhatsApp<RequiredMark /></span>
-                  <input
-                    value={contact.phone}
-                    onChange={(e) => setContact({ ...contact, phone: e.target.value })}
-                    inputMode="tel"
-                    className="mt-1 h-10 w-full border border-brand-border bg-white px-2.5 text-[13px]"
-                    placeholder="0812…"
-                  />
-                </label>
+                {needsContactForm ? (
+                  <>
+                    <label className="block">
+                      <span className="text-[9px] font-label-md uppercase tracking-[0.12em] text-brand-slate">Nama pemesan<RequiredMark /></span>
+                      <input
+                        value={contact.name}
+                        onChange={(e) => setContact({ ...contact, name: e.target.value })}
+                        className="mt-1 h-10 w-full border border-brand-border bg-white px-2.5 text-[13px]"
+                        placeholder="Nama Anda"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-[9px] font-label-md uppercase tracking-[0.12em] text-brand-slate">Nomor WhatsApp<RequiredMark /></span>
+                      <input
+                        value={contact.phone}
+                        onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                        inputMode="tel"
+                        className="mt-1 h-10 w-full border border-brand-border bg-white px-2.5 text-[13px]"
+                        placeholder="0812…"
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <p className="border border-brand-border bg-white px-2.5 py-2 text-[12px]">
+                    Atas nama <span className="font-semibold">{contact.name || "akun Anda"}</span>
+                    {contact.phone ? ` · ${contact.phone}` : ""}
+                  </p>
+                )}
                 <label className="block">
                   <span className="text-[9px] font-label-md uppercase tracking-[0.12em] text-brand-slate">Catatan (opsional)</span>
                   <textarea
@@ -704,7 +719,7 @@ export default function OrderCatalogue({
                   />
                 </label>
                 <p className="text-[10px] leading-4 text-brand-slate">
-                  {source === "website" && !loggedIn
+                  {needsContactForm
                     ? "Pastikan nomor WhatsApp aktif dan milik Anda. Nomor ini akan menjadi akun portal."
                     : "Pesanan akan langsung masuk ke portal Anda."}
                 </p>

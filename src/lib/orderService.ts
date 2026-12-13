@@ -495,6 +495,15 @@ async function availableProfileSlug(bride: string, groom: string): Promise<strin
   return `proyek-${randomBytes(4).toString("hex")}`
 }
 
+const PRODUCT_RANK: Record<string, number> = { essential: 1, signature: 2, prestige: 3, elite: 4 }
+
+/** A draft keeps the strongest product among its packages. */
+function productRank(code: string): number {
+  if (PRODUCT_RANK[code]) return PRODUCT_RANK[code]
+  if (code.startsWith("dgb_")) return 2.5
+  return 0
+}
+
 function splitDraftName(name: string): { bride: string; groom: string } {
   const parts = String(name || "")
     .split("&")
@@ -609,7 +618,10 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
   let profilesToCreate = 0
   for (const draft of drafts) {
     const draftItems = itemsByDraft.get(draft.id) || []
-    profilesToCreate += draftItems.filter((item) => item.wo_package_id && packageCodes.get(item.wo_package_id)).length
+    // One draft becomes one project, however many packages it holds.
+    if (draftItems.some((item) => item.wo_package_id && packageCodes.get(item.wo_package_id))) {
+      profilesToCreate += 1
+    }
   }
   if (limit > 0 && (activeCount || 0) + profilesToCreate > limit) {
     return {
@@ -636,9 +648,29 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
     )
     let firstProfileId: string | null = null
 
-    for (const item of productItems) {
-      const product = packageCodes.get(item.wo_package_id as string) as string
-      const itemTotal = Number(item.subtotal) || orderItemSubtotal(Number(item.unit_price), Number(item.qty))
+    if (productItems.length === 0) {
+      // Packages without an Aksaraa product stay order lines, never projects.
+      for (const item of draftItems) {
+        await supabaseAdmin
+          .from("client_order_items")
+          .update({ status: "confirmed" })
+          .eq("id", item.id)
+      }
+    } else {
+      // One draft is one project. Every package it holds becomes a package row;
+      // the project keeps the strongest Aksaraa product among them.
+      const primaryItem = productItems.reduce((best, item) => {
+        const code = String(packageCodes.get(item.wo_package_id as string) || "")
+        const bestCode = String(packageCodes.get(best.wo_package_id as string) || "")
+        return productRank(code) > productRank(bestCode) ? item : best
+      }, productItems[0])
+      const product = String(packageCodes.get(primaryItem.wo_package_id as string) || "")
+      const projectTotal = draftItems.reduce(
+        (sum, item) =>
+          sum +
+          (Number(item.subtotal) || orderItemSubtotal(Number(item.unit_price), Number(item.qty))),
+        0,
+      )
       const slug = await availableProfileSlug(bride, groom)
 
       const { data: profile, error: profileError } = await supabaseAdmin
@@ -654,12 +686,12 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
           whatsapp_number: order.phone,
           package_type: product,
           payment_status: "UNPAID",
-          total_project_cost: itemTotal,
+          total_project_cost: projectTotal,
           organization_id: input.organizationId,
-          wo_package_id: item.wo_package_id,
+          wo_package_id: primaryItem.wo_package_id,
           wo_stage: firstStage.code,
           wo_progress: firstStage.progress,
-          wo_project_price: itemTotal,
+          wo_project_price: projectTotal,
           wo_started_at: now.slice(0, 10),
           claimed_at: order.claimed_at || now,
         })
@@ -674,24 +706,26 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
         }
       }
 
-      await supabaseAdmin.from("profile_packages").insert({
-        profile_id: profile.id,
-        wo_package_id: item.wo_package_id,
-        package_name: item.package_name,
-        price: Number(item.unit_price) || 0,
-        qty: Number(item.qty) || 1,
-        is_primary: true,
-      })
+      for (const item of draftItems) {
+        await supabaseAdmin.from("profile_packages").insert({
+          profile_id: profile.id,
+          wo_package_id: item.wo_package_id,
+          package_name: item.package_name,
+          price: Number(item.unit_price) || 0,
+          qty: Number(item.qty) || 1,
+          is_primary: item.id === primaryItem.id,
+          product_code: item.wo_package_id ? packageCodes.get(item.wo_package_id) || null : null,
+        })
 
-      await supabaseAdmin
-        .from("client_order_items")
-        .update({ status: "confirmed", wedding_profile_id: profile.id })
-        .eq("id", item.id)
+        await supabaseAdmin
+          .from("client_order_items")
+          .update({ status: "confirmed", wedding_profile_id: profile.id })
+          .eq("id", item.id)
+      }
 
       await ensureProfileQueue(profile.id)
 
-      // Organizer pays Aksaraa per product; the order is created with the
-      // project so "Ajukan pembayaran" is available from day one.
+      // Organizer pays Aksaraa once per project, for the project's product.
       const aksaraaOrder = await createOrder({
         organizationId: input.organizationId,
         profileId: profile.id,
@@ -712,7 +746,7 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
         wedding_profile_id: profile.id,
         stage_code: firstStage.code,
         title: "Proyek dibuat dari pesanan",
-        body: `Proyek ${coupleName} (${item.package_name}) dimulai dari pesanan ${orderNumber(order)}.`,
+        body: `Proyek ${coupleName} (${draftItems.map((item) => item.package_name).join(" + ")}) dimulai dari pesanan ${orderNumber(order)}.`,
         progress: firstStage.progress,
         visibility: "client",
         attachments: [],
@@ -725,28 +759,18 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
           wedding_profile_id: profile.id,
           organization_name: org.name,
           couple: coupleName,
-          package_name: item.package_name,
+          package_name: draftItems.map((item) => item.package_name).join(" + "),
           product_code: product,
           event_date: eventDate,
-          project_price: itemTotal,
+          project_price: projectTotal,
           slug,
         })
       } catch (error) {
         console.error("[orderService] sales group notification failed", error)
       }
 
-      if (!firstProfileId) firstProfileId = profile.id
+      firstProfileId = profile.id
       created.push({ id: profile.id, draftId: draft.id, name: coupleName })
-    }
-
-    // Packages without an Aksaraa product stay order lines, never profiles.
-    for (const item of draftItems) {
-      const isProduct = item.wo_package_id && packageCodes.get(item.wo_package_id)
-      if (isProduct) continue
-      await supabaseAdmin
-        .from("client_order_items")
-        .update({ status: "confirmed" })
-        .eq("id", item.id)
     }
 
     // DP allocation is client→organizer money and is tracked per order item,
