@@ -74,6 +74,20 @@ export async function GET(
     .limit(1)
     .maybeSingle()
 
+  // The portal login PIN lives on the client's account for this organizer.
+  let accountPin: string | null = null
+  if (profile.data?.organization_id && profile.data?.whatsapp_number) {
+    const { data: accounts } = await supabaseAdmin
+      .from("client_org_accounts")
+      .select("phone, pin")
+      .eq("organization_id", profile.data.organization_id)
+    const target = String(profile.data.whatsapp_number).replace(/\D/g, "").replace(/^0/, "62")
+    const match = (accounts || []).find(
+      (row) => String(row.phone).replace(/\D/g, "").replace(/^0/, "62") === target,
+    )
+    accountPin = match?.pin || null
+  }
+
   const projectPackages = (packageRows.data || []) as {
     id: string
     package_name: string
@@ -99,6 +113,7 @@ export async function GET(
       stage_label: woStageLabel(profile.data.wo_stage, stages),
     },
     client_pin: profile.data.access_pin || null,
+    account_pin: accountPin,
     claim: {
       claimed: Boolean(profile.data.claimed_at),
       claimed_at: profile.data.claimed_at || null,

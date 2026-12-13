@@ -130,6 +130,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [productCode, setProductCode] = useState("")
   const [productBusy, setProductBusy] = useState(false)
   const [claimLink, setClaimLink] = useState("")
+  const [accountPin, setAccountPin] = useState("")
   const [claimBusy, setClaimBusy] = useState(false)
   const [attachments, setAttachments] = useState<WoAttachment[]>([])
   const [uploading, setUploading] = useState(false)
@@ -273,6 +274,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     setUpdates(pData.updates || [])
     setTasks(pData.tasks || [])
     setClientOrderId(pData.client_order_id || null)
+    setAccountPin(pData.account_pin || "")
     setPackages((pkgData.packages || []).filter((p: PackageRow) => p.id))
     if (prodRes.ok) {
       const prodData = await prodRes.json()
@@ -917,15 +919,18 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             <h2 className="font-headline-sm text-lg text-brand-charcoal">Akses klien</h2>
             <p>Klien login di portal dengan nomor WhatsApp <strong className="text-brand-charcoal">{project.whatsapp_number}</strong>.</p>
 
-            {claim?.claimed ? (
+            {accountPin || clientPin ? (
               <div className="flex items-center gap-2">
-                <span>PIN proyek:</span>
-                <strong className="font-mono text-base tracking-[0.25em] text-brand-charcoal">{clientPin || "-"}</strong>
-                {clientPin && (
-                  <button onClick={() => copyPlainText(clientPin)} className="border border-brand-border px-2 py-1 text-[10px] font-label-md uppercase">Copy</button>
-                )}
+                <span>PIN akun:</span>
+                <strong className="font-mono text-base tracking-[0.25em] text-brand-charcoal">{accountPin || clientPin}</strong>
+                <button
+                  onClick={() => copyPlainText(String(accountPin || clientPin))}
+                  className="border border-brand-border px-2 py-1 text-[10px] font-label-md uppercase"
+                >
+                  Copy
+                </button>
               </div>
-            ) : (
+            ) : !claim?.claimed ? (
               <div className="border border-dashed border-brand-border p-3">
                 <p className="font-semibold text-brand-charcoal">Belum diklaim klien</p>
                 <p className="mt-1 text-[11px]">
@@ -958,7 +963,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                   </button>
                 )}
               </div>
-            )}
+            ) : null}
 
             {portalUrl && (
               <div className="flex gap-2">
@@ -966,18 +971,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 <button onClick={() => copyPlainText(portalUrl)} className="border border-brand-border px-2 text-[10px] font-label-md uppercase">Copy</button>
               </div>
             )}
-            <p>Link undangan: <span className="break-all">{invitationUrl}</span></p>
-
-            <div className="border-t border-brand-border pt-2">
-              <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran klien</p>
-              <a
-                href={clientOrderId ? `/organizer/app/orders/${clientOrderId}` : "/organizer/app/orders"}
-                className="mt-1 inline-flex items-center gap-1 text-[11px] text-brand-terracotta underline"
-              >
-                Dikelola di Pesanan
-                <span className="material-symbols-outlined text-[13px]">chevron_right</span>
-              </a>
-            </div>
           </section>
         </div>
       </div>
