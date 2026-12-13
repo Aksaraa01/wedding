@@ -17,9 +17,18 @@ export async function ensureProfileQueue(profileId: string): Promise<void> {
     .maybeSingle()
   if (!profile?.organization_id) return
 
+  const { data: packageRow } = await supabaseAdmin
+    .from("profile_packages")
+    .select("id")
+    .eq("profile_id", profileId)
+    .order("is_primary", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  const profilePackageId = packageRow?.id || null
+
   const { data: existing } = await supabaseAdmin
     .from("ops_queue")
-    .select("id")
+    .select("id, profile_package_id")
     .eq("wedding_profile_id", profileId)
     .order("created_at", { ascending: true })
     .limit(1)
@@ -31,12 +40,15 @@ export async function ensureProfileQueue(profileId: string): Promise<void> {
       .from("ops_queue")
       .insert({
         wedding_profile_id: profileId,
+        profile_package_id: profilePackageId,
         status: "belum_bayar",
         sla_started_at: new Date().toISOString(),
       })
       .select("id")
       .single()
     queueId = created?.id as string | undefined
+  } else if (profilePackageId && !existing?.profile_package_id) {
+    await supabaseAdmin.from("ops_queue").update({ profile_package_id: profilePackageId }).eq("id", queueId)
   }
   if (!queueId) return
 
