@@ -172,7 +172,7 @@ export default async function PortalOrderDetailPage({
                     {profile.estimated_wedding_date ? formatIdDate(String(profile.estimated_wedding_date)) : "Tanggal menyusul"}
                   </p>
                   <div className="mt-1.5 flex items-center justify-between text-[9px] text-[#6b6259]">
-                    <span>{PAYMENT_STATUS_LABEL[String(profile.payment_status)] || String(profile.payment_status)}</span>
+                    <span>{PAYMENT_STATUS_LABEL[String(order.payment_status)] || String(order.payment_status)}</span>
                     <span className="inline-flex items-center gap-0.5" style={{ color: accent }}>
                       Buka proyek <span className="material-symbols-outlined text-[13px]">chevron_left</span>
                     </span>

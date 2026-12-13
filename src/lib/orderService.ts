@@ -868,7 +868,7 @@ export async function patchOrder(input: {
   if (input.patch.notes !== undefined) {
     patch.notes = String(input.patch.notes || "").trim().slice(0, 1000) || null
   }
-  if (input.patch.status === "cancelled" && order.status !== "confirmed") patch.status = "cancelled"
+  if (input.patch.status === "cancelled") patch.status = "cancelled"
 
   const { error } = await supabaseAdmin
     .from("client_orders")

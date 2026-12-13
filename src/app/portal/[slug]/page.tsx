@@ -123,6 +123,22 @@ export default async function PortalHomePage({
       ? `${projects[0].bride_name}${projects[0].groom_name ? ` & ${projects[0].groom_name}` : ""}`
       : "Klien")
 
+  // Project payment text mirrors the order that produced it, never the
+  // product payment that only ops controls.
+  const projectOrderStatus = new Map<string, string>()
+  const projectIds = projects.map((project) => String(project.id))
+  if (projectIds.length > 0) {
+    const { data: links } = await supabaseAdmin
+      .from("client_order_items")
+      .select("wedding_profile_id, client_orders (payment_status)")
+      .in("wedding_profile_id", projectIds)
+    for (const link of links || []) {
+      const joined = Array.isArray(link.client_orders) ? link.client_orders[0] : link.client_orders
+      const status = (joined as { payment_status?: string } | null)?.payment_status
+      if (link.wedding_profile_id && status) projectOrderStatus.set(String(link.wedding_profile_id), status)
+    }
+  }
+
   const orderViews = orders.map((order) => ({
     id: order.id,
     number: orderNumber(order.id),
@@ -143,7 +159,10 @@ export default async function PortalHomePage({
       packageName: pkg?.name || "Paket organizer",
       stageLabel: woStageLabel(project.wo_stage, stages),
       progress: percent(project.wo_progress),
-      paymentLabel: PAYMENT_STATUS_LABEL[project.payment_status] || project.payment_status,
+      paymentLabel: (() => {
+        const status = projectOrderStatus.get(String(project.id))
+        return status ? PAYMENT_STATUS_LABEL[status] || status : "Belum ada pesanan"
+      })(),
       published: Boolean(project.is_published),
     }
   })

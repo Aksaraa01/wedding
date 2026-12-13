@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { canEditProjects, requireWoProject } from "@/lib/woAuth"
 import { requestPackageReview } from "@/lib/packageReview"
 import { cancelProfileQueue, ensureProfileQueue, rebuildQueueFeatures } from "@/lib/opsQueue"
+import { createOrder } from "@/lib/commerce"
 import { notifyOrganization } from "@/lib/organizerNotifications"
 
 export const dynamic = "force-dynamic"
@@ -168,6 +169,10 @@ export async function PATCH(
     }
   }
 
+  if (!reviewRequired && primaryProduct) {
+    await ensureOrderForProduct(orgId, id, primaryProduct, guard.member.id)
+  }
+
   return NextResponse.json({
     success: true,
     review_required: reviewRequired,
@@ -267,9 +272,30 @@ async function setRowProduct(input: {
     await cancelProfileQueue(input.profileId)
   }
 
+  if (primaryProduct) {
+    await ensureOrderForProduct(input.organizationId, input.profileId, primaryProduct, input.memberId)
+  }
+
   return NextResponse.json({
     success: true,
     review_required: false,
     profile_product: profile?.package_type ?? null,
   })
+}
+
+/** A product on a package always has its order; organizers never order by hand. */
+async function ensureOrderForProduct(
+  organizationId: string,
+  profileId: string,
+  code: string,
+  memberId: string,
+): Promise<void> {
+  const { data: existing } = await supabaseAdmin
+    .from("organizer_orders")
+    .select("id")
+    .eq("wedding_profile_id", profileId)
+    .eq("package_code", code)
+    .maybeSingle()
+  if (existing) return
+  await createOrder({ organizationId, profileId, code, memberId })
 }

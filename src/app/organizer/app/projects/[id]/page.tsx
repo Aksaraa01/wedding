@@ -426,20 +426,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     await load()
   }
 
-  async function createOrderForProduct(code: string) {
-    setProductBusy(true)
-    setError("")
-    const res = await fetch(`/api/organizer/projects/${id}/products`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) setError(data.error || "Gagal membuat order.")
-    setProductBusy(false)
-    await load()
-  }
-
   async function swapPackageRow(packageRowId: string) {
     const nextId = rowSwap[packageRowId]
     if (!nextId) return
@@ -795,17 +781,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                           {rowBusy === row.id ? "Menyimpan…" : "Simpan"}
                         </button>
                       </div>
-                    )}
-
-                    {product && !rowOrder && (
-                      <button
-                        type="button"
-                        onClick={() => createOrderForProduct(product)}
-                        disabled={productBusy}
-                        className="rounded-lg border border-brand-border px-3 py-2 text-[9px] font-label-md uppercase tracking-widest disabled:opacity-50"
-                      >
-                        {productBusy ? "Memproses…" : "Buat order"}
-                      </button>
                     )}
 
                     {pickerFor === row.id && (
