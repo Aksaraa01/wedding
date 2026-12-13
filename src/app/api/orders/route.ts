@@ -5,6 +5,7 @@ import { createClientOrder, type OrderEventMode, type OrderSource } from "@/lib/
 import { resolveCoupleUser } from "@/lib/portalAuth"
 import { checkRateLimit, getClientIp, rateLimited } from "@/lib/rateLimit"
 import { setOrderClaimCookie } from "@/lib/orderClaim"
+import { normalizePhone } from "@/lib/packages"
 
 export const dynamic = "force-dynamic"
 
@@ -49,6 +50,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Sesi klien tidak valid. Silakan login ulang." }, { status: 401 })
   }
 
+  // An existing session only owns this order when it is the same phone. A
+  // visitor browsing another organizer's site (or typing a different number)
+  // must still claim the order with a PIN — otherwise the order would silently
+  // attach to whatever account happens to be logged in on the domain.
+  let sessionUserId: string | null = null
+  if (couple) {
+    const contactPhone = normalizePhone(String(body.contact?.phone || ""))
+    const { data: account } = await supabaseAdmin
+      .from("users")
+      .select("phone_number")
+      .eq("id", couple.userId)
+      .maybeSingle()
+    const accountPhone = normalizePhone(String(account?.phone_number || ""))
+    if (contactPhone && accountPhone && contactPhone === accountPhone) {
+      sessionUserId = couple.userId
+    }
+  }
+
   const eventMode: OrderEventMode = body.event_mode === "different_dates" ? "different_dates" : "same_date"
   const config = orderVerticalConfig(org.vertical)
 
@@ -63,7 +82,7 @@ export async function POST(req: Request) {
     organizationId: org.id,
     vertical: String(org.vertical || ""),
     source,
-    userId: couple?.userId || null,
+    userId: sessionUserId,
     contactName: String(body.contact?.name || ""),
     phone: String(body.contact?.phone || ""),
     notes: String(body.contact?.notes || ""),
