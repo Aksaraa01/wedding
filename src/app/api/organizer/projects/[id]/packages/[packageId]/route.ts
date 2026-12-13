@@ -290,12 +290,20 @@ async function ensureOrderForProduct(
   code: string,
   memberId: string,
 ): Promise<void> {
-  const { data: existing } = await supabaseAdmin
+  const { data: openOrders } = await supabaseAdmin
     .from("organizer_orders")
-    .select("id")
+    .select("id, package_code")
     .eq("wedding_profile_id", profileId)
-    .eq("package_code", code)
-    .maybeSingle()
-  if (existing) return
+    .eq("status", "pending_payment")
+
+  const rows = openOrders || []
+  if (rows.some((row) => row.package_code === code)) return
+
+  // The unpaid order is replaced, not duplicated, so its cost always matches
+  // the product the project now carries.
+  const stale = rows.map((row) => String(row.id))
+  if (stale.length > 0) {
+    await supabaseAdmin.from("organizer_orders").update({ status: "cancelled" }).in("id", stale)
+  }
   await createOrder({ organizationId, profileId, code, memberId })
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
 import { requireOpsEmployee } from "@/lib/ops-auth"
-import { createOrder, syncIncludedOrder, syncProjectProductsFromProfile } from "@/lib/commerce"
+import { createOrder, findCatalogueItem, syncIncludedOrder, syncProjectProductsFromProfile } from "@/lib/commerce"
 import { syncQueueForProfile } from "@/lib/featureActions"
 import { notifyOrganization } from "@/lib/organizerNotifications"
 import { notifyClient } from "@/lib/clientNotifications"
@@ -81,9 +81,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     // The swap was reviewed because the old product was already paid, so the
     // paid order and the active product row move to the approved product.
     if (requested && review.current_package_type) {
+      const approvedItem = await findCatalogueItem(requested, organizationId)
       await supabaseAdmin
         .from("organizer_orders")
-        .update({ package_code: requested })
+        .update({
+          package_code: requested,
+          ...(approvedItem
+            ? {
+                price: approvedItem.price,
+                commission_amount: approvedItem.commission,
+                net_amount: approvedItem.net,
+              }
+            : {}),
+        })
         .eq("wedding_profile_id", wp.id)
         .eq("package_code", review.current_package_type)
         .eq("status", "paid")
