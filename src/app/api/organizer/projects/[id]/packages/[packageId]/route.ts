@@ -35,17 +35,28 @@ export async function PATCH(
     return NextResponse.json({ error: "Peran Anda hanya dapat melihat." }, { status: 403 })
   }
 
-  let body: { wo_package_id?: string }
+  let body: { wo_package_id?: string; product_code?: string | null }
   try {
     body = await req.json()
   } catch {
     return NextResponse.json({ error: "Data tidak valid." }, { status: 400 })
   }
 
+  const orgId = guard.member.organization_id
+
+  if (body.wo_package_id === undefined && body.product_code !== undefined) {
+    return setRowProduct({
+      organizationId: orgId,
+      profileId: id,
+      packageRowId: packageId,
+      productCode: body.product_code ? String(body.product_code) : null,
+      memberId: guard.member.id,
+    })
+  }
+
   const nextPackageId = String(body.wo_package_id || "")
   if (!nextPackageId) return NextResponse.json({ error: "Pilih paket pengganti." }, { status: 400 })
 
-  const orgId = guard.member.organization_id
   const { data: nextPackage } = await supabaseAdmin
     .from("wo_packages")
     .select("id, name, price, entitlement_package_code")
@@ -161,5 +172,98 @@ export async function PATCH(
     success: true,
     review_required: reviewRequired,
     packages_total: total,
+  })
+}
+
+/** Set or clear the Aksaraa product of one package row. */
+async function setRowProduct(input: {
+  organizationId: string
+  profileId: string
+  packageRowId: string
+  productCode: string | null
+  memberId: string
+}) {
+  const { data: row } = await supabaseAdmin
+    .from("profile_packages")
+    .select("id, package_name, price, qty, is_primary, product_code, wo_packages (entitlement_package_code)")
+    .eq("id", input.packageRowId)
+    .eq("profile_id", input.profileId)
+    .maybeSingle()
+  if (!row) return NextResponse.json({ error: "Paket proyek tidak ditemukan." }, { status: 404 })
+
+  const { data: profile } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select("package_type")
+    .eq("id", input.profileId)
+    .eq("organization_id", input.organizationId)
+    .maybeSingle()
+
+  const current = row.product_code || entitlementOf(row as unknown as PackageRow)
+  const requested = input.productCode
+
+  const { data: paidOrder } = current
+    ? await supabaseAdmin
+        .from("organizer_orders")
+        .select("id")
+        .eq("wedding_profile_id", input.profileId)
+        .eq("organization_id", input.organizationId)
+        .eq("package_code", current)
+        .eq("status", "paid")
+        .maybeSingle()
+    : { data: null }
+
+  // A paid product can only move through Aksaraa review; nothing changes here.
+  if (paidOrder && current !== requested) {
+    await requestPackageReview({
+      organizationId: input.organizationId,
+      profileId: input.profileId,
+      kind: "package",
+      currentPackageType: current,
+      requestedPackageType: requested,
+      memberId: input.memberId,
+    })
+    return NextResponse.json({ success: true, review_required: true })
+  }
+
+  const { error } = await supabaseAdmin
+    .from("profile_packages")
+    .update({ product_code: requested })
+    .eq("id", input.packageRowId)
+    .eq("profile_id", input.profileId)
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  const { data: rows } = await supabaseAdmin
+    .from("profile_packages")
+    .select("id, price, qty, is_primary, product_code, wo_packages (entitlement_package_code)")
+    .eq("profile_id", input.profileId)
+    .order("created_at", { ascending: true })
+  const allRows = (rows || []) as (PackageRow & { product_code?: string | null })[]
+  const primary = allRows.find((item) => item.is_primary) || allRows[0]
+  const primaryProduct = primary ? primary.product_code || entitlementOf(primary) : null
+
+  await supabaseAdmin
+    .from("wedding_profiles")
+    .update({ package_type: primaryProduct, updated_at: new Date().toISOString() })
+    .eq("id", input.profileId)
+    .eq("organization_id", input.organizationId)
+
+  if (primaryProduct) {
+    await ensureProfileQueue(input.profileId)
+    const { data: queue } = await supabaseAdmin
+      .from("ops_queue")
+      .select("id")
+      .eq("wedding_profile_id", input.profileId)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle()
+    if (queue?.id) await rebuildQueueFeatures(queue.id, input.profileId, primaryProduct)
+  } else if (!allRows.some((item) => item.product_code || entitlementOf(item))) {
+    await cancelProfileQueue(input.profileId)
+  }
+
+  return NextResponse.json({
+    success: true,
+    review_required: false,
+    profile_product: profile?.package_type ?? null,
   })
 }

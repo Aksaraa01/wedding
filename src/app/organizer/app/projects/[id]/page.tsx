@@ -126,6 +126,8 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [rowSwap, setRowSwap] = useState<Record<string, string>>({})
   const [rowBusy, setRowBusy] = useState("")
   const [pickerFor, setPickerFor] = useState("")
+  const [productPickerFor, setProductPickerFor] = useState("")
+  const [rowProductCode, setRowProductCode] = useState<Record<string, string>>({})
   const [productCode, setProductCode] = useState("")
   const [productBusy, setProductBusy] = useState(false)
   const [claimLink, setClaimLink] = useState("")
@@ -409,6 +411,25 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     }
   }
 
+  async function applyRowProduct(packageRowId: string) {
+    const code = rowProductCode[packageRowId]
+    if (!code) return
+    setRowBusy(packageRowId)
+    setError("")
+    const res = await fetch(`/api/organizer/projects/${id}/packages/${packageRowId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ product_code: code }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) setError(data.error || "Gagal menyimpan produk Aksaraa.")
+    else if (data.review_required) setError("Produk diajukan ke Aksaraa untuk ditinjau. Produk lama tetap aktif sampai disetujui.")
+    setRowBusy("")
+    setProductPickerFor("")
+    setRowProductCode((prev) => ({ ...prev, [packageRowId]: "" }))
+    await load()
+  }
+
   async function createOrderForProduct(code: string) {
     setProductBusy(true)
     setError("")
@@ -471,37 +492,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
           <Link href="/organizer/app/projects" className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate hover:text-brand-charcoal">← Semua proyek</Link>
           <h1 className="font-headline-md text-3xl mt-2">{coupleLabel(project.bride_name, project.groom_name)}</h1>
           <p className="mt-1 text-sm text-brand-slate">{formatIdDate(project.estimated_wedding_date)} · {project.estimated_guest_count} tamu · {project.whatsapp_number}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {invitationActive ? (
-            <TransitionLink
-              href={`/dashboard/${project.id}?from=organizer&project=${project.id}`}
-              label="Membuka dashboard undangan"
-              accent={orgAccent}
-              name={orgName}
-              logo={orgLogo}
-              className="bg-brand-charcoal text-brand-cream px-3 py-2 text-[10px] font-label-md uppercase tracking-widest"
-            >
-              Dashboard undangan
-            </TransitionLink>
-          ) : (
-            <button
-              onClick={() => setInviteUpsellOpen(true)}
-              className="bg-brand-terracotta px-3 py-2 text-[10px] font-label-md uppercase tracking-widest text-white"
-            >
-              Aktifkan undangan
-            </button>
-          )}
-          {portalUrl && (
-            <button onClick={() => copyPlainText(portalUrl)} className="border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-widest hover:bg-white">
-              Copy link portal
-            </button>
-          )}
-          {invitationActive && (
-            <a href={invitationUrl} target="_blank" rel="noreferrer" className="border border-brand-border px-3 py-2 text-[10px] font-label-md uppercase tracking-widest hover:bg-white">
-              Preview undangan
-            </a>
-          )}
         </div>
       </div>
 
@@ -753,6 +743,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         >
                           {badge}
                         </span>
+                        <button
+                          type="button"
+                          onClick={() => setProductPickerFor(productPickerFor === row.id ? "" : row.id)}
+                          className="text-[9px] font-label-md uppercase tracking-widest text-brand-terracotta underline"
+                        >
+                          Ganti produk Aksaraa
+                        </button>
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -761,12 +758,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         </p>
                         <button
                           type="button"
-                          onClick={() =>
-                            document.getElementById("produk-aksaraa")?.scrollIntoView({ behavior: "smooth", block: "center" })
-                          }
+                          onClick={() => setProductPickerFor(productPickerFor === row.id ? "" : row.id)}
                           className="rounded-lg border border-brand-terracotta/40 px-3 py-1.5 text-[9px] font-label-md uppercase tracking-widest text-brand-terracotta"
                         >
-                          + Tambah produk Aksaraa
+                          {productPickerFor === row.id ? "Tutup" : "+ Tambah produk Aksaraa"}
                         </button>
                         <p className="text-[11px] text-brand-slate">Paket ini tidak termasuk produk undangan.</p>
                       </div>
@@ -782,6 +777,35 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                       <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] leading-5 text-red-700">
                         Perubahan paket Aksaraa ditolak{rejectedRow.note ? `: ${rejectedRow.note}` : "."}
                       </p>
+                    )}
+
+                    {productPickerFor === row.id && (
+                      <div className="flex gap-1.5 rounded-lg border border-brand-border bg-brand-cream/60 p-2">
+                        <select
+                          value={rowProductCode[row.id] ?? ""}
+                          onChange={(e) => setRowProductCode((prev) => ({ ...prev, [row.id]: e.target.value }))}
+                          className="h-9 min-w-0 flex-1 border border-brand-border bg-white px-2 text-[11px]"
+                        >
+                          <option value="">Pilih produk Aksaraa…</option>
+                          {catalogueGroups.map((group) => (
+                            <optgroup key={group.key} label={group.label}>
+                              {group.items.map((item) => (
+                                <option key={item.code} value={item.code}>
+                                  {item.name} · {rupiah(item.price)}
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => applyRowProduct(row.id)}
+                          disabled={rowBusy !== "" || !rowProductCode[row.id]}
+                          className="h-9 shrink-0 bg-brand-charcoal px-3 text-[8px] font-label-md uppercase tracking-widest text-brand-cream disabled:opacity-40"
+                        >
+                          {rowBusy === row.id ? "Menyimpan…" : "Simpan"}
+                        </button>
+                      </div>
                     )}
 
                     {product && !rowOrder && (
@@ -863,217 +887,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
 
-              <a href="/organizer/app/catalogue" className="inline-flex items-center gap-1 text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta underline">
-                Buka katalog Aksaraa
-                <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-              </a>
-
-              <div id="produk-aksaraa" className="border-t border-brand-border pt-3 space-y-2">
-                {(() => {
-                  const activeProducts = products.filter((p) => p.status === "active")
-                  const includedCode = currentPackage?.entitlement_package_code || null
-                  const includedOrder = includedCode
-                    ? orders.find((o) => o.package_code === includedCode && (o.status === "pending_payment" || o.status === "paid"))
-                    : null
-                  return (
-                    <>
-                      <div className="flex items-center justify-between">
-                        <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Produk Aksaraa</p>
-                        <span className="text-[10px] text-brand-slate">
-                          {activeProducts.length > 0 ? `${activeProducts.length} aktif` : includedCode ? "Termasuk paket" : "0 aktif"}
-                        </span>
-                      </div>
-
-                      {activeProducts.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5">
-                          {activeProducts.map((p) => (
-                            <span key={p.id} className="border border-brand-border bg-brand-cream px-2 py-0.5 text-[10px] font-label-md uppercase tracking-widest">
-                              {PACKAGE_LABELS[p.package_code] || p.package_code}
-                            </span>
-                          ))}
-                        </div>
-                      ) : includedCode ? (
-                        <p className="text-[11px] text-brand-slate">
-                          Termasuk: <span className="font-semibold text-brand-charcoal">{PACKAGE_LABELS[includedCode] || includedCode}</span>
-                          {includedOrder
-                            ? ` · ${includedOrder.status === "paid" ? "Lunas" : "Menunggu pembayaran"}`
-                            : " · belum ada order"}
-                        </p>
-                      ) : (
-                        <p className="text-[11px] text-brand-slate">Belum ada produk Aksaraa yang aktif di proyek ini.</p>
-                      )}
-
-                      {activeProducts.length === 0 && includedCode && !includedOrder && (
-                        <p className="text-[10px] text-amber-700">Order untuk produk ini belum tercatat. Simpan ulang paket klien untuk membuatnya.</p>
-                      )}
-                    </>
-                  )
-                })()}
-
-                {orders.length > 0 && (
-                  <div className="space-y-1.5">
-                    {orders.slice(0, 8).map((order) => (
-                      <div key={order.id} className="border border-brand-border px-2.5 py-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-[12px] font-semibold">{PACKAGE_LABELS[order.package_code] || order.package_code}</p>
-                          <span
-                            className={`shrink-0 border px-1.5 py-0.5 text-[9px] font-label-md uppercase tracking-widest ${
-                              order.status === "paid"
-                                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                                : order.status === "cancelled"
-                                  ? "border-neutral-300 bg-neutral-50 text-neutral-600"
-                                  : "border-amber-300 bg-amber-50 text-amber-800"
-                            }`}
-                          >
-                            {order.status === "paid" ? "Lunas" : order.status === "cancelled" ? "Dibatalkan" : "Menunggu bayar"}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-[10px] text-brand-slate">
-                          {rupiah(order.price)} · komisi {rupiah(order.commission_amount)} · setor {rupiah(order.net_amount)}
-                        </p>
-                        {order.status === "pending_payment" && (
-                          <div className="mt-1.5">
-                            <button
-                              type="button"
-                              onClick={() => updateOrder(order.id, "cancel")}
-                              disabled={productBusy}
-                              className="w-full border border-brand-border px-2 py-1.5 text-[9px] font-label-md uppercase tracking-widest disabled:opacity-50"
-                            >
-                              Batalkan order
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {hasStandaloneActive ? (
-                  <div className="space-y-1.5">
-                    <select
-                      value={productCode}
-                      onChange={(e) => setProductCode(e.target.value)}
-                      className="w-full border border-brand-border bg-white px-2 py-2 text-xs"
-                    >
-                      <option value="">Ganti produk Aksaraa…</option>
-                      {productGroups.map((group) => (
-                        <optgroup key={group.key} label={group.label}>
-                          {group.items.map((item) => (
-                            <option key={item.code} value={item.code}>
-                              {item.name} · {rupiah(item.price)}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={changeProduct}
-                      disabled={!productCode || productBusy}
-                      className="w-full border border-brand-border px-3 py-2 text-[9px] font-label-md uppercase tracking-widest hover:bg-brand-cream disabled:opacity-50"
-                    >
-                      {productBusy ? "Memproses…" : "Ganti produk"}
-                    </button>
-                    <p className="text-[10px] text-brand-slate">
-                      Harga paket organizer tidak berubah. Produk yang sudah lunas akan diajukan ke Aksaraa untuk ditinjau.
-                    </p>
-                  </div>
-                ) : (
-                <form onSubmit={createProductOrder} className="space-y-1.5">
-                  <select
-                    value={productCode}
-                    onChange={(e) => setProductCode(e.target.value)}
-                    className="w-full border border-brand-border bg-white px-2 py-2 text-xs"
-                  >
-                    <option value="">Tambah produk Aksaraa…</option>
-                    {productGroups.map((group) => (
-                      <optgroup key={group.key} label={group.label}>
-                        {group.items.map((item) => (
-                          <option key={item.code} value={item.code}>
-                            {item.name} · {item.price_is_from ? "mulai " : ""}{rupiah(item.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                  {productCode && (() => {
-                    const item = catalogueGroups.flatMap((g) => g.items).find((i) => i.code === productCode)
-                    if (!item) return null
-                    return (
-                      <p className="text-[10px] text-brand-slate">
-                        Komisi {rupiah(item.commission)} · setor ke Aksaraa {rupiah(item.net)}
-                      </p>
-                    )
-                  })()}
-                  <button
-                    type="submit"
-                    disabled={!productCode || productBusy}
-                    className="w-full border border-brand-border px-3 py-2 text-[9px] font-label-md uppercase tracking-widest hover:bg-brand-cream disabled:opacity-50"
-                  >
-                    {productBusy ? "Memproses…" : "Buat order"}
-                  </button>
-                </form>
-                )}
-                <p className="text-[10px] text-brand-slate">
-                  Produk aktif segera. Pembayaran ke Aksaraa dikonfirmasi oleh tim Aksaraa; organizer tidak dapat menandai lunas.
-                </p>
-              </div>
             </div>
           </section>
 
-          <section className={`border border-brand-border bg-white ${mobileTab === "package" ? "block" : "hidden"} lg:block`}>
-            <div className="px-4 py-3 border-b border-brand-border">
-              <h2 className="font-headline-sm text-lg">Galeri tamu</h2>
-            </div>
-            <div className="p-4 space-y-3">
-              {(() => {
-                const paid = orders.some((o) => o.status === "paid")
-                return (
-                  <>
-                    <label className="flex items-center justify-between gap-2 text-sm">
-                      <span>Aktifkan galeri tamu</span>
-                      <input
-                        type="checkbox"
-                        checked={project.galeri_addon === true}
-                        onChange={(e) => patch({ galeri_addon: e.target.checked })}
-                      />
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="block">
-                        <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Foto per tamu</span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          defaultValue={project.galeri_photos_per_guest ?? 0}
-                          disabled={project.galeri_addon !== true}
-                          onBlur={(e) => patch({ galeri_photos_per_guest: Number(e.target.value) })}
-                          className="mt-1 w-full border border-brand-border bg-white px-2 py-2 text-sm disabled:opacity-50"
-                        />
-                      </label>
-                      <label className="block">
-                        <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Jumlah tamu</span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={10000}
-                          defaultValue={project.galeri_guest_count ?? 0}
-                          disabled={project.galeri_addon !== true}
-                          onBlur={(e) => patch({ galeri_guest_count: Number(e.target.value) })}
-                          className="mt-1 w-full border border-brand-border bg-white px-2 py-2 text-sm disabled:opacity-50"
-                        />
-                      </label>
-                    </div>
-                    <p className="text-[10px] text-brand-slate">
-                      {paid
-                        ? "Perubahan kuota galeri setelah lunas akan diajukan ke Aksaraa untuk ditinjau."
-                        : "Kuota galeri menentukan jumlah foto yang bisa diunggah tamu."}
-                    </p>
-                  </>
-                )
-              })()}
-            </div>
-          </section>
 
           <section className={`border border-brand-border bg-white ${mobileTab === "tasks" ? "block" : "hidden"} lg:block`}>
             <div className="px-4 py-3 border-b border-brand-border flex items-center justify-between">

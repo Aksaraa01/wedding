@@ -71,6 +71,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (review.kind === "package") {
     const requested = review.requested_package_type as string | null
     await supabaseAdmin.from("wedding_profiles").update({ package_type: requested }).eq("id", wp.id)
+    // Keep the project's package rows in step with the approved product.
+    await supabaseAdmin
+      .from("profile_packages")
+      .update({ product_code: requested })
+      .eq("profile_id", wp.id)
+      .eq("product_code", review.current_package_type)
     await syncProjectProductsFromProfile({
       organizationId,
       profileId: wp.id,
