@@ -196,18 +196,6 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
           </Link>
           <div className="flex items-center gap-1.5 shrink-0">
             <PortalNotificationsBell profileId={profile.id} accent={accent} />
-            {waDigits && (
-              <a
-                href={`https://wa.me/${waDigits}`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Hubungi WO via WhatsApp"
-                className="w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 border border-black/15 flex items-center justify-center gap-1 text-[10px] font-label-md uppercase tracking-[0.14em]"
-              >
-                <span className="material-symbols-outlined text-[18px] sm:hidden">chat</span>
-                <span className="hidden sm:inline">Hubungi WO</span>
-              </a>
-            )}
             <PortalLogoutButton slug={org.slug} />
           </div>
         </div>
