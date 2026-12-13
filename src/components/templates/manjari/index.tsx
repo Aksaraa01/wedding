@@ -19,6 +19,7 @@ import { resolveBankLogo } from "@/lib/bankList"
 import "./manjari.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
 import { formatDate } from "@/lib/formatDate"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const A = (name: string) => `/templates/manjari/${name}`
 const DEMO_TRACK = "/templates/manjari/lee-hi-only.mp3"
@@ -94,7 +95,7 @@ export default function Manjari(profile: TemplateProps) {
   const countdown = useCountdown(profile.estimated_wedding_date, profile.sessions)
   const calendarUrl = gcalLink(events[0], profile.groom_name || "", profile.bride_name || "")
   const closingMessage = tc.closing_message || (lang === "en" ? DEFAULT_CLOSING : DEFAULT_CLOSING_ID)
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   // Shared floating dock (RSVP modal + guest QR). Same rule as the other
   // in-house templates: only after the cover opens, and only for resolved

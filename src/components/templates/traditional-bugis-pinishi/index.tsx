@@ -20,6 +20,7 @@ import Wishes from "./Wishes"
 import { copyPlainText } from "@/lib/clipboard"
 import "./traditional-bugis-pinishi.css"
 import { normalizeLanguage, t, formatDate } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const ASSET = (name: string) => `/templates/traditional-bugis-pinishi/${name}`
 
@@ -433,7 +434,7 @@ export default function TraditionalBugisPinishi(profile: TemplateProps) {
     []
   )
 
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
     `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 

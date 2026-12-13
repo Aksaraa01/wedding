@@ -21,6 +21,7 @@ import {
 import Wishes from "./Wishes"
 import "./ivory-lace.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 // ── Static art (authored for this template) ────────────────────────────────
 // Everything decorative here is our own SVG: the reference's lace, seals,
@@ -784,7 +785,7 @@ export default function IvoryLace(profile: TemplateProps) {
             <footer className="tpl-footer il-footer">
               <a
                 className="tpl-footer__link"
-                href={`https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+                href={`https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
                   `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
                 )}`}
                 target="_blank"

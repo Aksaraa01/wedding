@@ -20,6 +20,7 @@ import Wishes, { type WishesCopy } from "./Wishes"
 import { FRESCO_ASSETS } from "./assets"
 import "./fresco.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const GUEST_FALLBACK = "Tamu Undangan"
 
@@ -396,7 +397,7 @@ export default function Fresco(profile: TemplateProps) {
   }, [dateObject])
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
     `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 

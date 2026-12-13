@@ -14,6 +14,7 @@ import VideoModalPlayer from "./VideoModalPlayer"
 import BackgroundVideo from "../dark-split-rail/BackgroundVideo"
 import "./sandhya.css"
 import { normalizeLanguage, t, tf } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 type SceneName = "cover" | "verse" | "couple" | "events" | "dresscode" | "finale"
 
@@ -484,7 +485,7 @@ export default function Sandhya(profile: TemplateProps) {
   ].filter(Boolean).join(" ")
 
   const A = ASSETS.galeriEnvelope.aksaraaLogo
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   return (
     <div ref={rootRef} className="sandhya-root" style={{ "--warm": themeValue, background: "transparent" } as React.CSSProperties}>

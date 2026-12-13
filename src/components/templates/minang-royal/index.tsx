@@ -17,6 +17,7 @@ import {
 import Wishes from "./Wishes"
 import "./minang-royal.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const A = (name: string) => `/templates/minang-royal/${name}`
 const DEMO_TRACK = "/templates/minang-royal/bergema.mp3"
@@ -154,7 +155,7 @@ export default function MinangRoyal(profile: TemplateProps) {
   const hasTrack = !!trackUrl
   const guestName = profile.guest_name || t("honoredGuest", lang)
   const coupleLabel = [profile.groom_name, profile.bride_name].filter(Boolean).join(" & ") || (lang === "en" ? "The Wedding" : "Pernikahan")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
   const groomFull = profile.groom_full_name || profile.groom_name || ""
   const brideFull = profile.bride_full_name || profile.bride_name || ""
   const dateLong = dotDate(profile.estimated_wedding_date || events[0]?.date)

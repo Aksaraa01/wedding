@@ -30,6 +30,7 @@ import gateJson from "./gate.json"
 import "./adat-jawa.css"
 import { normalizeLanguage, t, tf } from "@/lib/i18n"
 import { formatDate } from "@/lib/formatDate"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 type LayoutElement = {
   id: string
@@ -595,7 +596,7 @@ export default function AdatJawa(profile: TemplateProps) {
         })}
 
         <footer className="aj-footer">
-          <a href={`https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`} target="_blank" rel="noopener noreferrer" aria-label={lang === "en" ? `Contact ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp` : `Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`} className="aj-footer__link">
+          <a href={`https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`} target="_blank" rel="noopener noreferrer" aria-label={lang === "en" ? `Contact ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp` : `Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`} className="aj-footer__link">
             <span className="aj-footer__badge"><img src={profile.brand ? (profile.brand.logo_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") : ASSETS.galeriEnvelope.aksaraaLogo} alt={profile.brand?.name || "Aksaraa Wedding"} className="aj-footer__logo" draggable={false} /></span>
             <span className="aj-footer__cta">{t("weddingInvitationByAksaraa", lang)}</span>
           </a>

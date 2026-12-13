@@ -19,6 +19,7 @@ import { copyPlainText } from "@/lib/clipboard"
 import "./adat-betawi.css"
 import { normalizeLanguage, t, tf } from "@/lib/i18n"
 import { formatDate } from "@/lib/formatDate"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const ASSET = (name: string) => `/templates/adat-betawi/${name}`
 
@@ -416,7 +417,7 @@ export default function AdatBetawi(profile: TemplateProps) {
     []
   )
 
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
     `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 

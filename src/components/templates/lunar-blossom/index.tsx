@@ -31,6 +31,7 @@ import gateJson from "./gate.json"
 import "./lunar-blossom.css"
 import { normalizeLanguage, t, tf } from "@/lib/i18n"
 import { formatDate } from "@/lib/formatDate"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 type LayoutElement = {
   id: string
@@ -924,7 +925,7 @@ export default function LunarBlossom(profile: TemplateProps) {
 
         <footer className="lb-footer">
           <a
-            href={`https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`}
+            href={`https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={lang === "en" ? `Contact ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp` : `Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}

@@ -13,6 +13,7 @@ import { copyPlainText } from "@/lib/clipboard"
 import Wishes from "./Wishes"
 import "./nihara-mist.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 type SceneName = "cover" | "verse" | "couple" | "events" | "dresscode" | "finale"
 
@@ -462,7 +463,7 @@ export default function NiharaMist(profile: TemplateProps) {
   ].filter(Boolean).join(" ")
 
   const A = ASSETS.galeriEnvelope.aksaraaLogo
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   return (
     <div ref={rootRef} className="nihara-mist">

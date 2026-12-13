@@ -7,6 +7,7 @@ import { normalizeLanguage, t } from "@/lib/i18n"
 import { FONT_BODY, FONT_DISPLAY } from "../fonts"
 import Section from "../Section"
 import Slideshow from "../Slideshow"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 type Props = {
   photos: string[]
@@ -21,7 +22,7 @@ export default function Closing({ photos, coupleLabel, language, message, title,
   const lang = normalizeLanguage(language)
   const closingMessage = (message || "").trim() ||
     (lang === "en" ? "It is our joy and honor to have you join us and give your blessing on our special day." : "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami.")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${brandWhatsapp({ brand })}?text=${encodeURIComponent(
     lang === "en" ? `Hello ${brand?.name || brand?.name || "Aksaraa Wedding"}, I'm interested in creating a digital invitation` : `Halo ${brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 

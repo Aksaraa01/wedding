@@ -19,6 +19,7 @@ import {
 import Wishes from "./Wishes"
 import "./boarding-pass.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const DEFAULT_OPENING_TITLE = { id: "Salam Hangat", en: "Warm Greetings" } as const
 const DEFAULT_OPENING_DESCRIPTION = {
@@ -225,7 +226,7 @@ export default function BoardingPass(profile: TemplateProps) {
   const countdown = useMemo(() => countdownTarget(events, profile.estimated_wedding_date), [events, profile.estimated_wedding_date])
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   const showGuestDock =
     !profile.preview_mode &&

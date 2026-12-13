@@ -21,6 +21,7 @@ import { formatDate, formatIdDate, normalizeLanguage, t } from "@/lib/i18n"
 import Wishes from "./Wishes"
 import { JV, rundownArt } from "./assets"
 import "./jazz-vintage.css"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const GUEST_FALLBACK = "Tamu Undangan"
 const WEEKDAYS: Record<"id" | "en", string[]> = {
@@ -280,7 +281,7 @@ export default function JazzVintage(profile: TemplateProps) {
     (!!profile.guest_id || (profile.guest_link_strict === false && !!profile.guest_slug)) &&
     !!profile.wedding_profile_id
 
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(t("weddingInvitationByAksaraa", lang))}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(t("weddingInvitationByAksaraa", lang))}`
   const closingMessage = (tc.closing_message || "").trim() || t("closingMessageDefault", lang)
   const gcal = gcalLink(sessions[0], groom, bride)
   const cells = target ? calendarCells(target) : []

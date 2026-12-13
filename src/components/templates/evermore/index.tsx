@@ -17,6 +17,7 @@ import InvitationOverlay from "@/components/InvitationOverlay"
 import Wishes from "./Wishes"
 import "./evermore.css"
 import { normalizeLanguage, t, tf } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const MONTHS_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
@@ -189,7 +190,7 @@ export default function Evermore(profile: TemplateProps) {
   const galleryItems = photos.slice(0, 12)
   const galleryRows = Math.max(1, Math.ceil(galleryItems.length / 3))
   const A = ASSETS.galeriEnvelope.aksaraaLogo
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
   const rootStyle = {
     "--primary-color": "#820e03",
     "--secondary-color": "#f5f2f0",

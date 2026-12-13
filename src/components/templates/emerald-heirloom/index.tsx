@@ -20,6 +20,7 @@ import Wishes, { type WishesCopy } from "./Wishes"
 import { EH_ASSETS } from "./assets"
 import "./emerald-heirloom.css"
 import { normalizeLanguage, t, type Language } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const GUEST_FALLBACK_ID = "Tamu Undangan"
 const GUEST_FALLBACK_EN = "Guest"
@@ -331,7 +332,7 @@ export default function EmeraldHeirloom(profile: TemplateProps) {
   }
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
     `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 

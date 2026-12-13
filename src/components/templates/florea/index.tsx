@@ -21,6 +21,7 @@ import {
 import Wishes, { type WishesCopy } from "./Wishes"
 import { FLOREA_ASSETS } from "./assets"
 import "./florea.css"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const GUEST_FALLBACK = "Tamu Undangan"
 const MONTHS_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
@@ -253,7 +254,7 @@ export default function Florea(profile: TemplateProps) {
   }
 
   const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.demoAudio : "")
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
     lang === "en" ? "Hi Aksaraa Wedding, I'm interested in a digital invitation" : `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 

@@ -15,6 +15,7 @@ import BackgroundVideo from "../dark-split-rail/BackgroundVideo"
 import { copyPlainText } from "@/lib/clipboard"
 import "./sandhya-ivory.css"
 import { normalizeLanguage, t, tf } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 type SceneName = "cover" | "verse" | "couple" | "events" | "dresscode" | "finale"
 
@@ -477,7 +478,7 @@ export default function SandhyaIvory(profile: TemplateProps) {
   ].filter(Boolean).join(" ")
 
   const A = ASSETS.galeriEnvelope.aksaraaLogo
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(t("sandhyaAksaraaWhatsapp", lang))}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(t("sandhyaAksaraaWhatsapp", lang))}`
 
   return (
     <div ref={rootRef} className="sandhya-ivory-root" style={{ "--warm": themeValue, background: "transparent" } as React.CSSProperties}>

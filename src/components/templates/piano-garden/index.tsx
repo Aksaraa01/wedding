@@ -19,6 +19,7 @@ import PianoWishes from "./PianoWishes"
 import { copyPlainText } from "@/lib/clipboard"
 import "./piano-garden.css"
 import { normalizeLanguage, t, tf, formatDate } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const ASSET = (name: string) => `/templates/piano-garden/${name}`
 
@@ -346,7 +347,7 @@ export default function PianoGarden(profile: TemplateProps) {
     []
   )
 
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
     `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 

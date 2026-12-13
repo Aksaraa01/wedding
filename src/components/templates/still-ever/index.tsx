@@ -21,6 +21,7 @@ import BackgroundVideo from "../dark-split-rail/BackgroundVideo"
 import AutoplayYouTube from "../shared/AutoplayYouTube"
 import "./still-ever.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const DEFAULT_CLOSING =
   "Thank you for being part of our story. Your presence, your prayers, and every warm wish you leave here mean more to us than we can say."
@@ -176,7 +177,7 @@ export default function StillEver(profile: TemplateProps) {
   const monogramCount = initialsGlyphs(monogram).length
   const guestName = profile.guest_name || t("honoredGuest", lang)
   const closingMessage = tc.closing_message || (lang === "en" ? DEFAULT_CLOSING : DEFAULT_CLOSING_ID)
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`
 
   // Guest dock (QR + RSVP) is a per-guest affair: only real invitation links
   // render it — template previews and the public demo simulate no guest context.

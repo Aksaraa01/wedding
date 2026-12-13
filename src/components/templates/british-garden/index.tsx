@@ -27,6 +27,7 @@ import { ORNS } from "./ornaments"
 import { BG, COVER_SCENE_LAYERS } from "./assets"
 import "./british-garden.css"
 import "./british-garden-extra.css"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const ID_DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"]
@@ -1334,7 +1335,7 @@ export default function BritishGarden(profile: TemplateProps) {
           <footer className="bg-footer" data-aos="fade-up" data-aos-duration="1000">
             <a
               className="tpl-footer__link"
-              href={`https://wa.me/${AKSARAA_WA_NUMBER}`}
+              href={`https://wa.me/${brandWhatsapp(profile)}`}
               target="_blank"
               rel="nofollow noopener noreferrer"
               aria-label={t("contactWhatsapp", lang)}

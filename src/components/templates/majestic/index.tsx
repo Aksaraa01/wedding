@@ -20,6 +20,7 @@ import {
 import { LOCKED_FIELD_STYLE, wishNameState } from "../shared/wishName"
 import "./majestic.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 // Art shipped with the template. Decorative surfaces only — couple data always
 // comes from TemplateProps.
@@ -1146,7 +1147,7 @@ export default function Majestic(profile: TemplateProps) {
             <footer className="tpl-footer mj-footer">
               <a
                 className="tpl-footer__link"
-                href={`https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`}
+                href={`https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(`Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Hubungi ${profile.brand?.name || "Aksaraa Wedding"} via WhatsApp`}

@@ -11,6 +11,7 @@ import Wishes from "./Wishes"
 import WishesHeart from "./WishesHeart"
 import "./lace.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
+import { brandWhatsapp } from "@/lib/brandContact"
 
 // Art shipped with the template. Decorative surfaces only — never couple data.
 const A = (name: string) => `/templates/lace/${name}`
@@ -317,7 +318,7 @@ export default function Lace(profile: TemplateProps) {
     (!!profile.guest_id || (profile.guest_link_strict === false && !!profile.guest_slug)) &&
     !!profile.wedding_profile_id
 
-  const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
     `Halo ${profile.brand?.name || "Aksaraa Wedding"}, saya tertarik membuat undangan digital`
   )}`
 
