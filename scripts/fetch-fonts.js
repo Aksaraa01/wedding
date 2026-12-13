@@ -81,6 +81,10 @@ const FAMILIES = [
   // (both OFL).
   { name: "Luxurious Script", weights: ["400"], styles: ["normal"] },
   { name: "Alike", weights: ["400"], styles: ["normal"] },
+  // British Garden (2026-12): the reference's handwritten display + its
+  // old-style text serif (both OFL, served by Google Fonts).
+  { name: "Playwrite US Trad", weights: ["400"], styles: ["normal"] },
+  { name: "Ibarra Real Nova", weights: ["400", "600"], styles: ["normal", "italic"] },
 ];
 
 function cssUrl(f) {
@@ -101,7 +105,9 @@ async function main() {
     const blocks = css.match(/\/\* [a-z-]+ \*\/\s*@font-face \{[^}]+\}/g) || [];
     for (const b of blocks) {
       const subset = (b.match(/\/\* ([a-z-]+) \*\//) || [])[1];
-      if (subset !== "latin") continue;
+      // Most families expose a "latin" block; a few (e.g. Playwrite scripts)
+      // only ship the single "fallback" block, which is the latin subset.
+      if (subset !== "latin" && subset !== "fallback") continue;
       const url = (b.match(/url\((https:[^)]+\.woff2)\)/) || [])[1];
       const styleM = b.match(/font-style:\s*(\w+)/);
       const weightM = b.match(/font-weight:\s*(\d+)/);

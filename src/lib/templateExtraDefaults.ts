@@ -727,6 +727,156 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Ucapan & Doa"
     }
   },
+  "british-garden": {
+    "dresscode_title": {
+      "en": "Dress Code",
+      "id": "Tema Busana"
+    },
+    "cover_guest_label": {
+      "en": "Dear",
+      "id": "Kepada"
+    },
+    "mempelai_title": {
+      "en": "The Bride & Groom",
+      "id": "Kedua Mempelai"
+    },
+    "mempelai_intro": {
+      "en": "We cordially invite you to our wedding",
+      "id": "Dengan penuh sukacita kami mengundang Anda di hari pernikahan kami"
+    },
+    "cover_kicker": {
+      "en": "The Wedding of",
+      "id": "Pernikahan"
+    },
+    "agenda_title": {
+      "en": "The Day Is!",
+      "id": "Hari Bahagia"
+    },
+    "maps_label": {
+      "en": "View Location",
+      "id": "Lihat Lokasi"
+    },
+    "countdown_title": {
+      "en": "Save the Date",
+      "id": "Simpan Tanggal"
+    },
+    "countdown_days": {
+      "en": "Days",
+      "id": "Hari"
+    },
+    "countdown_hours": {
+      "en": "Hours",
+      "id": "Jam"
+    },
+    "countdown_minutes": {
+      "en": "Minutes",
+      "id": "Menit"
+    },
+    "countdown_seconds": {
+      "en": "Seconds",
+      "id": "Detik"
+    },
+    "calendar_button": {
+      "en": "Save to Calendar",
+      "id": "Simpan ke Kalender"
+    },
+    "love_story_title": {
+      "en": "Our Love Story",
+      "id": "Perjalanan Cinta"
+    },
+    "rundown_title": {
+      "en": "Order of Events",
+      "id": "Susunan Acara"
+    },
+    "gallery_title": {
+      "en": "Gallery",
+      "id": "Galeri"
+    },
+    "video_title": {
+      "en": "Video",
+      "id": "Video"
+    },
+    "gift_intro_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "gift_account_label": {
+      "en": "Account Number",
+      "id": "Nomor Rekening"
+    },
+    "copy_account_toast": {
+      "en": "Copied",
+      "id": "Tersalin"
+    },
+    "copy_account_button": {
+      "en": "Copy",
+      "id": "Salin"
+    },
+    "gift_name_label": {
+      "en": "Account Name",
+      "id": "Nama Pemilik Rekening"
+    },
+    "gift_address_title": {
+      "en": "Send Gift",
+      "id": "Kirim Hadiah"
+    },
+    "copy_address_toast": {
+      "en": "Copied",
+      "id": "Tersalin"
+    },
+    "copy_address_button": {
+      "en": "Copy Address",
+      "id": "Salin Alamat"
+    },
+    "wishes_title": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_name_placeholder": {
+      "en": "Full name",
+      "id": "Nama lengkap"
+    },
+    "wishes_name_label": {
+      "en": "Your name",
+      "id": "Nama Anda"
+    },
+    "wishes_message_placeholder": {
+      "en": "Write your prayer or wish",
+      "id": "Tulis doa atau ucapan Anda"
+    },
+    "wishes_message_label": {
+      "en": "Your message",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_submit": {
+      "en": "Send",
+      "id": "Kirim"
+    },
+    "wishes_empty": {
+      "en": "No wishes yet. Be the first.",
+      "id": "Belum ada ucapan. Jadilah yang pertama."
+    },
+    "wishes_more": {
+      "en": "Show More",
+      "id": "Tampilkan Lebih Banyak"
+    },
+    "inviting_title": {
+      "en": "With the Blessing of",
+      "id": "Turut Mengundang"
+    },
+    "closing_title": {
+      "en": "Thank You!",
+      "id": "Terima Kasih"
+    },
+    "closing_message": {
+      "en": "It is a joy and an honour for us if you would join us to offer your blessings.",
+      "id": "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami."
+    },
+    "open_button": {
+      "en": "Open Invitation",
+      "id": "Buka Undangan"
+    }
+  },
   "cinnabar-seal": {
     "cover_kicker": {
       "en": "The Wedding of",
@@ -1852,7 +2002,7 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     },
     "cover_guest_label": {
       "en": "Dear",
-      "id": "Dear"
+      "id": "Kepada"
     },
     "open_button": {
       "en": "Open Invitation",

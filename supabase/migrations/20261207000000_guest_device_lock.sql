@@ -142,13 +142,14 @@ GRANT EXECUTE ON FUNCTION public.claim_guest_device(uuid, text, uuid, text, text
 -- Package availability is data, not code: Signature is the minimum tier, and
 -- every higher wedding / Buku Tamu Digital package carries it. Essential and
 -- the print/gallery bonuses intentionally do not (upsell path).
-INSERT INTO public.package_features (package_code, feature_code, is_included) VALUES
-  ('signature', 'device_lock', true),
-  ('prestige', 'device_lock', true),
-  ('elite', 'device_lock', true),
-  ('bonus_full_custom', 'device_lock', true),
-  ('dgb_sistem', 'device_lock', true),
-  ('dgb_pro', 'device_lock', true),
-  ('dgb_premium', 'device_lock', true),
-  ('dgb_prestige', 'device_lock', true)
+-- Base packages live in seed data, so only attach the feature to packages that
+-- already exist. Fresh `db reset` seeds them after migrations; seed.sql carries
+-- the same device_lock rows.
+INSERT INTO public.package_features (package_code, feature_code, is_included)
+SELECT p.code, 'device_lock', true
+FROM public.packages p
+WHERE p.code IN (
+  'signature', 'prestige', 'elite', 'bonus_full_custom',
+  'dgb_sistem', 'dgb_pro', 'dgb_premium', 'dgb_prestige'
+)
 ON CONFLICT (package_code, feature_code) DO NOTHING;

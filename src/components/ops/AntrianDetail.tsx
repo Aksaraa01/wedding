@@ -53,9 +53,26 @@ import BankSelect from "@/components/dashboard/BankSelect"
 import { getBankBySlug, getBankByName, bankLogoUrl } from "@/lib/bankList"
 import { LANGUAGE_OPTIONS, normalizeLanguage } from "@/lib/i18n"
 
+type OrganizerReviewRow = {
+  id: string
+  kind: "payment" | "package"
+  status: string
+  order_id: string | null
+  profile_package_id: string | null
+  from_product_code: string | null
+  to_product_code: string | null
+  amount: number
+  note: string | null
+  review_note: string | null
+  created_at: string
+}
+
 type QueueItem = {
   id: string
   status: string
+  profile_package_id?: string | null
+  package_name?: string | null
+  package_product?: string | null
   sla_started_at: string
   sla_ended_at?: string | null
   assigned_to: string | null
@@ -174,6 +191,15 @@ type QueueDetail = {
     note: string | null
     created_at: string
   }[]
+  organizer_orders?: {
+    id: string
+    package_code: string
+    price: number
+    status: string
+    note?: string | null
+    created_at?: string
+  }[]
+  organizer_reviews?: OrganizerReviewRow[]
   feature_actions: FeatureAction[]
   feature_set?: string[]
   employees: Employee[]
@@ -640,6 +666,25 @@ export default function AntrianDetail({ id }: { id: string }) {
   const [detail, setDetail] = useState<QueueDetail | null>(null)
   const [orderBusy, setOrderBusy] = useState(false)
   const [reviewBusy, setReviewBusy] = useState(false)
+
+  const decideAksaraaReview = async (reviewId: string, action: "approve" | "reject") => {
+    let note = ""
+    if (action === "reject") {
+      note = window.prompt("Alasan penolakan (dikirim ke organizer):") || ""
+      if (!note.trim()) return
+    }
+    const res = await fetch("/api/ops/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: reviewId, action, note }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      alert(data.error || "Gagal memproses tinjauan")
+      return
+    }
+    await fetchAll()
+  }
   const [loadError, setLoadError] = useState(false)
   const [feedbackSubmissions, setFeedbackSubmissions] = useState<FeedbackSubmission[]>([])
   const [loading, setLoading] = useState(true)
@@ -2850,6 +2895,44 @@ export default function AntrianDetail({ id }: { id: string }) {
               </div>
             </div>
           </section>
+
+          {(() => {
+            const pending = (detail.organizer_reviews || []).filter((review) => review.status === "pending")
+            if (pending.length === 0) return null
+            return (
+              <div className="mb-6 space-y-2">
+                {pending.map((review) => (
+                  <div
+                    key={review.id}
+                    className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between"
+                  >
+                    <span className="text-xs font-semibold text-amber-800">
+                      {review.kind === "payment"
+                        ? `Pembayaran ${formatCurrency(review.amount)} menunggu tinjauan`
+                        : `Perubahan paket Aksaraa ${review.from_product_code || "-"} → ${review.to_product_code || "-"} menunggu tinjauan`}
+                      {review.note ? ` · ${review.note}` : ""}
+                    </span>
+                    <span className="flex gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => decideAksaraaReview(review.id, "approve")}
+                        className="bg-primary px-3 py-2 text-[9px] font-label-md uppercase tracking-widest text-on-primary"
+                      >
+                        Setujui
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => decideAksaraaReview(review.id, "reject")}
+                        className="border border-outline-variant bg-white px-3 py-2 text-[9px] font-label-md uppercase tracking-widest text-red-700"
+                      >
+                        Tolak
+                      </button>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )
+          })()}
 
           {/* Feature Cards */}
           <div className="mb-12 flex justify-between items-center">

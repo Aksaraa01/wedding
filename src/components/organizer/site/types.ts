@@ -19,6 +19,7 @@ export type Org = {
   instagram: string | null
   tiktok: string | null
   status: string
+  vertical?: string | null
 }
 
 export type Site = {

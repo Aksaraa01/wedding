@@ -249,11 +249,7 @@ export async function POST(req: Request) {
       slug,
       whatsapp_number: phone,
       package_type: entitlement,
-      payment_status: paymentStatus,
-      dp_amount: dpAmount,
-      payment_method: paymentMethod,
-      payment_note: paymentNote,
-      paid_at: paidAt,
+      payment_status: "UNPAID",
       claim_token_hash: hashClaimToken(claimToken),
       claim_expires_at: claimExpiresAt,
       claim_sent_at: new Date().toISOString(),
@@ -270,6 +266,19 @@ export async function POST(req: Request) {
 
   if (profileError || !profile) {
     return NextResponse.json({ error: profileError?.message || "Gagal membuat proyek." }, { status: 500 })
+  }
+
+  // One project = one package row, so the package card and the order flow see
+  // the same line item the profile was created from.
+  if (woPackage) {
+    await supabaseAdmin.from("profile_packages").insert({
+      profile_id: profile.id,
+      wo_package_id: woPackage.id,
+      package_name: woPackage.name,
+      price: Number(woPackage.price) || 0,
+      qty: 1,
+      is_primary: true,
+    })
   }
 
   // Only a project with an Aksaraa package belongs to the Aksaraa side: queue

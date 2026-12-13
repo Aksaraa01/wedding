@@ -275,3 +275,29 @@ Three review findings, fixed in `72b2663` and live on staging
 - Staging: `npm run deploy -- --target staging` green, `florea` doc + RSC 200.
 - Production: not touched.
 
+## 14. Production release (2026-12-06)
+
+Florea is live on production.
+
+- Migration `20261205000000_florea` applied to prod
+  (`ylmfgorryxzpdckkebnr`); the row lands at `sort_order 47`,
+  `category Floral`, `tier Baru`, `source_type inhouse`, active.
+- The cherry-picked prod branch was rehearsed on staging first
+  (`b7a6d0e`, BUILD_ID `neM7fV2MtnjE5mJENARsC`, 54/54 previews + APIs green),
+  verified into the ledger on `main` — which is where the prod deploy gate
+  reads the verified staging tip, so a prod-branch tip one ledger commit ahead
+  of the rehearsal cannot pass the gate on its own.
+- Prod deploy: `b7a6d0e`, BUILD_ID `Tmk_pHPvy80qS5_upgNTV`, tag
+  `release/prod/2026-12-06.b7a6d0e`. All 39 Florea assets return 200 from the
+  prod origin, centring probe matches staging (element centre == page centre at
+  390), mempelai + rundown captured and compared.
+- `preview_image_url` is `https://cdn.aksaraa.com/templates/florea/thumbnail.webp?v=2`.
+  The bare path had already been cached as a 404 by the edge's 30-day
+  `/templates/*` rule before the file shipped, so the versioned query is the
+  URL that resolves (the file itself has been on the origin since the build).
+- Gotcha: the row was found `is_active = false` between the migration push and
+  the prod build (nothing in the repo toggles it), so the build-time
+  prerendered `/templates` page does not list Florea; the page is ISR
+  (`revalidate = 3600`) and re-renders with the tile within the hour. Anything
+  that deactivates a freshly registered template must be checked before the
+  build if the catalogue tile has to be live on day one.

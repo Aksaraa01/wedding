@@ -45,6 +45,7 @@ export async function POST(req: Request) {
     }
 
     let profile: { id: string; slug: string; bride_name: string; groom_name: string } | null = null
+    let redirect = ""
 
     // The portal is organizer-scoped: verify the project PIN, not the global
     // account PIN, so an organizer never needs (or sees) the account secret.
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
     if (orgSlug) {
       const { data: org } = await supabaseAdmin
         .from("organizations")
-        .select("id, is_active, status")
+        .select("id, slug, is_active, status")
         .eq("slug", orgSlug)
         .maybeSingle()
       if (!org || !org.is_active || org.status === "suspended") {
@@ -70,6 +71,13 @@ export async function POST(req: Request) {
         const effective = row.access_pin || user.pin
         return Boolean(effective) && String(effective) === cleanPin
       })
+
+      // Order-only clients have no project yet: a correct account PIN is enough
+      // to reach the portal home (orders + confirmed projects).
+      const hasAccountPin = Boolean(user.pin) && String(user.pin) === cleanPin
+      if (!match && !hasAccountPin) {
+        return NextResponse.json({ error: "Nomor handphone atau PIN tidak sesuai" }, { status: 401 })
+      }
       if (match) {
         profile = {
           id: match.id,
@@ -78,6 +86,7 @@ export async function POST(req: Request) {
           groom_name: match.groom_name,
         }
       }
+      redirect = `/portal/${org.slug}`
     } else {
       if (!user.pin || String(user.pin) !== cleanPin) {
         return NextResponse.json(
@@ -93,25 +102,26 @@ export async function POST(req: Request) {
         .limit(1)
         .maybeSingle()
       if (first) profile = first
+      redirect = `/dashboard/${first?.id || ""}`
     }
 
-    if (!profile) {
+    if (!profile && !redirect) {
       return NextResponse.json(
         { error: "Nomor handphone atau PIN tidak sesuai" },
         { status: 401 }
       )
     }
 
-    const token = await signSession(
-      { sub: profile.id, scope: "couple" },
-      COUPLE_TTL_SECONDS,
-    )
+    // The session is identity-scoped (users.id). Legacy profile-scoped tokens
+    // stay valid: access checks accept both shapes.
+    const token = await signSession({ sub: user.id, scope: "couple" }, COUPLE_TTL_SECONDS)
     const res = NextResponse.json({
       success: true,
-      wedding_profile_id: profile.id,
-      slug: profile.slug,
-      bride_name: profile.bride_name,
-      groom_name: profile.groom_name,
+      redirect,
+      wedding_profile_id: profile?.id || null,
+      slug: profile?.slug || null,
+      bride_name: profile?.bride_name || null,
+      groom_name: profile?.groom_name || null,
     })
     setSessionCookie(res, COUPLE_COOKIE, token, COUPLE_TTL_SECONDS)
     return res

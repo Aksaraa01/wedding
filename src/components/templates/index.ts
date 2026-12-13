@@ -10,6 +10,7 @@ import NiharaMist from "./nihara-mist"
 import DarkSplitRail from "./dark-split-rail"
 import Sandhya from "./sandhya"
 import SandhyaIvory from "./sandhya-ivory"
+import BritishGarden from "./british-garden"
 import Evermore from "./evermore"
 import PianoGarden from "./piano-garden"
 import AltarGarden from "./altar-garden"
@@ -67,6 +68,7 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   "dark-split-rail": DarkSplitRail,
   sandhya: Sandhya,
   "sandhya-ivory": SandhyaIvory,
+  "british-garden": BritishGarden,
   evermore: Evermore,
   "piano-garden": PianoGarden,
   "altar-garden": AltarGarden,
@@ -541,6 +543,50 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         inviting: true,
         dresscode: true,
         livestream: true,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "british-garden",
+    name: "British Garden",
+    description:
+      "Undangan taman Inggris: panel foto di kiri, kertas krem bertekstur, bingkai cermin barok, ornamen bunga cat air, hitung mundur berbingkai, dan catatan cinta di kertas cokelat.",
+    theme: {
+      fonts: { display: "Playwrite US Trad", script: "Playwrite US Trad", body: "Ibarra Real Nova" },
+      colors: {
+        surface: "#fffbed",
+        text: "#4e685c",
+        accent: "#623c2a",
+        accentMuted: "#cebb9c",
+        overlay: "#fffbed",
+        dark: "#623c2a",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "arch" },
+      motion: { enabled: true, duration: 1, stagger: 0.08 },
+    },
+    content: {
+      cover_slots: 2,
+      cover_slot_labels: ["Sampul", "Panel Kiri"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: true,
+      photo_tone: false,
+      sections: {
+        opening_description: true,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: false,
+        rundown: true,
+        contacts: false,
       },
       extras: true,
     },

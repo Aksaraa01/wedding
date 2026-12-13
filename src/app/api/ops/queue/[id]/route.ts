@@ -4,6 +4,8 @@ import { requireOpsEmployee } from "@/lib/ops-auth"
 import { resolveDerivedStatus } from "@/lib/opsStatus"
 import { hasVipQuotaBase } from "@/lib/packages"
 import { getFeatureIncluded } from "@/lib/featureGates"
+import { ensureQueueFeatureActions } from "@/lib/opsQueue"
+import { packageProductCode } from "@/lib/packageProduct"
 import { normalizeLanguage } from "@/lib/i18n"
 import { getPendingReviews } from "@/lib/packageReview"
 
@@ -21,6 +23,7 @@ export async function GET(
       .select(`
         id,
         status,
+        profile_package_id,
         sla_started_at,
         sla_ended_at,
         assigned_to,
@@ -110,6 +113,32 @@ export async function GET(
       .maybeSingle()
 
     const reviewRequests = await getPendingReviews(wp.id)
+
+    let packageProduct: string | null = null
+    let queuePackageName: string | null = null
+    if ((queueItem as any).profile_package_id) {
+      const { data: queuePackage } = await supabaseAdmin
+        .from("profile_packages")
+        .select("package_name, wo_packages (name, entitlement_package_code, included_package_codes)")
+        .eq("id", (queueItem as any).profile_package_id)
+        .maybeSingle()
+      packageProduct = packageProductCode(queuePackage)
+      queuePackageName = queuePackage?.package_name || null
+      if (packageProduct) await ensureQueueFeatureActions(id, wp.id, packageProduct)
+    }
+
+    const [{ data: organizerOrders }, { data: organizerReviews }] = await Promise.all([
+      supabaseAdmin
+        .from("organizer_orders")
+        .select("id, package_code, price, commission_amount, net_amount, status, note, paid_at, created_at")
+        .eq("wedding_profile_id", wp.id)
+        .order("created_at", { ascending: false }),
+      supabaseAdmin
+        .from("organizer_reviews")
+        .select("id, kind, status, order_id, profile_package_id, from_product_code, to_product_code, amount, note, review_note, created_at")
+        .eq("wedding_profile_id", wp.id)
+        .order("created_at", { ascending: false }),
+    ])
 
     const { data: featureActions } = await supabaseAdmin
       .from("feature_actions")
@@ -252,6 +281,9 @@ export async function GET(
       queue: {
         id: queueItem.id,
         status: queueItem.status,
+        profile_package_id: (queueItem as any).profile_package_id || null,
+        package_name: queuePackageName,
+        package_product: packageProduct,
         sla_started_at: queueItem.sla_started_at,
         sla_ended_at: (queueItem as any).sla_ended_at || null,
         assigned_to: queueItem.assigned_to,
@@ -316,6 +348,8 @@ export async function GET(
         galeri_prev_price: (wp as any).galeri_prev_price || 0,
       },
       organizer_order: organizerOrder || null,
+      organizer_orders: organizerOrders || [],
+      organizer_reviews: organizerReviews || [],
       review_requests: reviewRequests,
       feature_actions: featureActions || [],
       feature_set: featureSet,

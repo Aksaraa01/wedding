@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const [org, site] = await Promise.all([
     supabaseAdmin
       .from("organizations")
-      .select("id, slug, name, app_name, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, phone, email, instagram, tiktok, status")
+      .select("id, slug, name, app_name, vertical, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, phone, email, instagram, tiktok, status")
       .eq("id", guard.member.organization_id)
       .maybeSingle(),
     supabaseAdmin
@@ -103,7 +103,7 @@ export async function PUT(req: Request) {
 
   const { data: org } = await supabaseAdmin
     .from("organizations")
-    .select("id, slug, name, app_name, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, phone, email, instagram, tiktok, status")
+    .select("id, slug, name, app_name, vertical, tagline, description, logo_url, primary_color, accent_color, city, service_area, whatsapp, phone, email, instagram, tiktok, status")
     .eq("id", orgId)
     .single()
 

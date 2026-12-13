@@ -16,6 +16,12 @@ export async function GET(req: Request) {
         sla_ended_at,
         assigned_to,
         created_at,
+        profile_package_id,
+        profile_packages!left (
+          id,
+          package_name,
+          wo_packages (name, entitlement_package_code)
+        ),
         wedding_profiles!inner (
           id,
           bride_name,
@@ -63,9 +69,21 @@ export async function GET(req: Request) {
         : item.employees
       const user = Array.isArray(wp?.users) ? wp.users[0] : wp?.users
       const org = Array.isArray(wp?.organizations) ? wp.organizations[0] : wp?.organizations
+      const linkedPackage = Array.isArray(item.profile_packages) ? item.profile_packages[0] : item.profile_packages
+      const linkedWp = Array.isArray(linkedPackage?.wo_packages)
+        ? linkedPackage.wo_packages[0]
+        : linkedPackage?.wo_packages
       return {
         id: item.id,
         status: item.status,
+        profile_package_id: item.profile_package_id || null,
+        package: linkedPackage
+          ? {
+              id: linkedPackage.id,
+              name: linkedPackage.package_name,
+              product: linkedWp?.entitlement_package_code || null,
+            }
+          : null,
         sla_started_at: item.sla_started_at,
         sla_ended_at: item.sla_ended_at || null,
         assigned_to: item.assigned_to,

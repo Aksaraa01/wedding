@@ -13,6 +13,13 @@ type Props = {
   // Background films must never carry the viewer's caption preference;
   // unloadModule is the only reliable way (cc_load_policy is just a default).
   clean?: boolean
+  // A film section (not a background loop): start only while its frame is on
+  // screen and pause again when it leaves. Keeps the film at the beginning
+  // when the guest reaches it.
+  playOnView?: boolean
+  // Loop independently from autoplay; defaults to the autoplay value so the
+  // existing background films keep looping.
+  loop?: boolean
   onPlay?: () => void
 }
 
@@ -21,6 +28,7 @@ type YTPlayer = {
   getIframe?: () => HTMLIFrameElement | null
   mute?: () => void
   playVideo?: () => void
+  pauseVideo?: () => void
   seekTo?: (seconds: number, allowSeekAhead: boolean) => void
   unloadModule?: (name: string) => void
   setOption?: (module: string, option: string, value: unknown) => void
@@ -65,7 +73,8 @@ function loadYouTubeApi(): Promise<any> {
 // Off-screen embeds often ignore autoplay=1. Building the player through the
 // IFrame API lets us explicitly mute + play on ready and whenever the frame
 // re-enters the viewport, which works on mobile Safari too.
-export default function AutoplayYouTube({ videoId, title = "Video", controls = false, signal = 0, autoplay = true, clean = false, onPlay }: Props) {
+export default function AutoplayYouTube({ videoId, title = "Video", controls = false, signal = 0, autoplay = true, clean = false, playOnView = false, loop, onPlay }: Props) {
+  const looping = loop ?? autoplay
   const hostRef = useRef<HTMLDivElement | null>(null)
   // The player (≈470 KB of YouTube JS plus the video itself) used to be created
   // on mount, so a film section below the fold cost ~1.5 MB before the guest ever
@@ -117,10 +126,9 @@ export default function AutoplayYouTube({ videoId, title = "Video", controls = f
           playerVars: {
             // A background loop starts muted so the browser allows autoplay; a
             // "watch the film" player must stay silent-until-clicked instead.
-            autoplay: autoplay ? 1 : 0,
+            autoplay: autoplay && !playOnView ? 1 : 0,
             mute: autoplay ? 1 : 0,
-            loop: autoplay ? 1 : 0,
-            playlist: videoId,
+            ...(looping ? { loop: 1, playlist: videoId } : {}),
             controls: controls ? 1 : 0,
             playsinline: 1,
             rel: 0,
@@ -141,13 +149,44 @@ export default function AutoplayYouTube({ videoId, title = "Video", controls = f
                 try { player.setOption?.("captions", "track", {}) } catch { /* ignore */ }
               }
               if (!autoplay) return
+              const iframe = player.getIframe?.()
+              if (playOnView) {
+                if (iframe && typeof IntersectionObserver !== "undefined") {
+                  observerRef.current?.disconnect()
+                  observerRef.current = new IntersectionObserver(
+                    (entries) => {
+                      for (const entry of entries) {
+                        try {
+                          if (entry.isIntersecting) {
+                            player.mute?.()
+                            player.playVideo?.()
+                          } else {
+                            player.pauseVideo?.()
+                          }
+                        } catch {
+                          /* ignore */
+                        }
+                      }
+                    },
+                    { threshold: 0.35 }
+                  )
+                  observerRef.current.observe(iframe)
+                } else {
+                  try {
+                    player.mute?.()
+                    player.playVideo?.()
+                  } catch {
+                    /* ignore */
+                  }
+                }
+                return
+              }
               try {
                 player.mute?.()
                 player.playVideo?.()
               } catch {
                 /* ignore */
               }
-              const iframe = player.getIframe?.()
               if (iframe && typeof IntersectionObserver !== "undefined") {
                 observerRef.current?.disconnect()
                 observerRef.current = new IntersectionObserver(
@@ -167,7 +206,7 @@ export default function AutoplayYouTube({ videoId, title = "Video", controls = f
             },
             onStateChange: (event: { data: number; target: YTPlayer }) => {
               if (event.data === 1) onPlayRef.current?.()
-              if (event.data !== 0 || !autoplay) return
+              if (event.data !== 0 || !looping) return
               try {
                 event.target.seekTo?.(0, true)
                 event.target.playVideo?.()
@@ -193,10 +232,10 @@ export default function AutoplayYouTube({ videoId, title = "Video", controls = f
       }
       playerRef.current = null
     }
-  }, [active, videoId, controls, autoplay, clean])
+  }, [active, videoId, controls, autoplay, clean, playOnView, loop])
 
   useEffect(() => {
-    if (!autoplay) return
+    if (!autoplay || playOnView) return
     const unlock = () => {
       try {
         playerRef.current?.mute?.()
@@ -211,7 +250,7 @@ export default function AutoplayYouTube({ videoId, title = "Video", controls = f
       window.removeEventListener("pointerdown", unlock, { capture: true })
       window.removeEventListener("keydown", unlock, { capture: true })
     }
-  }, [autoplay])
+  }, [autoplay, playOnView])
 
   useEffect(() => {
     if (!signal || !autoplay) return

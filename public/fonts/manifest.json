@@ -994,5 +994,35 @@
     "weight": "400",
     "style": "normal",
     "bytes": 49008
+  },
+  "playwriteustrad-400.woff2": {
+    "family": "Playwrite US Trad",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 43344
+  },
+  "ibarrarealnova-400-italic.woff2": {
+    "family": "Ibarra Real Nova",
+    "weight": "400",
+    "style": "italic",
+    "bytes": 29792
+  },
+  "ibarrarealnova-600-italic.woff2": {
+    "family": "Ibarra Real Nova",
+    "weight": "600",
+    "style": "italic",
+    "bytes": 29792
+  },
+  "ibarrarealnova-400.woff2": {
+    "family": "Ibarra Real Nova",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 28036
+  },
+  "ibarrarealnova-600.woff2": {
+    "family": "Ibarra Real Nova",
+    "weight": "600",
+    "style": "normal",
+    "bytes": 28036
   }
 }

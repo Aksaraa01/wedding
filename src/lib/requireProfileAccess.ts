@@ -18,7 +18,16 @@ export async function canAccessProfile(
   options: Options = {},
 ): Promise<boolean> {
   const couple = await verifySession(getSessionToken(req, COUPLE_COOKIE), "couple")
-  if (couple?.sub === profileId) return true
+  if (couple?.sub) {
+    // Legacy tokens carry the profile id; newer ones carry users.id.
+    if (couple.sub === profileId) return true
+    const { data: owner } = await supabaseAdmin
+      .from("wedding_profiles")
+      .select("user_id")
+      .eq("id", profileId)
+      .maybeSingle()
+    if (owner?.user_id && owner.user_id === couple.sub) return true
+  }
 
   const ops = await verifySession(getSessionToken(req, OPS_COOKIE), "ops")
   if (ops) {

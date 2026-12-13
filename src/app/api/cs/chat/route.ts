@@ -78,6 +78,17 @@ export async function POST(request: Request) {
       .eq("id", coupleSession.sub)
       .maybeSingle()
     if (data) profile = data as { id: string; is_published: boolean; groom_name: string; bride_name: string }
+    if (!profile) {
+      // User-scoped sessions (sub = users.id) pick the oldest project.
+      const { data: owned } = await supabaseAdmin
+        .from("wedding_profiles")
+        .select("id,is_published,groom_name,bride_name")
+        .eq("user_id", coupleSession.sub)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle()
+      if (owned) profile = owned as { id: string; is_published: boolean; groom_name: string; bride_name: string }
+    }
   }
 
   const contactName = profile ? `${profile.groom_name} & ${profile.bride_name}` : "Pengunjung web"

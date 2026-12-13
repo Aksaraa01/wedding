@@ -167,20 +167,6 @@ function isFilled(value: unknown): boolean {
   return typeof value === "string" ? value.trim() !== "" : value !== null && value !== undefined
 }
 
-async function coverSlotCount(profile: Record<string, unknown>): Promise<number> {
-  if (!profile.selected_template_id) return 3
-  const { data: template } = await supabaseAdmin
-    .from("web_templates")
-    .select("code,wp_manifest")
-    .eq("id", profile.selected_template_id)
-    .maybeSingle()
-  const spec = getTemplateContentSpec((template?.code as string) || null)
-  const manifestSlots = Array.isArray(template?.wp_manifest?.cover_photos)
-    ? (template?.wp_manifest?.cover_photos as unknown[]).length
-    : 0
-  return Math.max(1, spec?.cover_slots ?? manifestSlots ?? 3)
-}
-
 function jsonish(value: unknown): unknown {
   if (typeof value !== "string") return value
   const text = value.trim()
@@ -417,8 +403,7 @@ async function applyField(profileId: string, key: string, value: unknown): Promi
   } else if (key === "gallery_photos" || key === "cover_photos") {
     const current = Array.isArray(profile[key]) ? (profile[key] as unknown[]) : []
     const next = Array.isArray(value) ? value : [...current, value]
-    // Jumlah slot sudah dijaga oleh handler (coverSlotCount); jangan memotong
-    // lagi di sini, itu yang membuang foto ke-4/ke-5.
+    // Jangan memotong daftar di sini: slot template bisa lebih dari 3.
     patch[key] = next
   } else return
 
@@ -720,21 +705,22 @@ async function sectionPrompt(
     const stored = profileValue(profile, key)
     const current = stored !== undefined && stored !== null ? stored : draft[key]
 
-    if (key === "gallery_photos" || key === "cover_photos") {
-      if (isFilled(current)) continue
-      state.section = sectionKey
-      state.field = key
-      state.pendingUpload = key
-      await saveState(profileId, contactId, draft, state)
-      return field.question
-    }
-
     if (isFilled(current)) continue
     if (field.optional && asked.has(key)) continue
 
+    // Foto tidak lagi dikirim lewat chat (unggahan media dihapus): tandai
+    // ditanyakan lalu lewati, dan arahkan ke editor undangan.
+    if (field.kind === "image") {
+      const seen = new Set(state.asked || [])
+      seen.add(key)
+      state.asked = Array.from(seen)
+      state.pendingUpload = null
+      continue
+    }
+
     state.section = sectionKey
     state.field = key
-    state.pendingUpload = field.kind === "image" ? key : null
+    state.pendingUpload = null
     await saveState(profileId, contactId, draft, state)
     return field.question
   }
@@ -1469,27 +1455,13 @@ export async function handleOnboarding(
   }
 
   if (state.pendingUpload) {
-    if (state.pendingUpload === "cover_photos" && /^(ya|iya|setuju|ok|oke)\b/.test(lower)) {
-      state.field = undefined
-      state.pendingUpload = null
-      const asked = new Set(state.asked || [])
-      asked.add("sampul")
-      state.asked = Array.from(asked)
-      await saveState(profileId, contactId, draft, state)
-      return nextPrompt(profileId, contactId, state, draft)
-    }
-    if (/^\d+$/.test(lower)) {
-      return "Kalau mau kirim foto, pakai tombol foto ya Kak. Balas \"selesai\" kalau sudah cukup."
-    }
-    // "selesai" saat foto galeri/sampul = cukup, lanjut bagian berikutnya.
-    const isPhotoList = state.pendingUpload === "gallery_photos" || state.pendingUpload === "cover_photos"
-    if (isPhotoList && CONFIRM.test(lower)) {
-      state.field = undefined
-      state.pendingUpload = null
-      await saveState(profileId, contactId, draft, state)
-      return nextPrompt(profileId, contactId, state, draft)
-    }
-    return "Belum ada foto yang aku terima. Kirim lewat tombol foto di chat, atau balas \"selesai\" kalau cukup."
+    // Sisa draft lama: unggah foto lewat chat sudah tidak tersedia.
+    state.field = undefined
+    state.pendingUpload = null
+    await saveState(profileId, contactId, draft, state)
+    const next = await nextPrompt(profileId, contactId, state, draft)
+    const note = "Foto sampul dan galeri sekarang diatur sendiri dari editor undangan ya Kak."
+    return next ? `${note}\n\n${next}` : note
   }
 
   const field = state.field
@@ -1506,53 +1478,6 @@ export async function handleOnboarding(
   }
 
   return answerField(profileId, contactId, state, draft, spec, message)
-}
-
-export async function handleOnboardingUpload(
-  profileId: string,
-  contactId: string,
-  url: string
-): Promise<string> {
-  const { state, draft } = await getOnboardingState(profileId)
-  if (!state?.pendingUpload) {
-    return "Fotonya sudah tersimpan. Ada yang mau diisi lagi? Balas \"bantu isi undangan\" ya Kak."
-  }
-
-  const field = state.pendingUpload
-  if (field === "gallery_photos" || field === "cover_photos") {
-    const profile = await profileRow(profileId)
-    if (!profile) return "Profil undangannya belum ketemu."
-    const current = Array.isArray(profile[field]) ? (profile[field] as unknown[]) : []
-
-    if (field === "cover_photos") {
-      const slots = await coverSlotCount(profile)
-
-      // Slot penuh: jangan simpan diam-diam. Konfirmasi foto mana yang dipakai.
-      if (current.length >= slots) {
-        return `Slot foto sampul cuma ${slots}. Aku pakai ${slots} foto pertama ya Kak. Balas "ya" kalau setuju, atau kirim ulang foto pengganti (foto baru akan menggantikan yang terakhir).`
-      }
-
-      await applyField(profileId, "cover_photos", [...current, url])
-      const total = current.length + 1
-
-      if (total >= slots) {
-        return `Foto tersimpan (${total}/${slots}). Aku pakai ${slots} foto ini sebagai sampul ya Kak. Balas "ya" kalau setuju, atau kirim foto pengganti untuk slot terakhir.`
-      }
-      return `Foto tersimpan (${total}/${slots}). Kirim foto lain atau balas "selesai" ya Kak.`
-    }
-
-    await applyField(profileId, "gallery_photos", [...current, url])
-    return `Foto tersimpan (${current.length + 1}). Kirim foto lain atau balas "selesai" ya Kak.`
-  }
-
-  await applyField(profileId, field, url)
-  state.pendingUpload = null
-  state.field = undefined
-  const asked = new Set(state.asked || [])
-  asked.add(field)
-  state.asked = Array.from(asked)
-  await saveState(profileId, contactId, draft, state)
-  return nextPrompt(profileId, contactId, state, draft)
 }
 
 export { mapSectionFromText } from "@/lib/cs/onboardingSpec"

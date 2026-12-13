@@ -17,6 +17,8 @@ import ProcessSection from "@/components/organizer/site/ProcessSection"
 import TestimonialsSection from "@/components/organizer/site/TestimonialsSection"
 import FaqSection from "@/components/organizer/site/FaqSection"
 import ContactSection from "@/components/organizer/site/ContactSection"
+import OrderFormSection from "@/components/organizer/site/OrderFormSection"
+import { resolveOrderFormFields } from "@/lib/orderFormConfig"
 import VisibilitySection from "@/components/organizer/site/VisibilitySection"
 import PreviewSection from "@/components/organizer/site/PreviewSection"
 
@@ -46,7 +48,13 @@ export default function OrganizerSitePage() {
     setOrg(data.organization)
     setSite(data.site)
     setTheme(data.site?.theme_id || "editorial")
-    setContent(data.site?.content || null)
+    const nextContent = data.site?.content || null
+    if (nextContent) {
+      nextContent.orderForm = {
+        fields: resolveOrderFormFields(data.organization?.vertical, nextContent.orderForm?.fields),
+      }
+    }
+    setContent(nextContent)
     setPackages((pkgData.packages || []).filter((p: { is_active?: boolean }) => p.is_active !== false).map((p: { id: string; name: string }) => ({ id: p.id, name: p.name })))
     setLoading(false)
   }
@@ -248,6 +256,7 @@ export default function OrganizerSitePage() {
             ["testimoni", "Testimoni"],
             ["faq", "FAQ"],
             ["kontak", "Kontak"],
+            ["form", "Form Order"],
             ["tampilan", "Tampilan"],
           ].map(([key, label]) => (
             <button
@@ -286,6 +295,8 @@ export default function OrganizerSitePage() {
           <FaqSection ctx={ctx} />
 
           <ContactSection ctx={ctx} />
+
+          <OrderFormSection ctx={ctx} />
         </div>
 
         <div className="space-y-6">

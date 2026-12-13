@@ -1,0 +1,128 @@
+import { NextResponse } from "next/server"
+import { supabaseAdmin } from "@/lib/supabase"
+import { orderVerticalConfig, type OrderEventDetails } from "@/lib/orderFlow"
+import { createClientOrder, type OrderEventMode, type OrderSource } from "@/lib/orderService"
+import { resolveCoupleUser } from "@/lib/portalAuth"
+import { checkRateLimit, getClientIp, rateLimited } from "@/lib/rateLimit"
+import { setOrderClaimCookie } from "@/lib/orderClaim"
+
+export const dynamic = "force-dynamic"
+
+type Body = {
+  org_slug?: string
+  source?: string
+  event_mode?: string
+  items?: { wo_package_id?: string; qty?: number; event_date?: string }[]
+  events?: ({ event_date?: string } & OrderEventDetails)[]
+  contact?: { name?: string; phone?: string; notes?: string }
+  idempotency_key?: string
+}
+
+export async function POST(req: Request) {
+  const ip = getClientIp(req)
+  const limit = checkRateLimit(`order:${ip}`, 20, 60_000)
+  if (!limit.ok) return rateLimited(limit.retryAfterMs!)
+
+  let body: Body
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Data tidak valid." }, { status: 400 })
+  }
+
+  const orgSlug = String(body.org_slug || "").trim().toLowerCase()
+  if (!orgSlug) return NextResponse.json({ error: "Organizer tidak dikenal." }, { status: 400 })
+
+  const { data: org } = await supabaseAdmin
+    .from("organizations")
+    .select("id, slug, vertical, is_active, status")
+    .eq("slug", orgSlug)
+    .maybeSingle()
+  if (!org || !org.is_active || org.status === "suspended") {
+    return NextResponse.json({ error: "Organizer sedang tidak aktif." }, { status: 403 })
+  }
+
+  const source: OrderSource = body.source === "portal" ? "portal" : "website"
+  const couple = await resolveCoupleUser(req)
+
+  if (source === "portal" && !couple) {
+    return NextResponse.json({ error: "Sesi klien tidak valid. Silakan login ulang." }, { status: 401 })
+  }
+
+  const eventMode: OrderEventMode = body.event_mode === "different_dates" ? "different_dates" : "same_date"
+  const config = orderVerticalConfig(org.vertical)
+
+  const detailsByDate: Record<string, OrderEventDetails> = {}
+  for (const event of body.events || []) {
+    const date = String(event.event_date || "").trim()
+    if (!date) continue
+    detailsByDate[date] = event
+  }
+
+  const result = await createClientOrder({
+    organizationId: org.id,
+    vertical: String(org.vertical || ""),
+    source,
+    userId: couple?.userId || null,
+    contactName: String(body.contact?.name || ""),
+    phone: String(body.contact?.phone || ""),
+    notes: String(body.contact?.notes || ""),
+    eventMode,
+    lines: (body.items || []).map((item) => ({
+      wo_package_id: String(item.wo_package_id || ""),
+      qty: Number(item.qty) || 1,
+      event_date: String(item.event_date || ""),
+    })),
+    detailsByDate,
+    idempotencyKey: String(body.idempotency_key || "").trim().slice(0, 120),
+  })
+
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: result.status })
+  }
+
+  const order = result.order
+  const base = {
+    success: true,
+    duplicate: result.duplicate,
+    order: {
+      id: order.id,
+      status: order.status,
+      total: Number(order.total) || 0,
+      event_mode: order.event_mode,
+      unit_label: config.unitLabel,
+      items: result.items.map((item) => ({
+        package_name: item.package_name,
+        qty: item.qty,
+        subtotal: Number(item.subtotal) || 0,
+        event_date: item.event_date,
+      })),
+    },
+  }
+
+  // A retry of the same submit reuses the order. The original httpOnly claim
+  // cookie still resolves the token, so no new raw token is ever minted.
+  if (result.duplicate) {
+    if (order.status === "unclaimed") {
+      return NextResponse.json({ ...base, claim_url: "/claim/order", resume: true })
+    }
+    return NextResponse.json({
+      ...base,
+      redirect: `/portal/${org.slug}/orders/${order.id}`,
+    })
+  }
+
+  if (result.claimToken) {
+    const res = NextResponse.json({
+      ...base,
+      claim_url: `/claim/order/${result.claimToken}`,
+    })
+    setOrderClaimCookie(res, result.claimToken)
+    return res
+  }
+
+  return NextResponse.json({
+    ...base,
+    redirect: `/portal/${org.slug}/orders/${order.id}`,
+  })
+}

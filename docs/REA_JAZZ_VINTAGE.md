@@ -216,3 +216,21 @@ families card rebuilt on the cream frame without overlapping ornaments.
 - **Cover greeting** — `guestGreetingDear` ("Dear" in both languages) is the
   fallback, and the `cover_guest_label` default is "Dear" instead of
   "Tamu Terhormat".
+
+## 9. Production release
+
+Deployed to `wedding.aksaraa.com` via the release train:
+
+- Staging tip `ff82a6a` verified, then the prod branch adopted that exact tree as
+  `365cd5a9` (jazz-vintage + noir + ayyara) and was rehearsed on staging
+  (`BUILD_ID Z_yPfxsYQ6CeNi3sWEExT`, deploy smoke green).
+- Prod deploy: `365cd5a` / `BUILD_ID SPHRQ-fuBp2vrRREBjIRC`.
+  Migrations `20261127000000_jazz_vintage` and `20261204000000_ayyara` applied to
+  the prod database (INSERT-only, template rows) before the deploy.
+- Verified after deploy: `/templates/jazz-vintage/preview` 200 with the new event
+  layout, `/templates` 200 and listing the template, `/api/web-templates` 200,
+  `/w/rafi-novi` 200 (no regression), all template art 200.
+- `thumbnail.webp` was served as a **cached 404** by the edge (the `/templates/*`
+  rule caches for 30 days and the URL had been requested before the release).
+  Purged the two thumbnail URLs through the Cloudflare API; both hosts now answer
+  200 `image/webp`.

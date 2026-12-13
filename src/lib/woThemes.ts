@@ -3,6 +3,8 @@
 
 import { normalizeVertical, type OrgVerticalCode } from "@/lib/verticals"
 
+import type { OrderFormField } from "@/lib/orderFormConfig"
+
 export type WoThemeId = "editorial" | "garden" | "studio" | "canvas"
 
 export type WoSiteSectionId =
@@ -71,6 +73,8 @@ export type WoSiteContent = {
   }
   sectionOrder: WoSiteSectionId[]
   hiddenSections: WoSiteSectionId[]
+  /** Order sheet fields configured by the organizer. Empty = vertical defaults. */
+  orderForm: { fields: OrderFormField[] }
 }
 
 export type WoTheme = {
@@ -285,6 +289,7 @@ export function buildDefaultSiteContent(org: WoOrgBrand): WoSiteContent {
     },
     sectionOrder: [...WO_THEMES.editorial.defaultOrder],
     hiddenSections: [],
+    orderForm: { fields: [] },
   }
 }
 
@@ -400,6 +405,9 @@ export function normalizeWoSiteContent(raw: unknown, org: WoOrgBrand): WoSiteCon
     },
     sectionOrder,
     hiddenSections,
+    orderForm: {
+      fields: Array.isArray(r.orderForm?.fields) ? r.orderForm.fields : [],
+    },
   }
 }
 

@@ -123,11 +123,13 @@ export async function PUT(
               galeri_prev_price: existing.galeri_price || 0,
             }
             await supabaseAdmin.from("wedding_profiles").update(stageUpdate as never).eq("id", profile_id)
-            const { data: stagedQueue } = await supabaseAdmin
+            const { data: stagedQueues } = await supabaseAdmin
               .from("ops_queue")
               .select("id")
               .eq("wedding_profile_id", profile_id)
-              .maybeSingle()
+              .order("created_at", { ascending: true })
+              .limit(1)
+            const stagedQueue = stagedQueues?.[0]
             if (stagedQueue?.id) {
               await supabaseAdmin.from("ops_queue_status_log").insert({
                 ops_queue_id: stagedQueue.id,
@@ -344,11 +346,13 @@ export async function PUT(
       .filter(([, v]) => v)
       .map(([key]) => key)
 
-    const { data: queueData } = await supabaseAdmin
+    const { data: queueRows } = await supabaseAdmin
       .from("ops_queue")
       .select("id, status")
       .eq("wedding_profile_id", profile_id)
-      .maybeSingle()
+      .order("created_at", { ascending: true })
+      .limit(1)
+    const queueData = queueRows?.[0]
 
     if (queueData && touchedPackage) {
       // Real value change only: re-saving identical package/add-ons must
