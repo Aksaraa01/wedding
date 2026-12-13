@@ -417,6 +417,8 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
             const draftEdit = editOf(draft)
             const isEditing = Boolean(editing[draft.id])
             const draftBusy = busy.includes(draft.id)
+            const splitSelection = splitItems[draft.id] || []
+            const canSplit = items.length > 1 && splitSelection.length > 0 && splitSelection.length < items.length
             return (
               <article key={draft.id} className={`border bg-white p-3 space-y-2.5 ${draft.status === "confirmed" ? "border-emerald-200" : "border-brand-border"}`}>
                 <div className="flex items-start justify-between gap-2">
@@ -555,11 +557,11 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                         </button>
                         <button
                           onClick={() => splitDraft(draft)}
-                          disabled={busy !== "" || (splitItems[draft.id] || []).length === 0}
-                          title="Centang minimal satu item di atas"
+                          disabled={busy !== "" || !canSplit}
+                          title={items.length < 2 ? "Draf hanya punya satu item" : "Centang item yang mau dipisah (sisakan minimal satu di draf ini)"}
                           className="h-9 border border-brand-border px-2 text-[8px] font-label-md uppercase tracking-widest disabled:opacity-40"
                         >
-                          Pisahkan item{(splitItems[draft.id] || []).length > 0 ? ` (${(splitItems[draft.id] || []).length})` : ""}
+                          Pisahkan item{splitSelection.length > 0 ? ` (${splitSelection.length})` : ""}
                         </button>
                         <button onClick={() => confirmDrafts([draft.id])} disabled={busy !== ""} className="h-9 bg-brand-terracotta px-2 text-[8px] font-label-md uppercase tracking-widest text-white disabled:opacity-40">
                           Konfirmasi draf

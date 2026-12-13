@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { PAYMENT_STATUS_LABEL } from "@/lib/orderFlow"
 import { useSearchParams } from "next/navigation"
 import { copyPlainText } from "@/lib/clipboard"
 import { formatIdDate } from "@/lib/formatDate"
@@ -26,8 +27,8 @@ type Project = {
   created_at: string
   package_name?: string
   total_amount?: number
-  paid_amount?: number
-  remaining_amount?: number
+  order_id?: string | null
+  order_payment_status?: string | null
   stage_label?: string
   tasks_done?: number
   tasks_total?: number
@@ -323,8 +324,12 @@ export default function OrganizerProjectsPage() {
                 </div>
                 <div className="mt-2 grid grid-cols-3 gap-2 text-[10px] text-brand-slate">
                   <span>Total <b className="block text-brand-charcoal">{rupiah(p.total_amount ?? p.wo_project_price)}</b></span>
-                  <span>Dibayar <b className="block text-brand-charcoal">{rupiah(p.paid_amount)}</b></span>
-                  <span>Sisa <b className="block text-brand-charcoal">{rupiah(p.remaining_amount)}</b></span>
+                  <span>
+                    Status pesanan{" "}
+                    <b className="block text-brand-charcoal">
+                      {p.order_payment_status ? PAYMENT_STATUS_LABEL[p.order_payment_status] || p.order_payment_status : "Tanpa pesanan"}
+                    </b>
+                  </span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] text-brand-slate">
                   <span className="border border-brand-border px-2 py-1">{p.package_name || pkgOf(p)?.name || "Tanpa paket"}</span>
@@ -344,8 +349,7 @@ export default function OrganizerProjectsPage() {
                 <th className="px-4 py-3">Paket</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Dibayar</th>
-                <th className="px-4 py-3">Sisa</th>
+                <th className="px-4 py-3">Status pesanan</th>
                 <th className="px-4 py-3">Portal</th>
               </tr>
             </thead>
@@ -363,8 +367,9 @@ export default function OrganizerProjectsPage() {
                     <div className="mt-1 h-1.5 w-24 bg-brand-goldMuted/30"><div className="h-full bg-brand-terracotta" style={{ width: `${p.wo_progress ?? woStageProgress(p.wo_stage, stages)}%` }} /></div>
                   </td>
                   <td className="px-4 py-3 text-[12px]">{rupiah(p.total_amount ?? p.wo_project_price)}</td>
-                  <td className="px-4 py-3 text-[12px]">{rupiah(p.paid_amount)}</td>
-                  <td className="px-4 py-3 text-[12px]">{rupiah(p.remaining_amount)}</td>
+                  <td className="px-4 py-3 text-[12px]">
+                    {p.order_payment_status ? PAYMENT_STATUS_LABEL[p.order_payment_status] || p.order_payment_status : "Tanpa pesanan"}
+                  </td>
                   <td className="px-4 py-3">
                     <Link href={`/organizer/app/projects/${p.id}`} className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Kelola →</Link>
                   </td>

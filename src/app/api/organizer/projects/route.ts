@@ -86,6 +86,28 @@ export async function GET(req: Request) {
   const { data: tasks } = ids.length
     ? await supabaseAdmin.from("project_tasks").select("wedding_profile_id, status").in("wedding_profile_id", ids)
     : { data: [] as { wedding_profile_id: string; status: string }[] }
+  // Client payment lives on the order; one order may cover several projects,
+  // so the list shows the order status instead of a fake per-project split.
+  const orderByProfile = new Map<string, { id: string; status: string }>()
+  if (ids.length > 0) {
+    const { data: links } = await supabaseAdmin
+      .from("client_order_items")
+      .select("wedding_profile_id, order_id")
+      .in("wedding_profile_id", ids)
+      .not("wedding_profile_id", "is", null)
+    const orderIds = [...new Set((links || []).map((row) => String(row.order_id)))]
+    const { data: orders } = orderIds.length
+      ? await supabaseAdmin.from("client_orders").select("id, payment_status").in("id", orderIds)
+      : { data: [] as { id: string; payment_status: string }[] }
+    const statusById = new Map((orders || []).map((order) => [String(order.id), order.payment_status]))
+    for (const link of links || []) {
+      const profileId = String(link.wedding_profile_id)
+      if (orderByProfile.has(profileId)) continue
+      const status = statusById.get(String(link.order_id))
+      if (status) orderByProfile.set(profileId, { id: String(link.order_id), status })
+    }
+  }
+
   const taskStats = new Map<string, { done: number; total: number }>()
   for (const task of tasks || []) {
     const row = taskStats.get(task.wedding_profile_id) || { done: 0, total: 0 }
@@ -97,14 +119,14 @@ export async function GET(req: Request) {
     projects: (data || []).map((p) => {
       const pkg = Array.isArray(p.wo_packages) ? p.wo_packages[0] : p.wo_packages
       const total = Number(p.wo_project_price ?? p.total_project_cost ?? pkg?.price ?? 0)
-      const amounts = projectAmounts(total, p.dp_amount, p.payment_status)
+      const order = orderByProfile.get(String(p.id)) || null
       return {
         ...p,
         stage_label: woStageLabel(p.wo_stage, stages),
         package_name: pkg?.name || "Tanpa paket",
-        total_amount: amounts.total,
-        paid_amount: amounts.paid,
-        remaining_amount: amounts.remaining,
+        total_amount: total,
+        order_id: order?.id || null,
+        order_payment_status: order?.status || null,
         tasks_done: taskStats.get(p.id)?.done || 0,
         tasks_total: taskStats.get(p.id)?.total || 0,
       }
@@ -219,23 +241,6 @@ export async function POST(req: Request) {
   const claimToken = createClaimToken()
   const claimExpiresAt = claimExpiry(7)
   const price = woPackage ? Number(woPackage.price) || 0 : 0
-
-  const paymentStatus = ["UNPAID", "PARTIAL_DP", "FULLY_PAID"].includes(String(body.payment_status))
-    ? String(body.payment_status)
-    : "UNPAID"
-  const dpRaw = Math.max(0, Number(body.dp_amount) || 0)
-  const dpAmount =
-    paymentStatus === "FULLY_PAID"
-      ? price > 0
-        ? price
-        : dpRaw
-      : price > 0
-        ? Math.min(price, dpRaw)
-        : dpRaw
-  const paymentMethod = String(body.payment_method || "").trim().slice(0, 60) || null
-  const paymentNote = String(body.payment_note || "").trim().slice(0, 500) || null
-  const paidAtRaw = String(body.paid_at || "").trim()
-  const paidAt = /^\d{4}-\d{2}-\d{2}$/.test(paidAtRaw) ? `${paidAtRaw}T00:00:00.000Z` : null
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from("wedding_profiles")
