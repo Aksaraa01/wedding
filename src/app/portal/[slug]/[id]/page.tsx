@@ -17,6 +17,7 @@ import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
 import PortalTaskList from "@/components/portal/PortalTaskList"
 import PortalNotificationsBell from "@/components/portal/PortalNotificationsBell"
 import PortalProjectNav from "@/components/portal/PortalProjectNav"
+import PortalProjectChips from "@/components/portal/PortalProjectChips"
 import PortalInstallPrompt from "@/components/portal/PortalInstallPrompt"
 import { getOrganizationOg } from "@/lib/orgOg"
 import TransitionLink from "@/components/TransitionLink"
@@ -202,6 +203,8 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
           <span className="material-symbols-outlined text-[16px]">chevron_left</span>
           Kembali ke pesanan
         </Link>
+
+        <PortalProjectChips />
 
         <section id="overview" className="scroll-mt-24 space-y-3">
           <div
