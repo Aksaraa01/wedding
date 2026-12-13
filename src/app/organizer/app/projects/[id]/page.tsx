@@ -685,10 +685,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 const pendingRow = latestReview?.status === "pending" ? latestReview : null
                 const rejectedRow = latestReview?.status === "rejected" ? latestReview : null
                 const approvedRow = latestReview?.status === "approved" ? latestReview : null
-                // Ops Aksaraa only handles the Aksaraa product: its order is either
-                // paid or not. Client→organizer money lives in Pesanan and never
-                // feeds this badge.
-                const opsPaid = rowOrder?.status === "paid"
+                // Ops Aksaraa only handles the product payment, and it settles in
+                // two states: belum bayar / sudah bayar.
+                const opsPaid = project?.payment_status === "FULLY_PAID"
                 const badge = opsPaid ? "Sudah bayar" : "Belum bayar"
                 const badgeClass = opsPaid
                   ? "border-emerald-300 bg-emerald-50 text-emerald-800"

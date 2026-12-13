@@ -111,6 +111,11 @@ export async function PUT(
         .from("wedding_profiles")
         .update({ payment_status: "FULLY_PAID" })
         .eq("id", profileId)
+      await supabaseAdmin
+        .from("organizer_orders")
+        .update({ status: "paid", paid_at: new Date().toISOString() })
+        .eq("wedding_profile_id", profileId)
+        .eq("status", "pending_payment")
       const { data: guests } = await supabaseAdmin
         .from("guests")
         .select("id, name, qr_token, slug")

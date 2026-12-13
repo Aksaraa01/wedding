@@ -165,6 +165,11 @@ export async function PATCH(
         .maybeSingle()
       if (queue?.id) await rebuildQueueFeatures(queue.id, id, primaryProduct)
     } else {
+      await supabaseAdmin
+        .from("organizer_orders")
+        .update({ status: "cancelled" })
+        .eq("wedding_profile_id", id)
+        .eq("status", "pending_payment")
       await cancelProfileQueue(id)
     }
   }
@@ -269,6 +274,11 @@ async function setRowProduct(input: {
       .maybeSingle()
     if (queue?.id) await rebuildQueueFeatures(queue.id, input.profileId, primaryProduct)
   } else if (!allRows.some((item) => item.product_code || entitlementOf(item))) {
+    await supabaseAdmin
+      .from("organizer_orders")
+      .update({ status: "cancelled" })
+      .eq("wedding_profile_id", input.profileId)
+      .eq("status", "pending_payment")
     await cancelProfileQueue(input.profileId)
   }
 
