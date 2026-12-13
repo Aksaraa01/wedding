@@ -85,6 +85,8 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
   const [busy, setBusy] = useState("")
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
+  const [confirmTarget, setConfirmTarget] = useState<{ ids: string[]; label: string } | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<{ itemId: string; name: string } | null>(null)
   const [selectedDrafts, setSelectedDrafts] = useState<string[]>([])
   const [editing, setEditing] = useState<Record<string, { name: string; event_date: string; details: OrderEventDetails }>>({})
   const [payment, setPayment] = useState({ status: "UNPAID", dp: 0, method: "", note: "" })
@@ -226,6 +228,17 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "cancelled" }),
     }, "Pesanan dibatalkan.")
+  }
+
+  async function removeItem() {
+    if (!deleteTarget) return
+    const target = deleteTarget
+    setDeleteTarget(null)
+    await call(
+      `/api/organizer/orders/${id}/items/${target.itemId}`,
+      { method: "DELETE" },
+      "Item dihapus dari pesanan.",
+    )
   }
 
   async function mergeSelected() {
@@ -408,7 +421,7 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button
-              onClick={() => confirmDrafts()}
+              onClick={() => setConfirmTarget({ ids: [], label: "semua draf" })}
               disabled={draftCount === 0 || busy !== ""}
               className="h-9 bg-brand-terracotta px-3 text-[9px] font-label-md uppercase tracking-[0.1em] text-white disabled:opacity-40"
             >
@@ -470,11 +483,32 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                       {draft.event_date ? formatIdDate(draft.event_date) : "Tanggal menyusul"} ·{" "}
                       {DRAFT_STATUS_LABEL[draft.status] || draft.status} · {items.length} item
                     </p>
-                    <p className="mt-1 text-[10px] leading-4 text-brand-slate">
-                      {items.length > 0
-                        ? items.map((item) => `${item.package_name}${item.qty > 1 ? ` × ${item.qty}` : ""}`).join(" · ")
-                        : "Tanpa item"}
-                    </p>
+                    {items.length > 0 ? (
+                      <div className="mt-1 space-y-0.5">
+                        {items.map((item) => (
+                          <div key={item.id} className="flex items-center gap-2 text-[10px] leading-4 text-brand-slate">
+                            <span className="min-w-0 flex-1 truncate">
+                              {item.package_name}
+                              {item.qty > 1 ? ` × ${item.qty}` : ""}
+                            </span>
+                            <span className="shrink-0">{rupiah(item.subtotal)}</span>
+                            {draft.status === "draft" && item.status !== "confirmed" && (
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget({ itemId: item.id, name: item.package_name })}
+                                disabled={busy !== ""}
+                                title="Hapus item dari pesanan"
+                                className="shrink-0 text-brand-slate hover:text-red-700 disabled:opacity-40"
+                              >
+                                <span className="material-symbols-outlined text-[14px]">delete</span>
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-1 text-[10px] leading-4 text-brand-slate">Tanpa item</p>
+                    )}
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
@@ -482,8 +516,8 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                     <button
                       type="button"
                       onClick={() => setEditing((prev) => ({ ...prev, [draft.id]: draftEdit }))}
-                      disabled={busy !== ""}
-                      title="Ubah tanggal dan detail"
+                      disabled={busy !== "" || draft.status !== "draft"}
+                      title={draft.status === "draft" ? "Ubah tanggal dan detail" : "Draf sudah dikonfirmasi"}
                       className="flex h-8 w-8 items-center justify-center border border-brand-border disabled:opacity-40"
                     >
                       <span className="material-symbols-outlined text-[16px]">edit</span>
@@ -503,7 +537,7 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                 {draft.status === "draft" && (
                   <button
                     type="button"
-                    onClick={() => confirmDrafts([draft.id])}
+                    onClick={() => setConfirmTarget({ ids: [draft.id], label: draft.name })}
                     disabled={busy !== ""}
                     className="h-8 border border-brand-terracotta px-3 text-[8px] font-label-md uppercase tracking-widest text-brand-terracotta disabled:opacity-40"
                   >
@@ -583,6 +617,67 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
           })}
         </div>
       </section>
+
+      {confirmTarget && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center" role="dialog" aria-modal="true">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5">
+            <h3 className="font-headline-sm text-lg leading-tight">Konfirmasi proyek?</h3>
+            <p className="mt-1 text-[12px] leading-5 text-brand-slate">
+              {confirmTarget.ids.length === 0
+                ? `${draftCount} draf akan dikonfirmasi menjadi proyek klien.`
+                : `Draf “${confirmTarget.label}” akan dikonfirmasi menjadi proyek klien.`}{" "}
+              Setelah dikonfirmasi, draf tidak bisa diedit lagi.
+            </p>
+            <div className="mt-4 grid gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  const target = confirmTarget
+                  setConfirmTarget(null)
+                  await confirmDrafts(target.ids.length ? target.ids : undefined)
+                }}
+                className="h-10 rounded-full bg-brand-terracotta text-[10px] font-label-md uppercase tracking-[0.12em] text-white"
+              >
+                Ya, konfirmasi
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmTarget(null)}
+                className="h-10 rounded-full border border-brand-border text-[10px] font-label-md uppercase tracking-[0.12em]"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center" role="dialog" aria-modal="true">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5">
+            <h3 className="font-headline-sm text-lg leading-tight">Hapus item?</h3>
+            <p className="mt-1 text-[12px] leading-5 text-brand-slate">
+              “{deleteTarget.name}” akan dihapus dari pesanan ini dan tidak lagi tampil di portal klien.
+            </p>
+            <div className="mt-4 grid gap-2">
+              <button
+                type="button"
+                onClick={removeItem}
+                className="h-10 rounded-full bg-red-700 text-[10px] font-label-md uppercase tracking-[0.12em] text-white"
+              >
+                Ya, hapus item
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="h-10 rounded-full border border-brand-border text-[10px] font-label-md uppercase tracking-[0.12em]"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <section className="space-y-2">
         <h2 className="text-[15px] font-semibold sm:text-xl">Proyek terkonfirmasi</h2>

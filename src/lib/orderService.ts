@@ -136,6 +136,7 @@ export async function createClientOrder(input: CreateOrderInput): Promise<Create
         .from("client_order_items")
         .select("*")
         .eq("order_id", existing.id)
+        .is("deleted_at", null)
         .order("sort_order", { ascending: true })
       return {
         ok: true,
@@ -256,6 +257,7 @@ export async function createClientOrder(input: CreateOrderInput): Promise<Create
           .from("client_order_items")
           .select("*")
           .eq("order_id", existing.id)
+          .is("deleted_at", null)
           .order("sort_order", { ascending: true })
         return {
           ok: true,
@@ -562,6 +564,7 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
     .from("client_order_items")
     .select("*")
     .eq("order_id", order.id)
+    .is("deleted_at", null)
     .order("sort_order", { ascending: true })
   const itemRows = (items || []) as OrderItemRow[]
   const itemsByDraft = new Map<string, OrderItemRow[]>()
@@ -1129,6 +1132,7 @@ async function orderDetail(order: OrderRow) {
       .from("client_order_items")
       .select("*")
       .eq("order_id", order.id)
+      .is("deleted_at", null)
       .order("sort_order", { ascending: true }),
     supabaseAdmin
       .from("client_order_drafts")
@@ -1198,6 +1202,7 @@ export async function listClientOrders(organizationId: string, userId: string) {
     .from("client_order_items")
     .select("order_id, package_name, qty, subtotal, event_date")
     .in("order_id", ids)
+    .is("deleted_at", null)
   const { data: drafts } = await supabaseAdmin
     .from("client_order_drafts")
     .select("order_id, status, wedding_profile_id")
@@ -1249,4 +1254,54 @@ export async function listClientProjects(organizationId: string, userId: string)
     .eq("wo_archived", false)
     .order("created_at", { ascending: false })
   return data || []
+}
+
+/** Items are removed softly: the row stays, the client and totals drop it. */
+export async function deleteOrderItem(input: {
+  organizationId: string
+  orderId: string
+  itemId: string
+}): Promise<{ error?: string; status?: number }> {
+  const order = await orderForOrg(input.orderId, input.organizationId)
+  if (!order) return { error: "Pesanan tidak ditemukan.", status: 404 }
+  if (order.status === "cancelled") return { error: "Pesanan sudah dibatalkan.", status: 409 }
+
+  const { data: item } = await supabaseAdmin
+    .from("client_order_items")
+    .select("id, draft_project_id, status")
+    .eq("id", input.itemId)
+    .eq("order_id", order.id)
+    .is("deleted_at", null)
+    .maybeSingle()
+  if (!item) return { error: "Item tidak ditemukan.", status: 404 }
+  if (item.status === "confirmed") {
+    return { error: "Item yang sudah menjadi proyek tidak bisa dihapus.", status: 409 }
+  }
+
+  const { error } = await supabaseAdmin
+    .from("client_order_items")
+    .update({ deleted_at: isoNow() })
+    .eq("id", item.id)
+  if (error) return { error: error.message, status: 500 }
+
+  const { data: remaining } = await supabaseAdmin
+    .from("client_order_items")
+    .select("subtotal")
+    .eq("order_id", order.id)
+    .is("deleted_at", null)
+  const total = (remaining || []).reduce((sum, row) => sum + Number(row.subtotal || 0), 0)
+  await supabaseAdmin.from("client_orders").update({ total, updated_at: isoNow() }).eq("id", order.id)
+
+  if (item.draft_project_id) {
+    const { data: draftItems } = await supabaseAdmin
+      .from("client_order_items")
+      .select("id")
+      .eq("draft_project_id", item.draft_project_id)
+      .is("deleted_at", null)
+    if (!draftItems || draftItems.length === 0) {
+      await supabaseAdmin.from("client_order_drafts").delete().eq("id", item.draft_project_id)
+    }
+  }
+
+  return {}
 }
