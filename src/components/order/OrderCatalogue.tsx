@@ -15,6 +15,7 @@ export type OrderPackage = {
   name: string
   description: string | null
   category?: string | null
+  group_name?: string | null
   price: number
   inclusions: string[]
   cover_url: string | null

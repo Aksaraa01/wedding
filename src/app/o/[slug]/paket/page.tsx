@@ -48,7 +48,7 @@ export default async function OrganizationOrderPage({
 
   const { data: packages } = await supabaseAdmin
     .from("wo_packages")
-    .select("id, name, description, category, price, inclusions, cover_url, media, is_featured")
+    .select("id, name, description, category, group_name, price, inclusions, cover_url, media, is_featured")
     .eq("organization_id", org.id)
     .eq("is_active", true)
     .order("sort_order", { ascending: true })
@@ -91,7 +91,7 @@ export default async function OrganizationOrderPage({
       }}
       vertical={org.vertical}
       fields={resolveOrderFormFields(org.vertical, (site?.content as { orderForm?: { fields?: unknown } } | null)?.orderForm?.fields)}
-      packages={rows.map((pkg) => ({ ...pkg, price: Number(pkg.price) || 0, inclusions: pkg.inclusions || [], media: pkg.media || [] }))}
+      packages={rows.map((pkg) => ({ ...pkg, category: pkg.group_name || pkg.category || null, price: Number(pkg.price) || 0, inclusions: pkg.inclusions || [], media: pkg.media || [] }))}
       source="website"
       loggedIn={Boolean(couple)}
       initialName={initialName}
