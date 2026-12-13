@@ -1,5 +1,6 @@
 "use client"
 
+import CopyTextButton from "@/components/common/CopyTextButton"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 
@@ -16,6 +17,7 @@ export type PortalOrderView = {
 
 export type PortalProjectView = {
   id: string
+  number: string
   name: string
   dateLabel: string
   packageName: string
@@ -93,7 +95,10 @@ export default function PortalAccountTabs({ slug, accent, orders, projects, init
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Pesanan {order.number}</p>
+                      <p className="flex items-center gap-1 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
+                        Pesanan {order.number}
+                        <CopyTextButton value={order.number} label="nomor pesanan" />
+                      </p>
                       <p className="mt-0.5 text-[16px] font-semibold leading-tight">{order.total}</p>
                       <p className="mt-0.5 text-[10px] text-[#6b6259]">{order.dateLabel} · {order.itemsCount} item</p>
                     </div>
@@ -126,6 +131,10 @@ export default function PortalAccountTabs({ slug, accent, orders, projects, init
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[15px] font-semibold leading-tight">{project.name}</p>
+                      <p className="mt-0.5 flex items-center gap-1 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
+                        {project.number}
+                        <CopyTextButton value={project.number} label="nomor proyek" />
+                      </p>
                       <p className="mt-0.5 text-[10px] text-[#6b6259]">{project.dateLabel} · {project.packageName}</p>
                     </div>
                     <span className="material-symbols-outlined text-[18px]" style={{ color: accent }}>favorite</span>

@@ -1,3 +1,5 @@
+import { projectNumber } from "@/lib/referenceNumbers"
+import CopyTextButton from "@/components/common/CopyTextButton"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import Link from "next/link"
@@ -68,7 +70,10 @@ export default async function PortalOrderDetailPage({
             <span className="material-symbols-outlined text-[18px]">chevron_left</span>
           </Link>
           <div className="min-w-0">
-            <p className="text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">Pesanan {orderNumber(order.id)}</p>
+            <p className="flex items-center gap-1 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
+              Pesanan {orderNumber(order.id)}
+              <CopyTextButton value={orderNumber(order.id)} label="nomor pesanan" />
+            </p>
             <p className="text-[13px] font-semibold leading-tight truncate">{org.name}</p>
           </div>
         </div>
@@ -167,6 +172,10 @@ export default async function PortalOrderDetailPage({
                 >
                   <p className="text-[14px] font-semibold leading-tight">
                     {String(profile.bride_name)}{profile.groom_name ? ` & ${String(profile.groom_name)}` : ""}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
+                    {projectNumber({ id: String(profile.id) })}
+                    <CopyTextButton value={projectNumber({ id: String(profile.id) })} label="nomor proyek" />
                   </p>
                   <p className="mt-0.5 text-[10px] text-[#6b6259]">
                     {profile.estimated_wedding_date ? formatIdDate(String(profile.estimated_wedding_date)) : "Tanggal menyusul"}

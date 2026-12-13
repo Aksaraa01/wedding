@@ -1,3 +1,4 @@
+import { projectNumber } from "@/lib/referenceNumbers"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -154,6 +155,7 @@ export default async function PortalHomePage({
     const pkg = Array.isArray(project.wo_packages) ? project.wo_packages[0] : project.wo_packages
     return {
       id: project.id,
+      number: projectNumber(project),
       name: `${project.bride_name}${project.groom_name ? ` & ${project.groom_name}` : ""}`,
       dateLabel: formatIdDate(project.estimated_wedding_date),
       packageName: pkg?.name || "Paket organizer",

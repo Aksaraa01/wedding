@@ -167,9 +167,12 @@ export default function OrganizerOrdersPage() {
                 {filtered.map((order) => (
                   <tr key={order.id} className="hover:bg-brand-cream/60">
                     <td className="px-4 py-3">
-                      <Link href={`/organizer/app/orders/${order.id}`} className="font-semibold hover:text-brand-terracotta">
-                        {orderNumber({ id: order.id })}
-                      </Link>
+                      <span className="flex items-center gap-1">
+                        <Link href={`/organizer/app/orders/${order.id}`} className="font-semibold hover:text-brand-terracotta">
+                          {orderNumber({ id: order.id })}
+                        </Link>
+                        <CopyTextButton value={orderNumber({ id: order.id })} label="nomor pesanan" />
+                      </span>
                       <p className="text-[10px] text-brand-slate">{order.projects_count}/{order.drafts_count} proyek</p>
                     </td>
                     <td className="px-4 py-3 text-[12px]">

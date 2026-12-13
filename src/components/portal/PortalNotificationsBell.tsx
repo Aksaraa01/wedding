@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { enableClientPush } from "@/lib/pushClient"
 
 type ClientNotification = {
@@ -212,7 +213,7 @@ export default function PortalNotificationsBell({ profileId, accent }: PortalNot
         </div>
       )}
 
-      {promptOpen && (
+      {promptOpen && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center" role="dialog" aria-modal="true">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
             <p className="text-[9px] font-label-md uppercase tracking-[0.18em] text-[#6b6259]">Notifikasi</p>
@@ -246,7 +247,8 @@ export default function PortalNotificationsBell({ profileId, accent }: PortalNot
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

@@ -20,9 +20,9 @@ export default function CopyTextButton({ value, label, className = "" }: Props) 
       }}
       aria-label={`Salin ${label}`}
       title={`Salin ${label}`}
-      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center border border-brand-border text-brand-slate hover:text-brand-charcoal ${className}`}
+      className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center border border-brand-border/70 text-brand-slate hover:text-brand-charcoal ${className}`}
     >
-      <span className="material-symbols-outlined text-[13px]">content_copy</span>
+      <span className="material-symbols-outlined text-[11px]">content_copy</span>
     </button>
   )
 }
