@@ -7,6 +7,8 @@ type Contactable = { brand?: { name?: string | null; whatsapp?: string | null } 
  * white-labelled, Aksaraa only as the platform fallback.
  */
 export function brandWhatsapp(profile: Contactable): string {
-  const digits = String(profile?.brand?.whatsapp || "").replace(/\D/g, "")
-  return digits.length >= 8 ? digits : AKSARAA_WA_NUMBER
+  let digits = String(profile?.brand?.whatsapp || "").replace(/\D/g, "")
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`
+  else if (digits.startsWith("8")) digits = `62${digits}`
+  return digits.length >= 9 ? digits : AKSARAA_WA_NUMBER
 }
