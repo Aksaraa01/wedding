@@ -14,17 +14,26 @@ export async function requireCoupleProfile(
   profileId: string,
 ): Promise<{ ok: true; profile: PortalProfile } | { ok: false; res: NextResponse }> {
   const session = await verifySession(getSessionToken(req, COUPLE_COOKIE), "couple")
-  if (!session || session.sub !== profileId) {
+  if (!session?.sub) {
     return { ok: false, res: NextResponse.json({ error: "Sesi klien tidak valid. Silakan login ulang." }, { status: 401 }) }
   }
 
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("id, organization_id, slug")
+    .select("id, organization_id, slug, user_id")
     .eq("id", profileId)
     .maybeSingle()
 
   if (!profile) return { ok: false, res: NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 }) }
+  const owns = session.sub === profileId || (profile.user_id && profile.user_id === session.sub)
+  if (!owns) {
+    return { ok: false, res: NextResponse.json({ error: "Sesi klien tidak valid. Silakan login ulang." }, { status: 401 }) }
+  }
+  // A portal session belongs to one organization; it must not open another
+  // organizer's portal even when the same phone owns an account there.
+  if (session.org && profile.organization_id && profile.organization_id !== session.org) {
+    return { ok: false, res: NextResponse.json({ error: "Sesi ini bukan untuk organizer tersebut." }, { status: 403 }) }
+  }
   return { ok: true, profile: profile as PortalProfile }
 }
 
@@ -35,17 +44,17 @@ export async function requireCoupleProfile(
  */
 export async function resolveCoupleUser(
   req: Request,
-): Promise<{ userId: string; legacyProfileId: string | null } | null> {
+): Promise<{ userId: string; legacyProfileId: string | null; org: string | null } | null> {
   const session = await verifySession(getSessionToken(req, COUPLE_COOKIE), "couple")
   if (!session?.sub) return null
 
   const { data: user } = await supabaseAdmin.from("users").select("id").eq("id", session.sub).maybeSingle()
-  if (user) return { userId: user.id, legacyProfileId: null }
+  if (user) return { userId: user.id, legacyProfileId: null, org: session.org || null }
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
     .select("id, user_id")
     .eq("id", session.sub)
     .maybeSingle()
-  if (profile?.user_id) return { userId: profile.user_id, legacyProfileId: profile.id }
+  if (profile?.user_id) return { userId: profile.user_id, legacyProfileId: profile.id, org: session.org || null }
   return null
 }

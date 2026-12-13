@@ -46,6 +46,7 @@ export async function POST(req: Request) {
 
     let profile: { id: string; slug: string; bride_name: string; groom_name: string } | null = null
     let redirect = ""
+    let sessionOrgId: string | null = null
 
     // The portal is organizer-scoped: verify the project PIN, not the global
     // account PIN, so an organizer never needs (or sees) the account secret.
@@ -60,6 +61,16 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Nomor handphone atau PIN tidak sesuai" }, { status: 401 })
       }
 
+      // Per-organization credential: the same phone may have another account
+      // (with another PIN) at a different organizer or on the direct site.
+      const { data: orgAccount } = await supabaseAdmin
+        .from("client_org_accounts")
+        .select("pin")
+        .eq("organization_id", org.id)
+        .eq("phone", normalizedPhone)
+        .maybeSingle()
+      const accountPin = orgAccount?.pin || user.pin
+
       const { data: profiles } = await supabaseAdmin
         .from("wedding_profiles")
         .select("id, slug, bride_name, groom_name, access_pin")
@@ -68,13 +79,13 @@ export async function POST(req: Request) {
         .order("created_at", { ascending: true })
 
       const match = (profiles || []).find((row) => {
-        const effective = row.access_pin || user.pin
+        const effective = row.access_pin || accountPin
         return Boolean(effective) && String(effective) === cleanPin
       })
 
-      // Order-only clients have no project yet: a correct account PIN is enough
+      // Order-only clients have no project yet: the organization PIN is enough
       // to reach the portal home (orders + confirmed projects).
-      const hasAccountPin = Boolean(user.pin) && String(user.pin) === cleanPin
+      const hasAccountPin = Boolean(accountPin) && String(accountPin) === cleanPin
       if (!match && !hasAccountPin) {
         return NextResponse.json({ error: "Nomor handphone atau PIN tidak sesuai" }, { status: 401 })
       }
@@ -87,6 +98,7 @@ export async function POST(req: Request) {
         }
       }
       redirect = `/portal/${org.slug}`
+      sessionOrgId = String(org.id)
     } else {
       if (!user.pin || String(user.pin) !== cleanPin) {
         return NextResponse.json(
@@ -114,7 +126,10 @@ export async function POST(req: Request) {
 
     // The session is identity-scoped (users.id). Legacy profile-scoped tokens
     // stay valid: access checks accept both shapes.
-    const token = await signSession({ sub: user.id, scope: "couple" }, COUPLE_TTL_SECONDS)
+    const token = await signSession(
+      { sub: user.id, scope: "couple", ...(sessionOrgId ? { org: sessionOrgId } : {}) },
+      COUPLE_TTL_SECONDS,
+    )
     const res = NextResponse.json({
       success: true,
       redirect,

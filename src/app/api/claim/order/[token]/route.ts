@@ -114,7 +114,7 @@ export async function POST(
     )
   }
 
-  const session = await signSession({ sub: result.userId, scope: "couple" }, COUPLE_TTL_SECONDS)
+  const session = await signSession({ sub: result.userId, scope: "couple", org: String(result.organization.id) }, COUPLE_TTL_SECONDS)
   const res = NextResponse.json({
     success: true,
     redirect: `/portal/${result.organization.slug}`,

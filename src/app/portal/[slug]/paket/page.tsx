@@ -33,7 +33,7 @@ export default async function PortalOrderCataloguePage({
   const store = await cookies()
   const cookieHeader = store.getAll().map((c) => `${c.name}=${c.value}`).join("; ")
   const couple = await resolveCoupleUser(new Request("http://internal/portal", { headers: { cookie: cookieHeader } }))
-  if (!couple) redirect(`/portal/${slug}`)
+  if (!couple || (couple.org && couple.org !== org.id)) redirect(`/portal/${slug}`)
 
   const { data: site } = await supabaseAdmin
     .from("organization_sites")

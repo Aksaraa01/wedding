@@ -41,6 +41,7 @@ export default async function PortalOrderDetailPage({
   const cookieHeader = store.getAll().map((c) => `${c.name}=${c.value}`).join("; ")
   const couple = await resolveCoupleUser(new Request("http://internal/portal", { headers: { cookie: cookieHeader } }))
   if (!couple) redirect(`/portal/${slug}`)
+  if (couple.org && couple.org !== org.id) redirect(`/portal/${slug}`)
 
   const detail = await getClientOrder(org.id, couple.userId, orderId)
   if (!detail) notFound()

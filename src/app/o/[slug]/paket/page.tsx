@@ -55,7 +55,8 @@ export default async function OrganizationOrderPage({
 
   const store = await cookies()
   const cookieHeader = store.getAll().map((c) => `${c.name}=${c.value}`).join("; ")
-  const couple = await resolveCoupleUser(new Request("http://internal/order", { headers: { cookie: cookieHeader } }))
+  const session = await resolveCoupleUser(new Request("http://internal/order", { headers: { cookie: cookieHeader } }))
+  const couple = session && (!session.org || session.org === org.id) ? session : null
 
   let initialName = ""
   let initialPhone = ""

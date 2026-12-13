@@ -74,7 +74,8 @@ export default async function PortalHomePage({
 
   const store = await cookies()
   const cookieHeader = store.getAll().map((c) => `${c.name}=${c.value}`).join("; ")
-  const couple = await resolveCoupleUser(new Request("http://internal/portal", { headers: { cookie: cookieHeader } }))
+  const session = await resolveCoupleUser(new Request("http://internal/portal", { headers: { cookie: cookieHeader } }))
+  const couple = session && (!session.org || session.org === org.id) ? session : null
 
   const orders = couple ? await listClientOrders(org.id, couple.userId) : []
   const projects = couple ? await listClientProjects(org.id, couple.userId) : []
@@ -198,7 +199,7 @@ export default async function PortalHomePage({
         <p className="text-center text-[9px] uppercase tracking-[0.12em] text-[#9a9188]">© {new Date().getFullYear()} {org.name} · Portal klien</p>
       </div>
 
-      {projects[0]?.id && <PortalInstallPrompt profileId={String(projects[0].id)} accent={accent} />}
+      {projects[0]?.id && <PortalInstallPrompt profileId={String(projects[0].id)} accent={accent} orgKey={org.slug} />}
 
       <PortalTabBar
         items={[

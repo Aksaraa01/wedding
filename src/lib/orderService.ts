@@ -350,7 +350,7 @@ export type ClaimOrderResult =
       ok: true
       userId: string
       order: OrderRow
-      organization: { slug: string; name: string }
+      organization: { id: string; slug: string; name: string }
     }
   | { ok: false; error: string; status: number; redirect?: string }
 
@@ -379,27 +379,32 @@ export async function claimClientOrder(input: ClaimOrderInput): Promise<ClaimOrd
     return { ok: false, error: "Tautan klaim sudah kedaluwarsa. Hubungi organizer Anda.", status: 410 }
   }
 
+  // Accounts are per organization: the same phone may already have an account
+  // at another organizer (or the direct Aksaraa site) with a different PIN.
+  const { data: existingOrgAccount } = await supabaseAdmin
+    .from("client_org_accounts")
+    .select("id, pin")
+    .eq("organization_id", org.id)
+    .eq("phone", order.phone)
+    .maybeSingle()
+
   const { data: existingUser } = await supabaseAdmin
     .from("users")
-    .select("id, pin")
+    .select("id")
     .eq("phone_number", order.phone)
     .maybeSingle()
 
   let userId = existingUser?.id as string | undefined
 
-  if (userId) {
-    if (!existingUser?.pin) {
-      return {
-        ok: false,
-        error: "Nomor ini sudah terdaftar tetapi PIN belum diatur. Hubungi organizer Anda.",
-        status: 409,
-      }
+  if (existingOrgAccount) {
+    if (String(existingOrgAccount.pin) !== pin) {
+      return { ok: false, error: "PIN tidak sesuai untuk akun organizer ini.", status: 401 }
     }
-    if (String(existingUser.pin) !== pin) {
-      return { ok: false, error: "PIN tidak sesuai untuk nomor WhatsApp ini.", status: 401 }
-    }
-  } else {
-    if (pin !== confirm) return { ok: false, error: "Konfirmasi PIN tidak sama.", status: 400 }
+  } else if (pin !== confirm) {
+    return { ok: false, error: "Konfirmasi PIN tidak sama.", status: 400 }
+  }
+
+  if (!userId) {
     const email = `${org.slug}-${String(order.id).slice(0, 8)}@organizer.aksaraa.com`
     const { data: created, error } = await supabaseAdmin
       .from("users")
@@ -408,7 +413,9 @@ export async function claimClientOrder(input: ClaimOrderInput): Promise<ClaimOrd
         password_hash: `wo-order-${order.id.slice(0, 8)}`,
         phone_number: order.phone,
         role: "CLIENT",
-        pin,
+        // The portal credential lives in client_org_accounts; the direct
+        // Aksaraa PIN stays unset so the two accounts never share a PIN.
+        pin: null,
       })
       .select("id")
       .single()
@@ -416,16 +423,23 @@ export async function claimClientOrder(input: ClaimOrderInput): Promise<ClaimOrd
       // A concurrent claim may have created the identity already.
       const { data: retry } = await supabaseAdmin
         .from("users")
-        .select("id, pin")
+        .select("id")
         .eq("phone_number", order.phone)
         .maybeSingle()
-      if (!retry || String(retry.pin) !== pin) {
+      if (!retry) {
         return { ok: false, error: error?.message || "Gagal membuat akun klien.", status: 500 }
       }
       userId = retry.id
     } else {
       userId = created.id
     }
+  }
+
+  if (!existingOrgAccount && userId) {
+    await supabaseAdmin.from("client_org_accounts").upsert(
+      { organization_id: org.id, user_id: userId, phone: order.phone, pin },
+      { onConflict: "organization_id,phone" },
+    )
   }
 
   const now = isoNow()
@@ -464,7 +478,7 @@ export async function claimClientOrder(input: ClaimOrderInput): Promise<ClaimOrd
     ok: true,
     userId: String(userId),
     order: { ...(order as OrderRow), status: "pending", user_id: String(userId) } as OrderRow,
-    organization: { slug: org.slug, name: org.name },
+    organization: { id: String(org.id), slug: org.slug, name: org.name },
   }
 }
 

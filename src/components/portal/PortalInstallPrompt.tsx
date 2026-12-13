@@ -8,14 +8,26 @@ type InstallEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>
 }
 
-export default function PortalInstallPrompt({ profileId, accent }: { profileId: string; accent: string }) {
+const INSTALLED_ORG_KEY = "portal_installed_org"
+
+export default function PortalInstallPrompt({
+  profileId,
+  accent,
+  orgKey,
+}: {
+  profileId: string
+  accent: string
+  /** Organization/slug that owns this portal; the prompt state is per org. */
+  orgKey?: string
+}) {
   const [open, setOpen] = useState(false)
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null)
   const [permission, setPermission] = useState<string>("default")
   const [note, setNote] = useState("")
   const [busy, setBusy] = useState(false)
 
-  const storageKey = `portal_prompt_seen:${profileId}`
+  const scope = orgKey || profileId
+  const storageKey = `portal_prompt_seen:${scope}`
   const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
 
   useEffect(() => {
@@ -28,16 +40,29 @@ export default function PortalInstallPrompt({ profileId, accent }: { profileId: 
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+
+    // Installs are per organization: installing organizer A must not hide the
+    // prompt when the same device opens organizer B's portal.
+    const installedOrg = localStorage.getItem(INSTALLED_ORG_KEY)
+    if (standalone && !installedOrg) localStorage.setItem(INSTALLED_ORG_KEY, scope)
+    const installedForThisOrg = (standalone && installedOrg === scope) || (!standalone && installedOrg === scope)
+    const onInstalled = () => {
+      localStorage.setItem(INSTALLED_ORG_KEY, scope)
+      setNote("Aplikasi organizer ini sudah dipasang.")
+    }
+    window.addEventListener("appinstalled", onInstalled)
+
     let timer: ReturnType<typeof setTimeout> | undefined
     const seenAt = Number(localStorage.getItem(storageKey) || 0)
-    if (!standalone && Date.now() - seenAt > SNOOZE_MS) {
+    if (!installedForThisOrg && Date.now() - seenAt > SNOOZE_MS) {
       timer = setTimeout(() => setOpen(true), 1400)
     }
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt)
+      window.removeEventListener("appinstalled", onInstalled)
       if (timer) clearTimeout(timer)
     }
-  }, [storageKey])
+  }, [storageKey, scope])
 
   function dismiss() {
     localStorage.setItem(storageKey, String(Date.now()))
@@ -119,14 +144,14 @@ export default function PortalInstallPrompt({ profileId, accent }: { profileId: 
               <p className="mt-0.5 text-[11px] leading-5 text-brand-slate">
                 {notificationsOn ? "Notifikasi sudah aktif di perangkat ini." : "Dapatkan kabar progres, task, dan undangan."}
               </p>
-              {!notificationsOn && permission !== "unsupported" && (
+              {permission !== "unsupported" && permission !== "denied" && (
                 <button
                   onClick={enableNotifications}
                   disabled={busy}
                   className="mt-2 rounded-full px-4 py-2 text-[10px] font-label-md uppercase tracking-[0.12em] text-white disabled:opacity-50"
                   style={{ backgroundColor: accent }}
                 >
-                  Aktifkan notifikasi
+                  {notificationsOn ? "Aktifkan untuk organizer ini" : "Aktifkan notifikasi"}
                 </button>
               )}
               {permission === "denied" && (

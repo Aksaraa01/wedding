@@ -49,6 +49,9 @@ export async function POST(req: Request) {
   if (source === "portal" && !couple) {
     return NextResponse.json({ error: "Sesi klien tidak valid. Silakan login ulang." }, { status: 401 })
   }
+  if (couple?.org && couple.org !== org.id) {
+    return NextResponse.json({ error: "Sesi ini bukan untuk organizer tersebut." }, { status: 403 })
+  }
 
   // An existing session only owns this order when it is the same phone. A
   // visitor browsing another organizer's site (or typing a different number)
