@@ -199,7 +199,7 @@ export default async function PortalHomePage({
         <p className="text-center text-[9px] uppercase tracking-[0.12em] text-[#9a9188]">© {new Date().getFullYear()} {org.name} · Portal klien</p>
       </div>
 
-      {projects[0]?.id && <PortalInstallPrompt profileId={String(projects[0].id)} accent={accent} orgKey={org.slug} />}
+      <PortalInstallPrompt profileId={projects[0]?.id ? String(projects[0].id) : ""} accent={accent} orgKey={org.slug} />
 
       <PortalTabBar
         items={[

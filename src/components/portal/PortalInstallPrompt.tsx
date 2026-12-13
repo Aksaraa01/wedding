@@ -83,6 +83,10 @@ export default function PortalInstallPrompt({
   }
 
   async function enableNotifications() {
+    if (!profileId) {
+      setNote("Notifikasi aktif setelah organizer mengonfirmasi proyek Anda.")
+      return
+    }
     setBusy(true)
     try {
       const result = await enableClientPush(profileId)
@@ -142,9 +146,13 @@ export default function PortalInstallPrompt({
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-semibold">Aktifkan notifikasi</p>
               <p className="mt-0.5 text-[11px] leading-5 text-brand-slate">
-                {notificationsOn ? "Notifikasi sudah aktif di perangkat ini." : "Dapatkan kabar progres, task, dan undangan."}
+                {!profileId
+                  ? "Notifikasi bisa diaktifkan setelah organizer mengonfirmasi proyek Anda."
+                  : notificationsOn
+                    ? "Notifikasi sudah aktif di perangkat ini."
+                    : "Dapatkan kabar progres, task, dan undangan."}
               </p>
-              {permission !== "unsupported" && permission !== "denied" && (
+              {profileId && permission !== "unsupported" && permission !== "denied" && (
                 <button
                   onClick={enableNotifications}
                   disabled={busy}
