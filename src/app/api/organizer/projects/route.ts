@@ -108,6 +108,20 @@ export async function GET(req: Request) {
     }
   }
 
+  // A project may hold several packages; the list total must be their sum.
+  const packageTotals = new Map<string, number>()
+  if (ids.length > 0) {
+    const { data: packageRows } = await supabaseAdmin
+      .from("profile_packages")
+      .select("profile_id, price, qty")
+      .in("profile_id", ids)
+    for (const row of packageRows || []) {
+      const profileId = String(row.profile_id)
+      const amount = (Number(row.price) || 0) * (Number(row.qty) || 1)
+      packageTotals.set(profileId, (packageTotals.get(profileId) || 0) + amount)
+    }
+  }
+
   const taskStats = new Map<string, { done: number; total: number }>()
   for (const task of tasks || []) {
     const row = taskStats.get(task.wedding_profile_id) || { done: 0, total: 0 }
@@ -118,7 +132,8 @@ export async function GET(req: Request) {
   return NextResponse.json({
     projects: (data || []).map((p) => {
       const pkg = Array.isArray(p.wo_packages) ? p.wo_packages[0] : p.wo_packages
-      const total = Number(p.wo_project_price ?? p.total_project_cost ?? pkg?.price ?? 0)
+      const packaged = packageTotals.get(String(p.id)) || 0
+      const total = packaged > 0 ? packaged : Number(p.wo_project_price ?? p.total_project_cost ?? pkg?.price ?? 0)
       const order = orderByProfile.get(String(p.id)) || null
       return {
         ...p,

@@ -245,8 +245,10 @@ export default function OrganizerProjectsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-label-md text-[10px] uppercase tracking-[0.2em] text-brand-terracotta mb-2">Proyek</p>
-          <h1 className="font-headline-md text-3xl">Klien & pernikahan</h1>
-          <p className="mt-2 text-sm text-brand-slate">{filtered.length} proyek. Setiap proyek punya portal klien dan link undangan sendiri.</p>
+          <h1 className="font-headline-md text-3xl">Klien & proyek</h1>
+          <p className="mt-2 text-sm text-brand-slate">
+            {filtered.length} proyek. Setiap proyek punya portal klien, status, dan progresnya sendiri.
+          </p>
         </div>
         <button onClick={() => { setOpen(true); setError("") }} className="bg-brand-charcoal text-brand-cream px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em]">
           + Proyek baru

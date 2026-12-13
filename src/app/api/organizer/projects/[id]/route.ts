@@ -25,7 +25,7 @@ export async function GET(
   const guard = await requireWoProject(req, id)
   if (!guard.ok) return guard.res
 
-  const [profile, updates, tasks] = await Promise.all([
+  const [profile, updates, tasks, packageRows, reviewRows] = await Promise.all([
     supabaseAdmin
       .from("wedding_profiles")
       .select(
@@ -45,6 +45,19 @@ export async function GET(
       .eq("wedding_profile_id", id)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
+    // A project can hold several organizer packages (merged order drafts), so
+    // the page lists every row instead of only the profile's main package.
+    supabaseAdmin
+      .from("profile_packages")
+      .select("id, wo_package_id, package_name, price, qty, is_primary, product_code, created_at, wo_packages (name, price, inclusions, entitlement_package_code)")
+      .eq("profile_id", id)
+      .order("created_at", { ascending: true }),
+    supabaseAdmin
+      .from("package_review_requests")
+      .select("id, kind, status, current_package_type, requested_package_type, note, created_at, reviewed_at")
+      .eq("wedding_profile_id", id)
+      .order("created_at", { ascending: false })
+      .limit(20),
   ])
 
   if (!profile.data) return NextResponse.json({ error: "Proyek tidak ditemukan." }, { status: 404 })
@@ -61,8 +74,25 @@ export async function GET(
     .limit(1)
     .maybeSingle()
 
+  const projectPackages = (packageRows.data || []) as {
+    id: string
+    package_name: string
+    price: number | string
+    qty: number | null
+    is_primary: boolean | null
+    product_code: string | null
+    wo_packages: { entitlement_package_code: string | null } | { entitlement_package_code: string | null }[] | null
+  }[]
+  const packagesTotal = projectPackages.reduce(
+    (sum, row) => sum + (Number(row.price) || 0) * (Number(row.qty) || 1),
+    0,
+  )
+
   return NextResponse.json({
     pending_review: pendingReview,
+    project_packages: projectPackages,
+    reviews: reviewRows.data || [],
+    packages_total: packagesTotal,
     client_order_id: orderLink?.order_id || null,
     project: {
       ...profile.data,

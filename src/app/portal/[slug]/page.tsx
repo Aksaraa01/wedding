@@ -8,6 +8,7 @@ import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
 import PortalInstallPrompt from "@/components/portal/PortalInstallPrompt"
 import PortalAccountTabs from "@/components/portal/PortalAccountTabs"
 import PortalTabBar from "@/components/portal/PortalTabBar"
+import PortalNotificationsBell from "@/components/portal/PortalNotificationsBell"
 import { getOrganizationOg } from "@/lib/orgOg"
 import { resolveCoupleUser } from "@/lib/portalAuth"
 import { listClientOrders, listClientProjects } from "@/lib/orderService"
@@ -160,18 +161,7 @@ export default async function PortalHomePage({
             <span className="font-label-md text-[9px] sm:text-[10px] uppercase tracking-[0.1em] leading-tight line-clamp-2 max-w-[150px] sm:max-w-none">{org.name}</span>
           </Link>
           <div className="flex items-center gap-1.5 shrink-0">
-            {waDigits && (
-              <a
-                href={`https://wa.me/${waDigits}`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Hubungi organizer via WhatsApp"
-                className="w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 border border-black/15 flex items-center justify-center gap-1 text-[10px] font-label-md uppercase tracking-[0.14em]"
-              >
-                <span className="material-symbols-outlined text-[18px] sm:hidden">chat</span>
-                <span className="hidden sm:inline">Hubungi organizer</span>
-              </a>
-            )}
+            {projects[0]?.id && <PortalNotificationsBell profileId={String(projects[0].id)} accent={accent} />}
             <PortalLogoutButton slug={org.slug} />
           </div>
         </div>
@@ -211,8 +201,8 @@ export default async function PortalHomePage({
           { href: `/portal/${org.slug}?tab=projects`, label: "Proyek", icon: "favorite", active: initialTab === "projects" },
           { href: `/portal/${org.slug}/paket`, label: "Paket", icon: "shopping_bag" },
           waDigits
-            ? { href: `https://wa.me/${waDigits}`, label: "WO", icon: "chat", external: true }
-            : { href: `/o/${org.slug}`, label: "WO", icon: "chat" },
+            ? { href: `https://wa.me/${waDigits}`, label: "Kontak", icon: "chat", external: true }
+            : { href: `/o/${org.slug}`, label: "Kontak", icon: "chat" },
         ]}
       />
     </main>

@@ -1,0 +1,165 @@
+import { NextResponse } from "next/server"
+import { supabaseAdmin } from "@/lib/supabase"
+import { canEditProjects, requireWoProject } from "@/lib/woAuth"
+import { requestPackageReview } from "@/lib/packageReview"
+import { cancelProfileQueue, ensureProfileQueue, rebuildQueueFeatures } from "@/lib/opsQueue"
+import { notifyOrganization } from "@/lib/organizerNotifications"
+
+export const dynamic = "force-dynamic"
+
+type PackageRow = {
+  id: string
+  package_name: string
+  price: number | string
+  qty: number | null
+  is_primary: boolean | null
+  wo_package_id?: string | null
+  wo_packages: { entitlement_package_code: string | null } | { entitlement_package_code: string | null }[] | null
+}
+
+function entitlementOf(row: PackageRow | null | undefined): string | null {
+  if (!row) return null
+  const pkg = Array.isArray(row.wo_packages) ? row.wo_packages[0] : row.wo_packages
+  return pkg?.entitlement_package_code || null
+}
+
+/** Swap one organizer package inside a project that may hold several. */
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string; packageId: string }> },
+) {
+  const { id, packageId } = await params
+  const guard = await requireWoProject(req, id)
+  if (!guard.ok) return guard.res
+  if (!canEditProjects(guard.member.role)) {
+    return NextResponse.json({ error: "Peran Anda hanya dapat melihat." }, { status: 403 })
+  }
+
+  let body: { wo_package_id?: string }
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Data tidak valid." }, { status: 400 })
+  }
+
+  const nextPackageId = String(body.wo_package_id || "")
+  if (!nextPackageId) return NextResponse.json({ error: "Pilih paket pengganti." }, { status: 400 })
+
+  const orgId = guard.member.organization_id
+  const { data: nextPackage } = await supabaseAdmin
+    .from("wo_packages")
+    .select("id, name, price, entitlement_package_code")
+    .eq("id", nextPackageId)
+    .eq("organization_id", orgId)
+    .maybeSingle()
+  if (!nextPackage) return NextResponse.json({ error: "Paket tidak ditemukan." }, { status: 404 })
+
+  const { data: row } = await supabaseAdmin
+    .from("profile_packages")
+    .select("id, package_name, price, qty, is_primary, wo_packages (entitlement_package_code)")
+    .eq("id", packageId)
+    .eq("profile_id", id)
+    .maybeSingle()
+  if (!row) return NextResponse.json({ error: "Paket proyek tidak ditemukan." }, { status: 404 })
+
+  const { data: profile } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select("package_type")
+    .eq("id", id)
+    .eq("organization_id", orgId)
+    .maybeSingle()
+
+  const fromProduct = entitlementOf(row as PackageRow)
+  const toProduct = nextPackage.entitlement_package_code || null
+  const productChanged = (fromProduct || null) !== (toProduct || null)
+
+  // A product Aksaraa already paid for may only move through review; the paid
+  // product stays active until ops decides.
+  const { data: paidOrder } = fromProduct
+    ? await supabaseAdmin
+        .from("organizer_orders")
+        .select("id, status")
+        .eq("wedding_profile_id", id)
+        .eq("organization_id", orgId)
+        .eq("package_code", fromProduct)
+        .eq("status", "paid")
+        .maybeSingle()
+    : { data: null }
+  const locked = Boolean(paidOrder) && productChanged
+
+  const { error: rowError } = await supabaseAdmin
+    .from("profile_packages")
+    .update({
+      wo_package_id: nextPackage.id,
+      package_name: nextPackage.name,
+      price: Number(nextPackage.price) || 0,
+      product_code: toProduct,
+    })
+    .eq("id", packageId)
+    .eq("profile_id", id)
+  if (rowError) return NextResponse.json({ error: rowError.message }, { status: 500 })
+
+  const { data: rows } = await supabaseAdmin
+    .from("profile_packages")
+    .select("id, package_name, price, qty, is_primary, wo_package_id, wo_packages (entitlement_package_code)")
+    .eq("profile_id", id)
+    .order("created_at", { ascending: true })
+  const allRows = (rows || []) as PackageRow[]
+  const total = allRows.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0)
+  const primary = allRows.find((item) => item.is_primary) || allRows[0]
+  const primaryProduct = entitlementOf(primary)
+
+  const patch: Record<string, unknown> = {
+    wo_project_price: total,
+    total_project_cost: total,
+    wo_package_id: primary?.wo_package_id ?? null,
+    updated_at: new Date().toISOString(),
+  }
+  if (!locked) patch.package_type = primaryProduct
+
+  await supabaseAdmin
+    .from("wedding_profiles")
+    .update(patch)
+    .eq("id", id)
+    .eq("organization_id", orgId)
+
+  let reviewRequired = false
+  if (locked) {
+    reviewRequired = true
+    await requestPackageReview({
+      organizationId: orgId,
+      profileId: id,
+      kind: "package",
+      currentPackageType: profile?.package_type ?? fromProduct,
+      requestedPackageType: toProduct,
+      memberId: guard.member.id,
+    })
+    await notifyOrganization({
+      organizationId: orgId,
+      type: "package_review",
+      title: "Perubahan paket menunggu tinjauan",
+      body: `${nextPackage.name} diajukan ke Aksaraa. Produk lama tetap aktif sampai disetujui.`,
+      href: `/organizer/app/projects/${id}`,
+    })
+  } else if (productChanged) {
+    if (primaryProduct) {
+      await ensureProfileQueue(id)
+      const { data: queue } = await supabaseAdmin
+        .from("ops_queue")
+        .select("id")
+        .eq("wedding_profile_id", id)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle()
+      if (queue?.id) await rebuildQueueFeatures(queue.id, id, primaryProduct)
+    } else {
+      await cancelProfileQueue(id)
+    }
+  }
+
+  return NextResponse.json({
+    success: true,
+    review_required: reviewRequired,
+    packages_total: total,
+  })
+}

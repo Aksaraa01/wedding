@@ -205,8 +205,8 @@ export default async function PortalOrderDetailPage({
           { href: `/portal/${org.slug}?tab=projects`, label: "Proyek", icon: "favorite" },
           { href: `/portal/${org.slug}/paket`, label: "Paket", icon: "shopping_bag" },
           waDigits
-            ? { href: `https://wa.me/${waDigits}`, label: "WO", icon: "chat", external: true }
-            : { href: `/o/${org.slug}`, label: "WO", icon: "chat" },
+            ? { href: `https://wa.me/${waDigits}`, label: "Kontak", icon: "chat", external: true }
+            : { href: `/o/${org.slug}`, label: "Kontak", icon: "chat" },
         ]}
       />
     </main>
