@@ -214,6 +214,12 @@ async function setRowProduct(input: {
 
   // A paid product can only move through Aksaraa review; nothing changes here.
   if (paidOrder && current !== requested) {
+    // Record the product that is still active so approval can find this row.
+    await supabaseAdmin
+      .from("profile_packages")
+      .update({ product_code: current })
+      .eq("id", input.packageRowId)
+      .eq("profile_id", input.profileId)
     await requestPackageReview({
       organizationId: input.organizationId,
       profileId: input.profileId,
