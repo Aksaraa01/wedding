@@ -5,11 +5,15 @@ import { supabaseAdmin } from "@/lib/supabase"
 export const dynamic = "force-dynamic"
 
 /** Per-tenant PWA manifest so the client portal installs with the organizer brand. */
-export async function GET() {
+export async function GET(req: Request) {
   const host = (await headers()).get("host") || ""
   const cookieSlug = (await cookies()).get("wo_host")?.value || ""
   const match = host.split(":")[0].match(/^([a-z0-9-]+)\.aksaraa\.com$/)
-  const slug = cookieSlug || (match && !["www", "app", "api", "cdn", "wp", "wedding"].includes(match[1]) ? match[1] : "")
+  const orgParam = new URL(req.url).searchParams.get("org") || ""
+  const slug =
+    orgParam ||
+    cookieSlug ||
+    (match && !["www", "app", "api", "cdn", "wp", "wedding"].includes(match[1]) ? match[1] : "")
 
   let name = "Portal Klien"
   let appName = "Portal Klien"
@@ -31,14 +35,14 @@ export async function GET() {
     {
       name,
       short_name: appName.slice(0, 12),
-      start_url: "/portal",
+      start_url: slug ? `/portal/${slug}` : "/portal",
       scope: "/portal",
       display: "standalone",
       background_color: background,
       theme_color: theme,
       icons: [
-        { src: "/portal/icon", sizes: "512x512", type: "image/png", purpose: "any" },
-        { src: "/portal/icon", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        { src: slug ? `/portal/icon?org=${encodeURIComponent(slug)}` : "/portal/icon", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: slug ? `/portal/icon?org=${encodeURIComponent(slug)}` : "/portal/icon", sizes: "512x512", type: "image/png", purpose: "maskable" },
       ],
     },
     { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=300" } },

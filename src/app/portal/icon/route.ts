@@ -5,12 +5,13 @@ import { supabaseAdmin } from "@/lib/supabase"
 export const dynamic = "force-dynamic"
 
 /** Square PWA icon from the organizer logo (or its initial on the brand colour). */
-export async function GET() {
+export async function GET(req: Request) {
   const host = ((await headers()).get("host") || "").split(":")[0].toLowerCase()
   const cookieSlug = (await cookies()).get("wo_host")?.value || ""
   const match = host.match(/^([a-z0-9-]+)\.aksaraa\.com$/)
   const reserved = ["www", "app", "api", "cdn", "wp", "wedding", "education", "ceriavite"]
-  const slug = cookieSlug || (match && !reserved.includes(match[1]) ? match[1] : "")
+  const orgParam = new URL(req.url).searchParams.get("org") || ""
+  const slug = orgParam || cookieSlug || (match && !reserved.includes(match[1]) ? match[1] : "")
 
   let logo: string | null = null
   let initial = "A"

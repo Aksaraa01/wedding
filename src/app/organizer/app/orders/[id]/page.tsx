@@ -335,6 +335,7 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
 
         <section className="border border-brand-border bg-white p-3.5 space-y-2.5">
           <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran dari klien</p>
+          <p className="text-[9px] leading-4 text-brand-slate">Pembayaran klien ke organizer. Ini terpisah dari pembayaran produk Aksaraa yang diatur ops.</p>
           <label className="block">
             <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Status</span>
             <select value={payment.status} onChange={(e) => setPayment({ ...payment, status: e.target.value })} className="mt-0.5 h-10 w-full border border-brand-border bg-white px-2.5 text-[12px]">
@@ -376,7 +377,7 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
             {busy.endsWith(`/orders/${id}`) ? "Menyimpan…" : "Simpan pembayaran"}
           </button>
           <p className="text-[9px] leading-4 text-brand-slate">
-            Total dibayar dialokasikan ke proyek sesuai porsi item. Pembayaran tidak mengubah data undangan.
+            Nominal dibagi ke proyek sesuai porsi item. Menyimpan pembayaran tidak mengubah data undangan.
           </p>
         </section>
       </div>
@@ -385,12 +386,15 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-[15px] font-semibold sm:text-xl">Draf proyek</h2>
-            <p className="text-[10px] text-brand-slate">Gabungkan, pisahkan, atau ubah nama dan tanggal sebelum konfirmasi.</p>
+            <p className="text-[10px] leading-4 text-brand-slate">
+              Setiap draf menjadi satu proyek saat dikonfirmasi. Centang 2+ draf bertanggal sama lalu <b>Gabungkan</b>;
+              centang item di dalam draf lalu <b>Pisahkan item</b> untuk memecahnya.
+            </p>
           </div>
           <div className="flex gap-1.5">
             {selectedDrafts.length > 0 && (
               <button onClick={mergeSelected} disabled={!canMerge || busy !== ""} className="h-9 border border-brand-border px-2.5 text-[9px] font-label-md uppercase tracking-widest disabled:opacity-40">
-                Gabungkan {selectedDrafts.length}
+                Gabungkan {selectedDrafts.length} draf
               </button>
             )}
             <button
@@ -425,11 +429,15 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                         setSelectedDrafts((prev) => (e.target.checked ? [...prev, draft.id] : prev.filter((x) => x !== draft.id)))
                       }
                       className="mt-0.5 w-4 h-4 accent-brand-terracotta"
+                      title="Centang untuk digabung dengan draf lain"
                     />
                     <span className="min-w-0">
+                      <span className="mb-0.5 inline-flex items-center gap-1 border border-brand-border bg-brand-cream px-1 py-0.5 text-[7px] font-label-md uppercase tracking-widest text-brand-slate">
+                        Draf {drafts.findIndex((row) => row.id === draft.id) + 1}
+                      </span>
                       <span className="block text-[12px] font-semibold leading-tight break-words">{draft.name}</span>
                       <span className="block text-[9px] text-brand-slate">
-                        {draft.event_date ? formatIdDate(draft.event_date) : "Tanggal menyusul"} · {DRAFT_STATUS_LABEL[draft.status] || draft.status}
+                        {draft.event_date ? formatIdDate(draft.event_date) : "Tanggal menyusul"} · {DRAFT_STATUS_LABEL[draft.status] || draft.status} · {items.length} item
                       </span>
                     </span>
                   </label>
@@ -521,6 +529,9 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                   </div>
                 ) : (
                   <div className="space-y-1.5 border-t border-brand-border pt-2.5">
+                    {draft.status === "draft" && items.length > 0 && (
+                      <p className="text-[9px] leading-4 text-brand-slate">Item dalam draf — centang item untuk dipisah menjadi draf baru.</p>
+                    )}
                     {items.map((item) => (
                       <label key={item.id} className="flex items-center gap-2 text-[11px]">
                         {draft.status === "draft" && (
@@ -538,18 +549,28 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                     {items.length === 0 && <p className="text-[10px] text-brand-slate">Draf kosong. Hapus atau konfirmasi untuk membuat proyek tanpa item.</p>}
 
                     {draft.status === "draft" && (
-                      <div className="flex flex-wrap gap-1 pt-0.5">
-                        <button onClick={() => setEditing((prev) => ({ ...prev, [draft.id]: draftEdit }))} className="h-7 border border-brand-border px-2 text-[8px] font-label-md uppercase tracking-widest">
-                          Ubah
+                      <div className="grid grid-cols-2 gap-1.5 pt-1">
+                        <button onClick={() => setEditing((prev) => ({ ...prev, [draft.id]: draftEdit }))} className="h-9 border border-brand-border px-2 text-[8px] font-label-md uppercase tracking-widest">
+                          Ubah nama/tanggal
                         </button>
-                        <button onClick={() => splitDraft(draft)} disabled={busy !== "" || (splitItems[draft.id] || []).length === 0} className="h-7 border border-brand-border px-2 text-[8px] font-label-md uppercase tracking-widest disabled:opacity-40">
-                          Pisahkan item
+                        <button
+                          onClick={() => splitDraft(draft)}
+                          disabled={busy !== "" || (splitItems[draft.id] || []).length === 0}
+                          title="Centang minimal satu item di atas"
+                          className="h-9 border border-brand-border px-2 text-[8px] font-label-md uppercase tracking-widest disabled:opacity-40"
+                        >
+                          Pisahkan item{(splitItems[draft.id] || []).length > 0 ? ` (${(splitItems[draft.id] || []).length})` : ""}
                         </button>
-                        <button onClick={() => confirmDrafts([draft.id])} disabled={busy !== ""} className="h-7 border border-brand-terracotta/40 bg-brand-terracotta/5 px-2 text-[8px] font-label-md uppercase tracking-widest text-brand-terracotta disabled:opacity-40">
+                        <button onClick={() => confirmDrafts([draft.id])} disabled={busy !== ""} className="h-9 bg-brand-terracotta px-2 text-[8px] font-label-md uppercase tracking-widest text-white disabled:opacity-40">
                           Konfirmasi draf
                         </button>
-                        <button onClick={() => deleteDraft(draft)} disabled={busy !== "" || items.length > 0} className="h-7 border border-brand-border px-2 text-[8px] font-label-md uppercase tracking-widest text-brand-slate disabled:opacity-40">
-                          Hapus
+                        <button
+                          onClick={() => deleteDraft(draft)}
+                          disabled={busy !== "" || items.length > 0}
+                          title="Hanya draf kosong yang bisa dihapus"
+                          className="h-9 border border-brand-border px-2 text-[8px] font-label-md uppercase tracking-widest text-brand-slate disabled:opacity-40"
+                        >
+                          Hapus draf
                         </button>
                       </div>
                     )}
