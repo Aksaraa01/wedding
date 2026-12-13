@@ -664,7 +664,6 @@ export default function AntrianDetail({ id }: { id: string }) {
   const router = useRouter()
   const [employee, setEmployee] = useState<OpsEmployee | null>(null)
   const [detail, setDetail] = useState<QueueDetail | null>(null)
-  const [orderBusy, setOrderBusy] = useState(false)
   const [reviewBusy, setReviewBusy] = useState(false)
 
   const decideAksaraaReview = async (reviewId: string, action: "approve" | "reject") => {
@@ -2268,25 +2267,6 @@ export default function AntrianDetail({ id }: { id: string }) {
     }
   }
 
-  async function markAksaraaPaid() {
-    if (!detail?.organizer_order) return
-    setOrderBusy(true)
-    try {
-      const res = await fetch(`/api/ops/queue/${id}/order`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-ops-phone": employee?.phone_number || "",
-          "x-ops-role": employee?.role || "",
-        },
-        body: JSON.stringify({ order_id: detail.organizer_order.id }),
-      })
-      if (res.ok) window.location.reload()
-    } finally {
-      setOrderBusy(false)
-    }
-  }
-
   const galleryLabel = (g?: { addon?: boolean; photos?: number | null; guests?: number | null } | null) =>
     !g || g.addon !== true ? "Nonaktif" : `${g.photos ?? 0} foto/tamu · ${g.guests ?? 0} tamu`
 
@@ -2602,24 +2582,6 @@ export default function AntrianDetail({ id }: { id: string }) {
                     <span className="text-[10px] text-on-surface-variant">
                       {formatCurrency(detail.organizer_order.price)} − komisi {formatCurrency(detail.organizer_order.commission_amount)}
                     </span>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest ${
-                      detail.organizer_order.status === "paid"
-                        ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                        : "border-amber-300 bg-amber-50 text-amber-700"
-                    }`}>
-                      {detail.organizer_order.status === "paid" ? "Lunas" : "Menunggu bayar"}
-                    </span>
-                    {detail.organizer_order.status === "pending_payment" &&
-                      (employee?.role === "admin" || employee?.role === "sales") && (
-                      <button
-                        type="button"
-                        onClick={markAksaraaPaid}
-                        disabled={orderBusy}
-                        className="bg-brand-charcoal px-3 py-1.5 text-[9px] font-label-md uppercase tracking-widest text-white disabled:opacity-50"
-                      >
-                        {orderBusy ? "Memproses…" : "Tandai lunas"}
-                      </button>
-                    )}
                   </div>
                 ) : (
                 <div className="flex items-center gap-2">

@@ -116,9 +116,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [claim, setClaim] = useState<{ claimed: boolean; claimed_at: string | null; expires_at: string | null } | null>(null)
   const [products, setProducts] = useState<ProjectProduct[]>([])
   const [orders, setOrders] = useState<ProjectOrder[]>([])
-  const [pendingReview, setPendingReview] = useState<
-    { id: string; kind: string; current_package_type: string | null; requested_package_type: string | null }[]
-  >([])
   const [catalogueGroups, setCatalogueGroups] = useState<CatalogueGroupOption[]>([])
   const [projectPackages, setProjectPackages] = useState<ProjectPackageRow[]>([])
   const [reviews, setReviews] = useState<PackageReviewRow[]>([])
@@ -268,7 +265,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       return
     }
     setProject(pData.project)
-    setPendingReview(pData.pending_review || [])
     setProjectPackages(pData.project_packages || [])
     setReviews(pData.reviews || [])
     setPackagesTotal(Number(pData.packages_total) || 0)
@@ -865,20 +861,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
               </div>
 
               <p className="text-[10px] text-brand-slate">Harga ini adalah harga organizer ke klien. Biaya Aksaraa dihitung terpisah.</p>
-
-              {pendingReview.length > 0 && (
-                <div className="border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-900">
-                  <p className="font-semibold">Sedang ditinjau Aksaraa</p>
-                  {pendingReview.map((review) => (
-                    <p key={review.id} className="mt-0.5 leading-5">
-                      {review.kind === "gallery"
-                        ? "Perubahan kuota galeri tamu menunggu persetujuan Aksaraa."
-                        : `Perubahan produk: ${PACKAGE_LABELS[review.current_package_type || ""] || "Tanpa produk"} → ${PACKAGE_LABELS[review.requested_package_type || ""] || "Tanpa produk"}.`}
-                    </p>
-                  ))}
-                  <p className="mt-1 text-[10px]">Hubungi Aksaraa untuk mempercepat proses.</p>
-                </div>
-              )}
 
             </div>
           </section>
