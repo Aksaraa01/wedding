@@ -371,7 +371,7 @@ type ConfirmedProjectPayload = {
  * project with two products posts twice.
  */
 export async function notifyConfirmedProjectGroup(payload: ConfirmedProjectPayload): Promise<boolean> {
-  const targetJid = process.env.WA_SALES_GROUP_JID || process.env.WA_TARGET_GROUP_JID || ""
+  const targetJid = process.env.WA_SALES_GROUP_JID || ""
   if (!targetJid) {
     console.error("[notifyGroup] missing WA_SALES_GROUP_JID — sales notification skipped")
     return false
