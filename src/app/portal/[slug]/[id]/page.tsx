@@ -16,7 +16,7 @@ import { normalizeAttachments } from "@/lib/attachments"
 import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
 import PortalTaskList from "@/components/portal/PortalTaskList"
 import PortalNotificationsBell from "@/components/portal/PortalNotificationsBell"
-import PortalTabBar from "@/components/portal/PortalTabBar"
+import PortalProjectNav from "@/components/portal/PortalProjectNav"
 import PortalInstallPrompt from "@/components/portal/PortalInstallPrompt"
 import { getOrganizationOg } from "@/lib/orgOg"
 import TransitionLink from "@/components/TransitionLink"
@@ -414,16 +414,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
 
       <PortalInstallPrompt profileId={profile.id} accent={accent} orgKey={slug} />
 
-      <PortalTabBar
-        items={[
-          { href: `/portal/${org.slug}?tab=orders`, label: "Pesanan", icon: "payments" },
-          { href: `/portal/${org.slug}?tab=projects`, label: "Proyek", icon: "favorite", active: true },
-          { href: `/portal/${org.slug}/paket`, label: "Paket", icon: "shopping_bag" },
-          waDigits
-            ? { href: `https://wa.me/${waDigits}`, label: "WO", icon: "chat", external: true }
-            : { href: `/o/${org.slug}`, label: "WO", icon: "chat" },
-        ]}
-      />
+      <PortalProjectNav />
     </main>
   )
 }
