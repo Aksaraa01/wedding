@@ -20,6 +20,8 @@ import PortalProjectNav from "@/components/portal/PortalProjectNav"
 import PortalInstallPrompt from "@/components/portal/PortalInstallPrompt"
 import { getOrganizationOg } from "@/lib/orgOg"
 import TransitionLink from "@/components/TransitionLink"
+import { PACKAGE_LABELS } from "@/lib/packages"
+import { projectNumber } from "@/lib/referenceNumbers"
 
 export const dynamic = "force-dynamic"
 
@@ -109,7 +111,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
   const guestsIncluded =
     !!featureSet && ["reservation_automation", "qr_code_book", "unique_link_generator"].some((key) => featureSet.has(key))
 
-  const [updates, tasks, guests, pkgRow, stages] = await Promise.all([
+  const [updates, tasks, guests, pkgRow, packageRows, stages] = await Promise.all([
     supabaseAdmin
       .from("project_updates")
       .select("id, stage_code, title, body, progress, attachments, created_at")
@@ -127,10 +129,27 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
       ? supabaseAdmin.from("guests").select("rsvp_status, is_checked_in").eq("wedding_profile_id", profile.id)
       : Promise.resolve({ data: [] as { rsvp_status: string; is_checked_in: boolean }[] }),
     profile.wo_packages,
+    supabaseAdmin
+      .from("profile_packages")
+      .select("id, package_name, price, qty, product_code, wo_packages (name, price, inclusions, cover_url, media, entitlement_package_code)")
+      .eq("profile_id", profile.id)
+      .order("created_at", { ascending: true }),
     getOrganizationStages(org.id),
   ])
 
   const pkg = Array.isArray(pkgRow) ? pkgRow[0] : pkgRow
+  const projectPackages = (packageRows.data || []) as {
+    id: string
+    package_name: string
+    price: number | string
+    qty: number | null
+    product_code: string | null
+    wo_packages: { name?: string; inclusions?: string[]; cover_url?: string | null; media?: unknown; entitlement_package_code?: string | null } | null
+  }[]
+  const packagesTotal = projectPackages.reduce(
+    (sum, row) => sum + (Number(row.price) || 0) * (Number(row.qty) || 1),
+    0,
+  )
   const guestRows = guests.data || []
   const rsvpHadir = guestRows.filter((g) => g.rsvp_status === "HADIR").length
   const checkedIn = guestRows.filter((g) => g.is_checked_in).length
@@ -215,6 +234,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                 <div className="min-w-0">
                   <p className="mb-2 text-[9px] font-label-md uppercase tracking-[0.22em] text-white/60">Portal klien</p>
                   <h1 className="font-headline-md text-2xl leading-tight sm:text-3xl">{coupleLabel(profile.bride_name, profile.groom_name)}</h1>
+                  <p className="mt-1 text-[10px] font-label-md uppercase tracking-[0.18em] text-white/60">{projectNumber(profile)}</p>
                   <p className="mt-1.5 text-[12px] text-white/70">{formatIdDate(profile.estimated_wedding_date)} · {profile.estimated_guest_count} tamu</p>
                 </div>
                 <div className="shrink-0 text-right">
@@ -229,10 +249,6 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                 </div>
                 <div className="mt-1.5 h-2 bg-white/15"><div className="h-full bg-white" style={{ width: `${profile.wo_progress}%` }} /></div>
               </div>
-              <p className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] text-white/80">
-                <span className="material-symbols-outlined text-[13px]">redeem</span>
-                <span className="truncate">{pkg?.name || "Paket belum dipilih"}</span>
-              </p>
               <div className="mt-4 border-t border-white/15 pt-4">
                 <div className="hidden gap-2 md:grid md:grid-cols-4">{stageItems}</div>
                 <details className="md:hidden">
@@ -312,27 +328,77 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
           <div className="space-y-6">
             <section className="border border-black/10 bg-white p-5">
               <h2 className="font-headline-sm text-xl">Paket Anda</h2>
-              {pkg ? (
+
+              {projectPackages.length > 0 ? (
+                <div className="mt-3 space-y-3">
+                  {projectPackages.map((row) => {
+                    const qty = Number(row.qty) || 1
+                    const info = row.wo_packages || null
+                    const product = row.product_code || info?.entitlement_package_code || null
+                    return (
+                      <div key={row.id} className="border border-black/10 p-3">
+                        <p className="text-[15px] font-semibold leading-tight">
+                          {row.package_name}
+                          {qty > 1 ? ` × ${qty}` : ""}
+                        </p>
+                        <p className="mt-0.5 text-[13px] text-[#6b6259]">{rupiah((Number(row.price) || 0) * qty)}</p>
+                        {product && (
+                          <p className="mt-1 inline-flex rounded-full border border-black/10 px-2 py-0.5 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
+                            Undangan {PACKAGE_LABELS[product] || product}
+                          </p>
+                        )}
+                        {Array.isArray(info?.inclusions) && info.inclusions.length > 0 && (
+                          <ul className="mt-2 space-y-0.5 text-[11px] text-[#6b6259]">
+                            {info.inclusions.map((inc: string) => (
+                              <li key={inc}>• {inc}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {product && (
+                          <div className="mt-3 grid gap-1.5">
+                            <TransitionLink
+                              href={`/dashboard/${profile.id}`}
+                              label="Membuka dashboard undangan"
+                              accent={accent}
+                              name={org.name}
+                              logo={org.logo_url}
+                              className="block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+                              style={{ backgroundColor: accent }}
+                            >
+                              Dashboard undangan
+                            </TransitionLink>
+                            {profile.is_published && (
+                              <a
+                                href={invitationUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="block border border-black/15 px-4 py-2 text-center text-[10px] font-label-md uppercase tracking-[0.14em]"
+                              >
+                                Lihat undangan
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                  {projectPackages.length > 1 && (
+                    <p className="flex items-center justify-between border border-black/10 bg-[#FBF8F3] px-3 py-2 text-[12px]">
+                      <span>{projectPackages.length} paket</span>
+                      <span className="font-semibold">{rupiah(packagesTotal)}</span>
+                    </p>
+                  )}
+                </div>
+              ) : pkg ? (
                 <div className="mt-2 text-sm">
-                  {pkg.cover_url && <img src={pkg.cover_url} alt={pkg.name} className="w-full aspect-[16/10] object-cover mb-3" />}
+                  {pkg.cover_url && <img src={pkg.cover_url} alt={pkg.name} className="mb-3 aspect-[16/10] w-full object-cover" />}
                   <p className="font-semibold">{pkg.name}</p>
                   <p className="text-[#6b6259]">{rupiah(pkg.price)}</p>
-                  <ul className="mt-3 space-y-1 text-[12px] text-[#6b6259]">
-                    {(Array.isArray(pkg.inclusions) ? pkg.inclusions : []).map((inc: string) => <li key={inc}>✓ {inc}</li>)}
-                  </ul>
-                  {Array.isArray(pkg.media) && pkg.media.length > 0 && (
-                    <div className="mt-3 grid grid-cols-3 gap-1">
-                      {pkg.media.map((m: any) => (
-                        m.kind === "video"
-                          ? <video key={m.url} src={m.url} controls className="w-full aspect-square object-cover" />
-                          : <img key={m.url} src={m.url} alt="" className="w-full aspect-square object-cover" />
-                      ))}
-                    </div>
-                  )}
                 </div>
               ) : (
                 <p className="mt-2 text-sm text-[#6b6259]">Paket belum dipilih.</p>
               )}
+
               <p className="mt-3 text-[10px] uppercase tracking-widest text-[#9a9188]">Pembayaran: {orderPaymentLabel}</p>
             </section>
 
