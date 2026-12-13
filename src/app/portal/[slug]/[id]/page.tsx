@@ -16,6 +16,7 @@ import { normalizeAttachments } from "@/lib/attachments"
 import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
 import PortalTaskList from "@/components/portal/PortalTaskList"
 import PortalNotificationsBell from "@/components/portal/PortalNotificationsBell"
+import PortalTabBar from "@/components/portal/PortalTabBar"
 import PortalInstallPrompt from "@/components/portal/PortalInstallPrompt"
 import { getOrganizationOg } from "@/lib/orgOg"
 import TransitionLink from "@/components/TransitionLink"
@@ -194,6 +195,14 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
       </header>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-8 md:py-12 pb-32 md:pb-12 space-y-8">
+        <Link
+          href={clientOrder ? `/portal/${org.slug}/orders/${clientOrder.id}` : `/portal/${org.slug}?tab=orders`}
+          className="inline-flex items-center gap-1 text-[10px] font-label-md uppercase tracking-[0.14em] text-[#6b6259] hover:text-[#1A1817]"
+        >
+          <span className="material-symbols-outlined text-[16px]">chevron_left</span>
+          Kembali ke pesanan
+        </Link>
+
         <section id="overview" className="scroll-mt-24 space-y-3">
           <div
             className="relative overflow-hidden border border-white/10 p-5 text-white shadow-[0_22px_48px_-28px_rgba(23,19,16,0.7)]"
@@ -405,42 +414,16 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
 
       <PortalInstallPrompt profileId={profile.id} accent={accent} orgKey={slug} />
 
-      <nav className="md:hidden fixed inset-x-0 bottom-0 z-40 px-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-        <div className="mx-auto flex max-w-md items-center gap-1 rounded-[26px] border border-white/10 bg-gradient-to-b from-[#2E2520] to-[#171310] p-1.5 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65)] backdrop-blur-xl">
-          {[
-            ["#overview", "space_dashboard", "Ringkasan"],
-            ["#updates", "forum", "Update"],
-            ["#tasks", "task_alt", "Task"],
-            ["#invitation", "favorite", "Undangan"],
-          ].map(([href, icon, label]) => (
-            <a
-              key={href}
-              href={href}
-              className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 text-white/60 transition-all duration-200 hover:text-white active:scale-95"
-            >
-              <span className="material-symbols-outlined text-[22px] leading-none" style={{ fontVariationSettings: "'FILL' 0, 'wght' 400" }}>{icon}</span>
-              <span className="text-[8px] font-label-md uppercase tracking-[0.08em]">{label}</span>
-            </a>
-          ))}
-          {waDigits ? (
-            <a
-              href={`https://wa.me/${waDigits}`}
-              target="_blank"
-              rel="noreferrer"
-              className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 text-white transition-all duration-200 active:scale-95"
-              style={{ backgroundColor: accent, boxShadow: `0 10px 22px -10px ${accent}` }}
-            >
-              <span className="material-symbols-outlined text-[22px] leading-none" style={{ fontVariationSettings: "'FILL' 1, 'wght' 500" }}>chat</span>
-              <span className="text-[8px] font-label-md uppercase tracking-[0.08em]">WO</span>
-            </a>
-          ) : (
-            <span className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 text-white/35">
-              <span className="material-symbols-outlined text-[22px] leading-none">chat</span>
-              <span className="text-[8px] font-label-md uppercase tracking-[0.08em]">WO</span>
-            </span>
-          )}
-        </div>
-      </nav>
+      <PortalTabBar
+        items={[
+          { href: `/portal/${org.slug}?tab=orders`, label: "Pesanan", icon: "payments" },
+          { href: `/portal/${org.slug}?tab=projects`, label: "Proyek", icon: "favorite", active: true },
+          { href: `/portal/${org.slug}/paket`, label: "Paket", icon: "shopping_bag" },
+          waDigits
+            ? { href: `https://wa.me/${waDigits}`, label: "WO", icon: "chat", external: true }
+            : { href: `/o/${org.slug}`, label: "WO", icon: "chat" },
+        ]}
+      />
     </main>
   )
 }

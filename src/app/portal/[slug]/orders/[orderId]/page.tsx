@@ -7,6 +7,7 @@ import { resolveCoupleUser } from "@/lib/portalAuth"
 import { getClientOrder } from "@/lib/orderService"
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, orderVerticalConfig } from "@/lib/orderFlow"
 import { formatIdDate } from "@/lib/formatDate"
+import PortalTabBar from "@/components/portal/PortalTabBar"
 
 export const dynamic = "force-dynamic"
 
@@ -50,6 +51,7 @@ export default async function PortalOrderDetailPage({
   const config = orderVerticalConfig(order.vertical)
   const accent = org.primary_color || "#8D4D39"
   const statusLabel = ORDER_STATUS_LABEL[order.status] || order.status
+  const waDigits = String(org.whatsapp || "").replace(/\D/g, "").replace(/^0/, "62")
   const pending = order.status === "pending" || order.status === "partially_confirmed"
 
   const statuses = [
@@ -72,7 +74,7 @@ export default async function PortalOrderDetailPage({
         </div>
       </header>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-5 py-4 sm:py-8 space-y-4 sm:space-y-5">
+      <div className="max-w-3xl mx-auto px-4 sm:px-5 py-4 pb-28 sm:py-8 sm:pb-28 space-y-4 sm:space-y-5">
         <section className="border border-black/10 bg-white p-3.5">
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -196,6 +198,17 @@ export default async function PortalOrderDetailPage({
           Pesan paket lagi
         </Link>
       </div>
+
+      <PortalTabBar
+        items={[
+          { href: `/portal/${org.slug}?tab=orders`, label: "Pesanan", icon: "payments", active: true },
+          { href: `/portal/${org.slug}?tab=projects`, label: "Proyek", icon: "favorite" },
+          { href: `/portal/${org.slug}/paket`, label: "Paket", icon: "shopping_bag" },
+          waDigits
+            ? { href: `https://wa.me/${waDigits}`, label: "WO", icon: "chat", external: true }
+            : { href: `/o/${org.slug}`, label: "WO", icon: "chat" },
+        ]}
+      />
     </main>
   )
 }
