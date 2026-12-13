@@ -624,9 +624,7 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
     if (draftItems.length === 0) continue
 
     const details = (draft.details || {}) as OrderEventDetails
-    // A draft name defaults to the package label ("Studio Max"), which must never
-    // become the couple's name. Fall back to the order contact instead.
-    const fallback = splitDraftName(String(order.contact_name || ""))
+    const fallback = splitDraftName(draft.name)
     const bride = String(details.bride_name || fallback.bride || "").trim() || "Klien"
     const groom = String(details.groom_name || fallback.groom || "").trim()
     const coupleName = `${bride}${groom ? ` & ${groom}` : ""}`

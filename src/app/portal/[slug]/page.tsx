@@ -115,10 +115,12 @@ export default async function PortalHomePage({
 
   const stages = await getOrganizationStages(org.id)
   const waDigits = String(org.whatsapp || "").replace(/\D/g, "").replace(/^0/, "62")
+  // The portal card greets the account (order contact), not the project label.
   const displayName =
-    projects[0]?.bride_name
+    String(orders[0]?.contact_name || "").trim() ||
+    (projects[0]?.bride_name
       ? `${projects[0].bride_name}${projects[0].groom_name ? ` & ${projects[0].groom_name}` : ""}`
-      : orders[0]?.contact_name || "Klien"
+      : "Klien")
 
   const orderViews = orders.map((order) => ({
     id: order.id,
