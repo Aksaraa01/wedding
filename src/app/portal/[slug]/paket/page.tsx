@@ -13,8 +13,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function PortalOrderCataloguePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function PortalOrderCataloguePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<{ pkg?: string }>
+}) {
   const { slug } = await params
+  const { pkg: initialPackageId } = await searchParams
 
   const { data: org } = await supabaseAdmin
     .from("organizations")
@@ -74,6 +81,7 @@ export default async function PortalOrderCataloguePage({ params }: { params: Pro
       loggedIn
       initialName={String(lastOrder?.contact_name || "")}
       initialPhone={String(user?.phone_number || "")}
+      initialPackageId={initialPackageId}
       backHref={`/portal/${org.slug}`}
     />
   )

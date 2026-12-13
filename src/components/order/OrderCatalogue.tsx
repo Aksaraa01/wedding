@@ -39,6 +39,7 @@ type Props = {
   initialPhone?: string
   backHref: string
   fields?: OrderFormField[]
+  initialPackageId?: string
 }
 
 type SubmitResult = {
@@ -61,12 +62,15 @@ export default function OrderCatalogue({
   initialPhone = "",
   backHref,
   fields,
+  initialPackageId,
 }: Props) {
   const config = useMemo(() => orderVerticalConfig(vertical), [vertical])
   const formFields = useMemo(() => resolveOrderFormFields(vertical, fields), [vertical, fields])
   const accent = org.primary_color || "#8D4D39"
 
-  const [qty, setQty] = useState<Record<string, number>>({})
+  const [qty, setQty] = useState<Record<string, number>>(() =>
+    initialPackageId ? { [initialPackageId]: 1 } : {},
+  )
   const [search, setSearch] = useState("")
   const [group, setGroup] = useState("all")
   const [open, setOpen] = useState(false)

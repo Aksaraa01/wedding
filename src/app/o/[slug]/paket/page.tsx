@@ -28,8 +28,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-export default async function OrganizationOrderPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function OrganizationOrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<{ pkg?: string }>
+}) {
   const { slug } = await params
+  const { pkg: initialPackageId } = await searchParams
   const org = await loadOrganization(slug)
   if (!org || !org.is_active || org.status === "suspended") notFound()
 
@@ -89,6 +96,7 @@ export default async function OrganizationOrderPage({ params }: { params: Promis
       loggedIn={Boolean(couple)}
       initialName={initialName}
       initialPhone={initialPhone}
+      initialPackageId={initialPackageId}
       backHref={`/o/${org.slug}`}
     />
   )

@@ -978,13 +978,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
             <div className="border-t border-brand-border pt-2">
               <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Pembayaran klien</p>
-              <p className="mt-1">
-                {project.payment_status === "FULLY_PAID" ? "Lunas" : project.payment_status === "PARTIAL_DP" ? "DP" : "Belum bayar"}
-                {Number(project.dp_amount) > 0 ? ` · ${rupiah(project.dp_amount)}` : ""}
-                {project.payment_method ? ` · ${project.payment_method}` : ""}
-                {project.paid_at ? ` · ${formatIdDate(project.paid_at.slice(0, 10))}` : ""}
-              </p>
-              {project.payment_note && <p className="text-[11px]">{project.payment_note}</p>}
+              <a
+                href={clientOrderId ? `/organizer/app/orders/${clientOrderId}` : "/organizer/app/orders"}
+                className="mt-1 inline-flex items-center gap-1 text-[11px] text-brand-terracotta underline"
+              >
+                Dikelola di Pesanan
+                <span className="material-symbols-outlined text-[13px]">chevron_right</span>
+              </a>
             </div>
           </section>
         </div>

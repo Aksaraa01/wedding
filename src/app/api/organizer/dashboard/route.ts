@@ -54,6 +54,36 @@ export async function GET(req: Request) {
   const projects = projectsRes.data || []
   const tasks = tasksRes.data || []
   const leads = leadsRes.data || []
+
+  // Client → organizer money lives on the order, never on the profile.
+  const profileIds = projects.map((p) => String(p.id))
+  const clientPaymentByProfile = new Map<string, { status: string; paid: number; total: number }>()
+  if (profileIds.length > 0) {
+    const { data: links } = await supabaseAdmin
+      .from("client_order_items")
+      .select("wedding_profile_id, order_id, subtotal")
+      .in("wedding_profile_id", profileIds)
+      .not("wedding_profile_id", "is", null)
+    const orderIds = [...new Set((links || []).map((row) => String(row.order_id)))]
+    const { data: orders } = orderIds.length
+      ? await supabaseAdmin
+          .from("client_orders")
+          .select("id, payment_status, dp_amount, total")
+          .in("id", orderIds)
+      : { data: [] as { id: string; payment_status: string; dp_amount: number; total: number }[] }
+    const orderMap = new Map((orders || []).map((order) => [String(order.id), order]))
+    for (const link of links || []) {
+      const profileId = String(link.wedding_profile_id)
+      if (clientPaymentByProfile.has(profileId)) continue
+      const order = orderMap.get(String(link.order_id))
+      if (!order) continue
+      const subtotal = Number(link.subtotal) || 0
+      const ratio = Number(order.total) > 0 ? subtotal / Number(order.total) : 0
+      const paid = order.payment_status === "FULLY_PAID" ? subtotal : Math.round((Number(order.dp_amount) || 0) * ratio)
+      clientPaymentByProfile.set(profileId, { status: order.payment_status, paid, total: subtotal })
+    }
+  }
+  const clientStatus = (p: { id: string }) => clientPaymentByProfile.get(String(p.id))?.status || "UNPAID"
   const today = iso()
   const in30 = iso(new Date(Date.now() + 30 * 86_400_000))
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString()
@@ -73,13 +103,13 @@ export async function GET(req: Request) {
       stage: woStageLabel(p.wo_stage, stages),
       progress: p.wo_progress || 0,
       package_name: packageName(p),
-      payment_status: p.payment_status,
+      payment_status: clientStatus(p),
       is_published: p.is_published,
     }))
 
   const pendingTasks = tasks.filter((t) => t.status !== "done")
   const overdueTasks = pendingTasks.filter((t) => t.due_date && t.due_date < today)
-  const unpaid = projects.filter((p) => p.payment_status === "UNPAID")
+  const unpaid = projects.filter((p) => clientStatus(p) === "UNPAID")
   // A project without an invitation package has nothing to publish; it must
   // not show up as a draft invitation in the attention list.
   const draftInvitations = projects.filter((p) => p.package_type && !p.is_published)
@@ -90,7 +120,8 @@ export async function GET(req: Request) {
     (sum, project) => {
       const pkg = Array.isArray(project.wo_packages) ? project.wo_packages[0] : project.wo_packages
       const total = Number(project.wo_project_price ?? project.total_project_cost ?? pkg?.price ?? 0)
-      const amounts = projectAmounts(total, project.dp_amount, project.payment_status)
+      const client = clientPaymentByProfile.get(String(project.id))
+      const amounts = projectAmounts(total, client?.paid ?? 0, client?.status || "UNPAID")
       return {
         total: sum.total + amounts.total,
         paid: sum.paid + amounts.paid,
@@ -178,8 +209,8 @@ export async function GET(req: Request) {
     financials,
     payments: {
       unpaid: unpaid.length,
-      partial: projects.filter((p) => p.payment_status === "PARTIAL_DP").length,
-      paid: projects.filter((p) => p.payment_status === "FULLY_PAID").length,
+      partial: projects.filter((p) => clientStatus(p) === "PARTIAL_DP").length,
+      paid: projects.filter((p) => clientStatus(p) === "FULLY_PAID").length,
     },
   })
 }
