@@ -5,6 +5,7 @@ import { cookies } from "next/headers"
 import { supabaseAdmin } from "@/lib/supabase"
 import PortalLoginForm from "@/components/portal/PortalLoginForm"
 import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
+import PortalInstallPrompt from "@/components/portal/PortalInstallPrompt"
 import PortalAccountTabs from "@/components/portal/PortalAccountTabs"
 import PortalTabBar from "@/components/portal/PortalTabBar"
 import { getOrganizationOg } from "@/lib/orgOg"
@@ -196,6 +197,8 @@ export default async function PortalHomePage({
 
         <p className="text-center text-[9px] uppercase tracking-[0.12em] text-[#9a9188]">© {new Date().getFullYear()} {org.name} · Portal klien</p>
       </div>
+
+      {projects[0]?.id && <PortalInstallPrompt profileId={String(projects[0].id)} accent={accent} />}
 
       <PortalTabBar
         items={[
