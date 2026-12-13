@@ -364,11 +364,13 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
           <label className="block">
             <span className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">Nominal dibayar</span>
             <input
-              type="number"
-              min={0}
-              max={order.total}
-              value={payment.dp}
-              onChange={(e) => setPayment({ ...payment, dp: Number(e.target.value) })}
+              type="text"
+              inputMode="numeric"
+              value={payment.dp > 0 ? `Rp${payment.dp.toLocaleString("id-ID")}` : "Rp0"}
+              onChange={(e) => {
+                const digits = Number(e.target.value.replace(/[^0-9]/g, "")) || 0
+                setPayment({ ...payment, dp: Math.min(Number(order.total) || 0, digits) })
+              }}
               className="mt-0.5 h-10 w-full border border-brand-border bg-white px-2.5 text-[12px]"
             />
           </label>
