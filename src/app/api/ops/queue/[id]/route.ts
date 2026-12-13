@@ -1,3 +1,4 @@
+import { orderNumber, projectNumber } from "@/lib/referenceNumbers"
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
 import { requireOpsEmployee } from "@/lib/ops-auth"
@@ -111,6 +112,18 @@ export async function GET(
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle()
+
+    // The client's own number and the originating order, never the organizer's.
+    const { data: clientOrderLink } = await supabaseAdmin
+      .from("client_order_items")
+      .select("client_orders (id, phone)")
+      .eq("wedding_profile_id", wp.id)
+      .not("order_id", "is", null)
+      .limit(1)
+      .maybeSingle()
+    const clientOrder = Array.isArray((clientOrderLink as any)?.client_orders)
+      ? (clientOrderLink as any).client_orders[0]
+      : (clientOrderLink as any)?.client_orders
 
     const reviewRequests = await getPendingReviews(wp.id)
 
@@ -308,6 +321,9 @@ export async function GET(
             }
           : null
       })(),
+      project_number: projectNumber({ id: wp.id }),
+      order_number: clientOrder?.id ? orderNumber(clientOrder as { id: string }) : null,
+      client_phone: (clientOrder as { phone?: string | null } | null)?.phone || wp.whatsapp_number || null,
       wedding_profile: {
         id: wp.id,
         bride_name: wp.bride_name,

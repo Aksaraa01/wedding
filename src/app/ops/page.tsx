@@ -1,5 +1,6 @@
 "use client"
 
+import CopyTextButton from "@/components/common/CopyTextButton"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { profileView } from "@/lib/profileView"
@@ -18,6 +19,9 @@ type QueueItem = {
   assigned_to: string | null
   assigned_name: string | null
   profile_package_id?: string | null
+  project_number?: string | null
+  order_number?: string | null
+  client_phone?: string | null
   package?: { id: string; name: string; product: string | null } | null
   organization?: {
     id: string
@@ -311,8 +315,22 @@ export default function OpsBoardPage() {
                             <div className="space-y-1 text-[11px] text-on-surface-variant font-body-md">
                               <div className="flex items-center gap-1.5">
                                 <span className="material-symbols-outlined text-[13px] opacity-60">call</span>
-                                {wp.whatsapp_number || "—"}
+                                {item.client_phone || wp.whatsapp_number || "—"}
                               </div>
+                              {item.order_number && (
+                                <div className="flex items-center gap-1.5">
+                                  <span className="material-symbols-outlined text-[13px] opacity-60">receipt_long</span>
+                                  <span>Pesanan {item.order_number}</span>
+                                  <CopyTextButton value={item.order_number} label="nomor pesanan" />
+                                </div>
+                              )}
+                              {item.project_number && (
+                                <div className="flex items-center gap-1.5">
+                                  <span className="material-symbols-outlined text-[13px] opacity-60">folder</span>
+                                  <span>Proyek {item.project_number}</span>
+                                  <CopyTextButton value={item.project_number} label="nomor proyek" />
+                                </div>
+                              )}
                               <div className="flex items-center gap-1.5">
                                 <span className="material-symbols-outlined text-[13px] opacity-60">event</span>
                                 {formatDate(item.registration_date || "")}
@@ -402,8 +420,22 @@ export default function OpsBoardPage() {
                           <div className="space-y-1 text-[11px] text-on-surface-variant">
                             <div className="flex items-center gap-1.5">
                               <span className="material-symbols-outlined text-[13px] opacity-60">call</span>
-                              <span className="truncate">{wp.whatsapp_number || "—"}</span>
+                              <span className="truncate">{item.client_phone || wp.whatsapp_number || "—"}</span>
                             </div>
+                            {item.order_number && (
+                              <div className="flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[13px] opacity-60">receipt_long</span>
+                                <span className="truncate">Pesanan {item.order_number}</span>
+                                <CopyTextButton value={item.order_number} label="nomor pesanan" />
+                              </div>
+                            )}
+                            {item.project_number && (
+                              <div className="flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[13px] opacity-60">folder</span>
+                                <span className="truncate">Proyek {item.project_number}</span>
+                                <CopyTextButton value={item.project_number} label="nomor proyek" />
+                              </div>
+                            )}
                             <div className="flex items-center gap-1.5">
                               <span className="material-symbols-outlined text-[13px] opacity-60">event</span>
                               {formatDate(item.registration_date || "")}

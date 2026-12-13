@@ -1,5 +1,7 @@
 "use client"
 
+import { projectNumber } from "@/lib/referenceNumbers"
+import CopyTextButton from "@/components/common/CopyTextButton"
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { PAYMENT_STATUS_LABEL } from "@/lib/orderFlow"
@@ -310,6 +312,10 @@ export default function OrganizerProjectsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-body-md font-semibold text-sm">{coupleLabel(p.bride_name, p.groom_name)}</p>
+                    <p className="mt-0.5 flex items-center gap-1 text-[10px] text-brand-slate">
+                      {projectNumber(p)}
+                      <CopyTextButton value={projectNumber(p)} label="nomor proyek" />
+                    </p>
                     <p className="text-[11px] text-brand-slate">{formatIdDate(p.estimated_wedding_date)} · {p.estimated_guest_count} tamu</p>
                   </div>
                   {days !== null && (

@@ -1,5 +1,6 @@
 "use client"
 
+import CopyTextButton from "@/components/common/CopyTextButton"
 import { use, useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { formatIdDate } from "@/lib/formatDate"
@@ -293,7 +294,10 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <Link href="/organizer/app/orders" className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">← Semua pesanan</Link>
-          <h1 className="mt-1 text-[22px] font-semibold leading-tight break-words sm:text-3xl">Pesanan {detail.order_number}</h1>
+          <h1 className="mt-1 flex items-center gap-1.5 text-[22px] font-semibold leading-tight break-words sm:text-3xl">
+            Pesanan {detail.order_number}
+            <CopyTextButton value={detail.order_number} label="nomor pesanan" />
+          </h1>
           <p className="mt-0.5 text-[12px] text-brand-slate">
             {order.contact_name || "-"} · {order.phone} · {formatIdDate(String(order.created_at).slice(0, 10))}
           </p>

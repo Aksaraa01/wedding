@@ -19,6 +19,7 @@ import {
   orderVerticalConfig,
   type OrderEventDetails,
 } from "@/lib/orderFlow"
+import { orderNumber } from "@/lib/referenceNumbers"
 
 export type OrderSource = "website" | "portal"
 export type OrderEventMode = "same_date" | "different_dates"
@@ -83,9 +84,6 @@ function rupiah(n: number) {
   return `Rp${Math.round(Number(n) || 0).toLocaleString("id-ID")}`
 }
 
-function orderNumber(order: { id: string }) {
-  return `#${String(order.id).replace(/-/g, "").slice(0, 8).toUpperCase()}`
-}
 
 export type CreateOrderInput = {
   organizationId: string

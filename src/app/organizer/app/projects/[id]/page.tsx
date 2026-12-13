@@ -1,5 +1,7 @@
 "use client"
 
+import { projectNumber } from "@/lib/referenceNumbers"
+import CopyTextButton from "@/components/common/CopyTextButton"
 import { use, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { copyPlainText } from "@/lib/clipboard"
@@ -473,6 +475,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         <div>
           <Link href="/organizer/app/projects" className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate hover:text-brand-charcoal">← Semua proyek</Link>
           <h1 className="font-headline-md text-3xl mt-2">{coupleLabel(project.bride_name, project.groom_name)}</h1>
+          <p className="mt-1 flex items-center gap-1 text-[10px] font-label-md uppercase tracking-widest text-brand-slate">
+            {projectNumber(project)}
+            <CopyTextButton value={projectNumber(project)} label="nomor proyek" />
+          </p>
           <p className="mt-1 text-sm text-brand-slate">{formatIdDate(project.estimated_wedding_date)} · {project.estimated_guest_count} tamu · {project.whatsapp_number}</p>
         </div>
       </div>
@@ -739,6 +745,21 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         <p className="text-[11px] text-brand-slate">Paket ini tidak termasuk produk undangan.</p>
                       </div>
                     )}
+
+                    {product && (() => {
+                      const catalogueItem = catalogueGroups
+                        .flatMap((group) => group.items)
+                        .find((item) => item.code === product)
+                      const price = Number(rowOrder?.price ?? catalogueItem?.price ?? 0)
+                      const commission = Number(rowOrder?.commission_amount ?? catalogueItem?.commission ?? 0)
+                      const net = Number(rowOrder?.net_amount ?? catalogueItem?.net ?? 0)
+                      if (!price) return null
+                      return (
+                        <p className="text-[9px] text-brand-slate">
+                          Biaya Aksaraa {rupiah(price)} · komisi {rupiah(commission)} · setor {rupiah(net)}
+                        </p>
+                      )
+                    })()}
 
                     {pendingRow && (
                       <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-900">

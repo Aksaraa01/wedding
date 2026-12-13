@@ -25,7 +25,19 @@ export default function PortalNotificationsBell({ profileId, accent }: PortalNot
   const [permission, setPermission] = useState<string>("default")
   const [note, setNote] = useState("")
   const initialized = useRef(false)
+  const [promptOpen, setPromptOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement | null>(null)
+
+  // Nobody enables what they cannot see: while this device is not subscribed,
+  // the bell asks once per day so the guest knows the state.
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof Notification === "undefined") return
+    if (Notification.permission === "granted") return
+    const key = `notif_prompt_seen:${profileId || "portal"}`
+    const seen = Number(window.localStorage.getItem(key) || 0)
+    if (Date.now() - seen < 86_400_000) return
+    setPromptOpen(true)
+  }, [profileId])
 
   async function load() {
     try {
@@ -197,6 +209,43 @@ export default function PortalNotificationsBell({ profileId, accent }: PortalNot
               </button>
             ))
           )}
+        </div>
+      )}
+
+      {promptOpen && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center" role="dialog" aria-modal="true">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+            <p className="text-[9px] font-label-md uppercase tracking-[0.18em] text-[#6b6259]">Notifikasi</p>
+            <h3 className="mt-1 font-headline-sm text-lg leading-tight">Aktifkan notifikasi?</h3>
+            <p className="mt-1 text-[11px] leading-5 text-[#6b6259]">
+              Dapatkan kabar status pesanan dan proyek langsung di perangkat ini. Tanpa izin ini, notifikasi hanya
+              terlihat di halaman ini.
+            </p>
+            <div className="mt-4 grid gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  setPromptOpen(false)
+                  window.localStorage.setItem(`notif_prompt_seen:${profileId || "portal"}`, String(Date.now()))
+                  await enableNotifications()
+                }}
+                className="h-10 rounded-full text-[10px] font-label-md uppercase tracking-[0.12em] text-white"
+                style={{ backgroundColor: accent }}
+              >
+                Aktifkan notifikasi
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPromptOpen(false)
+                  window.localStorage.setItem(`notif_prompt_seen:${profileId || "portal"}`, String(Date.now()))
+                }}
+                className="h-10 rounded-full border border-black/15 text-[10px] font-label-md uppercase tracking-[0.12em]"
+              >
+                Nanti saja
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

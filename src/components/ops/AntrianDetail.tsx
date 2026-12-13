@@ -1,5 +1,6 @@
 "use client"
 
+import CopyTextButton from "@/components/common/CopyTextButton"
 import { profileView } from "@/lib/profileView"
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import type { ReactNode } from "react"
@@ -233,6 +234,9 @@ type QueueDetail = {
   }
   vip_guests?: { id: string; name: string; phone_number: string; table_number: string; category?: string; created_at: string; added_manually?: boolean; slug?: string | null; qr_token?: string | null }[]
   derived_status: string
+  project_number?: string | null
+  order_number?: string | null
+  client_phone?: string | null
   status_log: StatusLogEntry[]
 }
 
@@ -2085,8 +2089,9 @@ export default function AntrianDetail({ id }: { id: string }) {
   }
 
   const profileSlug = currentWp?.slug || ""
-  const waCustomerUrl = currentWp?.whatsapp_number
-    ? `https://wa.me/${currentWp.whatsapp_number.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Halo ${currentWp.groom_name} & ${currentWp.bride_name}, saya dari Aksaraa CORE OPS terkait proyek undangan Anda`)}`
+  const customerPhone = detail?.client_phone || currentWp?.whatsapp_number || ""
+  const waCustomerUrl = customerPhone
+    ? `https://wa.me/${customerPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Halo ${currentWp?.groom_name || ""} & ${currentWp?.bride_name || ""}, saya dari Aksaraa CORE OPS terkait proyek undangan Anda`)}`
     : "#"
   const guestInvUrl = (g: { slug?: string | null; name?: string; qr_token?: string | null }) =>
     g.slug ? coupleUrl(profileSlug, `/?to=${encodeURIComponent(g.slug)}`) : ""
@@ -2306,6 +2311,26 @@ export default function AntrianDetail({ id }: { id: string }) {
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display-lg text-3xl md:text-5xl leading-tight break-words">{resolveCoupleName(currentWp || {})}</h2>
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-on-surface-variant">
+                  {detail.project_number && (
+                    <span className="inline-flex items-center gap-1">
+                      Proyek <b>{detail.project_number}</b>
+                      <CopyTextButton value={detail.project_number} label="nomor proyek" />
+                    </span>
+                  )}
+                  {detail.order_number && (
+                    <span className="inline-flex items-center gap-1">
+                      Pesanan <b>{detail.order_number}</b>
+                      <CopyTextButton value={detail.order_number} label="nomor pesanan" />
+                    </span>
+                  )}
+                  {(detail.client_phone || currentWp?.whatsapp_number) && (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[13px] opacity-60">call</span>
+                      {detail.client_phone || currentWp?.whatsapp_number}
+                    </span>
+                  )}
+                </div>
                 {detail?.organization && (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-on-surface-variant">
                     <span className="material-symbols-outlined text-[14px]">apartment</span>

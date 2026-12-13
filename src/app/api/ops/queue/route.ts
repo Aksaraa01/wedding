@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase"
+import { orderNumber, projectNumber } from "@/lib/referenceNumbers"
 import { requireOpsEmployee } from "@/lib/ops-auth"
 import { resolveDerivedStatus } from "@/lib/opsStatus"
 
@@ -124,8 +125,26 @@ export async function GET(req: Request) {
       }
     })
 
-    // Latest feedback status per profile (for derived board column).
+    // Client contact and references come from the order that created the project,
+    // never from the organizer's own number.
     const profileIds = rawQueue.map((q: any) => q.wedding_profile.id)
+    const orderByProfile = new Map<string, { id: string; phone: string | null }>()
+    if (profileIds.length > 0) {
+      const { data: links } = await supabaseAdmin
+        .from("client_order_items")
+        .select("wedding_profile_id, client_orders (id, phone)")
+        .in("wedding_profile_id", profileIds)
+      for (const link of links || []) {
+        const order = Array.isArray(link.client_orders) ? link.client_orders[0] : link.client_orders
+        if (link.wedding_profile_id && order && !orderByProfile.has(String(link.wedding_profile_id))) {
+          orderByProfile.set(String(link.wedding_profile_id), {
+            id: String(order.id),
+            phone: (order as { phone?: string | null }).phone || null,
+          })
+        }
+      }
+    }
+
     const latestFeedbackByProfile: Record<string, string> = {}
     if (profileIds.length > 0) {
       const { data: fbRows } = await supabaseAdmin
@@ -141,14 +160,20 @@ export async function GET(req: Request) {
     }
 
     const queue = rawQueue
-      .map((item: any) => ({
+      .map((item: any) => {
+        const order = orderByProfile.get(String(item.wedding_profile.id)) || null
+        return {
         ...item,
+        project_number: projectNumber(item.wedding_profile),
+        order_number: order ? orderNumber(order) : null,
+        client_phone: order?.phone || item.wedding_profile.whatsapp_number || null,
         derived_status: resolveDerivedStatus({
           storedStatus: item.status,
           paymentStatus: item.wedding_profile.payment_status,
           latestFeedbackStatus: latestFeedbackByProfile[item.wedding_profile.id] || null,
         }),
-      }))
+        }
+      })
       .sort((a: any, b: any) => {
         const ta = a.registration_date ? new Date(a.registration_date).getTime() : 0
         const tb = b.registration_date ? new Date(b.registration_date).getTime() : 0

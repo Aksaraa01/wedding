@@ -7,7 +7,7 @@ import { normalizeGaleriConfig } from "@/lib/gallery"
 import { sanitizeAddonsForPackage } from "@/lib/packageRules"
 import { getSelections } from "@/lib/featureGates"
 import { PACKAGE_LABELS } from "@/lib/packages"
-import { syncProjectProductsFromProfile } from "@/lib/commerce"
+import { replaceOpenProductOrder, syncProjectProductsFromProfile } from "@/lib/commerce"
 import { notifyOrganization } from "@/lib/organizerNotifications"
 import { notifyClient } from "@/lib/clientNotifications"
 import {
@@ -224,6 +224,16 @@ export async function PUT(
         packageType: package_type,
         galeriAddon,
       })
+
+      // The product on the project decides the Aksaraa cost, so the open order
+      // follows whenever ops changes the package.
+      if (previousPackage !== package_type) {
+        await replaceOpenProductOrder({
+          organizationId: orgId,
+          profileId: wp.id,
+          code: package_type,
+        })
+      }
 
       if (previousPackage !== package_type) {
         const fromLabel = previousPackage ? PACKAGE_LABELS[previousPackage] || previousPackage : "Tanpa paket"

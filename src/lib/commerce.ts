@@ -226,6 +226,58 @@ export async function syncIncludedOrder(input: {
   return result.order ?? null
 }
 
+/**
+ * Keep exactly one open product order for a project. When the product changes
+ * while unpaid, the stale order is cancelled and a fresh one is priced from the
+ * catalogue, so cost and product never drift apart.
+ */
+export async function replaceOpenProductOrder(input: {
+  organizationId: string
+  profileId: string
+  code: string | null
+}): Promise<void> {
+  const { data: open } = await supabaseAdmin
+    .from("organizer_orders")
+    .select("id, package_code")
+    .eq("wedding_profile_id", input.profileId)
+    .eq("status", "pending_payment")
+  const rows = open || []
+
+  if (!input.code) {
+    if (rows.length > 0) {
+      await supabaseAdmin
+        .from("organizer_orders")
+        .update({ status: "cancelled" })
+        .in("id", rows.map((row) => row.id))
+    }
+    return
+  }
+
+  if (rows.some((row) => row.package_code === input.code)) return
+
+  if (rows.length > 0) {
+    await supabaseAdmin
+      .from("organizer_orders")
+      .update({ status: "cancelled" })
+      .in("id", rows.map((row) => row.id))
+  }
+
+  const { data: owner } = await supabaseAdmin
+    .from("organization_members")
+    .select("id")
+    .eq("organization_id", input.organizationId)
+    .in("role", ["owner", "admin"])
+    .limit(1)
+    .maybeSingle()
+  if (!owner) return
+  await createOrder({
+    organizationId: input.organizationId,
+    profileId: input.profileId,
+    code: input.code,
+    memberId: String(owner.id),
+  })
+}
+
 export async function markOrderPaid(input: {
   organizationId: string
   orderId: string

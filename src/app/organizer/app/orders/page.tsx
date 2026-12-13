@@ -1,5 +1,7 @@
 "use client"
 
+import CopyTextButton from "@/components/common/CopyTextButton"
+import { orderNumber } from "@/lib/referenceNumbers"
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { formatIdDate } from "@/lib/formatDate"
@@ -25,10 +27,6 @@ function rupiah(n: number | null | undefined) {
   return `Rp${Math.round(Number(n) || 0).toLocaleString("id-ID")}`
 }
 
-function orderNumber(id: string) {
-  return `#${String(id).replace(/-/g, "").slice(0, 8).toUpperCase()}`
-}
-
 const FILTERS = [
   { key: "all", label: "Semua" },
   { key: "pending", label: "Menunggu" },
@@ -41,6 +39,7 @@ export default function OrganizerOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState("all")
+  const [search, setSearch] = useState("")
   const [error, setError] = useState("")
 
   useEffect(() => {
@@ -59,10 +58,20 @@ export default function OrganizerOrdersPage() {
     }
   }, [])
 
-  const filtered = useMemo(
-    () => (filter === "all" ? orders : orders.filter((order) => order.status === filter)),
-    [orders, filter],
-  )
+  const filtered = useMemo(() => {
+    const byStatus = filter === "all" ? orders : orders.filter((order) => order.status === filter)
+    const needle = search.trim().toLowerCase()
+    if (!needle) return byStatus
+    return byStatus.filter((order) => {
+      const reference = orderNumber({ id: order.id }).toLowerCase()
+      return (
+        String(order.contact_name || "").toLowerCase().includes(needle) ||
+        String(order.phone || "").toLowerCase().includes(needle) ||
+        reference.includes(needle) ||
+        reference.replace("#", "").includes(needle.replace("#", ""))
+      )
+    })
+  }, [orders, filter, search])
   const pending = orders.filter((order) => order.status === "pending").length
 
   return (
@@ -75,9 +84,15 @@ export default function OrganizerOrdersPage() {
             {orders.length} pesanan diklaim · {pending} menunggu konfirmasi. Pesanan yang belum diklaim klien tidak tampil di sini.
           </p>
         </div>
-        <Link href="/organizer/app/projects" className="border border-brand-border px-3 py-2 text-[9px] font-label-md uppercase tracking-[0.12em]">
-          Proyek aktif
-        </Link>
+        <label className="flex h-9 items-center gap-1.5 border border-brand-border bg-white px-2.5">
+          <span className="material-symbols-outlined text-[16px] text-brand-slate">search</span>
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari nama, WhatsApp, atau nomor pesanan"
+            className="w-[210px] bg-transparent text-[11px] outline-none sm:w-[260px]"
+          />
+        </label>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -108,7 +123,10 @@ export default function OrganizerOrdersPage() {
               <Link key={order.id} href={`/organizer/app/orders/${order.id}`} className="block border border-brand-border bg-white p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[9px] font-label-md uppercase tracking-widest text-brand-slate">{orderNumber(order.id)}</p>
+                    <p className="flex items-center gap-1 text-[9px] font-label-md uppercase tracking-widest text-brand-slate">
+                      {orderNumber({ id: order.id })}
+                      <CopyTextButton value={orderNumber({ id: order.id })} label="nomor pesanan" />
+                    </p>
                     <p className="mt-0.5 text-[13px] font-semibold truncate">{order.contact_name || order.phone}</p>
                     <p className="text-[10px] text-brand-slate">{order.phone}</p>
                   </div>
@@ -150,7 +168,7 @@ export default function OrganizerOrdersPage() {
                   <tr key={order.id} className="hover:bg-brand-cream/60">
                     <td className="px-4 py-3">
                       <Link href={`/organizer/app/orders/${order.id}`} className="font-semibold hover:text-brand-terracotta">
-                        {orderNumber(order.id)}
+                        {orderNumber({ id: order.id })}
                       </Link>
                       <p className="text-[10px] text-brand-slate">{order.projects_count}/{order.drafts_count} proyek</p>
                     </td>
