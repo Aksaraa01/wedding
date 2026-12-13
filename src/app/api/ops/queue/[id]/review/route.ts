@@ -77,6 +77,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       .update({ product_code: requested })
       .eq("profile_id", wp.id)
       .eq("product_code", review.current_package_type)
+
+    // The approved product needs its own order so its payment state is tracked.
+    if (requested && owner?.id) {
+      const { data: existingOrder } = await supabaseAdmin
+        .from("organizer_orders")
+        .select("id")
+        .eq("wedding_profile_id", wp.id)
+        .eq("package_code", requested)
+        .maybeSingle()
+      if (!existingOrder) {
+        await createOrder({
+          organizationId,
+          profileId: wp.id,
+          code: requested,
+          memberId: owner.id,
+        })
+      }
+    }
     await syncProjectProductsFromProfile({
       organizationId,
       profileId: wp.id,

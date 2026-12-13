@@ -703,19 +703,17 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 const pendingRow = latestReview?.status === "pending" ? latestReview : null
                 const rejectedRow = latestReview?.status === "rejected" ? latestReview : null
                 const approvedRow = latestReview?.status === "approved" ? latestReview : null
-                const badge = rowOrder
-                  ? rowOrder.status === "paid"
-                    ? "Lunas"
-                    : rowOrder.status === "pending_payment"
-                      ? "Menunggu bayar"
-                      : rowOrder.status
-                  : "Belum ada order"
-                const badgeClass =
-                  rowOrder?.status === "paid"
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                    : rowOrder?.status === "pending_payment"
-                      ? "border-amber-300 bg-amber-50 text-amber-800"
-                      : "border-brand-border bg-brand-cream text-brand-slate"
+                const opsPaid = project?.payment_status === "FULLY_PAID" || rowOrder?.status === "paid"
+                const badge = opsPaid
+                  ? "Lunas"
+                  : project?.payment_status === "PARTIAL_DP"
+                    ? "DP"
+                    : "Menunggu pembayaran"
+                const badgeClass = opsPaid
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                  : project?.payment_status === "PARTIAL_DP"
+                    ? "border-sky-300 bg-sky-50 text-sky-800"
+                    : "border-amber-300 bg-amber-50 text-amber-800"
                 return (
                   <div key={row.id} className="space-y-2.5 rounded-2xl border border-brand-border bg-white p-4">
                     <div className="flex items-start justify-between gap-2">
@@ -747,13 +745,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         >
                           {badge}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setProductPickerFor(productPickerFor === row.id ? "" : row.id)}
-                          className="text-[9px] font-label-md uppercase tracking-widest text-brand-terracotta underline"
-                        >
-                          Ganti produk Aksaraa
-                        </button>
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -783,11 +774,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                       </p>
                     )}
 
-                    {approvedRow && (
-                      <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] leading-5 text-emerald-800">
-                        {`Perubahan paket Aksaraa disetujui (${PACKAGE_LABELS[approvedRow.current_package_type || ""] || approvedRow.current_package_type || "tanpa produk"} → ${PACKAGE_LABELS[approvedRow.requested_package_type || ""] || approvedRow.requested_package_type || "tanpa produk"})${approvedRow.note ? `: ${approvedRow.note}` : "."}`}
-                      </p>
-                    )}
 
                     {productPickerFor === row.id && (
                       <div className="flex gap-1.5 rounded-lg border border-brand-border bg-brand-cream/60 p-2">
@@ -818,7 +804,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                       </div>
                     )}
 
-                    {product && !rowOrder && (
+                    {product && !rowOrder && project?.payment_status === "UNPAID" && (
                       <button
                         type="button"
                         onClick={() => createOrderForProduct(product)}
