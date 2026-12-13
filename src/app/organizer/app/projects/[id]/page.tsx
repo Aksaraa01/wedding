@@ -703,17 +703,14 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 const pendingRow = latestReview?.status === "pending" ? latestReview : null
                 const rejectedRow = latestReview?.status === "rejected" ? latestReview : null
                 const approvedRow = latestReview?.status === "approved" ? latestReview : null
-                const opsPaid = project?.payment_status === "FULLY_PAID" || rowOrder?.status === "paid"
-                const badge = opsPaid
-                  ? "Lunas"
-                  : project?.payment_status === "PARTIAL_DP"
-                    ? "DP"
-                    : "Menunggu pembayaran"
+                // Ops Aksaraa only handles the Aksaraa product: its order is either
+                // paid or not. Client→organizer money lives in Pesanan and never
+                // feeds this badge.
+                const opsPaid = rowOrder?.status === "paid"
+                const badge = opsPaid ? "Sudah bayar" : "Belum bayar"
                 const badgeClass = opsPaid
                   ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                  : project?.payment_status === "PARTIAL_DP"
-                    ? "border-sky-300 bg-sky-50 text-sky-800"
-                    : "border-amber-300 bg-amber-50 text-amber-800"
+                  : "border-amber-300 bg-amber-50 text-amber-800"
                 return (
                   <div key={row.id} className="space-y-2.5 rounded-2xl border border-brand-border bg-white p-4">
                     <div className="flex items-start justify-between gap-2">
@@ -804,7 +801,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                       </div>
                     )}
 
-                    {product && !rowOrder && project?.payment_status === "UNPAID" && (
+                    {product && !rowOrder && (
                       <button
                         type="button"
                         onClick={() => createOrderForProduct(product)}
