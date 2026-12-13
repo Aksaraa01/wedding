@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 
 export type PortalOrderView = {
@@ -37,6 +37,11 @@ export default function PortalAccountTabs({ slug, accent, orders, projects, init
   const [tab, setTab] = useState<"orders" | "projects">(
     initialTab || (orders.length === 0 && projects.length > 0 ? "projects" : "orders"),
   )
+
+  // The bottom navigation changes ?tab=; keep the visible tab in sync.
+  useEffect(() => {
+    if (initialTab) setTab(initialTab)
+  }, [initialTab])
 
   return (
     <div>

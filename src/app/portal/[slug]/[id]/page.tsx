@@ -11,6 +11,7 @@ import { coupleLabel } from "@/lib/projectName"
 import { woStageLabel } from "@/lib/woStages"
 import { getOrganizationStages } from "@/lib/woStagesServer"
 import { getFeatureIncluded } from "@/lib/featureGates"
+import { PAYMENT_STATUS_LABEL } from "@/lib/orderFlow"
 import { normalizeAttachments } from "@/lib/attachments"
 import PortalLogoutButton from "@/components/portal/PortalLogoutButton"
 import PortalTaskList from "@/components/portal/PortalTaskList"
@@ -73,6 +74,25 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
     .eq("organization_id", org.id)
     .maybeSingle()
   if (!profile) notFound()
+
+  // The client pays the organizer once per order; a project has no split of its
+  // own, so the project surface shows the linked order's payment status.
+  const { data: orderLink } = await supabaseAdmin
+    .from("client_order_items")
+    .select("order_id")
+    .eq("wedding_profile_id", profile.id)
+    .not("order_id", "is", null)
+    .limit(1)
+    .maybeSingle()
+  const { data: clientOrder } = orderLink?.order_id
+    ? await supabaseAdmin
+        .from("client_orders")
+        .select("id, payment_status")
+        .eq("id", orderLink.order_id)
+        .maybeSingle()
+    : { data: null as { id: string; payment_status: string } | null }
+  const orderPayment = clientOrder?.payment_status || null
+  const orderPaymentLabel = orderPayment ? PAYMENT_STATUS_LABEL[orderPayment] || orderPayment : "Belum ada pesanan"
 
   const store = await cookies()
   const cookieHeader = store.getAll().map((c) => `${c.name}=${c.value}`).join("; ")
@@ -232,12 +252,14 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                 <span className="material-symbols-outlined text-[17px]" style={{ color: accent }}>payments</span>
               </div>
               <div className="mt-2">
-                <p className="font-headline-sm text-lg leading-none">{profile.payment_status === "FULLY_PAID" ? "Lunas" : profile.payment_status === "PARTIAL_DP" ? "DP" : "Belum bayar"}</p>
+                <p className="font-headline-sm text-lg leading-none">{orderPaymentLabel}</p>
                 <p className="text-[10px] text-[#6b6259] mt-1">
-                  {Number(profile.dp_amount) > 0 ? `${rupiah(Number(profile.dp_amount))} dibayar` : "Belum ada pembayaran"}
-                  {Number(profile.wo_project_price) > 0
-                    ? ` · sisa ${rupiah(Math.max(0, Number(profile.wo_project_price) - Number(profile.dp_amount || 0)))}`
-                    : ""}
+                  Status pembayaran pesanan
+                  {clientOrder ? (
+                    <Link href={`/portal/${org.slug}/orders/${clientOrder.id}`} className="ml-1 underline">
+                      · Lihat pesanan
+                    </Link>
+                  ) : null}
                 </p>
               </div>
             </div>
@@ -302,7 +324,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               ) : (
                 <p className="mt-2 text-sm text-[#6b6259]">Paket belum dipilih.</p>
               )}
-              <p className="mt-3 text-[10px] uppercase tracking-widest text-[#9a9188]">Pembayaran: {profile.payment_status}</p>
+              <p className="mt-3 text-[10px] uppercase tracking-widest text-[#9a9188]">Pembayaran: {orderPaymentLabel}</p>
             </section>
 
             <section id="invitation" className="scroll-mt-24 border border-black/10 bg-white p-5">

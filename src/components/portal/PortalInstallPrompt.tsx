@@ -27,7 +27,7 @@ export default function PortalInstallPrompt({
   const [busy, setBusy] = useState(false)
 
   const scope = orgKey || profileId
-  const storageKey = `portal_prompt_seen:${scope}`
+  const storageKey = `portal_prompt_seen_v2:${scope}`
   const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
 
   useEffect(() => {
@@ -45,9 +45,12 @@ export default function PortalInstallPrompt({
     // prompt when the same device opens organizer B's portal.
     const installedOrg = localStorage.getItem(INSTALLED_ORG_KEY)
     if (standalone && !installedOrg) localStorage.setItem(INSTALLED_ORG_KEY, scope)
-    const installedForThisOrg = (standalone && installedOrg === scope) || (!standalone && installedOrg === scope)
+    // Only suppress while actually running the installed app for this org.
+    // A stale localStorage flag must not hide the prompt forever.
+    const installedForThisOrg = standalone && installedOrg === scope
     const onInstalled = () => {
       localStorage.setItem(INSTALLED_ORG_KEY, scope)
+      localStorage.setItem(storageKey, String(Date.now()))
       setNote("Aplikasi organizer ini sudah dipasang.")
     }
     window.addEventListener("appinstalled", onInstalled)

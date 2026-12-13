@@ -102,6 +102,8 @@ export default async function PortalHomePage({
             <PortalLoginForm slug={org.slug} orgName={org.name} accent={accent} />
           </div>
 
+          <PortalInstallPrompt profileId="" accent={accent} orgKey={org.slug} />
+
           <p className="mt-4 text-[10px] leading-4 text-[#6b6259]">
             Lupa PIN? Hubungi organizer Anda. Halaman ini hanya untuk klien {org.name}.
           </p>
