@@ -692,13 +692,17 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 const rowOrder = product
                   ? orders.find((order) => order.package_code === product && order.status !== "cancelled")
                   : null
-                const related = reviews.filter(
-                  (review) =>
-                    review.kind === "package" &&
-                    (review.requested_package_type === product || review.current_package_type === product),
-                )
-                const pendingRow = related.find((review) => review.status === "pending") || null
-                const rejectedRow = related.find((review) => review.status === "rejected") || null
+                const related = reviews
+                  .filter(
+                    (review) =>
+                      review.kind === "package" &&
+                      (review.requested_package_type === product || review.current_package_type === product),
+                  )
+                  .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+                const latestReview = related[0] || null
+                const pendingRow = latestReview?.status === "pending" ? latestReview : null
+                const rejectedRow = latestReview?.status === "rejected" ? latestReview : null
+                const approvedRow = latestReview?.status === "approved" ? latestReview : null
                 const badge = rowOrder
                   ? rowOrder.status === "paid"
                     ? "Lunas"
@@ -776,6 +780,12 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     {rejectedRow && (
                       <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] leading-5 text-red-700">
                         Perubahan paket Aksaraa ditolak{rejectedRow.note ? `: ${rejectedRow.note}` : "."}
+                      </p>
+                    )}
+
+                    {approvedRow && (
+                      <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] leading-5 text-emerald-800">
+                        {`Perubahan paket Aksaraa disetujui (${PACKAGE_LABELS[approvedRow.current_package_type || ""] || approvedRow.current_package_type || "tanpa produk"} → ${PACKAGE_LABELS[approvedRow.requested_package_type || ""] || approvedRow.requested_package_type || "tanpa produk"})${approvedRow.note ? `: ${approvedRow.note}` : "."}`}
                       </p>
                     )}
 
