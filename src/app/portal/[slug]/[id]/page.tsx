@@ -152,6 +152,16 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
     is_published: boolean
     cancelled_at: string | null
   }[]
+  const siblingIds = siblings.map((row) => row.id)
+  const { data: siblingPackages } = siblingIds.length
+    ? await supabaseAdmin
+        .from("profile_packages")
+        .select("profile_id, package_name")
+        .in("profile_id", siblingIds)
+    : { data: [] as { profile_id: string; package_name: string }[] }
+  const packageNameByProfile = new Map(
+    (siblingPackages || []).map((row) => [String(row.profile_id), row.package_name]),
+  )
 
   const projectPackages = (packageRows.data || []) as {
     id: string
@@ -405,7 +415,10 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-[14px] font-semibold leading-tight">
-                              {PACKAGE_LABELS[invitation.package_type || ""] || invitation.package_type || "Undangan"}
+                              {packageNameByProfile.get(invitation.id) ||
+                                PACKAGE_LABELS[invitation.package_type || ""] ||
+                                invitation.package_type ||
+                                "Undangan"}
                             </p>
                             <p className="mt-0.5 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
                               {projectNumber(invitation)}
