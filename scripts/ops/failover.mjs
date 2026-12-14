@@ -85,7 +85,12 @@ function loadDotEnv(path) {
   return out
 }
 
-const envFile = loadDotEnv(join(ROOT, ".env.ops"))
+// `.env.ops` lives next to the checkout you work in. When this runs from a
+// build worktree, look there too, then fall back to the main checkout's file.
+const envFile = [process.cwd(), ROOT, process.env.ENV_ROOT || ""]
+  .filter(Boolean)
+  .map((dir) => loadDotEnv(join(dir, ".env.ops")))
+  .reduce((acc, cur) => ({ ...acc, ...cur }), {})
 const TOKEN = (process.env.CLOUDFLARE_ACCESS_TOKEN || envFile.CLOUDFLARE_ACCESS_TOKEN || "").trim()
 const ZONE = (process.env.CLOUDFLARE_ZONE_ID || envFile.CLOUDFLARE_ZONE_ID || "").trim()
 
@@ -394,14 +399,73 @@ async function toBiznet() {
   console.log("\n! DNS is restored to the snapshot, but the VPS is not answering yet. Confirm Biznet is up.\n")
 }
 
-const commands = { status, snapshot, "to-fly": toFly, "to-biznet": toBiznet }
+
+// --------------------------------------------- certificate validation records
+// Values printed by `flyctl certs setup wedding.aksaraa.com -a <app>`. They are
+// additive and DNS-only: they let Fly prove ownership of the proxied host and
+// issue the wildcard certificate BEFORE any traffic moves.
+const CERT_RECORDS = [
+  {
+    type: "TXT",
+    name: "_fly-ownership.wedding.aksaraa.com",
+    content: "app-dro3jlq",
+    why: "ownership proof, required because Cloudflare proxies the host",
+  },
+  {
+    type: "CNAME",
+    name: "_acme-challenge.wedding.aksaraa.com",
+    content: "wedding.aksaraa.com.dro3jlq.flydns.net",
+    why: "DNS-01 challenge for wedding + *.wedding",
+  },
+]
+
+async function certs() {
+  const all = await listRecords()
+  console.log("\nCertificate records (additive, DNS-only — no traffic moves):")
+  const creates = []
+  for (const want of CERT_RECORDS) {
+    const existing = all.find((r) => r.name === want.name)
+    if (!existing) {
+      creates.push(want)
+      console.log(`  + ${want.type} ${want.name} → ${want.content}   (${want.why})`)
+      continue
+    }
+    const same = existing.type === want.type && String(existing.content) === want.content
+    console.log(`  ${same ? "=" : "!"} ${existing.type} ${existing.name} → ${existing.content}`)
+    if (!same) {
+      die(
+        `${want.name} already exists with type ${existing.type} / value ${existing.content}, expected ${want.type} / ${want.content}.\n` +
+          "  Resolve it by hand in the Cloudflare dashboard. Nothing was changed.",
+      )
+    }
+  }
+  if (!creates.length) {
+    console.log("\nNothing to add.\n")
+    return
+  }
+  if (!apply) {
+    console.log("\nDry run. Re-run with --apply to create them.\n")
+    return
+  }
+  for (const r of creates) {
+    await cf(`/zones/${ZONE}/dns_records`, {
+      method: "POST",
+      body: JSON.stringify({ type: r.type, name: r.name, content: r.content, ttl: 1, proxied: false }),
+    })
+    console.log(`  ✓ created ${r.type} ${r.name}`)
+  }
+  console.log("\nNow check validation: flyctl certs check wedding.aksaraa.com -a aksaraa-wedding-standby\n")
+}
+
+const commands = { status, snapshot, "to-fly": toFly, "to-biznet": toBiznet, certs }
+
 
 try {
   if (!commands[command]) {
     console.error(`unknown command: ${command}\n\n  status | snapshot | to-fly | to-biznet   (add --apply to write)`)
     process.exit(2)
   }
-  if (command !== "status") requireCredentials()
+  requireCredentials()
   await commands[command]()
 } catch (err) {
   if (err instanceof Stop) {

@@ -29,6 +29,17 @@ COPY public/defaults ./public/defaults
 COPY public/og ./public/og
 COPY public/frames ./public/frames
 
+USER root
+
+# Next writes the ISR route cache and the image-optimizer output at runtime.
+# The tree above is copied as root, but the process runs as `node` (uid 1000),
+# so without this every write fails with EACCES and the image cache degrades
+# silently while the logs fill with unhandledRejection. Create the two dirs and
+# hand the whole tree to `node` — same effective behaviour as the VPS, where
+# PM2 runs as `askaraa` and owns /var/www/aksara-wedding.
+RUN mkdir -p /app/.next/cache /app/.next/server/route-cache \
+ && chown -R node:node /app
+
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
