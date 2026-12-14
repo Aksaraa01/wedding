@@ -54,8 +54,9 @@ scripts/ops/standby.sh deploy       # docker build (linux/amd64) + fly deploy + 
 scripts/ops/standby.sh status       # machines, health, DNS state
 
 node scripts/ops/failover.mjs status                  # read-only
+node scripts/ops/failover.mjs certs --apply           # the two validation records (once)
 node scripts/ops/failover.mjs snapshot --apply        # save Biznet records while healthy
-node scripts/ops/failover.mjs to-fly --apply          # standby takes over
+node scripts/ops/failover.mjs to-fly --apply          # wedding hosts take over
 node scripts/ops/failover.mjs to-biznet --apply       # back to the VPS
 ```
 
@@ -64,6 +65,15 @@ node scripts/ops/failover.mjs to-biznet --apply       # back to the VPS
 records are written to `.ops-state/failover-latest.json` **before** the first
 change and are the restore source; the file is never overwritten with standby
 values.
+
+While failed over, keep the machine warm — an idle machine is stopped and the
+first guest pays a ~7 s cold start:
+
+```bash
+flyctl machine update <id> --autostop=off -a aksaraa-wedding-standby --yes
+```
+
+That update restarts the machine once (~2 s of refused connections).
 
 ## What a flip touches
 
