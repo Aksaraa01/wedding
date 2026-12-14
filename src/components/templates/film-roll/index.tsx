@@ -780,7 +780,7 @@ export default function FilmRoll(profile: TemplateProps) {
       })
     }
 
-    list.push({
+    if (profile.wish_section_visible !== false) list.push({
       id: "wishes",
       kind: "wishes",
       kicker: wishesKicker,
@@ -2064,11 +2064,13 @@ export default function FilmRoll(profile: TemplateProps) {
                       </span>
                     </button>
                   )}
-                  <button type="button" onClick={() => goToScene(scenes.findIndex((scene) => scene.kind === "wishes"))}>
-                    <span className="fr-y" style={{ transitionDelay: menuOpen ? "0.5s" : "0s" }}>
-                      {wishesKicker}
-                    </span>
-                  </button>
+                  {profile.wish_section_visible !== false && (
+                    <button type="button" onClick={() => goToScene(scenes.findIndex((scene) => scene.kind === "wishes"))}>
+                      <span className="fr-y" style={{ transitionDelay: menuOpen ? "0.5s" : "0s" }}>
+                        {wishesKicker}
+                      </span>
+                    </button>
+                  )}
                 </div>
                 <i className="fr-ln fr-ln--dash" />
                 <div className="fr-social">

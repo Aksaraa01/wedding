@@ -27,7 +27,7 @@ export async function GET(
 
     const { data: profile, error: profileError } = await supabaseAdmin
       .from("wedding_profiles")
-      .select("id, bride_name, groom_name, slug, package_type, payment_status, selected_template_id, selected_track_id, organization_id, couple_illustration_url, link_thumbnail_url, link_thumbnail_disabled, cover_photos, couple_initials, grayscale, is_published, published_at, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, estimated_wedding_date, sessions, display_name, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, opening_title, opening_description, active_wp_post_id, active_wp_post_url, portfolio_visible, portfolio_featured, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, gallery_photo_url, event_type, subject_gender, children, language")
+      .select("id, bride_name, groom_name, slug, package_type, payment_status, selected_template_id, selected_track_id, organization_id, couple_illustration_url, link_thumbnail_url, link_thumbnail_disabled, cover_photos, couple_initials, grayscale, is_published, published_at, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, estimated_wedding_date, sessions, display_name, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, gift_section_visible, wish_section_visible, video_section_visible, inviting_families_visible, story_visible, opening_title, opening_description, active_wp_post_id, active_wp_post_url, portfolio_visible, portfolio_featured, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, gallery_photo_url, event_type, subject_gender, children, language")
       .eq("id", id)
       .single()
 
@@ -108,6 +108,7 @@ export async function GET(
         inviting_families: profile.inviting_families ? (typeof profile.inviting_families === "string" ? JSON.parse(profile.inviting_families) : profile.inviting_families) : [],
         rsvp_max_pax: profile.rsvp_max_pax,
         gift_section_visible: profile.gift_section_visible !== false,
+        wish_section_visible: profile.wish_section_visible !== false,
         video_section_visible: profile.video_section_visible !== false,
         inviting_families_visible: profile.inviting_families_visible !== false,
         story_visible: profile.story_visible !== false,
@@ -161,7 +162,7 @@ export async function PUT(  req: NextRequest,
       "children",
       "display_name", "sessions", "quote_text", "quote_source", "stories",
       "gallery_photos", "inviting_families", "rsvp_max_pax",
-      "estimated_wedding_date", "gift_section_visible", "video_section_visible", "inviting_families_visible", "story_visible",
+      "estimated_wedding_date", "gift_section_visible", "wish_section_visible", "video_section_visible", "inviting_families_visible", "story_visible",
       "opening_title", "opening_description", "portfolio_visible", "portfolio_featured", "dresscode", "livestream", "dresscode_visible", "livestream_visible", "rundown", "contacts", "rundown_visible", "contacts_visible", "template_content", "language",
       "led_greeting_enabled", "led_greeting_duration_sec",
     ]

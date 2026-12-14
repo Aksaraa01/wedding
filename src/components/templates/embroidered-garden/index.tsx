@@ -351,6 +351,7 @@ export default function EmbroideredGarden(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? profile.gift_address || "" : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
   const giftTabs = accounts.length > 0 && !!giftAddress
 
   const coupleLabel = [profile.groom_name, profile.bride_name].filter(Boolean).join(" & ") || (lang === "en" ? "The Wedding" : "Pernikahan")
@@ -1214,23 +1215,25 @@ export default function EmbroideredGarden(profile: TemplateProps) {
         )}
 
         {/* ── RSVP & Wishes ────────────────────────────────────── */}
-        <section className="eg-section eg-wishes" data-section="wishes">
-          <div className="eg-wishes__frame" style={{ backgroundImage: `url(${ART_RSVP_ENVELOPE})` }} aria-hidden="true" />
-          <img className="eg-wishes__topiary" src={ART_RSVP_TOPIARY} alt="" aria-hidden="true" loading="lazy" />
-          <div className="eg-wrap eg-wishes__body" data-eg-reveal>
-            <h2 className="eg-display eg-heading">{tc.wishes_title || t("secWishes", lang)}</h2>
-            <p className="eg-body eg-wishes__intro">
-              {tc.wishes_intro || (lang === "en" ? "Leave a wish, a prayer, or a memory for us to keep." : "Tinggalkan ucapan, doa, atau kenangan untuk kami simpan.")}
-            </p>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel} language={profile.language}
-            />
-          </div>
-        </section>
+        {wishesOn && (
+          <section className="eg-section eg-wishes" data-section="wishes">
+            <div className="eg-wishes__frame" style={{ backgroundImage: `url(${ART_RSVP_ENVELOPE})` }} aria-hidden="true" />
+            <img className="eg-wishes__topiary" src={ART_RSVP_TOPIARY} alt="" aria-hidden="true" loading="lazy" />
+            <div className="eg-wrap eg-wishes__body" data-eg-reveal>
+              <h2 className="eg-display eg-heading">{tc.wishes_title || t("secWishes", lang)}</h2>
+              <p className="eg-body eg-wishes__intro">
+                {tc.wishes_intro || (lang === "en" ? "Leave a wish, a prayer, or a memory for us to keep." : "Tinggalkan ucapan, doa, atau kenangan untuk kami simpan.")}
+              </p>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel} language={profile.language}
+              />
+            </div>
+          </section>
+        )}
 
         {/* ── Closing ──────────────────────────────────────────── */}
         <section className="eg-closing" data-section="closing">

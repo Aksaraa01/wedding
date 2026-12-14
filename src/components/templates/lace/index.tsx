@@ -265,6 +265,7 @@ export default function Lace(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? profile.gift_address || "" : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const groom = profile.groom_name || (lang === "en" ? "The Groom" : "Mempelai Pria")
   const bride = profile.bride_name || (lang === "en" ? "The Bride" : "Mempelai Wanita")
@@ -1027,24 +1028,26 @@ export default function Lace(profile: TemplateProps) {
         )}
 
         {/* ── Wishes (RSVP + the wish feed) ─────────────────────── */}
-        <section className="lc-panel lc-wishes" data-section="wishes">
-          <span className="lc-band lc-band--top" style={bandStyle(ART_BAND)} aria-hidden="true" />
-          <div className="lc-panel__body lc-wishes__body" data-lc-reveal>
-            <WishesHeart className="lc-wishes__mark" />
-            <h2 className="lc-display lc-panel__title">{tc.wishes_title || t("secWishes", lang)}</h2>
-            <p className="lc-body lc-wishes__intro">
-              {tc.wishes_intro ||
-                (lang === "en" ? "Nothing would make us happier than celebrating this day surrounded by the people we love. Leave us a wish and let us know you are coming." : "Tiada yang lebih membahagiakan bagi kami selain merayakan hari ini bersama orang-orang yang kami cintai. Tinggalkan ucapan dan kabari kami bahwa Anda akan hadir.")}
-            </p>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel} language={profile.language}
-            />
-          </div>
-        </section>
+        {wishesOn && (
+          <section className="lc-panel lc-wishes" data-section="wishes">
+            <span className="lc-band lc-band--top" style={bandStyle(ART_BAND)} aria-hidden="true" />
+            <div className="lc-panel__body lc-wishes__body" data-lc-reveal>
+              <WishesHeart className="lc-wishes__mark" />
+              <h2 className="lc-display lc-panel__title">{tc.wishes_title || t("secWishes", lang)}</h2>
+              <p className="lc-body lc-wishes__intro">
+                {tc.wishes_intro ||
+                  (lang === "en" ? "Nothing would make us happier than celebrating this day surrounded by the people we love. Leave us a wish and let us know you are coming." : "Tiada yang lebih membahagiakan bagi kami selain merayakan hari ini bersama orang-orang yang kami cintai. Tinggalkan ucapan dan kabari kami bahwa Anda akan hadir.")}
+              </p>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel} language={profile.language}
+              />
+            </div>
+          </section>
+        )}
 
         {/* ── Closing ──────────────────────────────────────────── */}
         <section className="lc-closing" data-section="closing">

@@ -252,6 +252,7 @@ export default function EmeraldHeirloom(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const film = videoSource(profile.video_url)
   const hasVideo = gates.video !== false && profile.video_section_visible !== false && !!film
@@ -1265,33 +1266,35 @@ export default function EmeraldHeirloom(profile: TemplateProps) {
 
         {/* 14 — wishes: the title on the heart, the form on the opened envelope,
             the feed flowing below onto the paper — the reference's layout */}
-        <section className="eh-wishes" data-section="wishes" aria-label="Wedding wishes">
-          <div className="eh-wishes__head" data-eh-reveal="fade">
-            <img className="eh-wishes__heart" src={EH_ASSETS.heart} alt="" aria-hidden="true" loading="lazy" draggable={false} />
-            <h2 className="eh-wishes__title">{wishesTitle}</h2>
-          </div>
-          <div className="eh-wishes__backdrop" aria-hidden="true">
-            <img src={EH_ASSETS.envelope} alt="" loading="lazy" draggable={false} />
-          </div>
-          {wishesIntro && (
-            <p className="eh-wishes__intro" data-eh-reveal="fade">
-              {wishesIntro}
-            </p>
-          )}
-          <div className="eh-wishes__body" data-eh-reveal="up">
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel}
-              copy={wishCopy} language={lang}
-            />
-          </div>
-          {wishesDecos.map((spec, index) => (
-            <Deco key={`wishes-deco-${index}`} spec={spec} />
-          ))}
-        </section>
+        {wishesOn && (
+          <section className="eh-wishes" data-section="wishes" aria-label="Wedding wishes">
+            <div className="eh-wishes__head" data-eh-reveal="fade">
+              <img className="eh-wishes__heart" src={EH_ASSETS.heart} alt="" aria-hidden="true" loading="lazy" draggable={false} />
+              <h2 className="eh-wishes__title">{wishesTitle}</h2>
+            </div>
+            <div className="eh-wishes__backdrop" aria-hidden="true">
+              <img src={EH_ASSETS.envelope} alt="" loading="lazy" draggable={false} />
+            </div>
+            {wishesIntro && (
+              <p className="eh-wishes__intro" data-eh-reveal="fade">
+                {wishesIntro}
+              </p>
+            )}
+            <div className="eh-wishes__body" data-eh-reveal="up">
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel}
+                copy={wishCopy} language={lang}
+              />
+            </div>
+            {wishesDecos.map((spec, index) => (
+              <Deco key={`wishes-deco-${index}`} spec={spec} />
+            ))}
+          </section>
+        )}
 
         {/* 15 — closing */}
         <footer className="eh-closing" data-section="closing" aria-label="Closing">

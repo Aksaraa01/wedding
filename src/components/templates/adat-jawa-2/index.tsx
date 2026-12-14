@@ -573,6 +573,7 @@ export default function AdatJawa(profile: TemplateProps) {
           if (section.kind === "gift" && !hasGift) return null
           if (section.kind === "video" && !hasVideo) return null
           if (section.kind === "gallery" && photos.length === 0) return null
+          if (section.kind === "wishes" && profile.wish_section_visible === false) return null
           const singleEvent = section.kind === "events" && events.length < 2
           const evEls = singleEvent
             ? section.elements.filter((el) => !el.role?.startsWith("event-1") && el.id !== "j7-28" && el.id !== "j7-29")

@@ -224,6 +224,7 @@ export default function Majestic(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const film = videoSource(profile.video_url)
   const hasVideo = !!film && gates.video !== false && profile.video_section_visible !== false
@@ -1031,87 +1032,89 @@ export default function Majestic(profile: TemplateProps) {
           )}
 
           {/* ── Ucapan ─────────────────────────────────────────── */}
-          <section className="mj-section mj-wishes" data-section="wishes">
-            <img className="mj-wishes__art mj-reveal mj-reveal--zoom" data-mj-reveal src={GRAMOPHONE} alt="" aria-hidden="true" loading="lazy" draggable={false} />
-            <h2 className="mj-script mj-heading mj-reveal" data-mj-reveal style={revealStyle(0.08)}>
-              {wishesTitle}
-            </h2>
-            <p className="mj-lead mj-reveal" data-mj-reveal style={revealStyle(0.12)}>
-              {wishesIntro}
-            </p>
+          {wishesOn && (
+            <section className="mj-section mj-wishes" data-section="wishes">
+              <img className="mj-wishes__art mj-reveal mj-reveal--zoom" data-mj-reveal src={GRAMOPHONE} alt="" aria-hidden="true" loading="lazy" draggable={false} />
+              <h2 className="mj-script mj-heading mj-reveal" data-mj-reveal style={revealStyle(0.08)}>
+                {wishesTitle}
+              </h2>
+              <p className="mj-lead mj-reveal" data-mj-reveal style={revealStyle(0.12)}>
+                {wishesIntro}
+              </p>
 
-            <form className="mj-form mj-reveal" data-mj-reveal style={revealStyle(0.14)} onSubmit={sendWish}>
-              <label className="mj-field">
-                <span className="mj-field__label">{wishNameLabel}</span>
-                <input
-                  className="mj-input"
-                  type="text"
-                  value={wishName}
-                  onChange={(event) => setWishName(event.target.value)}
-                  placeholder={wishNamePlaceholder}
-                  maxLength={80}
-                  autoComplete="name"
-                  readOnly={nameState.locked}
-                  aria-readonly={nameState.locked}
-                  style={nameState.locked ? LOCKED_FIELD_STYLE : undefined}
-                />
-              </label>
-              <label className="mj-field">
-                <span className="mj-field__label">{wishMessageLabel}</span>
-                <textarea
-                  className="mj-input mj-input--area"
-                  value={wishMessage}
-                  onChange={(event) => setWishMessage(event.target.value.slice(0, WISH_MAX))}
-                  placeholder={wishMessagePlaceholder}
-                  rows={4}
-                  maxLength={WISH_MAX}
-                />
-              </label>
-              <button type="submit" className="mj-btn mj-btn--wide" disabled={wishStatus === "sending" || !wishMessage.trim()}>
-                {wishStatus === "sending" ? wishLoading : wishSubmit}
-              </button>
-              {wishFeedback && (
-                <p className={`mj-feedback${wishStatus === "error" ? " is-error" : ""}`} role="status">
-                  {wishFeedback}
-                </p>
-              )}
-            </form>
+              <form className="mj-form mj-reveal" data-mj-reveal style={revealStyle(0.14)} onSubmit={sendWish}>
+                <label className="mj-field">
+                  <span className="mj-field__label">{wishNameLabel}</span>
+                  <input
+                    className="mj-input"
+                    type="text"
+                    value={wishName}
+                    onChange={(event) => setWishName(event.target.value)}
+                    placeholder={wishNamePlaceholder}
+                    maxLength={80}
+                    autoComplete="name"
+                    readOnly={nameState.locked}
+                    aria-readonly={nameState.locked}
+                    style={nameState.locked ? LOCKED_FIELD_STYLE : undefined}
+                  />
+                </label>
+                <label className="mj-field">
+                  <span className="mj-field__label">{wishMessageLabel}</span>
+                  <textarea
+                    className="mj-input mj-input--area"
+                    value={wishMessage}
+                    onChange={(event) => setWishMessage(event.target.value.slice(0, WISH_MAX))}
+                    placeholder={wishMessagePlaceholder}
+                    rows={4}
+                    maxLength={WISH_MAX}
+                  />
+                </label>
+                <button type="submit" className="mj-btn mj-btn--wide" disabled={wishStatus === "sending" || !wishMessage.trim()}>
+                  {wishStatus === "sending" ? wishLoading : wishSubmit}
+                </button>
+                {wishFeedback && (
+                  <p className={`mj-feedback${wishStatus === "error" ? " is-error" : ""}`} role="status">
+                    {wishFeedback}
+                  </p>
+                )}
+              </form>
 
-            <div className="mj-feed">
-              {!wishesLoaded && <p className="mj-feed__empty">{wishLoading}</p>}
-              {wishesLoaded && wishList.length === 0 && <p className="mj-feed__empty">{wishEmpty}</p>}
-              {visibleWishes.map((wish) => (
-                <article className="mj-wish" key={wish.id}>
-                  <p className="mj-wish__name">{wish.name || guestName}</p>
-                  <p className="mj-wish__text">{wish.message}</p>
-                  <span className="mj-wish__time">{ago(wish.created_at, lang)}</span>
-                </article>
-              ))}
-              {wishesLoaded && wishPages > 1 && (
-                <div className="mj-pager">
-                  <button
-                    type="button"
-                    className="mj-pager__btn"
-                    onClick={() => setWishPage((page) => Math.max(0, page - 1))}
-                    disabled={wishPageSafe === 0}
-                    aria-label={pagerPrev}
-                  >
-                    ‹
-                  </button>
-                  <span>{`${wishPageSafe + 1} / ${wishPages}`}</span>
-                  <button
-                    type="button"
-                    className="mj-pager__btn"
-                    onClick={() => setWishPage((page) => Math.min(wishPages - 1, page + 1))}
-                    disabled={wishPageSafe >= wishPages - 1}
-                    aria-label={pagerNext}
-                  >
-                    ›
-                  </button>
-                </div>
-              )}
-            </div>
-          </section>
+              <div className="mj-feed">
+                {!wishesLoaded && <p className="mj-feed__empty">{wishLoading}</p>}
+                {wishesLoaded && wishList.length === 0 && <p className="mj-feed__empty">{wishEmpty}</p>}
+                {visibleWishes.map((wish) => (
+                  <article className="mj-wish" key={wish.id}>
+                    <p className="mj-wish__name">{wish.name || guestName}</p>
+                    <p className="mj-wish__text">{wish.message}</p>
+                    <span className="mj-wish__time">{ago(wish.created_at, lang)}</span>
+                  </article>
+                ))}
+                {wishesLoaded && wishPages > 1 && (
+                  <div className="mj-pager">
+                    <button
+                      type="button"
+                      className="mj-pager__btn"
+                      onClick={() => setWishPage((page) => Math.max(0, page - 1))}
+                      disabled={wishPageSafe === 0}
+                      aria-label={pagerPrev}
+                    >
+                      ‹
+                    </button>
+                    <span>{`${wishPageSafe + 1} / ${wishPages}`}</span>
+                    <button
+                      type="button"
+                      className="mj-pager__btn"
+                      onClick={() => setWishPage((page) => Math.min(wishPages - 1, page + 1))}
+                      disabled={wishPageSafe >= wishPages - 1}
+                      aria-label={pagerNext}
+                    >
+                      ›
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
 
           {/* ── Penutup ────────────────────────────────────────── */}
           <section className="mj-closing" data-section="closing">

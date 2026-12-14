@@ -147,15 +147,17 @@ export default function Room({ profile, musicPlaying, onToggleMusic, onOpenModal
             )
           })}
 
-          <LiveWishes
-            open={wishOpen}
-            onOpenChange={onWishOpenChange}
-            weddingProfileId={profile.wedding_profile_id}
-            guestId={profile.guest_id}
-            guestName={profile.guest_name}
-            title={tc.wishes_title || t("secWishes", lang)}
-            intro={tc.wishes_intro}
-          />
+          {profile.wish_section_visible !== false && (
+            <LiveWishes
+              open={wishOpen}
+              onOpenChange={onWishOpenChange}
+              weddingProfileId={profile.wedding_profile_id}
+              guestId={profile.guest_id}
+              guestName={profile.guest_name}
+              title={tc.wishes_title || t("secWishes", lang)}
+              intro={tc.wishes_intro}
+            />
+          )}
         </div>
       </div>
 

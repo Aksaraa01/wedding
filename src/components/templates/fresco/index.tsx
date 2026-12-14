@@ -317,6 +317,7 @@ export default function Fresco(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const film = videoSource(profile.video_url)
   const hasVideo = gates.video !== false && profile.video_section_visible !== false && !!film
@@ -1191,28 +1192,30 @@ export default function Fresco(profile: TemplateProps) {
         )}
 
         {/* 13 — wishes (the reference's RSVP surface, wishes only) */}
-        <section className="fr-wishes" data-section="wishes" aria-label="Wishes for the couple">
-          <div className="fr-wishes__inner">
-            <img className="fr-wishes__window" src={FRESCO_ASSETS.wishesWindow} alt="" aria-hidden="true" loading="lazy" draggable={false} data-fr-reveal="fade" />
-            <h2 data-fr-reveal="up">{wishesTitle}</h2>
-            <div className="fr-wishes__rule" aria-hidden="true">
-              <i />
-              <b />
-              <i />
+        {wishesOn && (
+          <section className="fr-wishes" data-section="wishes" aria-label="Wishes for the couple">
+            <div className="fr-wishes__inner">
+              <img className="fr-wishes__window" src={FRESCO_ASSETS.wishesWindow} alt="" aria-hidden="true" loading="lazy" draggable={false} data-fr-reveal="fade" />
+              <h2 data-fr-reveal="up">{wishesTitle}</h2>
+              <div className="fr-wishes__rule" aria-hidden="true">
+                <i />
+                <b />
+                <i />
+              </div>
+              <p className="fr-wishes__intro" data-fr-reveal="fade">
+                {wishesIntro}
+              </p>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel}
+                copy={wishCopy} language={lang}
+              />
             </div>
-            <p className="fr-wishes__intro" data-fr-reveal="fade">
-              {wishesIntro}
-            </p>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel}
-              copy={wishCopy} language={lang}
-            />
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* 14 — closing arch */}
         <footer className="fr-closing" data-section="closing" aria-label="Closing">

@@ -9,6 +9,7 @@ import { CouplePhoto } from "./MainPage"
 export default function ClosingPage({ profile, onWishOpenChange }: { profile: TemplateProps; onWishOpenChange: (open: boolean) => void }) {
   const lang = normalizeLanguage(profile.language)
   const tc = profile.template_content ?? {}
+  const wishesOn = profile.wish_section_visible !== false
   const closingMessage = (tc.closing_message || "").trim() ||
     (lang === "en" ? "It is an honor and joy for us to have your presence and blessings on our special day." : "Merupakan suatu kehormatan dan kebahagiaan bagi kami atas kehadiran serta doa restu Bapak/Ibu/Saudara/i sekalian.")
   const wishesTitle = (tc.wishes_title || "").trim()
@@ -37,7 +38,7 @@ export default function ClosingPage({ profile, onWishOpenChange }: { profile: Te
             </span>
             <span className="h-px w-6 bg-[#8E6B3D]/40" />
           </div>
-          {(wishesTitle || wishesIntro) && (
+          {wishesOn && (wishesTitle || wishesIntro) && (
             <div className="mb-3 flex w-full max-w-[280px] flex-col items-center gap-1.5">
               {wishesTitle && (
                 <h2 className="italic text-[18px] leading-tight whitespace-pre-line" style={{ ...FONT_DISPLAY, color: "#221a14" }}>
@@ -51,15 +52,17 @@ export default function ClosingPage({ profile, onWishOpenChange }: { profile: Te
               )}
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onWishOpenChange(true)}
-            className="inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full text-[#fffdfa] font-semibold text-[12px] tracking-wider shadow-md hover:brightness-110 active:scale-95 transition-all"
-            style={{ ...FONT_BODY, background: "linear-gradient(135deg, #8E6B3D 0%, #b38f53 100%)" }}
-          >
-            <span className="material-symbols-outlined text-[16px]">forum</span>
-            <span>{lang === "en" ? "Send Wishes & Prayers" : "Beri Doa & Ucapan"}</span>
-          </button>
+          {wishesOn && (
+            <button
+              type="button"
+              onClick={() => onWishOpenChange(true)}
+              className="inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full text-[#fffdfa] font-semibold text-[12px] tracking-wider shadow-md hover:brightness-110 active:scale-95 transition-all"
+              style={{ ...FONT_BODY, background: "linear-gradient(135deg, #8E6B3D 0%, #b38f53 100%)" }}
+            >
+              <span className="material-symbols-outlined text-[16px]">forum</span>
+              <span>{lang === "en" ? "Send Wishes & Prayers" : "Beri Doa & Ucapan"}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

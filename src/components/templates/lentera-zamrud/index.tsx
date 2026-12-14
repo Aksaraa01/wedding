@@ -178,6 +178,7 @@ export default function LenteraZamrud(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const coverKicker = (tc.cover_kicker || "").trim() || labels.eventKicker
   const openLabel = (tc.open_button || "").trim() || t("openInvitation", lang)
@@ -629,83 +630,85 @@ export default function LenteraZamrud(profile: TemplateProps) {
             )}
 
             {/* Doa & Ucapan */}
-            <section className="lz-section lz-section--cream lz-wishes">
-              <div className="lz-paper" aria-hidden="true" />
-              <img className="lz-crescent lz-crescent--sm lz-reveal lz-reveal--zoom" src={ART("bulan-sabit")} alt="" aria-hidden="true" draggable={false} data-lz-reveal style={reveal(0)} />
-              <h2 className="lz-script-title lz-reveal lz-reveal--up" data-lz-reveal style={reveal(0)}>{wishesTitle}</h2>
-              <p className="lz-lead lz-lead--sm lz-reveal lz-reveal--up" data-lz-reveal style={reveal(0.04)}>{wishesIntro}</p>
+            {wishesOn && (
+              <section className="lz-section lz-section--cream lz-wishes">
+                <div className="lz-paper" aria-hidden="true" />
+                <img className="lz-crescent lz-crescent--sm lz-reveal lz-reveal--zoom" src={ART("bulan-sabit")} alt="" aria-hidden="true" draggable={false} data-lz-reveal style={reveal(0)} />
+                <h2 className="lz-script-title lz-reveal lz-reveal--up" data-lz-reveal style={reveal(0)}>{wishesTitle}</h2>
+                <p className="lz-lead lz-lead--sm lz-reveal lz-reveal--up" data-lz-reveal style={reveal(0.04)}>{wishesIntro}</p>
 
-              <div className="lz-wish-form lz-reveal lz-reveal--up" data-lz-reveal style={reveal(0.08)}>
-                <label className="lz-field">
-                  <span className="lz-field__label">{wishNameLabel}</span>
-                  <input
-                    value={wishName}
-                    onChange={(event) => setWishName(event.target.value)}
-                    placeholder={wishNamePlaceholder}
-                    readOnly={wishNameLocked}
-                    aria-label={wishNameLabel}
-                    style={wishNameLocked ? LOCKED_FIELD_STYLE : undefined}
-                  />
-                </label>
-                <label className="lz-field">
-                  <span className="lz-field__label">{wishMessageLabel}</span>
-                  <textarea
-                    value={wishMessage}
-                    onChange={(event) => setWishMessage(event.target.value)}
-                    placeholder={wishMessagePlaceholder}
-                    maxLength={500}
-                    rows={4}
-                    aria-label={wishMessageLabel}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="lz-wish-send"
-                  onClick={submitWish}
-                  disabled={wishes.state === "sending" || !wishMessage.trim()}
-                >
-                  {wishSubmit}
-                </button>
-                <p className="lz-note" role="status">{wishes.feedback}</p>
-              </div>
+                <div className="lz-wish-form lz-reveal lz-reveal--up" data-lz-reveal style={reveal(0.08)}>
+                  <label className="lz-field">
+                    <span className="lz-field__label">{wishNameLabel}</span>
+                    <input
+                      value={wishName}
+                      onChange={(event) => setWishName(event.target.value)}
+                      placeholder={wishNamePlaceholder}
+                      readOnly={wishNameLocked}
+                      aria-label={wishNameLabel}
+                      style={wishNameLocked ? LOCKED_FIELD_STYLE : undefined}
+                    />
+                  </label>
+                  <label className="lz-field">
+                    <span className="lz-field__label">{wishMessageLabel}</span>
+                    <textarea
+                      value={wishMessage}
+                      onChange={(event) => setWishMessage(event.target.value)}
+                      placeholder={wishMessagePlaceholder}
+                      maxLength={500}
+                      rows={4}
+                      aria-label={wishMessageLabel}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="lz-wish-send"
+                    onClick={submitWish}
+                    disabled={wishes.state === "sending" || !wishMessage.trim()}
+                  >
+                    {wishSubmit}
+                  </button>
+                  <p className="lz-note" role="status">{wishes.feedback}</p>
+                </div>
 
-              <div className="lz-wish-list">
-                {!wishes.loaded ? (
-                  <p className="lz-wish-empty">{wishLoading}</p>
-                ) : wishes.wishes.length === 0 ? (
-                  <p className="lz-wish-empty">{wishEmpty}</p>
-                ) : (
-                  visibleWishes.map((wish) => (
-                    <article className="lz-wish" key={wish.id}>
-                      <p className="lz-wish__name">{wish.name || labels.guestFallback}</p>
-                      <p className="lz-wish__text">{wish.message}</p>
-                      <span className="lz-wish__time">{formatDotDate(wish.created_at)}</span>
-                    </article>
-                  ))
-                )}
-                {wishes.loaded && wishPages > 1 && (
-                  <div className="lz-wish-pager">
-                    <button
-                      type="button"
-                      onClick={() => setWishPage((page) => Math.max(0, page - 1))}
-                      disabled={wishPage === 0}
-                      aria-label={pagerPrevLabel}
-                    >
-                      <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-                    </button>
-                    <span>{`${wishPage + 1} / ${wishPages}`}</span>
-                    <button
-                      type="button"
-                      onClick={() => setWishPage((page) => Math.min(wishPages - 1, page + 1))}
-                      disabled={wishPage >= wishPages - 1}
-                      aria-label={pagerNextLabel}
-                    >
-                      <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </section>
+                <div className="lz-wish-list">
+                  {!wishes.loaded ? (
+                    <p className="lz-wish-empty">{wishLoading}</p>
+                  ) : wishes.wishes.length === 0 ? (
+                    <p className="lz-wish-empty">{wishEmpty}</p>
+                  ) : (
+                    visibleWishes.map((wish) => (
+                      <article className="lz-wish" key={wish.id}>
+                        <p className="lz-wish__name">{wish.name || labels.guestFallback}</p>
+                        <p className="lz-wish__text">{wish.message}</p>
+                        <span className="lz-wish__time">{formatDotDate(wish.created_at)}</span>
+                      </article>
+                    ))
+                  )}
+                  {wishes.loaded && wishPages > 1 && (
+                    <div className="lz-wish-pager">
+                      <button
+                        type="button"
+                        onClick={() => setWishPage((page) => Math.max(0, page - 1))}
+                        disabled={wishPage === 0}
+                        aria-label={pagerPrevLabel}
+                      >
+                        <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                      </button>
+                      <span>{`${wishPage + 1} / ${wishPages}`}</span>
+                      <button
+                        type="button"
+                        onClick={() => setWishPage((page) => Math.min(wishPages - 1, page + 1))}
+                        disabled={wishPage >= wishPages - 1}
+                        aria-label={pagerNextLabel}
+                      >
+                        <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
 
             {/* Tanda Kasih */}
             {hasGift && (

@@ -173,6 +173,7 @@ export default function BoardingPass(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
   const canSwitchGiftTab = accounts.length > 0 && !!giftAddress
 
   const film = videoSource(profile.video_url)
@@ -869,22 +870,24 @@ export default function BoardingPass(profile: TemplateProps) {
         )}
 
         {/* 15 — wishes. RSVP is the dock. */}
-        <section className="bp-section" data-section="wishes" aria-labelledby="bp-wishes-title">
-          <div className="bp-head bp-head--left">
-            <p className="bp-mono bp-mono--teal" {...IN("fade")}>Buku Tamu</p>
-            <h2 className="bp-title" id="bp-wishes-title" {...IN("up", 0.06)}>{tc.wishes_title || t("secWishes", lang)}</h2>
-          </div>
-          <div {...IN("up", 0.18)}>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel}
-              intro={wishesIntro} language={profile.language}
-            />
-          </div>
-        </section>
+        {wishesOn && (
+          <section className="bp-section" data-section="wishes" aria-labelledby="bp-wishes-title">
+            <div className="bp-head bp-head--left">
+              <p className="bp-mono bp-mono--teal" {...IN("fade")}>Buku Tamu</p>
+              <h2 className="bp-title" id="bp-wishes-title" {...IN("up", 0.06)}>{tc.wishes_title || t("secWishes", lang)}</h2>
+            </div>
+            <div {...IN("up", 0.18)}>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel}
+                intro={wishesIntro} language={profile.language}
+              />
+            </div>
+          </section>
+        )}
 
         {/* 16 — closing over the couple's own film. */}
         <section className="bp-closing" data-section="closing" aria-label="Penutup">

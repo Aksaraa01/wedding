@@ -136,6 +136,7 @@ export default function NFilm(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
   const canSwitchGiftTab = accounts.length > 0 && !!giftAddress
 
   const film = videoSource(profile.video_url)
@@ -709,19 +710,21 @@ export default function NFilm(profile: TemplateProps) {
         )}
 
         {/* 15 — wishes. RSVP is the floating dock, never a section. */}
-        <section className="nf-section" id="nf-wishes" data-section="wishes" aria-labelledby="nf-wishes-title">
-          <div className="nf-head nf-head--center" data-nf-reveal>
-            <h2 className="nf-title" id="nf-wishes-title">{tc.wishes_title || t("secWishes", lang)}</h2>
-          </div>
-          <Wishes
-            weddingProfileId={profile.wedding_profile_id}
-            guestId={profile.guest_id}
-            guestName={profile.guest_name}
-            guestLinkStrict={profile.guest_link_strict}
-            coupleName={coupleLabel}
-            intro={texts.wishesIntro} language={profile.language}
-          />
-        </section>
+        {wishesOn && (
+          <section className="nf-section" id="nf-wishes" data-section="wishes" aria-labelledby="nf-wishes-title">
+            <div className="nf-head nf-head--center" data-nf-reveal>
+              <h2 className="nf-title" id="nf-wishes-title">{tc.wishes_title || t("secWishes", lang)}</h2>
+            </div>
+            <Wishes
+              weddingProfileId={profile.wedding_profile_id}
+              guestId={profile.guest_id}
+              guestName={profile.guest_name}
+              guestLinkStrict={profile.guest_link_strict}
+              coupleName={coupleLabel}
+              intro={texts.wishesIntro} language={profile.language}
+            />
+          </section>
+        )}
 
         {/* 16 — closing. */}
         <section className="nf-closing" data-section="closing" aria-label="Closing">

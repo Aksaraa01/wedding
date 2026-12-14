@@ -62,6 +62,7 @@ type Profile = {
   active_wp_post_id: number | null
   active_wp_post_url: string | null
   gift_section_visible?: boolean
+  wish_section_visible?: boolean
   video_section_visible?: boolean
   inviting_families_visible?: boolean
   story_visible?: boolean
@@ -1580,6 +1581,7 @@ function EditorInner({ id }: { id: string }) {
       case "video": return data.video_section_visible === false || kids
       case "story": return data.story_visible === false || kids
       case "gift": return data.gift_section_visible === false
+      case "wish": return data.wish_section_visible === false
       case "dresscode": return data.dresscode_visible === false
       case "livestream": return data.livestream_visible === false
       case "rundown": return data.rundown_visible === false
@@ -1655,12 +1657,15 @@ function EditorInner({ id }: { id: string }) {
     if (isInhouse) {
       const LiveComp = template?.code ? getTemplateComponent(template.code) : null
       if (!LiveComp) return { kind: "placeholder" as const }
+      const wishFlag = data.wish_section_visible !== false ? 1 : 0
       return {
         kind: "iframe" as const,
-        src: `/preview/${id}?v=${previewVersion}`,
+        src: `/preview/${id}?v=${previewVersion}&wishes=${wishFlag}`,
         // Template identity forces a remount on every template switch, even
-        // when previewVersion is still 0 on a fresh editor mount.
-        key: `inh-${template?.id || template?.code || "none"}-v${previewVersion}`,
+        // when previewVersion is still 0 on a fresh editor mount. The wish
+        // flag is part of the key so the preview frame refreshes the instant
+        // the toggle flips, before the debounced save lands.
+        key: `inh-${template?.id || template?.code || "none"}-v${previewVersion}-w${wishFlag}`,
       }
     }
     // Prefer the couple's own duplicated WP post; fall back to the master demo.
@@ -1683,7 +1688,7 @@ function EditorInner({ id }: { id: string }) {
     const LiveComp = template?.code ? getTemplateComponent(template.code) : null
     if (!LiveComp) return { kind: "placeholder" as const }
     return { kind: "direct" as const }
-  }, [isInhouse, template, data.active_wp_post_url, data.active_wp_post_id, previewVersion, id])
+  }, [isInhouse, template, data.active_wp_post_url, data.active_wp_post_id, data.wish_section_visible, previewVersion, id])
 
   const previewFrameKey = previewFrame.kind === "iframe" ? previewFrame.key : ""
   iframeKeyRef.current = previewFrameKey
@@ -1772,6 +1777,7 @@ function EditorInner({ id }: { id: string }) {
         gift_address={gates.gift_address.included ? giftAddressText || undefined : undefined}
         gift_address_name={giftAddressName || undefined}
         gift_section_visible={data.gift_section_visible !== false}
+        wish_section_visible={data.wish_section_visible !== false}
         video_section_visible={data.video_section_visible !== false}
         inviting_families_visible={data.inviting_families_visible !== false}
         story_visible={data.story_visible !== false}
@@ -3074,6 +3080,21 @@ function EditorInner({ id }: { id: string }) {
                   <div className="mt-6"><LockedNotice availableIn={gates.story.availableIn} /></div>
                 )
               )}
+              {isInhouse && renderSection("wish", "favorite", "WEDDING WISH", (
+                <div className="mt-6 space-y-4">
+                  <div className="p-4 border border-outline-variant rounded-lg bg-surface-container-lowest">
+                    <SectionToggle
+                      label="Tampilkan Wedding Wish"
+                      checked={data.wish_section_visible !== false}
+                      disabled={data.is_published === true}
+                      onChange={() => handleToggleVisibility("wish_section_visible", data.wish_section_visible === false)}
+                    />
+                  </div>
+                  <p className="text-[11px] text-on-surface-variant italic">
+                    Saat dimatikan, seluruh bagian Ucapan &amp; Doa (judul, form, dan daftar ucapan) disembunyikan dari undangan. Ucapan yang sudah tersimpan tidak dihapus.
+                  </p>
+                </div>
+              ))}
               {renderSection("gift", "featured_seasonal_and_gifts", "GIFT", <>
                 <div className="space-y-6">
                   <div className="p-4 border border-outline-variant rounded-lg bg-surface-container-lowest">

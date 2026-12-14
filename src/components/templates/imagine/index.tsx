@@ -288,6 +288,7 @@ export default function Imagine(props: TemplateProps) {
     ? (rundown || []).filter((r) => r && (r.time || r.description))
     : []
   const hasRundown = rundownItems.length > 0
+  const wishesOn = props.wish_section_visible !== false
 
   // Rundown timeline reveal: same scroll/rAF strategy as the AOS shim above
   // (IntersectionObserver callbacks can be deferred in background tabs).
@@ -1127,32 +1128,34 @@ export default function Imagine(props: TemplateProps) {
           )}
 
           {/* WEDDING WISH */}
-          <section className="wedding-wish-wrap" data-section-order="wedding_wish">
-            <div className="ornaments-wrapper">
-              <div className="orn-wish--bottom-center">{ornament("orn-13-min.png", "fade-up", 1200, 200)}</div>
-              <div className="orn-wish--bottom left">{ornament("orn-14-min.png", "fade-up", 1200, 200)}</div>
-              <div className="orn-wish--bottom right">{ornament("orn-14-min.png", "fade-up", 1200, 200)}</div>
-            </div>
-            <div className="wedding-wish-inner">
-              <div className="wedding-wish-head">
-                <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1200">{tc.wishes_title || t("secWishes", lang)}</h1>
-                {tc.wishes_intro && (
-                  <p className="wedding-wish-description" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="200">
-                    {tc.wishes_intro}
-                  </p>
-                )}
+          {wishesOn && (
+            <section className="wedding-wish-wrap" data-section-order="wedding_wish">
+              <div className="ornaments-wrapper">
+                <div className="orn-wish--bottom-center">{ornament("orn-13-min.png", "fade-up", 1200, 200)}</div>
+                <div className="orn-wish--bottom left">{ornament("orn-14-min.png", "fade-up", 1200, 200)}</div>
+                <div className="orn-wish--bottom right">{ornament("orn-14-min.png", "fade-up", 1200, 200)}</div>
               </div>
-              <div className="wedding-wish-body">
-                <ImagineWishes
-                  weddingProfileId={wedding_profile_id}
-                  guestId={guest_id}
-                  guestName={guest_name}
-                  guestLinkStrict={guest_link_strict}
-                  coupleName={coupleLabel}
-                />
+              <div className="wedding-wish-inner">
+                <div className="wedding-wish-head">
+                  <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1200">{tc.wishes_title || t("secWishes", lang)}</h1>
+                  {tc.wishes_intro && (
+                    <p className="wedding-wish-description" data-aos="fade-up" data-aos-duration="1200" data-aos-delay="200">
+                      {tc.wishes_intro}
+                    </p>
+                  )}
+                </div>
+                <div className="wedding-wish-body">
+                  <ImagineWishes
+                    weddingProfileId={wedding_profile_id}
+                    guestId={guest_id}
+                    guestName={guest_name}
+                    guestLinkStrict={guest_link_strict}
+                    coupleName={coupleLabel}
+                  />
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* THANK YOU NOTE */}
           <section className="notes-container" data-section-order="greet_thanks">

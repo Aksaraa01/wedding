@@ -153,6 +153,7 @@ export default function StillEver(profile: TemplateProps) {
   const accounts = profile.gift_section_visible !== false ? (profile.gift_accounts || []).filter(Boolean) : []
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? profile.gift_address || "" : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
   const giftTabs = accounts.length > 0 && !!giftAddress
 
   const videoEmbed = normalizeVideoUrl(profile.video_url)
@@ -789,24 +790,26 @@ export default function StillEver(profile: TemplateProps) {
         )}
 
         {/* ── Wishes ───────────────────────────────────────────── */}
-        <section className="se-section se-wishes-section" data-section="wishes" id="wishes">
-          <div className="se-wrap">
-            <header className="se-section__head" data-se-reveal>
-              <p className="se-eyebrow">With Love</p>
-              <h2 className="se-display se-heading">{tc.wishes_title || t("secWishes", lang)}</h2>
-              <p className="se-text se-wishes__intro">
-                {tc.wishes_intro || (lang === "en" ? "Leave a wish, a prayer, or a memory for us to keep." : "Tinggalkan ucapan, doa, atau kenangan untuk kami simpan.")}
-              </p>
-            </header>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel} language={profile.language}
-            />
-          </div>
-        </section>
+        {wishesOn && (
+          <section className="se-section se-wishes-section" data-section="wishes" id="wishes">
+            <div className="se-wrap">
+              <header className="se-section__head" data-se-reveal>
+                <p className="se-eyebrow">With Love</p>
+                <h2 className="se-display se-heading">{tc.wishes_title || t("secWishes", lang)}</h2>
+                <p className="se-text se-wishes__intro">
+                  {tc.wishes_intro || (lang === "en" ? "Leave a wish, a prayer, or a memory for us to keep." : "Tinggalkan ucapan, doa, atau kenangan untuk kami simpan.")}
+                </p>
+              </header>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel} language={profile.language}
+              />
+            </div>
+          </section>
+        )}
 
         {/* ── Closing ──────────────────────────────────────────── */}
         <section className="se-closing" data-section="closing">

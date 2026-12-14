@@ -152,6 +152,7 @@ export default function Evermore(profile: TemplateProps) {
   const accounts = profile.gift_section_visible !== false ? (profile.gift_accounts || []).filter(Boolean) : []
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "") : ""
   const hasGift = profile.gift_section_visible !== false && (accounts.length > 0 || !!giftAddress)
+  const wishesOn = profile.wish_section_visible !== false
   const honored = gates.inviting_families !== false && profile.inviting_families_visible !== false
     ? (profile.inviting_families || []).filter(Boolean)
     : []
@@ -626,19 +627,21 @@ export default function Evermore(profile: TemplateProps) {
             </section>
           )}
 
-          <section className="rsvp" aria-labelledby="rsvp-title">
-            <header className="rsvp-intro">
-              <h2 id="rsvp-title">{tc.wishes_title || t("secWishes", lang)}</h2>
-              <p>{wishesIntro}</p>
-            </header>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel} language={profile.language} title={tc.wishes_title || t("secWishes", lang)} intro={wishesIntro}
-            />
-          </section>
+          {wishesOn && (
+            <section className="rsvp" aria-labelledby="rsvp-title">
+              <header className="rsvp-intro">
+                <h2 id="rsvp-title">{tc.wishes_title || t("secWishes", lang)}</h2>
+                <p>{wishesIntro}</p>
+              </header>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel} language={profile.language} title={tc.wishes_title || t("secWishes", lang)} intro={wishesIntro}
+              />
+            </section>
+          )}
 
           {hasGift && (
             <section className="gift" aria-labelledby="gift-title">

@@ -195,6 +195,7 @@ export default function BritishGarden(profile: TemplateProps) {
   const dresscodeTitle = tc.dresscode_title || dresscode?.title || t("secDresscode", lang)
   const dresscodeIntro = tc.dresscode_intro || dresscode?.description || ""
   const hasDresscode = !!dresscode && (dresscodeColors.length > 0 || !!dresscodeIntro)
+  const wishesOn = profile.wish_section_visible !== false
 
   const video = videoSource(profile.video_url)
   const hasVideo = !!video && gates.video !== false && profile.video_section_visible !== false
@@ -1235,40 +1236,42 @@ export default function BritishGarden(profile: TemplateProps) {
           ) : null}
 
           {/* 14. wishes */}
-          <section className="wedding-wish-wrap" aria-label={t("secWishes", lang)}>
-            <Ornaments nodes={ORNS["wedding-wish-wrap"]} />
-            <div className="wedding-wish-inner">
-              <div className="wedding-wish-head">
-                <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1100">
-                  {tc.wishes_title || t("secWishes", lang)}
-                </h1>
-                {tc.wishes_intro ? (
-                  <p className="wedding-wish-description" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="100">
-                    {tc.wishes_intro}
-                  </p>
-                ) : null}
+          {wishesOn && (
+            <section className="wedding-wish-wrap" aria-label={t("secWishes", lang)}>
+              <Ornaments nodes={ORNS["wedding-wish-wrap"]} />
+              <div className="wedding-wish-inner">
+                <div className="wedding-wish-head">
+                  <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1100">
+                    {tc.wishes_title || t("secWishes", lang)}
+                  </h1>
+                  {tc.wishes_intro ? (
+                    <p className="wedding-wish-description" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="100">
+                      {tc.wishes_intro}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="wedding-wish-body">
+                  <Wishes
+                    weddingProfileId={profile.wedding_profile_id}
+                    guestId={profile.guest_id}
+                    guestName={guestName}
+                    guestLinkStrict={profile.guest_link_strict}
+                    nameFallback={t("honoredGuest", lang)}
+                    language={lang}
+                    copy={{
+                      namePlaceholder: tc.wishes_name_placeholder || t("namePlaceholder", lang),
+                      nameLabel: tc.wishes_name_label || t("yourName", lang),
+                      messagePlaceholder: tc.wishes_message_placeholder || t("messagePlaceholder", lang),
+                      messageLabel: tc.wishes_message_label || t("yourMessage", lang),
+                      submit: tc.wishes_submit || t("send", lang),
+                      empty: tc.wishes_empty || t("noWishesYet", lang),
+                      more: tc.wishes_more || t("showMoreWishes", lang),
+                    }}
+                  />
+                </div>
               </div>
-              <div className="wedding-wish-body">
-                <Wishes
-                  weddingProfileId={profile.wedding_profile_id}
-                  guestId={profile.guest_id}
-                  guestName={guestName}
-                  guestLinkStrict={profile.guest_link_strict}
-                  nameFallback={t("honoredGuest", lang)}
-                  language={lang}
-                  copy={{
-                    namePlaceholder: tc.wishes_name_placeholder || t("namePlaceholder", lang),
-                    nameLabel: tc.wishes_name_label || t("yourName", lang),
-                    messagePlaceholder: tc.wishes_message_placeholder || t("messagePlaceholder", lang),
-                    messageLabel: tc.wishes_message_label || t("yourMessage", lang),
-                    submit: tc.wishes_submit || t("send", lang),
-                    empty: tc.wishes_empty || t("noWishesYet", lang),
-                    more: tc.wishes_more || t("showMoreWishes", lang),
-                  }}
-                />
-              </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* 15. turut mengundang */}
           {honored.length > 0 ? (

@@ -889,6 +889,7 @@ export default function LunarBlossom(profile: TemplateProps) {
           if (section.kind === "video" && !hasVideo) return null
           if (section.kind === "gallery" && (!hasVideo || photos.length === 0)) return null
           if (section.kind === "event-2" && !hasSecondEvent) return null
+          if (section.kind === "wishes" && profile.wish_section_visible === false) return null
           const background = section.background.startsWith("/")
             ? { backgroundImage: `url(${section.background})`, backgroundSize: "cover", backgroundPosition: "center top" }
             : { background: section.background }

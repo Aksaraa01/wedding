@@ -554,6 +554,7 @@ export default function Teatro(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const film = videoSource(profile.video_url)
   const hasVideo = gates.video !== false && profile.video_section_visible !== false && !!film
@@ -1387,21 +1388,23 @@ export default function Teatro(profile: TemplateProps) {
         )}
 
         {/* 16 — wishes */}
-        <section className="te-section te-wishes" data-section="wishes" aria-label="Wishes for the couple">
-          <p className="te-kicker" {...IN("up")}>{wishesKicker}</p>
-          <h2 className="te-script te-script--lg" {...IN("up", 0.04)}>{wishesTitle}</h2>
-          {wishesIntro && <p className="te-body" {...IN("fade", 0.08)}>{wishesIntro}</p>}
-          <div className="te-wishes__card" {...IN("up", 0.12)}>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel}
-              copy={wishCopy} language={profile.language}
-            />
-          </div>
-        </section>
+        {wishesOn && (
+          <section className="te-section te-wishes" data-section="wishes" aria-label="Wishes for the couple">
+            <p className="te-kicker" {...IN("up")}>{wishesKicker}</p>
+            <h2 className="te-script te-script--lg" {...IN("up", 0.04)}>{wishesTitle}</h2>
+            {wishesIntro && <p className="te-body" {...IN("fade", 0.08)}>{wishesIntro}</p>}
+            <div className="te-wishes__card" {...IN("up", 0.12)}>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel}
+                copy={wishCopy} language={profile.language}
+              />
+            </div>
+          </section>
+        )}
 
         {/* 17 — closing */}
         <section className="te-closing" data-section="closing" aria-label="Closing">

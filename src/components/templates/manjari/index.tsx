@@ -82,6 +82,7 @@ export default function Manjari(profile: TemplateProps) {
   const accounts = profile.gift_section_visible !== false ? (profile.gift_accounts || []).filter(Boolean) : []
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? profile.gift_address || "" : ""
   const hasGift = profile.gift_section_visible !== false && (accounts.length > 0 || !!giftAddress)
+  const wishesOn = profile.wish_section_visible !== false
   const videoEmbed = normalizeVideoUrl(profile.video_url)
   const verseVideoId = videoEmbed.match(/\/embed\/([^?&/]+)/)?.[1] || videoEmbed.match(/[?&]v=([^&]+)/)?.[1] || ""
   const directVideo = isDirectVideo(profile.video_url || "")
@@ -311,16 +312,18 @@ export default function Manjari(profile: TemplateProps) {
             </section>
           )}
 
-          <section className="rsvp burgundy" data-section="rsvp">
-            <div className="section-script reveal">
-              <img className="reveal" src={A("wish-title.webp")} alt="" aria-hidden="true" />
-              <h2>{tc.wishes_title || t("secWishes", lang)}</h2>
-              <p>{tc.wishes_intro || (lang === "en" ? "Please let us know whether you will join our wedding celebration by completing the form below." : "Mohon konfirmasi kehadiran Anda dengan mengisi form di bawah ini.")}</p>
-            </div>
-            <div className="manjari-rsvp">
-              <Wishes weddingProfileId={profile.wedding_profile_id} guestId={profile.guest_id} guestName={profile.guest_name} guestLinkStrict={profile.guest_link_strict} coupleName={coupleLabel} language={profile.language} />
-            </div>
-          </section>
+          {wishesOn && (
+            <section className="rsvp burgundy" data-section="rsvp">
+              <div className="section-script reveal">
+                <img className="reveal" src={A("wish-title.webp")} alt="" aria-hidden="true" />
+                <h2>{tc.wishes_title || t("secWishes", lang)}</h2>
+                <p>{tc.wishes_intro || (lang === "en" ? "Please let us know whether you will join our wedding celebration by completing the form below." : "Mohon konfirmasi kehadiran Anda dengan mengisi form di bawah ini.")}</p>
+              </div>
+              <div className="manjari-rsvp">
+                <Wishes weddingProfileId={profile.wedding_profile_id} guestId={profile.guest_id} guestName={profile.guest_name} guestLinkStrict={profile.guest_link_strict} coupleName={coupleLabel} language={profile.language} />
+              </div>
+            </section>
+          )}
 
           {hasGift && (
             <section className="digital-envelope burgundy" data-section="digital-envelope">

@@ -179,6 +179,7 @@ export default function SwanGardenTemplate(profile: TemplateProps) {
   const groom = profile.groom_name || profile.groom_full_name || ""
   const bride = profile.bride_name || profile.bride_full_name || ""
   const coupleLabel = [groom, bride].filter(Boolean).join(" & ") || (lang === "en" ? "The Couple" : "Mempelai")
+  const wishesOn = profile.wish_section_visible !== false
   const guestName = (profile.guest_name || "").trim()
   const guestLabel = lang === "en" ? `Dear, ${guestName || (lang === "en" ? "Guest" : "Tamu")}` : `Kepada Yth. ${guestName || "Tamu Undangan"}`
   const hashtag = prettyHashtag(profile.display_name)
@@ -424,18 +425,20 @@ export default function SwanGardenTemplate(profile: TemplateProps) {
             showAddress={gates.gift_address !== false}
             lang={lang}
           />
-          <Wishes
-            weddingProfileId={profile.wedding_profile_id}
-            guestId={profile.guest_id}
-            guestName={profile.guest_name}
-            guestLinkStrict={profile.guest_link_strict}
-            title={tc.wishes_title || C.wishes_title}
-            intro={tc.wishes_intro || C.wishes_intro}
-            namePlaceholder={tc.wishes_name_placeholder || C.wishes_name_placeholder}
-            messagePlaceholder={tc.wishes_message_placeholder || C.wishes_message_placeholder}
-            submitLabel={tc.wishes_submit || C.wishes_submit}
-            emptyLabel={tc.wishes_empty || C.wishes_empty} language={lang}
-          />
+          {wishesOn && (
+            <Wishes
+              weddingProfileId={profile.wedding_profile_id}
+              guestId={profile.guest_id}
+              guestName={profile.guest_name}
+              guestLinkStrict={profile.guest_link_strict}
+              title={tc.wishes_title || C.wishes_title}
+              intro={tc.wishes_intro || C.wishes_intro}
+              namePlaceholder={tc.wishes_name_placeholder || C.wishes_name_placeholder}
+              messagePlaceholder={tc.wishes_message_placeholder || C.wishes_message_placeholder}
+              submitLabel={tc.wishes_submit || C.wishes_submit}
+              emptyLabel={tc.wishes_empty || C.wishes_empty} language={lang}
+            />
+          )}
           <Closing title={tc.closing_title || C.closing_title} message={tc.closing_message || C.closing_message} />
           <Footnote coupleLabel={coupleLabel} kicker={tc.cover_kicker || C.cover_kicker} hashtag={hashtag} brand={profile.brand} />
         </section>

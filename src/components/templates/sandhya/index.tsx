@@ -217,6 +217,7 @@ export default function Sandhya(profile: TemplateProps) {
   const accounts = profile.gift_section_visible !== false ? (profile.gift_accounts || []).filter(Boolean) : []
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "") : ""
   const hasGift = profile.gift_section_visible !== false && (accounts.length > 0 || !!giftAddress)
+  const wishesOn = profile.wish_section_visible !== false
   const honored = gates.inviting_families !== false && profile.inviting_families_visible !== false
     ? (profile.inviting_families || []).filter(Boolean)
     : []
@@ -940,16 +941,18 @@ export default function Sandhya(profile: TemplateProps) {
                 </section>
               )}
 
-              <Wishes
-                guestId={profile.guest_id}
-                coupleName={coupleLabel}
-                weddingProfileId={profile.wedding_profile_id!}
-                guestName={guestName}
-                guestLinkStrict={profile.guest_link_strict}
-                language={profile.language}
-                title={tc.wishes_title || t("secWishes", lang)}
-                intro={tc.wishes_intro || (lang === "en" ? `Leave a message of love and a prayer for ${coupleLabel || "the couple"}.` : `Tinggalkan pesan cinta dan doa untuk ${coupleLabel || "kedua mempelai"}.`)}
-              />
+              {wishesOn && (
+                <Wishes
+                  guestId={profile.guest_id}
+                  coupleName={coupleLabel}
+                  weddingProfileId={profile.wedding_profile_id!}
+                  guestName={guestName}
+                  guestLinkStrict={profile.guest_link_strict}
+                  language={profile.language}
+                  title={tc.wishes_title || t("secWishes", lang)}
+                  intro={tc.wishes_intro || (lang === "en" ? `Leave a message of love and a prayer for ${coupleLabel || "the couple"}.` : `Tinggalkan pesan cinta dan doa untuk ${coupleLabel || "kedua mempelai"}.`)}
+                />
+              )}
 
               <section className="sheet__section sheet__closing" data-io>
                 <div className="closing-portrait">

@@ -160,6 +160,7 @@ export default function Olan(profile: TemplateProps) {
 
   const video = videoSource(profile.video_url)
   const hasVideo = !!video && gates.video !== false && profile.video_section_visible !== false
+  const wishesOn = profile.wish_section_visible !== false
   // The gate (the "Open Invitation" page) plays the couple's film behind the
   // names; with no film it stays the painted cover. "Our Footage" keeps the
   // watch-with-sound copy of the same clip.
@@ -1232,37 +1233,39 @@ export default function Olan(profile: TemplateProps) {
           ) : null}
 
           {/* ───── wishes ───── */}
-          <div id="toWish">
-            <section className="wedding-wish-wrap">
-              <div className="wedding-wish-inner">
-                <div className="wedding-wish-head">
-                  <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1200">
-                    {content.wishes_title || t("secWishes", lang)}
-                  </h1>
-                  <p className="olan-wish-intro">{content.wishes_intro || (lang === "en" ? "Leave your warm wishes and prayers for us." : "Tinggalkan ucapan dan doa terbaik untuk kami.")}</p>
+          {wishesOn && (
+            <div id="toWish">
+              <section className="wedding-wish-wrap">
+                <div className="wedding-wish-inner">
+                  <div className="wedding-wish-head">
+                    <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1200">
+                      {content.wishes_title || t("secWishes", lang)}
+                    </h1>
+                    <p className="olan-wish-intro">{content.wishes_intro || (lang === "en" ? "Leave your warm wishes and prayers for us." : "Tinggalkan ucapan dan doa terbaik untuk kami.")}</p>
+                  </div>
+                  <div className="wedding-wish-body">
+                    <Wishes
+                      weddingProfileId={profile.wedding_profile_id}
+                      guestId={profile.guest_id}
+                      guestName={guestName}
+                      guestLinkStrict={profile.guest_link_strict}
+                      nameFallback={lang === "en" ? GUEST_FALLBACK_EN : GUEST_FALLBACK_ID}
+                      copy={{
+                        nameLabel: content.wishes_name_label || (lang === "en" ? "Name" : "Nama"),
+                        namePlaceholder: content.wishes_name_placeholder || (lang === "en" ? "Your name" : "Nama Anda"),
+                        messageLabel: content.wishes_message_label || (lang === "en" ? "Message" : "Pesan"),
+                        messagePlaceholder: content.wishes_message_placeholder || (lang === "en" ? "Give your wish..." : "Tulis ucapan Anda..."),
+                        submit: content.wishes_submit || t("send", lang),
+                        empty: content.wishes_empty || t("noWishesYet", lang),
+                        more: content.wishes_more || (lang === "en" ? "Show more comments" : "Lihat ucapan lainnya"),
+                        loading: content.wishes_loading || t("loadingWishes", lang),
+                      }} language={lang}
+                    />
+                  </div>
                 </div>
-                <div className="wedding-wish-body">
-                  <Wishes
-                    weddingProfileId={profile.wedding_profile_id}
-                    guestId={profile.guest_id}
-                    guestName={guestName}
-                    guestLinkStrict={profile.guest_link_strict}
-                    nameFallback={lang === "en" ? GUEST_FALLBACK_EN : GUEST_FALLBACK_ID}
-                    copy={{
-                      nameLabel: content.wishes_name_label || (lang === "en" ? "Name" : "Nama"),
-                      namePlaceholder: content.wishes_name_placeholder || (lang === "en" ? "Your name" : "Nama Anda"),
-                      messageLabel: content.wishes_message_label || (lang === "en" ? "Message" : "Pesan"),
-                      messagePlaceholder: content.wishes_message_placeholder || (lang === "en" ? "Give your wish..." : "Tulis ucapan Anda..."),
-                      submit: content.wishes_submit || t("send", lang),
-                      empty: content.wishes_empty || t("noWishesYet", lang),
-                      more: content.wishes_more || (lang === "en" ? "Show more comments" : "Lihat ucapan lainnya"),
-                      loading: content.wishes_loading || t("loadingWishes", lang),
-                    }} language={lang}
-                  />
-                </div>
-              </div>
-            </section>
-          </div>
+              </section>
+            </div>
+          )}
 
           {/* ───── closing note + quote ───── */}
           <section className="notes-container">

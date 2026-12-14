@@ -99,6 +99,8 @@ export default function Rail({ profile, accounts, giftAddress, giftAddressName, 
   const storyOn = gates.story !== false && profile.story_visible !== false && stories.length > 0
   const videoOn = !!videoEmbed && gates.video !== false && profile.video_section_visible !== false
   const inviting = (profile.inviting_families || []).map((f) => (f || "").trim()).filter(Boolean)
+  const wishesOn = profile.wish_section_visible !== false
+
   const invitingOn =
     gates.inviting_families !== false &&
     profile.inviting_families_visible !== false &&
@@ -193,21 +195,23 @@ export default function Rail({ profile, accounts, giftAddress, giftAddressName, 
 
       {invitingOn && <Inviting families={inviting} language={lang} title={invitingTitle} />}
 
-      <Wishes
-        weddingProfileId={profile.wedding_profile_id}
-        guestId={profile.guest_id}
-        guestName={profile.guest_name}
-        guestLinkStrict={profile.guest_link_strict} language={profile.language}
-        title={wishesTitle}
-        intro={wishesIntro}
-        nameLabel={wishesNameLabel}
-        namePlaceholder={wishesNamePlaceholder}
-        messageLabel={wishesMessageLabel}
-        messagePlaceholder={wishesMessagePlaceholder}
-        submitLabel={wishesSubmit}
-        emptyLabel={wishesEmpty}
-        loadingLabel={wishesLoading}
-      />
+      {wishesOn && (
+        <Wishes
+          weddingProfileId={profile.wedding_profile_id}
+          guestId={profile.guest_id}
+          guestName={profile.guest_name}
+          guestLinkStrict={profile.guest_link_strict} language={profile.language}
+          title={wishesTitle}
+          intro={wishesIntro}
+          nameLabel={wishesNameLabel}
+          namePlaceholder={wishesNamePlaceholder}
+          messageLabel={wishesMessageLabel}
+          messagePlaceholder={wishesMessagePlaceholder}
+          submitLabel={wishesSubmit}
+          emptyLabel={wishesEmpty}
+          loadingLabel={wishesLoading}
+        />
+      )}
 
       <Closing photos={closingPhoto ? [closingPhoto] : []} coupleLabel={coupleLabel} language={lang} message={closingMessage} title={closingTitle} brand={profile.brand} />
     </div>
