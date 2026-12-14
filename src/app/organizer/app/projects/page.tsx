@@ -29,6 +29,7 @@ type Project = {
   created_at: string
   package_name?: string
   total_amount?: number
+  cancelled_at?: string | null
   order_id?: string | null
   order_payment_status?: string | null
   stage_label?: string
@@ -313,7 +314,7 @@ export default function OrganizerProjectsPage() {
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 font-body-md font-semibold text-sm">
                       {coupleLabel(p.bride_name, p.groom_name)}
-                      {(p as { cancelled_at?: string | null }).cancelled_at && (
+                      {p.cancelled_at && (
                         <span className="rounded-full bg-red-600 px-2 py-0.5 text-[8px] font-label-md uppercase tracking-widest text-white">
                           Dibatalkan
                         </span>
@@ -342,7 +343,11 @@ export default function OrganizerProjectsPage() {
                   <span>
                     Status pesanan{" "}
                     <b className="block text-brand-charcoal">
-                      {p.order_payment_status ? PAYMENT_STATUS_LABEL[p.order_payment_status] || p.order_payment_status : "Tanpa pesanan"}
+                      {p.cancelled_at
+                        ? "Dibatalkan"
+                        : p.order_payment_status
+                          ? PAYMENT_STATUS_LABEL[p.order_payment_status] || p.order_payment_status
+                          : "Tanpa pesanan"}
                     </b>
                   </span>
                 </div>
@@ -383,7 +388,11 @@ export default function OrganizerProjectsPage() {
                   </td>
                   <td className="px-4 py-3 text-[12px]">{rupiah(p.total_amount ?? p.wo_project_price)}</td>
                   <td className="px-4 py-3 text-[12px]">
-                    {p.order_payment_status ? PAYMENT_STATUS_LABEL[p.order_payment_status] || p.order_payment_status : "Tanpa pesanan"}
+                    {p.cancelled_at
+                      ? "Dibatalkan"
+                      : p.order_payment_status
+                        ? PAYMENT_STATUS_LABEL[p.order_payment_status] || p.order_payment_status
+                        : "Tanpa pesanan"}
                   </td>
                   <td className="px-4 py-3">
                     <Link href={`/organizer/app/projects/${p.id}`} className="text-[10px] font-label-md uppercase tracking-widest text-brand-terracotta">Kelola →</Link>

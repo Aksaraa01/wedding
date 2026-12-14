@@ -157,8 +157,8 @@ export default function PortalAccountTabs({ slug, accent, orders, projects, init
                     </div>
                   </div>
                   <div className="mt-2 flex items-center justify-between border-t border-black/10 pt-1.5 text-[9px] text-[#6b6259]">
-                    <span>Pembayaran: {project.paymentLabel}</span>
-                    <span>{project.published ? "Undangan aktif" : "Undangan disiapkan"}</span>
+                    <span>{project.cancelled ? "Pesanan dibatalkan" : `Pembayaran: ${project.paymentLabel}`}</span>
+                    <span>{project.cancelled ? "—" : project.published ? "Undangan aktif" : "Undangan disiapkan"}</span>
                   </div>
                 </Link>
               ))}
