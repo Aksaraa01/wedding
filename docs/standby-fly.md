@@ -67,12 +67,37 @@ values.
 
 ## What a flip touches
 
-Only these A records, patched (never deleted and re-created):
+By default, only the wedding hosts:
 
-- `aksaraa.com`, `www.aksaraa.com`, `wedding.aksaraa.com` → keep proxied
+- `wedding.aksaraa.com` → keep proxied
 - `*.wedding.aksaraa.com` → DNS-only, as today
 
-`cdn`, `wp`, `wedding-stg`, `education`, `ceriavite` are refused by name.
+`aksaraa.com` / `www.aksaraa.com` (the design catalogue) stay on Biznet unless
+you pass `--include-apex`, because their edge certificate can only be issued
+after the flip (the HTTP-01 challenge runs through Cloudflare's proxy once
+traffic points at Fly). During an outage the catalogue is down anyway; flipping
+it is a separate, deliberate act with a few minutes of 526 while Fly issues.
+
+Records are patched (never deleted and re-created). `cdn`, `wp`, `wedding-stg`,
+`education`, `ceriavite` are refused by name.
+
+## DNS records the standby needs (additive, they move no traffic)
+
+Added once, in Cloudflare, DNS-only:
+
+| Type | Name | Value |
+|---|---|---|
+| TXT | `_fly-ownership.wedding.aksaraa.com` | `app-dro3jlq` |
+| CNAME | `_acme-challenge.wedding.aksaraa.com` | `wedding.aksaraa.com.dro3jlq.flydns.net` |
+
+The TXT proves ownership behind Cloudflare's proxy; the CNAME lets Fly issue the
+`wedding.aksaraa.com` and `*.wedding.aksaraa.com` certificates **before** any
+traffic moves (DNS-01). Get the current values from
+`flyctl certs setup wedding.aksaraa.com -a aksaraa-wedding-standby`.
+
+Do **not** add an `_acme-challenge` record at the zone apex (`_acme-challenge.aksaraa.com`):
+that name is what Cloudflare uses to renew its own Universal SSL certificate, and
+a CNAME there would break the edge certificate for every `*.aksaraa.com` host.
 
 ## Costs
 
