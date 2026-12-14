@@ -5,6 +5,9 @@
 # to upload it.
 *
 !Dockerfile
+!ops
+!ops/fly
+!ops/fly/Dockerfile
 
 !/.next
 /.next/*

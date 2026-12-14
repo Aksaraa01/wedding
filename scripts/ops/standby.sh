@@ -96,10 +96,13 @@ case "$cmd" in
     [ -f .next/standalone/server.js ] || die "no .next/standalone — run: scripts/ops/standby.sh build"
     [ -f .next/standalone/RELEASE.json ] || die "RELEASE.json missing — the build did not come from build:env"
     say "image + deploy (linux/amd64, build happens locally)"
+    # The build context is the working directory (repo root), which is what
+    # `.dockerignore` filters down to .next/standalone + a few public folders.
+    # Running this from anywhere else would upload the wrong tree.
     if [ -z "${FLY_REMOTE_BUILD:-}" ] && docker info >/dev/null 2>&1; then
-      flyctl deploy --local-only --ha=false --config ops/fly/fly.toml -a "$APP"
+      flyctl deploy --local-only --ha=false -c ops/fly/fly.toml --dockerfile ops/fly/Dockerfile -a "$APP"
     else
-      flyctl deploy --ha=false --config ops/fly/fly.toml -a "$APP"
+      flyctl deploy --ha=false -c ops/fly/fly.toml --dockerfile ops/fly/Dockerfile -a "$APP"
     fi
     say "smoke"
     "$0" smoke
