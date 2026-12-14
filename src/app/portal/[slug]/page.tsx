@@ -83,7 +83,9 @@ export default async function PortalHomePage({
   const projects = couple ? await listClientProjects(org.id, couple.userId) : []
 
   // No session, or a session that belongs to another organizer: show login.
-  if (!couple || (orders.length === 0 && projects.length === 0)) {
+  // A signed-in client always gets the portal, even with no orders yet; the
+  // login sheet belongs only to visitors without a session.
+  if (!couple) {
     return (
       <main className="min-h-screen bg-[#FBF8F3] text-[#1A1817] px-4 pb-10 pt-8">
         <div className="w-full max-w-md mx-auto">
@@ -120,6 +122,7 @@ export default async function PortalHomePage({
   // The portal card greets the account (order contact), not the project label.
   const displayName =
     String(orders[0]?.contact_name || "").trim() ||
+    "Klien" ||
     (projects[0]?.bride_name
       ? `${projects[0].bride_name}${projects[0].groom_name ? ` & ${projects[0].groom_name}` : ""}`
       : "Klien")
