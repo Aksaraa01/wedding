@@ -355,10 +355,21 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                     const product = row.product_code || info?.entitlement_package_code || null
                     return (
                       <div key={row.id} className="border border-black/10 p-3">
-                        <p className="text-[15px] font-semibold leading-tight">
-                          {row.package_name}
-                          {qty > 1 ? ` × ${qty}` : ""}
-                        </p>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[15px] font-semibold leading-tight">
+                            {row.package_name}
+                            {qty > 1 ? ` × ${qty}` : ""}
+                          </p>
+                          <span
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[8px] font-label-md uppercase tracking-widest ${
+                              profile.is_published
+                                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                : "border-amber-300 bg-amber-50 text-amber-800"
+                            }`}
+                          >
+                            {profile.is_published ? "Sudah publish" : "Belum publish"}
+                          </span>
+                        </div>
                         <p className="mt-0.5 text-[13px] text-[#6b6259]">{rupiah((Number(row.price) || 0) * qty)}</p>
                         {product && (
                           <p className="mt-1 inline-flex rounded-full border border-black/10 px-2 py-0.5 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">

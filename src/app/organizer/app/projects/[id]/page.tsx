@@ -719,6 +719,24 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                           {rupiah((Number(row.price) || 0) * qty)}
                         </p>
                       </div>
+                      <div className="text-right">
+                        <span
+                          className={`inline-flex rounded-full border px-2 py-0.5 text-[8px] font-label-md uppercase tracking-widest ${
+                            project.is_published
+                              ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                              : "border-amber-300 bg-amber-50 text-amber-800"
+                          }`}
+                        >
+                          {project.is_published ? "Sudah publish" : "Belum publish"}
+                        </span>
+                        <span
+                          className={`mt-1 flex justify-end text-[8px] font-label-md uppercase tracking-widest ${
+                            opsPaid ? "text-emerald-700" : "text-amber-700"
+                          }`}
+                        >
+                          {opsPaid ? "Aktif" : "Belum aktif"}
+                        </span>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setPickerFor(pickerFor === row.id ? "" : row.id)}

@@ -306,7 +306,7 @@ export default async function WeddingInvitation({
   // case-insensitively (the stored slug is camel: "RafiNamu-NoviKamu").
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, active_wp_post_id, active_wp_post_url, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, guest_link_strict, invitation_disabled_at, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, device_limit, device_access_closed_at, organization_id")
+    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, payment_status, is_published, active_wp_post_id, active_wp_post_url, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, guest_link_strict, invitation_disabled_at, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, device_limit, device_access_closed_at, organization_id")
     .ilike("slug", slug)
     .single()
 
@@ -326,6 +326,31 @@ export default async function WeddingInvitation({
           <p style={{ fontSize: 22 }}>{resolveCoupleName(profile)}</p>
           <p style={{ marginTop: 8, fontSize: 14, opacity: 0.7 }}>
             Undangan belum aktif. Hubungi organizer Anda untuk mengaktifkan undangan digital.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  // A published invitation still waits for the Aksaraa product to be paid.
+  // Publishing is a content state; access is a payment state.
+  const { data: paidProductOrder } = await supabaseAdmin
+    .from("organizer_orders")
+    .select("id")
+    .eq("wedding_profile_id", profile.id)
+    .eq("status", "paid")
+    .limit(1)
+    .maybeSingle()
+  const productPaid = Boolean(paidProductOrder) || profile.payment_status === "FULLY_PAID"
+  if (!profile.is_published || !productPaid) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 32, fontFamily: "Georgia, serif", textAlign: "center" }}>
+        <div style={{ maxWidth: 420 }}>
+          <p style={{ fontSize: 22 }}>{resolveCoupleName(profile)}</p>
+          <p style={{ marginTop: 8, fontSize: 14, opacity: 0.7 }}>
+            {profile.is_published
+              ? "Undangan ini belum aktif karena pembayaran produk belum dikonfirmasi. Hubungi organizer Anda."
+              : "Undangan belum dipublikasikan. Hubungi organizer Anda."}
           </p>
         </div>
       </div>
