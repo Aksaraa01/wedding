@@ -41,10 +41,10 @@ const SMOKE_SLUG = process.env.SMOKE_SLUG || "rafi-novi"
 
 // The only records this script may write. Keep the list small and explicit.
 const MANAGED = [
-  { name: "aksaraa.com", why: "apex catalogue" },
-  { name: "www.aksaraa.com", why: "apex www" },
-  { name: "wedding.aksaraa.com", why: "app, dashboard, katalog" },
-  { name: "*.wedding.aksaraa.com", why: "couple invitations (DNS-only)" },
+  { name: "aksaraa.com", why: "apex catalogue", apex: true },
+  { name: "www.aksaraa.com", why: "apex www", apex: true },
+  { name: "wedding.aksaraa.com", why: "app, dashboard, katalog", apex: false },
+  { name: "*.wedding.aksaraa.com", why: "couple invitations (DNS-only)", apex: false },
 ]
 
 // Hosts the standby does NOT serve. Refused even if someone edits MANAGED.
@@ -60,6 +60,11 @@ const args = process.argv.slice(2)
 const command = args.find((a) => !a.startsWith("--")) || "status"
 const apply = args.includes("--apply")
 const skipPreflight = args.includes("--skip-preflight")
+// The apex catalogue is a separate decision: it is marketing during an outage,
+// while the wedding hosts are the product. It also needs its own edge
+// certificate, which cannot be issued before the flip (its HTTP-01 challenge
+// runs through Cloudflare's proxy once traffic points at Fly).
+const includeApex = args.includes("--include-apex")
 
 class Stop extends Error {}
 const die = (msg) => {
@@ -247,10 +252,14 @@ async function toFly() {
   const all = await listRecords()
   const byName = managedRecords(all)
 
-  console.log("\nPlan — point these at the Fly standby:")
+  console.log(`\nPlan — point these at the Fly standby${includeApex ? "" : " (apex stays on Biznet)"}:`)
   const changes = []
   for (const m of MANAGED) {
     const r = byName.get(m.name)
+    if (m.apex && !includeApex) {
+      console.log(`  · ${m.name} left alone → ${r.content} (marketing; add --include-apex to move it too)`)
+      continue
+    }
     if (r.content === FLY_IP) {
       console.log(`  = ${m.name} already → ${FLY_IP}`)
       continue
@@ -260,7 +269,7 @@ async function toFly() {
   }
   for (const name of ["cdn.aksaraa.com", "wp.aksaraa.com"]) {
     const r = all.find((x) => x.name === name)
-    if (r) console.log(`  · ${name} left alone → ${r.content} (${name === "wp" ? "WordPress" : "static assets"} stay unsupported on the standby)`)
+    if (r) console.log(`  · ${name} left alone → ${r.content} (${name.startsWith("wp") ? "WordPress" : "static assets"} stay unsupported on the standby)`)
   }
 
   if (!changes.length) {
@@ -285,6 +294,15 @@ async function toFly() {
   }))
   const merged = new Map((previous?.records || []).map((r) => [r.name, r]))
   for (const r of captured) merged.set(r.name, r)
+  // Names we are not moving this run still belong in the restore set, and their
+  // current value IS the Biznet value. Capture them so a later `to-biznet`
+  // (which may be run with different flags) can still restore everything.
+  for (const m of MANAGED) {
+    if (merged.has(m.name)) continue
+    const r = byName.get(m.name)
+    if (r.content === FLY_IP) continue
+    merged.set(m.name, { name: r.name, id: r.id, type: r.type, content: r.content, proxied: r.proxied, ttl: r.ttl })
+  }
   const covered = MANAGED.every((m) => merged.has(m.name))
   if (!covered) {
     die(

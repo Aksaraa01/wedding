@@ -27,12 +27,18 @@ export PATH="$HOME/.fly/bin:$PATH"
 STATE_DIR="$REPO/.ops-state"
 SECRETS_FILE="$STATE_DIR/standby-secrets.json"
 
+# Env files live next to the checkout you normally work in. When this script
+# runs from a build worktree (git worktree add), point ENV_ROOT at the main
+# checkout so the secrets are read from one place, not copied around.
+ENV_ROOT="${ENV_ROOT:-$REPO}"
+
 say() { printf '\n▸ %s\n' "$*"; }
 die() { printf '\n✗ %s\n\n' "$*" >&2; exit 1; }
 
 load_env() { # load_env .env.build.prod .env.runtime.prod …
-  local f
-  for f in "$@"; do
+  local name f
+  for name in "$@"; do
+    f="$ENV_ROOT/$name"
     [ -f "$f" ] || die "$f is missing — a prod build/deploy needs it"
     set -a
     # shellcheck disable=SC1090
@@ -42,8 +48,8 @@ load_env() { # load_env .env.build.prod .env.runtime.prod …
 }
 
 need_fly_token() {
-  if [ -z "${FLY_API_TOKEN:-}" ] && [ -f .env.local.prod ]; then
-    FLY_API_TOKEN="$(sed -n 's/^FLY_API_TOKEN=//p' .env.local.prod | head -1 | tr -d '\r"')"
+  if [ -z "${FLY_API_TOKEN:-}" ] && [ -f "$ENV_ROOT/.env.local.prod" ]; then
+    FLY_API_TOKEN="$(sed -n 's/^FLY_API_TOKEN=//p' "$ENV_ROOT/.env.local.prod" | head -1 | tr -d '\r"')"
     export FLY_API_TOKEN
   fi
   [ -n "${FLY_API_TOKEN:-}" ] || die "FLY_API_TOKEN is not set (add it to .env.local.prod or the environment)"
@@ -96,13 +102,14 @@ case "$cmd" in
     [ -f .next/standalone/server.js ] || die "no .next/standalone — run: scripts/ops/standby.sh build"
     [ -f .next/standalone/RELEASE.json ] || die "RELEASE.json missing — the build did not come from build:env"
     say "image + deploy (linux/amd64, build happens locally)"
-    # The build context is the working directory (repo root), which is what
-    # `.dockerignore` filters down to .next/standalone + a few public folders.
-    # Running this from anywhere else would upload the wrong tree.
+    # The build context is the working directory (repo root) and `[build]
+    # dockerfile = "Dockerfile"` in ops/fly/fly.toml is resolved relative to
+    # that config file, i.e. ops/fly/Dockerfile. Pass --dockerfile and flyctl
+    # joins the two paths again (ops/fly/ops/fly/Dockerfile) — do not add it.
     if [ -z "${FLY_REMOTE_BUILD:-}" ] && docker info >/dev/null 2>&1; then
-      flyctl deploy --local-only --ha=false -c ops/fly/fly.toml --dockerfile ops/fly/Dockerfile -a "$APP"
+      flyctl deploy --local-only --ha=false -c ops/fly/fly.toml -a "$APP"
     else
-      flyctl deploy --ha=false -c ops/fly/fly.toml --dockerfile ops/fly/Dockerfile -a "$APP"
+      flyctl deploy --ha=false -c ops/fly/fly.toml -a "$APP"
     fi
     say "smoke"
     "$0" smoke

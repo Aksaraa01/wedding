@@ -9,7 +9,7 @@ app = "aksaraa-wedding-standby"
 primary_region = "sin"
 
 [build]
-  dockerfile = "ops/fly/Dockerfile"
+  dockerfile = "Dockerfile"
 
 [env]
   NODE_ENV = "production"
