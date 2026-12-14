@@ -71,7 +71,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
     .select(
-      "id, bride_name, groom_name, slug, event_type, estimated_wedding_date, estimated_guest_count, is_published, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, package_type, organization_id, wo_packages (name, price, inclusions, cover_url, media)",
+      "id, bride_name, groom_name, slug, event_type, estimated_wedding_date, estimated_guest_count, is_published, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, package_type, organization_id, project_group_id, wo_packages (name, price, inclusions, cover_url, media)",
     )
     .eq("id", id)
     .eq("organization_id", org.id)
