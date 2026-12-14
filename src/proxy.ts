@@ -11,17 +11,22 @@ function withOrganizerCookie(res: NextResponse, slug: string) {
   return res
 }
 
-// Paths that are served by the origin itself rather than belonging to an
-// invitation. On the VPS Caddy answers `/fonts`, `/images` and `/templates`
-// with a 302 to cdn.aksaraa.com before Next is reached; a standby origin has
-// no Caddy, so it must serve them from its own image and never fold them into
-// `/w/{slug}`. The rest were already listed here before the standby existed.
-const PASSTHROUGH_PREFIXES = [
-  "/qr/",
-  "/welcome/",
-  "/scanner/",
-  "/led/",
-  "/q/",
+// True only on the standby origin (Fly.io injects `FLY_APP_NAME`; the VPS is
+// never given it, and `STANDBY_ORIGIN` is a belt-and-braces override for an
+// image run elsewhere). Every branch gated on this is inert in production.
+const standbyOrigin = process.env.STANDBY_ORIGIN === "1" || Boolean(process.env.FLY_APP_NAME)
+
+// Paths the app answers itself instead of folding into `/w/{slug}`.
+//
+// The VPS list is exactly the one that shipped before the standby existed and
+// must stay that way: there Caddy has already rewritten the couple host, so
+// this branch is unreachable — keeping it identical means no future edit can
+// change production behaviour by accident. A standby origin has no Caddy, so it
+// additionally serves `/fonts`, `/images`, `/media`, `/defaults` and `/templates`
+// from its own image (Caddy redirects the first two to cdn.aksaraa.com there).
+const ORIGIN_PASSTHROUGH_PREFIXES = ["/qr/", "/welcome/", "/scanner/", "/led/", "/q/"] as const
+const STANDBY_PASSTHROUGH_PREFIXES = [
+  ...ORIGIN_PASSTHROUGH_PREFIXES,
   "/fonts/",
   "/images/",
   "/media/",
@@ -33,7 +38,8 @@ const PASSTHROUGH_PREFIXES = [
 ] as const
 
 function isPassthroughPath(pathname: string) {
-  return PASSTHROUGH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  const prefixes = standbyOrigin ? STANDBY_PASSTHROUGH_PREFIXES : ORIGIN_PASSTHROUGH_PREFIXES
+  return prefixes.some((prefix) => pathname.startsWith(prefix))
 }
 
 function withSecurityHeaders(res: NextResponse) {
@@ -51,8 +57,8 @@ function withSecurityHeaders(res: NextResponse) {
 // `{slug}.wedding.aksaraa.com` to `/w/{slug}` (and /scanner, /led, catchall)
 // before Next saw the request. A standby origin deployed straight to Fly.io
 // has no such rewrite, so the couple-subdomain match below must read the
-// header. Gated by STANDBY_HOST_ROUTING so the VPS keeps byte-identical
-// behaviour; unset it and this file behaves exactly as before.
+// header. Gated by `standbyOrigin`, so production keeps byte-identical
+// behaviour: unset the gate and this file behaves exactly as before.
 function requestHostname(req: NextRequest): string {
   const raw = req.headers.get("host") || req.headers.get("x-forwarded-host") || ""
   const first = raw.split(",")[0].trim().toLowerCase()
@@ -65,7 +71,7 @@ function requestHostname(req: NextRequest): string {
 }
 
 function currentHostname(req: NextRequest): string {
-  return process.env.STANDBY_HOST_ROUTING === "1" ? requestHostname(req) : req.nextUrl.hostname
+  return standbyOrigin ? requestHostname(req) : req.nextUrl.hostname
 }
 
 export function proxy(req: NextRequest) {
@@ -130,10 +136,20 @@ export function proxy(req: NextRequest) {
     return withSecurityHeaders(NextResponse.rewrite(url))
   }
 
-  // Apex homepage is the design catalogue (both products in one list). The
-  // rewrite lives in the Caddy apex block: `req.nextUrl.hostname` is the
-  // server's bind host in the standalone runtime, not the request `Host`
-  // header, so a host branch here would fire on every host and 500 `/`.
+  // Apex homepage is the design catalogue (both products in one list). On the
+  // VPS the rewrite lives in the Caddy apex block — `req.nextUrl.hostname` there
+  // is the server's bind host, not `Host`, so a host branch would fire on every
+  // host and 500 `/`. The standby has no Caddy, so the same rewrite is mirrored
+  // below behind the standby gate; without it apex `/` falls through to
+  // src/app/page.tsx and 308s to /hero (the retired landing page).
+  if (standbyOrigin && (hostname === "aksaraa.com" || hostname === "www.aksaraa.com")) {
+    const url = new URL(req.url)
+    if (url.pathname === "/") {
+      url.pathname = "/design"
+      return withSecurityHeaders(NextResponse.rewrite(url))
+    }
+    return withSecurityHeaders(NextResponse.next())
+  }
 
   const weddingMatch = hostname.match(/^(.+?)\.wedding\.aksaraa\.com$/)
   if (weddingMatch) {

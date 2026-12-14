@@ -1,0 +1,21 @@
+# Build context for the standby image is the repo root, but the image only
+# needs the finished Next standalone bundle plus a handful of public assets.
+# Everything else (2.8 GB of .next cache, 245 MB of catalogue plates, the
+# source tree, git history) is filtered out here so `fly deploy` does not try
+# to upload it.
+*
+!Dockerfile
+
+!/.next
+/.next/*
+!/.next/standalone
+!/.next/static
+
+!/public
+/public/*
+!/public/fonts
+!/public/images
+!/public/media
+!/public/defaults
+!/public/og
+!/public/frames
