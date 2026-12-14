@@ -69,11 +69,21 @@ const RESERVED = [
   "conrad-7-project.aksaraa.com",
 ]
 
+// Whole subtrees that are never couple invitations. An exact-match entry is not
+// enough: `send.education.aksaraa.com` (Resend), `rsend.education.aksaraa.com`
+// and `stg.education.aksaraa.com` all end in `.aksaraa.com` but are not the
+// `education.aksaraa.com` host itself, so a bare equality test misses them.
+const RESERVED_SUFFIXES = [
+  ".wedding.aksaraa.com",
+  ".education.aksaraa.com",
+  ".conrad-7-project.aksaraa.com",
+]
+
 const TARGET_EXPR = 'concat("https://", wildcard_replace(http.host, "*.aksaraa.com", "${1}.wedding.aksaraa.com"), http.request.uri.path)'
 
 const fullExpression = [
   'ends_with(http.host, ".aksaraa.com")',
-  'not ends_with(http.host, ".wedding.aksaraa.com")',
+  ...RESERVED_SUFFIXES.map((s) => `not ends_with(http.host, "${s}")`),
   ...RESERVED.map((h) => `http.host ne "${h}"`),
 ].join(" and ")
 
@@ -154,8 +164,9 @@ Install the real scope with "apply".`)
 
   https://{slug}.aksaraa.com/…  →  302  https://{slug}.wedding.aksaraa.com/…
 
-Reserved hosts are excluded (${RESERVED.length}), and the whole
-*.wedding.aksaraa.com family is skipped so the alias cannot loop.
+Reserved hosts are excluded (${RESERVED.length}), plus the subtrees
+${RESERVED_SUFFIXES.join(", ")} — so the alias cannot loop and
+send.education.aksaraa.com keeps working.
 
 Verify before walking away:
   curl -sI https://wedding.aksaraa.com/                      # 308, not a redirect
