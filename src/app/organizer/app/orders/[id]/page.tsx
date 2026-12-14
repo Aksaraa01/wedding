@@ -646,7 +646,8 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                     ))}
                 </ul>
                 <p className="mt-1.5 text-[10px] text-red-700">
-                  Pembayaran produk Aksaraa tidak dapat dikembalikan (non-refundable). Antrian ops tetap ada.
+                  Pembayaran produk Aksaraa tidak dapat dikembalikan (non-refundable). Undangan dengan produk
+                  yang sudah dibayar tetap aktif dan antrian ops tetap ada.
                 </p>
               </div>
             )}

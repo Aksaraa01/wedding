@@ -882,10 +882,6 @@ export async function patchOrder(input: {
     const profileIds = [...new Set((links || []).map((row) => String(row.wedding_profile_id)))]
 
     for (const profileId of profileIds) {
-      await supabaseAdmin
-        .from("wedding_profiles")
-        .update({ cancelled_at: isoNow(), updated_at: isoNow() })
-        .eq("id", profileId)
       const { data: paidProduct } = await supabaseAdmin
         .from("organizer_orders")
         .select("id")
@@ -893,12 +889,19 @@ export async function patchOrder(input: {
         .eq("status", "paid")
         .limit(1)
         .maybeSingle()
-      if (!paidProduct) {
-        await supabaseAdmin
-          .from("ops_queue")
-          .update({ status: "dibatalkan" })
-          .eq("wedding_profile_id", profileId)
-      }
+
+      // A paid Aksaraa product is non-refundable: its invitation and its ops
+      // queue stay alive even when the order is cancelled.
+      if (paidProduct) continue
+
+      await supabaseAdmin
+        .from("wedding_profiles")
+        .update({ cancelled_at: isoNow(), updated_at: isoNow() })
+        .eq("id", profileId)
+      await supabaseAdmin
+        .from("ops_queue")
+        .update({ status: "dibatalkan" })
+        .eq("wedding_profile_id", profileId)
     }
   }
 
