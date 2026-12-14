@@ -237,14 +237,10 @@ export async function PUT(  req: NextRequest,
         .select("bride_name, groom_name, slug_locked_at, organization_id")
         .eq("id", id)
         .maybeSingle()
+      // Completeness (including the couple names) is already enforced by
+      // getPublishBlockers below; the slug is simply minted from those names.
       const nextBride = String(body.bride_name ?? nameRow?.bride_name ?? "").trim()
       const nextGroom = String(body.groom_name ?? nameRow?.groom_name ?? "").trim()
-      if (!nextBride && !nextGroom) {
-        return NextResponse.json(
-          { error: "Isi nama mempelai di editor sebelum mempublikasikan undangan." },
-          { status: 422 }
-        )
-      }
       if (!nameRow?.slug_locked_at && nameRow?.organization_id) {
         const minted = await availableInvitationSlug({
           organizationId: String(nameRow.organization_id),
