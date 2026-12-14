@@ -13,6 +13,8 @@ import {
   type OrderEventDetails,
   type OrderEventFieldKey,
 } from "@/lib/orderFlow"
+import { projectNumber } from "@/lib/referenceNumbers"
+import { PACKAGE_LABELS } from "@/lib/packages"
 
 type OrderItem = {
   id: string
@@ -63,7 +65,9 @@ type Profile = {
   wo_progress: number
   payment_status: string
   is_published: boolean
+  cancelled_at?: string | null
 }
+type OrderProduct = { wedding_profile_id: string; package_code: string; price: number; status: string }
 
 type Detail = {
   order: Order
@@ -71,6 +75,7 @@ type Detail = {
   items: OrderItem[]
   drafts: Draft[]
   profiles: Profile[]
+  products: OrderProduct[]
   order_fields?: { key: string; label: string }[]
 }
 
@@ -86,6 +91,7 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [confirmTarget, setConfirmTarget] = useState<{ ids: string[]; label: string } | null>(null)
+  const [cancelOpen, setCancelOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<{ itemId: string; name: string } | null>(null)
   const [selectedDrafts, setSelectedDrafts] = useState<string[]>([])
   const [editing, setEditing] = useState<Record<string, { name: string; event_date: string; details: OrderEventDetails }>>({})
@@ -222,7 +228,7 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
   }
 
   async function cancelOrder() {
-    if (!confirm("Batalkan pesanan ini? Klien akan melihat status dibatalkan.")) return
+    setCancelOpen(false)
     await call(`/api/organizer/orders/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -322,7 +328,7 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
           {order.status !== "cancelled" && (
             <button
               type="button"
-              onClick={cancelOrder}
+              onClick={() => setCancelOpen(true)}
               disabled={busy !== ""}
               className="border border-brand-border px-2 py-1 text-[8px] font-label-md uppercase tracking-widest text-red-700 disabled:opacity-40"
             >
@@ -498,9 +504,9 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                                 onClick={() => setDeleteTarget({ itemId: item.id, name: item.package_name })}
                                 disabled={busy !== ""}
                                 title="Hapus item dari pesanan"
-                                className="shrink-0 text-brand-slate hover:text-red-700 disabled:opacity-40"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-border/70 bg-white text-brand-slate transition-colors hover:bg-red-50 hover:text-red-700 active:scale-95 disabled:opacity-40"
                               >
-                                <span className="material-symbols-outlined text-[14px]">delete</span>
+                                <span className="material-symbols-outlined text-[15px]">delete</span>
                               </button>
                             )}
                           </div>
@@ -518,18 +524,18 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                       onClick={() => setEditing((prev) => ({ ...prev, [draft.id]: draftEdit }))}
                       disabled={busy !== "" || draft.status !== "draft"}
                       title={draft.status === "draft" ? "Ubah tanggal dan detail" : "Draf sudah dikonfirmasi"}
-                      className="flex h-8 w-8 items-center justify-center border border-brand-border disabled:opacity-40"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border bg-white shadow-sm transition-colors hover:bg-brand-cream active:scale-95 disabled:opacity-40"
                     >
-                      <span className="material-symbols-outlined text-[16px]">edit</span>
+                      <span className="material-symbols-outlined text-[19px] text-brand-charcoal">edit</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => deleteDraft(draft)}
                       disabled={busy !== "" || items.length > 0}
                       title={items.length > 0 ? "Kosongkan item sebelum menghapus" : "Hapus draf"}
-                      className="flex h-8 w-8 items-center justify-center border border-brand-border disabled:opacity-40"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border bg-white shadow-sm transition-colors hover:bg-red-50 active:scale-95 disabled:opacity-40"
                     >
-                      <span className="material-symbols-outlined text-[16px]">delete</span>
+                      <span className="material-symbols-outlined text-[19px] text-red-700">delete</span>
                     </button>
                   </div>
                 </div>
@@ -618,6 +624,64 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
         </div>
       </section>
 
+      {cancelOpen && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center" role="dialog" aria-modal="true">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5">
+            <h3 className="font-headline-sm text-lg leading-tight">Batalkan pesanan?</h3>
+            <p className="mt-1 text-[12px] leading-5 text-brand-slate">
+              Pesanan {detail.order_number} bernilai <b>{rupiah(order.total)}</b> akan dibatalkan dan proyek di dalamnya
+              ditandai <b>Dibatalkan</b> di portal klien maupun organizer.
+            </p>
+
+            {detail.products.filter((product) => product.status === "paid").length > 0 && (
+              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
+                <p className="text-[9px] font-label-md uppercase tracking-widest text-red-700">Produk Aksaraa sudah dibayar</p>
+                <ul className="mt-1 space-y-1 text-[11px] text-red-800">
+                  {detail.products
+                    .filter((product) => product.status === "paid")
+                    .map((product) => (
+                      <li key={`${product.wedding_profile_id}-${product.package_code}`}>
+                        {PACKAGE_LABELS[product.package_code] || product.package_code} · {rupiah(product.price)}
+                      </li>
+                    ))}
+                </ul>
+                <p className="mt-1.5 text-[10px] text-red-700">
+                  Pembayaran produk Aksaraa tidak dapat dikembalikan (non-refundable). Antrian ops tetap ada.
+                </p>
+              </div>
+            )}
+
+            {detail.profiles.length > 0 && (
+              <ul className="mt-3 space-y-1 text-[11px] text-brand-slate">
+                {detail.profiles.map((profile) => (
+                  <li key={profile.id}>
+                    {profile.bride_name}
+                    {profile.groom_name ? ` & ${profile.groom_name}` : ""} · {projectNumber(profile)}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-4 grid gap-2">
+              <button
+                type="button"
+                onClick={cancelOrder}
+                className="h-10 rounded-full bg-red-700 text-[10px] font-label-md uppercase tracking-[0.12em] text-white"
+              >
+                Ya, batalkan pesanan
+              </button>
+              <button
+                type="button"
+                onClick={() => setCancelOpen(false)}
+                className="h-10 rounded-full border border-brand-border text-[10px] font-label-md uppercase tracking-[0.12em]"
+              >
+                Tidak
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {confirmTarget && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center" role="dialog" aria-modal="true">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5">
@@ -693,9 +757,17 @@ export default function OrganizerOrderDetailPage({ params }: { params: Promise<{
                   {profile.bride_name}{profile.groom_name ? ` & ${profile.groom_name}` : ""}
                 </p>
                 <p className="text-[10px] text-brand-slate">{profile.estimated_wedding_date ? formatIdDate(profile.estimated_wedding_date) : "Tanggal menyusul"}</p>
+                <p className="mt-1 flex items-center gap-1 text-[9px] font-label-md uppercase tracking-widest text-brand-slate">
+                  {projectNumber(profile)}
+                  <CopyTextButton value={projectNumber(profile)} label="nomor proyek" />
+                </p>
                 <div className="mt-1.5 flex items-center justify-between text-[9px] text-brand-slate">
-                  <span>{PAYMENT_STATUS_LABEL[profile.payment_status] || profile.payment_status}</span>
                   <span>{profile.wo_progress}% · {profile.is_published ? "Undangan aktif" : "Disiapkan"}</span>
+                  {profile.cancelled_at && (
+                    <span className="rounded-full border border-red-300 bg-red-600 px-2 py-0.5 text-[8px] font-label-md uppercase tracking-widest text-white">
+                      Dibatalkan
+                    </span>
+                  )}
                 </div>
               </Link>
             ))}

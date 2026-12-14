@@ -222,7 +222,12 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                 <div className="min-w-0">
                   <p className="mb-2 text-[9px] font-label-md uppercase tracking-[0.22em] text-white/60">Portal klien</p>
                   <h1 className="font-headline-md text-2xl leading-tight sm:text-3xl">{coupleLabel(profile.bride_name, profile.groom_name)}</h1>
-                  <p className="mt-1 text-[10px] font-label-md uppercase tracking-[0.18em] text-white/60">{projectNumber(profile)}</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-[10px] font-label-md uppercase tracking-[0.18em] text-white/60">
+                    {projectNumber(profile)}
+                    {(profile as { cancelled_at?: string | null }).cancelled_at && (
+                      <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[8px] text-white">Dibatalkan</span>
+                    )}
+                  </p>
                   <p className="mt-1.5 text-[12px] text-white/70">{formatIdDate(profile.estimated_wedding_date)} · {profile.estimated_guest_count} tamu</p>
                 </div>
                 <div className="shrink-0 text-right">

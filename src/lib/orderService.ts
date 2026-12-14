@@ -869,7 +869,38 @@ export async function patchOrder(input: {
   if (input.patch.notes !== undefined) {
     patch.notes = String(input.patch.notes || "").trim().slice(0, 1000) || null
   }
-  if (input.patch.status === "cancelled") patch.status = "cancelled"
+  if (input.patch.status === "cancelled") {
+    patch.status = "cancelled"
+
+    // Cancel the projects this order produced, but never drop an Aksaraa
+    // product that was already paid: it stays billable and visible to ops.
+    const { data: links } = await supabaseAdmin
+      .from("client_order_items")
+      .select("wedding_profile_id")
+      .eq("order_id", order.id)
+      .not("wedding_profile_id", "is", null)
+    const profileIds = [...new Set((links || []).map((row) => String(row.wedding_profile_id)))]
+
+    for (const profileId of profileIds) {
+      await supabaseAdmin
+        .from("wedding_profiles")
+        .update({ cancelled_at: isoNow(), updated_at: isoNow() })
+        .eq("id", profileId)
+      const { data: paidProduct } = await supabaseAdmin
+        .from("organizer_orders")
+        .select("id")
+        .eq("wedding_profile_id", profileId)
+        .eq("status", "paid")
+        .limit(1)
+        .maybeSingle()
+      if (!paidProduct) {
+        await supabaseAdmin
+          .from("ops_queue")
+          .update({ status: "dibatalkan" })
+          .eq("wedding_profile_id", profileId)
+      }
+    }
+  }
 
   const { error } = await supabaseAdmin
     .from("client_orders")
@@ -1153,9 +1184,17 @@ async function orderDetail(order: OrderRow) {
   const { data: profiles } = projectIds.length
     ? await supabaseAdmin
         .from("wedding_profiles")
-        .select("id, bride_name, groom_name, slug, estimated_wedding_date, wo_stage, wo_progress, package_type, payment_status, is_published")
+        .select("id, bride_name, groom_name, slug, estimated_wedding_date, wo_stage, wo_progress, package_type, payment_status, is_published, cancelled_at")
         .in("id", projectIds)
     : { data: [] as Record<string, unknown>[] }
+
+  const { data: products } = projectIds.length
+    ? await supabaseAdmin
+        .from("organizer_orders")
+        .select("wedding_profile_id, package_code, price, status")
+        .in("wedding_profile_id", projectIds)
+        .order("created_at", { ascending: false })
+    : { data: [] as { wedding_profile_id: string; package_code: string; price: number; status: string }[] }
 
   const { data: site } = await supabaseAdmin
     .from("organization_sites")
@@ -1169,6 +1208,7 @@ async function orderDetail(order: OrderRow) {
     items: (items || []) as OrderItemRow[],
     drafts: (drafts || []) as OrderDraftRow[],
     profiles: profiles || [],
+    products: products || [],
     order_fields: await organizationOrderFields(order.organization_id, order.vertical),
   }
 }
@@ -1247,7 +1287,7 @@ export async function listClientProjects(organizationId: string, userId: string)
   const { data } = await supabaseAdmin
     .from("wedding_profiles")
     .select(
-      "id, bride_name, groom_name, slug, estimated_wedding_date, wo_stage, wo_progress, payment_status, is_published, created_at, wo_packages (name)",
+      "id, bride_name, groom_name, slug, estimated_wedding_date, wo_stage, wo_progress, payment_status, is_published, cancelled_at, created_at, wo_packages (name)",
     )
     .eq("organization_id", organizationId)
     .eq("user_id", userId)

@@ -55,7 +55,7 @@ export async function GET(req: Request) {
   let query = supabaseAdmin
     .from("wedding_profiles")
     .select(
-      "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, created_at, wo_packages (id, name, price)",
+      "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, wo_stage, wo_progress, wo_project_price, total_project_cost, dp_amount, payment_status, is_published, cancelled_at, created_at, wo_packages (id, name, price)",
       { count: "exact" },
     )
     .eq("organization_id", guard.member.organization_id)

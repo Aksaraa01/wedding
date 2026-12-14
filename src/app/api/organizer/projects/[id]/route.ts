@@ -29,7 +29,7 @@ export async function GET(
     supabaseAdmin
       .from("wedding_profiles")
       .select(
-        "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, user_id, package_type, payment_status, dp_amount, payment_method, payment_note, paid_at, total_project_cost, is_published, organization_id, wo_package_id, wo_stage, wo_progress, wo_project_price, wo_started_at, wo_archived, created_at, access_pin, claimed_at, claim_expires_at, claim_sent_at, wo_packages (id, name, price, inclusions, entitlement_package_code)",
+        "id, bride_name, groom_name, slug, estimated_wedding_date, estimated_guest_count, whatsapp_number, user_id, package_type, payment_status, dp_amount, payment_method, payment_note, paid_at, total_project_cost, is_published, organization_id, wo_package_id, wo_stage, wo_progress, wo_project_price, wo_started_at, wo_archived, cancelled_at, created_at, access_pin, claimed_at, claim_expires_at, claim_sent_at, wo_packages (id, name, price, inclusions, entitlement_package_code)",
       )
       .eq("id", id)
       .maybeSingle(),

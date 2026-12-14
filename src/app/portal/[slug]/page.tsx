@@ -156,6 +156,7 @@ export default async function PortalHomePage({
     return {
       id: project.id,
       number: projectNumber(project),
+      cancelled: Boolean((project as { cancelled_at?: string | null }).cancelled_at),
       name: `${project.bride_name}${project.groom_name ? ` & ${project.groom_name}` : ""}`,
       dateLabel: formatIdDate(project.estimated_wedding_date),
       packageName: pkg?.name || "Paket organizer",

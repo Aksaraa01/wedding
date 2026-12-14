@@ -18,6 +18,7 @@ export type PortalOrderView = {
 export type PortalProjectView = {
   id: string
   number: string
+  cancelled?: boolean
   name: string
   dateLabel: string
   packageName: string
@@ -130,7 +131,14 @@ export default function PortalAccountTabs({ slug, accent, orders, projects, init
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[15px] font-semibold leading-tight">{project.name}</p>
+                      <p className="flex items-center gap-1.5 text-[15px] font-semibold leading-tight">
+                        {project.name}
+                        {project.cancelled && (
+                          <span className="rounded-full border border-red-300 bg-red-600 px-1.5 py-0.5 text-[8px] font-label-md uppercase tracking-widest text-white">
+                            Dibatalkan
+                          </span>
+                        )}
+                      </p>
                       <p className="mt-0.5 flex items-center gap-1 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
                         {project.number}
                         <CopyTextButton value={project.number} label="nomor proyek" />
