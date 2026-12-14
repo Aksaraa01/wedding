@@ -66,7 +66,9 @@ export async function POST(req: Request) {
       .eq("id", couple.userId)
       .maybeSingle()
     const accountPhone = normalizePhone(String(account?.phone_number || ""))
-    if (contactPhone && accountPhone && contactPhone === accountPhone) {
+    // Ordering from the app is ordering as the signed-in account; only a
+    // different typed number forces a claim.
+    if (!contactPhone || (accountPhone && contactPhone === accountPhone)) {
       sessionUserId = couple.userId
     }
   }
@@ -81,13 +83,36 @@ export async function POST(req: Request) {
     detailsByDate[date] = event
   }
 
+  // An account ordering from the app already has its own identity; the name is
+  // taken from the account's latest order instead of asking for it again.
+  let contactName = String(body.contact?.name || "").trim()
+  let contactPhone = String(body.contact?.phone || "")
+  if (couple && !contactName) {
+    const { data: account } = await supabaseAdmin
+      .from("users")
+      .select("phone_number")
+      .eq("id", couple.userId)
+      .maybeSingle()
+    if (!contactPhone) contactPhone = String(account?.phone_number || "")
+    const { data: lastOrder } = await supabaseAdmin
+      .from("client_orders")
+      .select("contact_name")
+      .eq("organization_id", org.id)
+      .eq("user_id", couple.userId)
+      .not("contact_name", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    contactName = String(lastOrder?.contact_name || "").trim() || "Klien"
+  }
+
   const result = await createClientOrder({
     organizationId: org.id,
     vertical: String(org.vertical || ""),
     source,
     userId: sessionUserId,
-    contactName: String(body.contact?.name || ""),
-    phone: String(body.contact?.phone || ""),
+    contactName,
+    phone: contactPhone,
     notes: String(body.contact?.notes || ""),
     eventMode,
     lines: (body.items || []).map((item) => ({
