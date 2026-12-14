@@ -17,7 +17,13 @@ export async function getWpPostAlive(url: string): Promise<boolean> {
 
   let alive = false
   try {
-    const res = await fetch(url, { method: "HEAD", cache: "no-store" })
+    // Never let a dead WP origin hold the invitation for the socket timeout:
+    // a local WP answers in milliseconds, so 5 s only triggers when it is down.
+    const res = await fetch(url, {
+      method: "HEAD",
+      cache: "no-store",
+      signal: AbortSignal.timeout(5_000),
+    })
     alive = res.status < 400
   } catch {
     alive = false

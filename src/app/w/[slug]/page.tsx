@@ -28,12 +28,17 @@ import { normalizeLanguage } from "@/lib/i18n"
 import { getOrgBrandById, toTemplateBrand, withBrandLabels } from "@/lib/orgBrand"
 import InvitationExpired from "@/components/InvitationExpired"
 import InvitationAccessClosed from "@/components/InvitationAccessClosed"
+import InvitationPaused from "@/components/InvitationPaused"
 import InvitationDeviceLocked from "@/components/InvitationDeviceLocked"
 import { GUEST_DEVICE_COOKIE, guestDeviceKey, hasActiveDevice } from "@/lib/guestDevice"
 import { coupleUrl } from "@/lib/coupleUrl"
 import { templateContentWithDefaults } from "@/lib/templateExtras"
 
 export const revalidate = 60
+
+// Fly injects `FLY_APP_NAME` into every machine; the VPS never has it. Mirrors
+// the gate in `src/proxy.ts` and `src/instrumentation.ts`.
+const standbyOrigin = process.env.STANDBY_ORIGIN === "1" || Boolean(process.env.FLY_APP_NAME)
 
 // Fields resolved for an identified guest (see findGuestForTo call below).
 type GuestContext = {
@@ -548,6 +553,16 @@ export default async function WeddingInvitation({
 
   // Redirect to WP only if this is a WP-backed template with a live duplicate.
   // A couple who switched WP → in-house may still carry a stale active_wp_post_url.
+  //
+  // Standby origin: the WP master is a different VPS, so this couple's content
+  // cannot render here. The HEAD probe below would block for the socket timeout
+  // and then produce an empty in-house shell, which reads as a broken link.
+  // Answer with an honest notice instead. Gated on `standbyOrigin`, so the VPS
+  // keeps the probe and the iframe untouched.
+  if (standbyOrigin && !isInhouse && profile.active_wp_post_id) {
+    return <InvitationPaused coupleName={resolveCoupleName(profile)} language={lang} />
+  }
+
   const wpPostAlive = profile.active_wp_post_url && !isInhouse
     ? await getWpPostAlive(profile.active_wp_post_url)
     : false
