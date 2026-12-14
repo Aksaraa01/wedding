@@ -646,9 +646,14 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
     if (draftItems.length === 0) continue
 
     const details = (draft.details || {}) as OrderEventDetails
-    const fallback = splitDraftName(draft.name)
-    const bride = String(details.bride_name || fallback.bride || "").trim() || "Klien"
-    const groom = String(details.groom_name || fallback.groom || "").trim()
+    // A draft name is a package label, never a couple name. Without couple
+    // names there is no invitation slug yet: the row is created unpublished
+    // with a placeholder slug that is replaced once the names are known.
+    const brideRaw = String(details.bride_name || "").trim()
+    const groomRaw = String(details.groom_name || "").trim()
+    const namesReady = Boolean(brideRaw || groomRaw)
+    const bride = brideRaw || "Klien"
+    const groom = groomRaw
     const coupleName = `${bride}${groom ? ` & ${groom}` : ""}`
     const eventDate = draft.event_date || order.created_at.slice(0, 10)
     const guestCount = Number(details.guest_count) > 0 ? Number(details.guest_count) : 200
@@ -673,7 +678,9 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
         const product = String(packageCodes.get(item.wo_package_id as string) || "")
         const itemTotal =
           Number(item.subtotal) || orderItemSubtotal(Number(item.unit_price), Number(item.qty))
-        const slug = await availableProfileSlug(input.organizationId, bride, groom)
+        const slug = namesReady
+          ? await availableProfileSlug(input.organizationId, bride, groom)
+          : `draft-${randomBytes(4).toString("hex")}`
 
         const { data: profile, error: profileError } = await supabaseAdmin
           .from("wedding_profiles")
