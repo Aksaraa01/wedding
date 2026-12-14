@@ -15,6 +15,8 @@
     "deploy:guard": "node scripts/predeploy-guard.mjs",
     "deploy:smoke": "node scripts/postdeploy-smoke.mjs",
     "deploy": "./scripts/deploy.sh",
+    "standby": "./scripts/ops/standby.sh",
+    "failover": "node scripts/ops/failover.mjs",
     "build:env": "node scripts/build-env.mjs",
     "release:drain": "node scripts/release-drain.mjs",
     "release:verify": "node scripts/release-verify.mjs",

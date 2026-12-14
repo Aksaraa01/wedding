@@ -9,17 +9,18 @@ app = "aksaraa-wedding-standby"
 primary_region = "sin"
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = "ops/fly/Dockerfile"
 
 [env]
   NODE_ENV = "production"
   PORT = "3000"
   HOSTNAME = "0.0.0.0"
-  # No Caddy in front here, so src/proxy.ts must read the Host header to map
-  # {slug}.wedding.aksaraa.com. Unset on the VPS, where Caddy rewrites first.
-  STANDBY_HOST_ROUTING = "1"
-  # Belt and braces: anything that reacts to ROLE stays off on this origin.
-  ROLE = "standby"
+  # This origin has no Caddy, so src/proxy.ts must read the Host header to map
+  # {slug}.wedding.aksaraa.com, and src/instrumentation.ts must keep the WP
+  # sync, project-completion and CS re-engagement workers OFF (two live origins
+  # would steal each other's jobs and double-send WhatsApp messages).
+  # Never set either variable on the VPS.
+  STANDBY_ORIGIN = "1"
 
 [http_service]
   internal_port = 3000
