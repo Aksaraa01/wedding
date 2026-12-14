@@ -482,28 +482,6 @@ export async function claimClientOrder(input: ClaimOrderInput): Promise<ClaimOrd
   }
 }
 
-async function availableProfileSlug(
-  organizationId: string,
-  bride: string,
-  groom: string,
-): Promise<string> {
-  const base = slugifyCouple(bride, groom).slice(0, MAX_COUPLE_SLUG_LENGTH).replace(/-+$/g, "")
-  if (!base) return `proyek-${randomBytes(3).toString("hex")}`
-  let candidate = isReservedSlug(base) ? `${base}-wo` : base
-  for (let i = 2; i < 100; i++) {
-    const { data } = await supabaseAdmin
-      .from("wedding_profiles")
-      .select("id")
-      .eq("organization_id", organizationId)
-      .eq("slug", candidate)
-      .maybeSingle()
-    if (!data) return candidate
-    const suffix = `-${i}`
-    candidate = `${base.slice(0, MAX_COUPLE_SLUG_LENGTH - suffix.length).replace(/-+$/g, "")}${suffix}`
-  }
-  return `proyek-${randomBytes(4).toString("hex")}`
-}
-
 const PRODUCT_RANK: Record<string, number> = { essential: 1, signature: 2, prestige: 3, elite: 4 }
 
 /** A draft keeps the strongest product among its packages. */
@@ -678,9 +656,8 @@ export async function confirmOrder(input: ConfirmOrderInput): Promise<ConfirmOrd
         const product = String(packageCodes.get(item.wo_package_id as string) || "")
         const itemTotal =
           Number(item.subtotal) || orderItemSubtotal(Number(item.unit_price), Number(item.qty))
-        const slug = namesReady
-          ? await availableProfileSlug(input.organizationId, bride, groom)
-          : `draft-${randomBytes(4).toString("hex")}`
+        // The public slug is minted on publish; until then only a placeholder.
+        const slug = `draft-${randomBytes(4).toString("hex")}`
 
         const { data: profile, error: profileError } = await supabaseAdmin
           .from("wedding_profiles")

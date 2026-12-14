@@ -11,6 +11,8 @@ import { coupleUrl } from "@/lib/coupleUrl"
 import { isKidsEvent } from "@/lib/eventType"
 import { parseChildren, readChildren } from "@/lib/children"
 import { normalizeLanguage } from "@/lib/i18n"
+import { availableInvitationSlug } from "@/lib/invitationSlug"
+import { autoGenerateGuestLinks } from "@/lib/guest-link"
 
 export const dynamic = "force-dynamic"
 
@@ -214,6 +216,7 @@ export async function PUT(  req: NextRequest,
     }
 
     // Record the confirmation time when the invitation is first published.
+    let mintedSlug: string | null = null
     if (body.is_published === true) {
       // Clearance ran: the invitation's masa aktif ended and the link is dead.
       // Re-publishing must not revive it — only Ops can reset the flag.
@@ -229,6 +232,33 @@ export async function PUT(  req: NextRequest,
         )
       }
 
+      const { data: nameRow } = await supabaseAdmin
+        .from("wedding_profiles")
+        .select("bride_name, groom_name, slug_locked_at, organization_id")
+        .eq("id", id)
+        .maybeSingle()
+      const nextBride = String(body.bride_name ?? nameRow?.bride_name ?? "").trim()
+      const nextGroom = String(body.groom_name ?? nameRow?.groom_name ?? "").trim()
+      if (!nextBride && !nextGroom) {
+        return NextResponse.json(
+          { error: "Isi nama mempelai di editor sebelum mempublikasikan undangan." },
+          { status: 422 }
+        )
+      }
+      if (!nameRow?.slug_locked_at && nameRow?.organization_id) {
+        const minted = await availableInvitationSlug({
+          organizationId: String(nameRow.organization_id),
+          bride: nextBride,
+          groom: nextGroom,
+          excludeProfileId: id,
+        })
+        if (minted) {
+          updates.slug = minted
+          updates.slug_locked_at = new Date().toISOString()
+          mintedSlug = minted
+        }
+      }
+
       const incomplete = await getPublishBlockers(id)
       if (incomplete.length > 0) {
         return NextResponse.json(
@@ -237,6 +267,18 @@ export async function PUT(  req: NextRequest,
         )
       }
       updates.published_at = new Date().toISOString()
+
+      // The slug is frozen now, so every guest link can be minted safely.
+      if (mintedSlug) {
+        const { data: pendingGuests } = await supabaseAdmin
+          .from("guests")
+          .select("id, name, qr_token, slug")
+          .eq("wedding_profile_id", id)
+          .or("qr_token.is.null,slug.is.null")
+        if (pendingGuests && pendingGuests.length > 0) {
+          await autoGenerateGuestLinks(id, pendingGuests)
+        }
+      }
     }
 
     // Keep the social thumbnail in sync with the selected cover (illustration

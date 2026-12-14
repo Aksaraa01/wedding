@@ -116,13 +116,21 @@ export async function PUT(
         .update({ status: "paid", paid_at: new Date().toISOString() })
         .eq("wedding_profile_id", profileId)
         .eq("status", "pending_payment")
-      const { data: guests } = await supabaseAdmin
-        .from("guests")
-        .select("id, name, qr_token, slug")
-        .eq("wedding_profile_id", profileId)
-        .or("qr_token.is.null,slug.is.null")
-      if (guests && guests.length > 0) {
-        await autoGenerateGuestLinks(profileId, guests)
+      // Guest links carry the public slug, so they exist only once published.
+      const { data: publishedProfile } = await supabaseAdmin
+        .from("wedding_profiles")
+        .select("slug_locked_at")
+        .eq("id", profileId)
+        .maybeSingle()
+      if (publishedProfile?.slug_locked_at) {
+        const { data: guests } = await supabaseAdmin
+          .from("guests")
+          .select("id, name, qr_token, slug")
+          .eq("wedding_profile_id", profileId)
+          .or("qr_token.is.null,slug.is.null")
+        if (guests && guests.length > 0) {
+          await autoGenerateGuestLinks(profileId, guests)
+        }
       }
     } else if (status === "feedback_progress" || status === "feedback_selesai") {
       const patch = { status: status === "feedback_selesai" ? "resolved" : "in_progress" }
