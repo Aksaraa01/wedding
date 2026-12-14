@@ -11,6 +11,31 @@ function withOrganizerCookie(res: NextResponse, slug: string) {
   return res
 }
 
+// Paths that are served by the origin itself rather than belonging to an
+// invitation. On the VPS Caddy answers `/fonts`, `/images` and `/templates`
+// with a 302 to cdn.aksaraa.com before Next is reached; a standby origin has
+// no Caddy, so it must serve them from its own image and never fold them into
+// `/w/{slug}`. The rest were already listed here before the standby existed.
+const PASSTHROUGH_PREFIXES = [
+  "/qr/",
+  "/welcome/",
+  "/scanner/",
+  "/led/",
+  "/q/",
+  "/fonts/",
+  "/images/",
+  "/media/",
+  "/defaults/",
+  "/templates/",
+  "/favicon",
+  "/icon",
+  "/manifest",
+] as const
+
+function isPassthroughPath(pathname: string) {
+  return PASSTHROUGH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+}
+
 function withSecurityHeaders(res: NextResponse) {
   res.headers.set("x-frame-options", "SAMEORIGIN")
   res.headers.set("x-content-type-options", "nosniff")
@@ -19,8 +44,32 @@ function withSecurityHeaders(res: NextResponse) {
   return res
 }
 
+// Request host, for the standby origin that runs WITHOUT Caddy in front.
+//
+// On the VPS `req.nextUrl.hostname` is the server's bind address (HOSTNAME),
+// not the `Host` header — it never mattered there because Caddy rewrote
+// `{slug}.wedding.aksaraa.com` to `/w/{slug}` (and /scanner, /led, catchall)
+// before Next saw the request. A standby origin deployed straight to Fly.io
+// has no such rewrite, so the couple-subdomain match below must read the
+// header. Gated by STANDBY_HOST_ROUTING so the VPS keeps byte-identical
+// behaviour; unset it and this file behaves exactly as before.
+function requestHostname(req: NextRequest): string {
+  const raw = req.headers.get("host") || req.headers.get("x-forwarded-host") || ""
+  const first = raw.split(",")[0].trim().toLowerCase()
+  if (!first) return req.nextUrl.hostname
+  if (first.startsWith("[")) {
+    const end = first.indexOf("]")
+    return end > 0 ? first.slice(1, end) : first
+  }
+  return first.split(":")[0]
+}
+
+function currentHostname(req: NextRequest): string {
+  return process.env.STANDBY_HOST_ROUTING === "1" ? requestHostname(req) : req.nextUrl.hostname
+}
+
 export function proxy(req: NextRequest) {
-  const hostname = req.nextUrl.hostname
+  const hostname = currentHostname(req)
 
   // Organizer tenant host, e.g. ever-after.aksaraa.com (locally
   // ever-after.localhost). Clean paths: / website, /portal, /app back office.
@@ -97,7 +146,8 @@ export function proxy(req: NextRequest) {
       url.pathname = `/scanner/${slug}`
     } else if (url.pathname === "/led" || url.pathname === "/led/") {
       url.pathname = `/led/${slug}`
-    } else if (url.pathname.startsWith("/qr/") || url.pathname.startsWith("/welcome/") || url.pathname.startsWith("/scanner/") || url.pathname.startsWith("/led/") || url.pathname.startsWith("/q/")) {
+    } else if (isPassthroughPath(url.pathname)) {
+      return withSecurityHeaders(NextResponse.next())
     } else {
       url.pathname = `/w/${slug}${url.pathname === "/" ? "/" : url.pathname}`
     }
@@ -121,7 +171,8 @@ export function proxy(req: NextRequest) {
       url.pathname = `/scanner/${slug}`
     } else if (url.pathname === "/led" || url.pathname === "/led/") {
       url.pathname = `/led/${slug}`
-    } else if (url.pathname.startsWith("/qr/") || url.pathname.startsWith("/welcome/") || url.pathname.startsWith("/scanner/") || url.pathname.startsWith("/led/") || url.pathname.startsWith("/q/")) {
+    } else if (isPassthroughPath(url.pathname)) {
+      return withSecurityHeaders(NextResponse.next())
     } else {
       url.pathname = `/w/${slug}${url.pathname === "/" ? "/" : url.pathname}`
     }
