@@ -476,7 +476,14 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link href="/organizer/app/projects" className="text-[10px] font-label-md uppercase tracking-widest text-brand-slate hover:text-brand-charcoal">← Semua proyek</Link>
-          <h1 className="font-headline-md text-3xl mt-2">{coupleLabel(project.bride_name, project.groom_name)}</h1>
+          <h1 className="mt-2 flex flex-wrap items-center gap-2 font-headline-md text-3xl">
+            {coupleLabel(project.bride_name, project.groom_name)}
+            {(project as { cancelled_at?: string | null }).cancelled_at && (
+              <span className="rounded-full bg-red-600 px-2.5 py-1 text-[9px] font-label-md uppercase tracking-widest text-white">
+                Dibatalkan
+              </span>
+            )}
+          </h1>
           <p className="mt-1 flex items-center gap-1 text-[10px] font-label-md uppercase tracking-widest text-brand-slate">
             {projectNumber(project)}
             <CopyTextButton value={projectNumber(project)} label="nomor proyek" />

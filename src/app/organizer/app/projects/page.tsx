@@ -311,7 +311,14 @@ export default function OrganizerProjectsPage() {
               <Link key={p.id} href={`/organizer/app/projects/${p.id}`} className="block border border-brand-border bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-body-md font-semibold text-sm">{coupleLabel(p.bride_name, p.groom_name)}</p>
+                    <p className="flex items-center gap-1.5 font-body-md font-semibold text-sm">
+                      {coupleLabel(p.bride_name, p.groom_name)}
+                      {(p as { cancelled_at?: string | null }).cancelled_at && (
+                        <span className="rounded-full bg-red-600 px-2 py-0.5 text-[8px] font-label-md uppercase tracking-widest text-white">
+                          Dibatalkan
+                        </span>
+                      )}
+                    </p>
                     <p className="mt-0.5 flex items-center gap-1 text-[10px] text-brand-slate">
                       {projectNumber(p)}
                       <CopyTextButton value={projectNumber(p)} label="nomor proyek" />
