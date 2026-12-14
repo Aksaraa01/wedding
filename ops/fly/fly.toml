@@ -41,4 +41,8 @@ primary_region = "sin"
 [[vm]]
   cpu_kind = "shared"
   cpus = 1
-  memory = "512mb"
+  # 1 GB, not 512 MB: memory is only billed while a machine is RUNNING, and a
+  # stopped machine costs rootfs only. Since this one is stopped whenever it is
+  # not serving, the bigger box is free in the normal case and avoids the OOM
+  # the VPS guards against with max_memory_restart: 900M.
+  memory = "1gb"
