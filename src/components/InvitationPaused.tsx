@@ -57,8 +57,14 @@ export default function InvitationPaused({ coupleName, language }: InvitationPau
 
         <p style={{ margin: 0, fontSize: 16, lineHeight: 1.7, color: "#4A4A4A" }}>
           {id
-            ? "Kami sedang memulihkan layanan undangan ini. Silakan coba lagi beberapa saat lagi, atau hubungi mempelai untuk informasi lebih lanjut."
-            : "We are restoring this invitation. Please try again shortly, or contact the couple for more information."}
+            ? "Undangan ini sedang dalam perbaikan dan akan kembali normal segera. Mohon maaf atas ketidaknyamanannya, silakan buka kembali tautan ini beberapa saat lagi."
+            : "This invitation is being restored and will be back to normal shortly. We apologise for the inconvenience — please open this link again in a little while."}
+        </p>
+
+        <p style={{ margin: "18px 0 0", fontSize: 14, lineHeight: 1.7, color: "#7A7167" }}>
+          {id
+            ? "Terima kasih atas pengertiannya."
+            : "Thank you for your understanding."}
         </p>
       </section>
     </main>

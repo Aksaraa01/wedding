@@ -91,6 +91,57 @@ it is a separate, deliberate act with a few minutes of 526 while Fly issues.
 Records are patched (never deleted and re-created). `cdn`, `wp`, `wedding-stg`,
 `education`, `ceriavite` are refused by name.
 
+## Canonical guest links during an outage
+
+`coupleUrl()` mints `https://{slug}.aksaraa.com`, and the invitations already
+sent to guests use that form. `*.aksaraa.com` is a DNS-only wildcard pointing at
+Biznet, so it does **not** move with the flip above — those links stay dead
+until something else fixes them.
+
+The fix is a Cloudflare Single Redirect at the edge (no DNS change, no origin
+certificate), managed by `scripts/ops/canonical-redirect.mjs`:
+
+```bash
+node scripts/ops/canonical-redirect.mjs status   # what is installed
+node scripts/ops/canonical-redirect.mjs test     # zz-uji.aksaraa.com only
+node scripts/ops/canonical-redirect.mjs apply    # all canonical guest hosts
+node scripts/ops/canonical-redirect.mjs remove   # empty the ruleset
+```
+
+`{slug}.aksaraa.com/<path>?<query>` → `302 https://{slug}.wedding.aksaraa.com/<path>?<query>`.
+Query strings are preserved verbatim, so `?to=Budi%20%26%20Ani` and
+`/scanner/<slug>` survive the hop.
+
+`wedding.aksaraa.com` is in the exclusion list on purpose: including it produces
+`wedding.wedding.aksaraa.com` and takes the whole app down. That mistake was made
+once while building this rule — always run `test` on `zz-uji` first and confirm
+`curl -sI https://wedding.aksaraa.com/` still answers `308 /hero`.
+
+The rule must stay for the whole outage. It is safe to remove afterwards because
+`*.aksaraa.com` itself was never modified: once Biznet answers again, Caddy
+serves those hosts exactly as before and no guest has to be sent a new link.
+
+Why not point `*.aksaraa.com` at Fly instead: that needs a wildcard certificate
+on the app, which needs a DNS-01 challenge at `_acme-challenge.aksaraa.com` — the
+name Caddy uses to renew the VPS wildcard and Cloudflare uses for Universal SSL.
+Occupying it risks TLS for every host in the zone.
+
+## WordPress invitations on the standby
+
+WordPress content lives only on the Biznet VPS (`wp.aksaraa.com`, MariaDB,
+uploads, Elementor masters). Roughly 62% of production profiles are WP-backed
+(`active_wp_post_id` set). The standby cannot render them, and there is no
+offsite copy of that data yet.
+
+`/w/[slug]` therefore answers a maintenance notice for those profiles when
+`FLY_APP_NAME`/`STANDBY_ORIGIN` is set — instant 200 in Indonesian (or English,
+following `profile.language`) with the couple's name. The VPS keeps the WP
+redirect untouched.
+
+Separately, `getWpPostAlive()` now bounds its `HEAD` probe to 5 s. Without it a
+dead WP origin held the invitation request for the full socket timeout, which a
+guest reads as a broken link.
+
 ## DNS records the standby needs (additive, they move no traffic)
 
 Added once, in Cloudflare, DNS-only:
