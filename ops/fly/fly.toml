@@ -1,0 +1,43 @@
+# Standby origin for the Aksaraa wedding app, on Fly.io (Singapore).
+#
+# It is inert by design: it has its own *.fly.dev hostname and appears in NO
+# DNS record until `node scripts/ops/failover.mjs to-fly --apply` moves the
+# Cloudflare A records. It never runs a build, a cron job, or a queue worker,
+# and it writes only to the same Supabase project production already uses.
+# Reverting is `node scripts/ops/failover.mjs to-biznet --apply`.
+app = "aksaraa-wedding-standby"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+  HOSTNAME = "0.0.0.0"
+  # No Caddy in front here, so src/proxy.ts must read the Host header to map
+  # {slug}.wedding.aksaraa.com. Unset on the VPS, where Caddy rewrites first.
+  STANDBY_HOST_ROUTING = "1"
+  # Belt and braces: anything that reacts to ROLE stays off on this origin.
+  ROLE = "standby"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  # Idle standby costs only rootfs ($0.15/GB/month) instead of a full machine.
+  # Run `fly scale count 1` before an event night to keep it warm.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "25s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/health"
+    timeout = "5s"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "512mb"
