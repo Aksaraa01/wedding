@@ -342,31 +342,6 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                             ))}
                           </ul>
                         )}
-                        {product && (
-                          <div className="mt-3 grid gap-1.5">
-                            <TransitionLink
-                              href={`/dashboard/${profile.id}`}
-                              label="Membuka dashboard undangan"
-                              accent={accent}
-                              name={org.name}
-                              logo={org.logo_url}
-                              className="block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
-                              style={{ backgroundColor: accent }}
-                            >
-                              Dashboard undangan
-                            </TransitionLink>
-                            {profile.is_published && (
-                              <a
-                                href={invitationUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="block border border-black/15 px-4 py-2 text-center text-[10px] font-label-md uppercase tracking-[0.14em]"
-                              >
-                                Lihat undangan
-                              </a>
-                            )}
-                          </div>
-                        )}
                       </div>
                     )
                   })}
@@ -403,34 +378,65 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                 </div>
               )}
               {profile.package_type ? (
-                <>
-                  <p className="mt-2 text-sm text-[#6b6259]">
-                    {profile.is_published
-                      ? "Undangan aktif. Semua pengaturan ada di dashboard."
-                      : "Undangan belum aktif. Lengkapi dan publikasikan dari dashboard."}
-                  </p>
-                  <TransitionLink
-                    href={`/dashboard/${profile.id}`}
-                    label="Membuka dashboard undangan"
-                    accent={accent}
-                    name={org.name}
-                    logo={org.logo_url}
-                    className="mt-3 block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
-                    style={{ backgroundColor: accent }}
-                  >
-                    Buka dashboard undangan
-                  </TransitionLink>
-                  {profile.is_published && (
-                    <a
-                      href={invitationUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 block border border-black/15 px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] text-[#1A1817]"
-                    >
-                      Lihat undangan
-                    </a>
+                <div className="mt-3 space-y-3">
+                  {projectPackages
+                    .filter((row) => row.product_code || row.wo_packages?.entitlement_package_code)
+                    .map((row) => {
+                      const product = row.product_code || row.wo_packages?.entitlement_package_code || null
+                      return (
+                        <div key={row.id} className="border border-black/10 p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-[14px] font-semibold leading-tight">{row.package_name}</p>
+                              {product && (
+                                <p className="mt-0.5 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
+                                  Undangan {PACKAGE_LABELS[product] || product}
+                                </p>
+                              )}
+                            </div>
+                            <span
+                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[8px] font-label-md uppercase tracking-widest ${
+                                profile.is_published
+                                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                  : "border-amber-300 bg-amber-50 text-amber-800"
+                              }`}
+                            >
+                              {profile.is_published ? "Sudah publish" : "Belum publish"}
+                            </span>
+                          </div>
+                          <div className="mt-3 grid gap-1.5">
+                            <TransitionLink
+                              href={`/dashboard/${profile.id}`}
+                              label="Membuka dashboard undangan"
+                              accent={accent}
+                              name={org.name}
+                              logo={org.logo_url}
+                              className="block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+                              style={{ backgroundColor: accent }}
+                            >
+                              Dashboard undangan
+                            </TransitionLink>
+                            <a
+                              href={invitationUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-disabled={!profile.is_published}
+                              className={`block border border-black/15 px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] ${
+                                profile.is_published ? "text-[#1A1817]" : "pointer-events-none text-[#9a9188]"
+                              }`}
+                            >
+                              Lihat undangan
+                            </a>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  {projectPackages.filter((row) => row.product_code || row.wo_packages?.entitlement_package_code).length === 0 && (
+                    <p className="text-[12px] text-[#6b6259]">
+                      Undangan digital belum dipasang pada paket proyek ini.
+                    </p>
                   )}
-                </>
+                </div>
               ) : (
                 <>
                   <p className="mt-2 text-sm text-[#6b6259]">
