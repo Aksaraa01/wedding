@@ -26,8 +26,17 @@ export default function PortalLoginForm({ slug, orgName, accent }: { slug: strin
         setError(data.error || "Nomor atau PIN tidak sesuai.")
         return
       }
+      // A fresh account can exist before it has any project; land on the
+      // portal root instead of a link built from a missing profile id.
       const onOrgHost = Boolean(getOrganizerHostSlugClient())
-      router.push(onOrgHost ? `/portal/${data.wedding_profile_id}` : `/portal/${slug}/${data.wedding_profile_id}`)
+      const profileId = data.wedding_profile_id ? String(data.wedding_profile_id) : ""
+      router.push(
+        profileId
+          ? onOrgHost
+            ? `/portal/${profileId}`
+            : `/portal/${slug}/${profileId}`
+          : `/portal/${slug}`,
+      )
     } catch {
       setError("Terjadi kesalahan. Silakan coba lagi.")
     } finally {
