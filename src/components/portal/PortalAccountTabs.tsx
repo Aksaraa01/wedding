@@ -19,6 +19,7 @@ export type PortalProjectView = {
   id: string
   number: string
   cancelled?: boolean
+  invitations?: number
   name: string
   dateLabel: string
   packageName: string
@@ -133,6 +134,11 @@ export default function PortalAccountTabs({ slug, accent, orders, projects, init
                     <div className="min-w-0">
                       <p className="flex items-center gap-1.5 text-[15px] font-semibold leading-tight">
                         {project.name}
+                        {!project.cancelled && (project.invitations || 1) > 1 && (
+                          <span className="rounded-full border border-black/15 px-1.5 py-0.5 text-[8px] font-label-md uppercase tracking-widest text-[#6b6259]">
+                            {project.invitations} undangan
+                          </span>
+                        )}
                         {project.cancelled && (
                           <span className="rounded-full border border-red-300 bg-red-600 px-1.5 py-0.5 text-[8px] font-label-md uppercase tracking-widest text-white">
                             Dibatalkan

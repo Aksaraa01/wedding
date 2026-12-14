@@ -151,12 +151,24 @@ export default async function PortalHomePage({
     projectsCount: order.projects_count,
   }))
 
-  const projectViews = projects.map((project) => {
+  // Several invitations can belong to one organizer project.
+  const groups = new Map<string, typeof projects>()
+  for (const project of projects) {
+    const key = String((project as { project_group_id?: string | null }).project_group_id || project.id)
+    const bucket = groups.get(key) || []
+    bucket.push(project)
+    groups.set(key, bucket)
+  }
+  const groupedProjects = [...groups.values()]
+
+  const projectViews = groupedProjects.map((group) => {
+    const project = group[0]
     const pkg = Array.isArray(project.wo_packages) ? project.wo_packages[0] : project.wo_packages
     return {
       id: project.id,
       number: projectNumber(project),
-      cancelled: Boolean((project as { cancelled_at?: string | null }).cancelled_at),
+      cancelled: group.every((row) => Boolean((row as { cancelled_at?: string | null }).cancelled_at)),
+      invitations: group.length,
       name: `${project.bride_name}${project.groom_name ? ` & ${project.groom_name}` : ""}`,
       dateLabel: formatIdDate(project.estimated_wedding_date),
       packageName: pkg?.name || "Paket organizer",

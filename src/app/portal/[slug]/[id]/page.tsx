@@ -138,6 +138,21 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
   ])
 
   const pkg = Array.isArray(pkgRow) ? pkgRow[0] : pkgRow
+  const groupId = (profile as { project_group_id?: string | null }).project_group_id || profile.id
+  const { data: siblingRows } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select("id, slug, package_type, is_published, cancelled_at")
+    .eq("organization_id", org.id)
+    .eq("project_group_id", groupId)
+    .order("created_at", { ascending: true })
+  const siblings = (siblingRows || []) as {
+    id: string
+    slug: string
+    package_type: string | null
+    is_published: boolean
+    cancelled_at: string | null
+  }[]
+
   const projectPackages = (packageRows.data || []) as {
     id: string
     package_name: string
@@ -384,62 +399,68 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               )}
               {profile.package_type ? (
                 <div className="mt-3 space-y-3">
-                  {projectPackages
-                    .filter((row) => row.product_code || row.wo_packages?.entitlement_package_code)
-                    .map((row) => {
-                      const product = row.product_code || row.wo_packages?.entitlement_package_code || null
-                      return (
-                        <div key={row.id} className="border border-black/10 p-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="text-[14px] font-semibold leading-tight">{row.package_name}</p>
-                              {product && (
-                                <p className="mt-0.5 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
-                                  Undangan {PACKAGE_LABELS[product] || product}
-                                </p>
-                              )}
-                            </div>
-                            <span
-                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[8px] font-label-md uppercase tracking-widest ${
-                                profile.is_published
+                  {(siblings.length > 0 ? siblings : [{ id: profile.id, slug: profile.slug, package_type: profile.package_type, is_published: profile.is_published, cancelled_at: null }]).map(
+                    (invitation) => (
+                      <div key={invitation.id} className="border border-black/10 p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[14px] font-semibold leading-tight">
+                              {PACKAGE_LABELS[invitation.package_type || ""] || invitation.package_type || "Undangan"}
+                            </p>
+                            <p className="mt-0.5 text-[9px] font-label-md uppercase tracking-widest text-[#6b6259]">
+                              {projectNumber(invitation)}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[8px] font-label-md uppercase tracking-widest ${
+                              invitation.cancelled_at
+                                ? "border-red-300 bg-red-600 text-white"
+                                : invitation.is_published
                                   ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                                   : "border-amber-300 bg-amber-50 text-amber-800"
-                              }`}
-                            >
-                              {profile.is_published ? "Sudah publish" : "Belum publish"}
-                            </span>
-                          </div>
-                          <div className="mt-3 grid gap-1.5">
-                            <TransitionLink
-                              href={`/dashboard/${profile.id}`}
-                              label="Membuka dashboard undangan"
-                              accent={accent}
-                              name={org.name}
-                              logo={org.logo_url}
-                              className="block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
-                              style={{ backgroundColor: accent }}
-                            >
-                              Dashboard undangan
-                            </TransitionLink>
-                            <a
-                              href={invitationUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-disabled={!profile.is_published}
-                              className={`block border border-black/15 px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] ${
-                                profile.is_published ? "text-[#1A1817]" : "pointer-events-none text-[#9a9188]"
-                              }`}
-                            >
-                              Lihat undangan
-                            </a>
-                          </div>
+                            }`}
+                          >
+                            {invitation.cancelled_at
+                              ? "Dibatalkan"
+                              : invitation.is_published
+                                ? "Sudah publish"
+                                : "Belum publish"}
+                          </span>
                         </div>
-                      )
-                    })}
-                  {projectPackages.filter((row) => row.product_code || row.wo_packages?.entitlement_package_code).length === 0 && (
-                    <p className="text-[12px] text-[#6b6259]">
-                      Undangan digital belum dipasang pada paket proyek ini.
-                    </p>
+                        <div className="mt-3 grid gap-1.5">
+                          <TransitionLink
+                            href={`/dashboard/${invitation.id}`}
+                            label="Membuka dashboard undangan"
+                            accent={accent}
+                            name={org.name}
+                            logo={org.logo_url}
+                            className="block text-center px-4 py-2.5 text-[10px] font-label-md uppercase tracking-[0.14em] text-white"
+                            style={{ backgroundColor: accent }}
+                          >
+                            Dashboard undangan
+                          </TransitionLink>
+                          <a
+                            href={coupleUrl(invitation.slug, "")}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-disabled={!invitation.is_published}
+                            className={`block border border-black/15 px-4 py-2.5 text-center text-[10px] font-label-md uppercase tracking-[0.14em] ${
+                              invitation.is_published ? "text-[#1A1817]" : "pointer-events-none text-[#9a9188]"
+                            }`}
+                          >
+                            Lihat undangan
+                          </a>
+                          {siblings.length > 1 && invitation.id !== profile.id && (
+                            <Link
+                              href={`/portal/${org.slug}/${invitation.id}`}
+                              className="block text-center text-[9px] font-label-md uppercase tracking-widest text-[#6b6259] underline"
+                            >
+                              Buka detail undangan ini
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    ),
                   )}
                 </div>
               ) : (
