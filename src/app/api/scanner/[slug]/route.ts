@@ -12,7 +12,7 @@ export async function GET(
     const { data: profile, error: profileErr } = await supabaseAdmin
       .from("wedding_profiles")
       .select("id, bride_name, groom_name, bride_full_name, groom_full_name, display_name, scanner_pin, sessions, estimated_wedding_date, cover_photos, couple_illustration_url, selected_template_id")
-      .eq("slug", slug)
+      .ilike("slug", slug)
       .single()
 
     if (profileErr || !profile) {

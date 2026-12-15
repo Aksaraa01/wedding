@@ -42,7 +42,7 @@ export async function POST(
     const { data: profile } = await supabaseAdmin
       .from("wedding_profiles")
       .select("id, scanner_pin")
-      .eq("slug", slug)
+      .ilike("slug", slug)
       .single()
 
     if (!profile) {
