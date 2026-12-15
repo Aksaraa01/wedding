@@ -66,14 +66,6 @@ export default function WelcomePage({ params }: { params: Promise<{ token: strin
         if (typeof data.photoQuota === "number") setPhotoQuota(data.photoQuota)
         setCoverPhoto(resolveEventPhoto(data.profile) || "/defaults/couple.png")
 
-        if (!data.guest.is_checked_in) {
-          await fetch("/api/check-in", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ qr_token: guestToken }),
-          })
-        }
-
         if (data.guest.id) {
           const photoCheck = await fetch(`/api/guest-photos?guest_id=${data.guest.id}&guest_token=${encodeURIComponent(guestToken)}`)
           const photoData = await photoCheck.json()
