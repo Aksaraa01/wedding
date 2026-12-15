@@ -391,6 +391,21 @@ dead the page drops the tokens and keeps running instead of showing the PIN
 screen. Verify any change here with the round-trip script:
 `node --experimental-strip-types scripts/scanner-jwt-check.mjs`.
 
+### Check-in attribution & the event-day gate
+`POST /api/check-in` is the only writer of `guests.is_checked_in`. Two kinds of
+caller reach it and they must stay distinguishable:
+
+- **Operator (kiosk / offline sync)** — sends `checked_in_by`; stored as given.
+  Allowed at any time, so panitia can pre-check a rehearsal or an early arrival.
+- **Guest e-pass** (`/welcome/{token}` auto-check-ins on load) — sends no actor
+  and no scanner token; stored as `checked_in_by = 'E-Pass'`. **Gated to the
+  event day** (earliest of `sessions[].date`, else `estimated_wedding_date`,
+  compared in WIB): before it the API answers `{ deferred: true, opens_on }`
+  and writes nothing, so a guest (or the couple) opening the pass weeks early
+  can no longer show up as "Hadir" in the live guestbook. Never remove that
+  gate — 18 of the 24 check-in rows in prod on 2026-12-15 were created before
+  the couple's event, including one 11 days early.
+
 ### Add a database schema change
 
 1. Make changes in local Supabase Studio (`http://127.0.0.1:54323`) or via SQL
