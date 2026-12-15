@@ -9,7 +9,6 @@ import InvitationOverlay from "@/components/InvitationOverlay"
 import AutoplayYouTube from "../shared/AutoplayYouTube"
 import {
   bridePhoto as bridePhotoOf,
-  countdownTarget,
   coverPhoto,
   flattenPhotos,
   gcalLink,
@@ -18,6 +17,7 @@ import {
   type VideoSource,
 } from "../shared/lib"
 import Wishes from "./Wishes"
+import { filmRollCountdownTarget } from "./countdown"
 import { copyPlainText } from "@/lib/clipboard"
 import "./film-roll.css"
 import { normalizeLanguage, t } from "@/lib/i18n"
@@ -517,16 +517,20 @@ export default function FilmRoll(profile: TemplateProps) {
   const guestName = (profile.guest_name || "").trim()
   const hasGuest = !!guestName
 
-  const dateObject = parseDate(profile.estimated_wedding_date)
-  const dateDots = dotDate(profile.estimated_wedding_date)
-  const dateTight = tightDate(profile.estimated_wedding_date)
-  const dateLongText = longDate(profile.estimated_wedding_date, lang)
   const mainEvent = events[0]
+  // Poster dates follow the first session when it has a usable date, so the
+  // printed date and the countdown below it can never disagree.
+  const displayDate =
+    mainEvent?.date && parseDate(mainEvent.date) ? mainEvent.date : profile.estimated_wedding_date
+  const dateObject = parseDate(displayDate)
+  const dateDots = dotDate(displayDate)
+  const dateTight = tightDate(displayDate)
+  const dateLongText = longDate(displayDate, lang)
   const calendarSession =
     mainEvent && (mainEvent.date || "").trim()
       ? mainEvent
       : dateObject
-        ? { date: profile.estimated_wedding_date }
+        ? { date: displayDate }
         : undefined
   const calendarUrl = gcalLink(calendarSession, groomName, brideName)
 
@@ -605,7 +609,7 @@ export default function FilmRoll(profile: TemplateProps) {
   }
 
   const target = useMemo(
-    () => countdownTarget(events, profile.estimated_wedding_date),
+    () => filmRollCountdownTarget(events, profile.estimated_wedding_date),
     [events, profile.estimated_wedding_date]
   )
 
@@ -626,7 +630,7 @@ export default function FilmRoll(profile: TemplateProps) {
       dim: 1,
       facts: [
         dateDots
-          ? { label: saveDateLabel, value: `${dayName(profile.estimated_wedding_date, lang)}\n${dateTight}` }
+          ? { label: saveDateLabel, value: `${dayName(displayDate, lang)}\n${dateTight}` }
           : null,
         hasGuest ? { label: dearLabel, value: shorten(guestName, 40) } : null,
         mainEvent?.venue || mainEvent?.address
@@ -638,7 +642,7 @@ export default function FilmRoll(profile: TemplateProps) {
       ].filter(Boolean) as { label: string; value: string }[],
       meta: [
         [lang === "en" ? "Date" : "Tanggal", dateTight],
-        [lang === "en" ? "Day" : "Hari", dayName(profile.estimated_wedding_date, lang)],
+        [lang === "en" ? "Day" : "Hari", dayName(displayDate, lang)],
       ].filter((row) => !!row[1]) as [string, string][],
     })
 
@@ -841,7 +845,7 @@ export default function FilmRoll(profile: TemplateProps) {
     mainEvent,
     openingBody,
     openingKicker,
-    profile.estimated_wedding_date,
+    displayDate,
     rundown,
     rundownIntro,
     rundownKicker,
