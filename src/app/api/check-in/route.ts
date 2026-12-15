@@ -3,13 +3,47 @@ import { supabaseAdmin } from "@/lib/supabase"
 import { getFeatureIncluded, getGuestPhotoQuota } from "@/lib/featureGates"
 import { verifyScannerJwt, extractScannerJwt } from "@/lib/scannerJwt"
 
-async function resolveWeddingProfileId(req: NextRequest, body: any): Promise<string | null> {
+async function resolveScannerScope(req: NextRequest, body: any): Promise<{ profileId: string | null; verified: boolean }> {
   const token = extractScannerJwt(req)
   if (token) {
     const verified = await verifyScannerJwt(token)
-    if (verified) return verified.weddingProfileId
+    if (verified) return { profileId: verified.weddingProfileId, verified: true }
   }
-  return body.wedding_profile_id || null
+  return { profileId: body.wedding_profile_id || null, verified: false }
+}
+
+/** yyyy-mm-dd in WIB, the timezone the couple's session dates are written in. */
+function jakartaDateKey(date: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date)
+}
+
+/**
+ * Earliest event day for a couple (sessions win — they carry the real dates;
+ * estimated_wedding_date is the fallback). Guests can only self check-in from
+ * that day on; opening the e-pass weeks early must not mark attendance.
+ */
+async function earliestEventDate(profileId: string): Promise<string | null> {
+  const { data } = await supabaseAdmin
+    .from("wedding_profiles")
+    .select("estimated_wedding_date, sessions")
+    .eq("id", profileId)
+    .maybeSingle()
+
+  const sessionDates = Array.isArray((data as any)?.sessions)
+    ? ((data as any).sessions as Array<{ date?: string }>)
+        .map((s) => (typeof s?.date === "string" ? s.date.slice(0, 10) : ""))
+        .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    : []
+
+  if (sessionDates.length > 0) return sessionDates.sort()[0]
+
+  const fallback = (data as any)?.estimated_wedding_date
+  return typeof fallback === "string" && /^\d{4}-\d{2}-\d{2}$/.test(fallback) ? fallback : null
 }
 
 export async function POST(req: NextRequest) {
@@ -17,7 +51,12 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const { qr_token, checked_in_by, wedding_profile_id, slug } = body
 
-    const resolvedProfileId = await resolveWeddingProfileId(req, body)
+    const scope = await resolveScannerScope(req, body)
+    const resolvedProfileId = scope.profileId
+    // Self check-in = the public e-pass page (no scanner token, no operator).
+    // Only that path is gated by the event day: a kiosk operator may always
+    // pre-check a guest (rehearsal, early arrival).
+    const isSelfCheckin = !scope.verified && !checked_in_by
 
     if (!qr_token && !slug) {
       return NextResponse.json({ error: "QR token diperlukan" }, { status: 400 })
@@ -54,6 +93,21 @@ export async function POST(req: NextRequest) {
       })
     }
 
+    if (isSelfCheckin) {
+      const eventDate = await earliestEventDate(guest.wedding_profile_id)
+      if (eventDate && jakartaDateKey(new Date()) < eventDate) {
+        // The guest is opening their e-pass ahead of the event. Show the pass,
+        // never record attendance — that made couples see "Hadir" weeks early.
+        return NextResponse.json({
+          already_checked_in: false,
+          deferred: true,
+          opens_on: eventDate,
+          guest,
+          message: `Check-in dibuka pada ${eventDate}`,
+        })
+      }
+    }
+
     const now = new Date().toISOString()
 
     const { data: updated, error: updateErr } = await supabaseAdmin
@@ -61,7 +115,9 @@ export async function POST(req: NextRequest) {
       .update({
         is_checked_in: true,
         checkin_timestamp: now,
-        checked_in_by: checked_in_by || null,
+        // Attribute self check-ins so the live feed is auditable; the kiosk
+        // keeps the operator name it sent.
+        checked_in_by: isSelfCheckin ? "E-Pass" : (checked_in_by || null),
       })
       .eq("id", guest.id)
       .select("id, name, table_number, is_checked_in, checkin_timestamp, checked_in_by, souvenir_claimed, added_manually, is_vip")
