@@ -210,6 +210,7 @@ export default function NiharaMist(profile: TemplateProps) {
   const giftIntro = (tc.gift_intro_description || "").trim() ||
     (lang === "en" ? "Your presence is the greatest gift. If you would like to send a token of love, you can find the details below." : "Kehadiran Anda adalah hadiah terindah. Bila ingin mengirimkan tanda kasih, detailnya tersedia di bawah ini.")
   const wishesTitle = (tc.wishes_title || "").trim() || t("secWishes", lang)
+  const wishesOn = profile.wish_section_visible !== false
   const wishesIntro = (tc.wishes_intro || "").trim() ||
     (lang === "en" ? "Share your best wishes and prayers for us here." : "Berikan harapan dan doa terbaikmu di sini untuk kami berdua.")
   const closingMessage = (tc.closing_message || "").trim() ||
@@ -832,14 +833,16 @@ export default function NiharaMist(profile: TemplateProps) {
                 </section>
               )}
 
-              <Wishes
-                weddingProfileId={profile.wedding_profile_id}
-                guestId={profile.guest_id}
-                guestName={profile.guest_name}
-                guestLinkStrict={profile.guest_link_strict} language={profile.language}
-                title={wishesTitle}
-                intro={wishesIntro}
-              />
+              {wishesOn && (
+                <Wishes
+                  weddingProfileId={profile.wedding_profile_id}
+                  guestId={profile.guest_id}
+                  guestName={profile.guest_name}
+                  guestLinkStrict={profile.guest_link_strict} language={profile.language}
+                  title={wishesTitle}
+                  intro={wishesIntro}
+                />
+              )}
 
               <section className="sheet__section sheet__closing" data-io>
                 <div className="closing-portrait">

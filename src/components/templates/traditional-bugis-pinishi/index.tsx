@@ -239,6 +239,7 @@ export default function TraditionalBugisPinishi(profile: TemplateProps) {
   const accounts = profile.gift_section_visible !== false ? (profile.gift_accounts || []).filter(Boolean) : []
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "") : ""
   const hasGift = profile.gift_section_visible !== false && (accounts.length > 0 || !!giftAddress)
+  const wishesOn = profile.wish_section_visible !== false
   const honored = gates.inviting_families !== false && profile.inviting_families_visible !== false
     ? (profile.inviting_families || []).filter(Boolean)
     : []
@@ -966,24 +967,26 @@ export default function TraditionalBugisPinishi(profile: TemplateProps) {
             </section>
           )}
 
-          <section className="pinishi-wishes" aria-label={t("secWishes", lang)}>
-            <img className="pinishi-deco pinishi-deco--wishes-ship" src={ASSET("decor-img-0543.webp")} alt="" aria-hidden="true" />
-            <div className="pinishi-wishes-inner" data-aos="fade-in">
-              <h2 className="pinishi-title" data-aos="fade-up">{tc.wishes_title || t("secWishes", lang)}</h2>
-              <p className="pinishi-wishes-subtitle" data-aos="fade-up" data-aos-delay="40" style={delay(40)}>
-                {wishesSubtitle}
-              </p>
-              <div data-aos="fade-up" data-aos-delay="80" style={delay(80)}>
-                <Wishes
-                  weddingProfileId={profile.wedding_profile_id}
-                  guestId={profile.guest_id}
-                  guestName={profile.guest_name}
-                  guestLinkStrict={profile.guest_link_strict}
-                  coupleName={coupleLabel} language={profile.language}
-                />
+          {wishesOn && (
+            <section className="pinishi-wishes" aria-label={t("secWishes", lang)}>
+              <img className="pinishi-deco pinishi-deco--wishes-ship" src={ASSET("decor-img-0543.webp")} alt="" aria-hidden="true" />
+              <div className="pinishi-wishes-inner" data-aos="fade-in">
+                <h2 className="pinishi-title" data-aos="fade-up">{tc.wishes_title || t("secWishes", lang)}</h2>
+                <p className="pinishi-wishes-subtitle" data-aos="fade-up" data-aos-delay="40" style={delay(40)}>
+                  {wishesSubtitle}
+                </p>
+                <div data-aos="fade-up" data-aos-delay="80" style={delay(80)}>
+                  <Wishes
+                    weddingProfileId={profile.wedding_profile_id}
+                    guestId={profile.guest_id}
+                    guestName={profile.guest_name}
+                    guestLinkStrict={profile.guest_link_strict}
+                    coupleName={coupleLabel} language={profile.language}
+                  />
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {hasContacts && (
             <section className="pinishi-contacts" aria-label={tc.contacts_title || t("secContact", lang)}>

@@ -275,6 +275,7 @@ export default function Romano(profile: TemplateProps) {
   )
   const giftAddress = gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
   const livestream = profile.livestream
   const livestreamUrl = profile.livestream_visible !== false ? (livestream?.url || "").trim() : ""
   const dresscodeTitle = (profile.dresscode?.title || "").trim() || copy.dresscodeTitle
@@ -581,25 +582,27 @@ export default function Romano(profile: TemplateProps) {
 
               <DividerE />
 
-              <WishesSection
-                title={copy.wishesTitle}
-                intro={copy.wishesIntro}
-                copy={{
-                  nameLabel: copy.wishesNameLabel,
-                  namePlaceholder: copy.wishesNamePlaceholder,
-                  messageLabel: copy.wishesMessageLabel,
-                  messagePlaceholder: copy.wishesMessagePlaceholder,
-                  submit: copy.wishesSubmit,
-                  empty: copy.wishesEmpty,
-                }}
-                profile={{
-                  weddingProfileId: profile.wedding_profile_id,
-                  guestId: profile.guest_id,
-                  guestName: profile.guest_name,
-                  guestLinkStrict: profile.guest_link_strict,
-                  language: lang,
-                }}
-              />
+              {wishesOn && (
+                <WishesSection
+                  title={copy.wishesTitle}
+                  intro={copy.wishesIntro}
+                  copy={{
+                    nameLabel: copy.wishesNameLabel,
+                    namePlaceholder: copy.wishesNamePlaceholder,
+                    messageLabel: copy.wishesMessageLabel,
+                    messagePlaceholder: copy.wishesMessagePlaceholder,
+                    submit: copy.wishesSubmit,
+                    empty: copy.wishesEmpty,
+                  }}
+                  profile={{
+                    weddingProfileId: profile.wedding_profile_id,
+                    guestId: profile.guest_id,
+                    guestName: profile.guest_name,
+                    guestLinkStrict: profile.guest_link_strict,
+                    language: lang,
+                  }}
+                />
+              )}
 
               <Closing title={copy.closingTitle} message={copy.closingMessage} couple={coupleShort} photo={closingPhoto} />
 

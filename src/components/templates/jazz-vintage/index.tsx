@@ -95,6 +95,7 @@ export default function JazzVintage(profile: TemplateProps) {
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const giftAddressName = (profile.gift_address_name || "").trim()
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const dresscodeAllowed = profile.dresscode_visible !== false
   const dresscode = dresscodeAllowed ? profile.dresscode : undefined
@@ -906,35 +907,37 @@ export default function JazzVintage(profile: TemplateProps) {
         )}
 
         {/* 14 — WISHES */}
-        <section className="jv-sec jv-wishes" id="ucapan" aria-label={t("secWishes", lang)}>
-          <div className="jv-pad">
-          <h2 className="jv-title" data-jv-reveal>
-            {tc.wishes_title || t("secWishes", lang)}
-          </h2>
-          {(tc.wishes_intro || t("wishesIntro", lang)) && (
-            <p className="jv-lead" data-jv-reveal>
-              {tc.wishes_intro || t("wishesIntro", lang)}
-            </p>
-          )}
-          <div className="jv-wishes__card" data-jv-reveal>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              language={lang}
-              copy={{
-                nameLabel: tc.wishes_name_label || t("yourName", lang),
-                namePlaceholder: tc.wishes_name_placeholder || t("namePlaceholder", lang),
-                messageLabel: tc.wishes_message_label || t("yourMessage", lang),
-                messagePlaceholder: tc.wishes_message_placeholder || t("messagePlaceholder", lang),
-                submit: tc.wishes_submit || t("sendWishes", lang),
-                empty: tc.wishes_empty || t("noWishesYet", lang),
-              }}
-            />
-          </div>
-          </div>
-        </section>
+        {wishesOn && (
+          <section className="jv-sec jv-wishes" id="ucapan" aria-label={t("secWishes", lang)}>
+            <div className="jv-pad">
+            <h2 className="jv-title" data-jv-reveal>
+              {tc.wishes_title || t("secWishes", lang)}
+            </h2>
+            {(tc.wishes_intro || t("wishesIntro", lang)) && (
+              <p className="jv-lead" data-jv-reveal>
+                {tc.wishes_intro || t("wishesIntro", lang)}
+              </p>
+            )}
+            <div className="jv-wishes__card" data-jv-reveal>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                language={lang}
+                copy={{
+                  nameLabel: tc.wishes_name_label || t("yourName", lang),
+                  namePlaceholder: tc.wishes_name_placeholder || t("namePlaceholder", lang),
+                  messageLabel: tc.wishes_message_label || t("yourMessage", lang),
+                  messagePlaceholder: tc.wishes_message_placeholder || t("messagePlaceholder", lang),
+                  submit: tc.wishes_submit || t("sendWishes", lang),
+                  empty: tc.wishes_empty || t("noWishesYet", lang),
+                }}
+              />
+            </div>
+            </div>
+          </section>
+        )}
 
         {/* 15 — TURUT MENGUNDANG */}
         {honored.length > 0 && (

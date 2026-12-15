@@ -59,6 +59,7 @@ export type ProfileViewInput = {
   video_section_visible?: boolean | null
   inviting_families_visible?: boolean | null
   gift_section_visible?: boolean | null
+  wish_section_visible?: boolean | null
   dresscode_visible?: boolean | null
   livestream_visible?: boolean | null
   rundown_visible?: boolean | null
@@ -80,6 +81,8 @@ type SectionState = {
   video: boolean
   inviting: boolean
   gift: boolean
+  /** Wedding wish / Ucapan & Doa section. Absent toggle row ⇒ visible. */
+  wishes: boolean
   dresscode: boolean
   livestream: boolean
   rundown: boolean
@@ -194,6 +197,7 @@ export function profileView(input: ProfileViewInput | null | undefined): Profile
     video: visible(p.video_section_visible, videoGate),
     inviting: visible(p.inviting_families_visible, invitingGate),
     gift: visible(p.gift_section_visible),
+    wishes: visible(p.wish_section_visible),
     dresscode: visible(p.dresscode_visible),
     livestream: visible(p.livestream_visible),
     rundown: visible(p.rundown_visible),

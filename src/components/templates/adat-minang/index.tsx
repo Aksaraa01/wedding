@@ -206,6 +206,7 @@ export default function AdatMinang(profile: TemplateProps) {
   const accounts = profile.gift_section_visible !== false ? (profile.gift_accounts || []).filter(Boolean) : []
   const giftAddress = profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "") : ""
   const hasGift = profile.gift_section_visible !== false && (accounts.length > 0 || !!giftAddress)
+  const wishesOn = profile.wish_section_visible !== false
   const honored = gates.inviting_families !== false && profile.inviting_families_visible !== false
     ? (profile.inviting_families || []).filter(Boolean)
     : []
@@ -1052,19 +1053,21 @@ export default function AdatMinang(profile: TemplateProps) {
             </section>
           )}
 
-          <section className="rsvp-wishes-section parallax-section" data-aos="fade-up" aria-label={tc.wishes_title || t("secWishes", lang)}>
-            <h2 className="script garden-text-reveal" data-aos="fade-down">{tc.wishes_title || t("secWishes", lang)}</h2>
-            <p className="wishes-subtitle garden-text-reveal" data-aos="fade-up" data-aos-delay="100" style={delay(100)}>
-              {wishesSubtitle}
-            </p>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel} language={profile.language}
-            />
-          </section>
+          {wishesOn && (
+            <section className="rsvp-wishes-section parallax-section" data-aos="fade-up" aria-label={tc.wishes_title || t("secWishes", lang)}>
+              <h2 className="script garden-text-reveal" data-aos="fade-down">{tc.wishes_title || t("secWishes", lang)}</h2>
+              <p className="wishes-subtitle garden-text-reveal" data-aos="fade-up" data-aos-delay="100" style={delay(100)}>
+                {wishesSubtitle}
+              </p>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel} language={profile.language}
+              />
+            </section>
+          )}
 
           {hasContacts && (
             <section className="tpl-contact" aria-label={tc.contacts_title || t("secContact", lang)}>

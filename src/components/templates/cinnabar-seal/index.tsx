@@ -203,6 +203,7 @@ export default function CinnabarSeal(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const film = videoSource(profile.video_url)
   const hasVideo = gates.video !== false && profile.video_section_visible !== false && !!film
@@ -993,29 +994,31 @@ export default function CinnabarSeal(profile: TemplateProps) {
         )}
 
         {/* 15 — wishes */}
-        <section className="cn-section cn-ink cn-wishes" data-section="wishes" aria-label="Ucapan dan doa">
-          <p className="cn-kicker cn-kicker--gold cn-center" {...IN("up")}>
-            {wishesKicker}
-          </p>
-          <h2 className="cn-title cn-title--lg cn-center" {...IN("up", 0.06)}>
-            <em>{wishesTitle}</em>
-          </h2>
-          {wishesIntro && (
-            <p className="cn-body cn-center" {...IN("fade", 0.12)}>
-              {wishesIntro}
+        {wishesOn && (
+          <section className="cn-section cn-ink cn-wishes" data-section="wishes" aria-label="Ucapan dan doa">
+            <p className="cn-kicker cn-kicker--gold cn-center" {...IN("up")}>
+              {wishesKicker}
             </p>
-          )}
-          <div className="cn-wishes__body" {...IN("up", 0.18)}>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel}
-              copy={wishCopy} language={profile.language}
-            />
-          </div>
-        </section>
+            <h2 className="cn-title cn-title--lg cn-center" {...IN("up", 0.06)}>
+              <em>{wishesTitle}</em>
+            </h2>
+            {wishesIntro && (
+              <p className="cn-body cn-center" {...IN("fade", 0.12)}>
+                {wishesIntro}
+              </p>
+            )}
+            <div className="cn-wishes__body" {...IN("up", 0.18)}>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel}
+                copy={wishCopy} language={profile.language}
+              />
+            </div>
+          </section>
+        )}
 
         {/* 16 — closing */}
         <section className="cn-closing" data-section="closing" aria-label="Penutup">

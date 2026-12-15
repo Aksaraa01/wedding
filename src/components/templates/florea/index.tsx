@@ -182,6 +182,7 @@ export default function Florea(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const film = videoSource(profile.video_url)
   const hasVideo = gates.video !== false && profile.video_section_visible !== false && !!film
@@ -890,27 +891,29 @@ export default function Florea(profile: TemplateProps) {
         )}
 
         {/* 15 — wishes */}
-        <section className="fl-wishes" data-section="wishes">
-          <figure className="fl-wishes__photo" data-fl-reveal="up">
-            <img src={wishesPhoto} alt="" loading="lazy" draggable={false} />
-            <img className="fl-wishes__flower" src={FLOREA_ASSETS.daisyRow} alt="" aria-hidden="true" loading="lazy" draggable={false} />
-          </figure>
-          <h2 className="fl-script" data-fl-reveal="up">
-            {wishesTitle}
-          </h2>
-          <p className="fl-wishes__intro" data-fl-reveal="up">
-            {wishesIntro}
-          </p>
-          <Wishes
-            weddingProfileId={profile.wedding_profile_id}
-            guestId={profile.guest_id}
-            guestName={profile.guest_name}
-            guestLinkStrict={profile.guest_link_strict}
-            coupleName={coupleLabel}
-            copy={wishCopy}
-            language={lang}
-          />
-        </section>
+        {wishesOn && (
+          <section className="fl-wishes" data-section="wishes">
+            <figure className="fl-wishes__photo" data-fl-reveal="up">
+              <img src={wishesPhoto} alt="" loading="lazy" draggable={false} />
+              <img className="fl-wishes__flower" src={FLOREA_ASSETS.daisyRow} alt="" aria-hidden="true" loading="lazy" draggable={false} />
+            </figure>
+            <h2 className="fl-script" data-fl-reveal="up">
+              {wishesTitle}
+            </h2>
+            <p className="fl-wishes__intro" data-fl-reveal="up">
+              {wishesIntro}
+            </p>
+            <Wishes
+              weddingProfileId={profile.wedding_profile_id}
+              guestId={profile.guest_id}
+              guestName={profile.guest_name}
+              guestLinkStrict={profile.guest_link_strict}
+              coupleName={coupleLabel}
+              copy={wishCopy}
+              language={lang}
+            />
+          </section>
+        )}
 
         {/* 16 — closing */}
         <footer className="fl-closing" data-section="closing">

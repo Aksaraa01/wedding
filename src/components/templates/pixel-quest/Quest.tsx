@@ -169,16 +169,18 @@ export default function Quest({ profile, musicPlaying, onToggleMusic, wishOpen, 
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => onWishOpenChange(true)}
-              aria-label={lang === "en" ? "Open live wishes" : "Buka Live Wishes & Doa"}
-              className="px-2 py-1 rounded-full bg-[#0e1321]/90 flex items-center gap-1 border border-cyan-400/40 text-cyan-300 hover:text-white active:scale-95 transition text-[8px]"
-              style={FONT_PIXEL}
-            >
-              <span className="material-symbols-outlined text-[13px]">forum</span>
-              <span>{lang === "en" ? "WISHES" : "UCAPAN"}</span>
-            </button>
+            {profile.wish_section_visible !== false && (
+              <button
+                type="button"
+                onClick={() => onWishOpenChange(true)}
+                aria-label={lang === "en" ? "Open live wishes" : "Buka Live Wishes & Doa"}
+                className="px-2 py-1 rounded-full bg-[#0e1321]/90 flex items-center gap-1 border border-cyan-400/40 text-cyan-300 hover:text-white active:scale-95 transition text-[8px]"
+                style={FONT_PIXEL}
+              >
+                <span className="material-symbols-outlined text-[13px]">forum</span>
+                <span>{lang === "en" ? "WISHES" : "UCAPAN"}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setCardHidden((h) => !h)}
@@ -301,16 +303,18 @@ export default function Quest({ profile, musicPlaying, onToggleMusic, wishOpen, 
 
       {/* Comment section (shared live wishes; entry via header pill so it never
           overlaps the card, footer, or dock) */}
-      <LiveWishes
-        open={wishOpen}
-        onOpenChange={onWishOpenChange}
-        weddingProfileId={profile.wedding_profile_id}
-        guestId={profile.guest_id}
-        guestName={profile.guest_name}
-        title={tc.wishes_title || t("secWishes", lang)}
-        intro={tc.wishes_intro}
-        hideTrigger
-      />
+      {profile.wish_section_visible !== false && (
+        <LiveWishes
+          open={wishOpen}
+          onOpenChange={onWishOpenChange}
+          weddingProfileId={profile.wedding_profile_id}
+          guestId={profile.guest_id}
+          guestName={profile.guest_name}
+          title={tc.wishes_title || t("secWishes", lang)}
+          intro={tc.wishes_intro}
+          hideTrigger
+        />
+      )}
     </div>
   )
 }

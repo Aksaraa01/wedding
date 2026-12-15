@@ -93,6 +93,7 @@ export default function ImpastoMosque(props: TemplateProps) {
   // Guest QR/RSVP dock shows only after the invitation opens, for identified
   // guests, and hides while the wishes feed is open.
   const showGuestDock = opened && !wishOpen && (!!props.guest_id || (props.guest_link_strict === false && !!props.guest_slug)) && !!props.wedding_profile_id
+  const wishesOn = props.wish_section_visible !== false
   const coupleName = resolveCoupleName(props)
 
   return (
@@ -128,7 +129,7 @@ export default function ImpastoMosque(props: TemplateProps) {
             <ImpastoPages profile={props} onWishOpenChange={onWishOpenChange} />
           )}
 
-          {opened && (
+          {opened && wishesOn && (
             <LiveWishes
               open={wishOpen}
               onOpenChange={onWishOpenChange}

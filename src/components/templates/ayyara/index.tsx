@@ -194,6 +194,7 @@ export default function Ayyara(profile: TemplateProps) {
   const giftAddressName = (profile.gift_address_name || "").trim()
   const giftAddress = giftOn && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
   const activeAccount = accounts[Math.min(accountIndex, Math.max(accounts.length - 1, 0))]
 
   const dresscodeOn = profile.dresscode_visible !== false
@@ -1057,36 +1058,38 @@ export default function Ayyara(profile: TemplateProps) {
           ) : null}
 
           {/* 15 — Wishes */}
-          <section className="wedding-wish-wrap">
-            <div className="wedding-wish-inner">
-              <div className="wedding-wish-head">
-                <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1200">
-                  {wishesTitle}
-                </h1>
-                {wishesIntro ? <p className="wedding-wish-description">{wishesIntro}</p> : null}
+          {wishesOn && (
+            <section className="wedding-wish-wrap">
+              <div className="wedding-wish-inner">
+                <div className="wedding-wish-head">
+                  <h1 className="wedding-wish-title" data-aos="fade-up" data-aos-duration="1200">
+                    {wishesTitle}
+                  </h1>
+                  {wishesIntro ? <p className="wedding-wish-description">{wishesIntro}</p> : null}
+                </div>
+                <div className="wedding-wish-body">
+                  <Wishes
+                    weddingProfileId={profile.wedding_profile_id}
+                    guestId={profile.guest_id}
+                    guestName={guestName}
+                    guestLinkStrict={profile.guest_link_strict}
+                    nameFallback={guestLabel}
+                    language={lang}
+                    copy={{
+                      nameLabel: tc.wishes_name_label || t("dearGuest", lang),
+                      namePlaceholder: tc.wishes_name_placeholder || t("dearGuest", lang),
+                      messageLabel: tc.wishes_message_label || t("secWishes", lang),
+                      messagePlaceholder: tc.wishes_message_placeholder || t("secWishes", lang),
+                      submit: tc.wishes_submit || t("sendWishes", lang),
+                      empty: tc.wishes_empty || t("noWishesYet", lang),
+                      more: tc.wishes_more || t("loadingWishes", lang),
+                      loading: tc.wishes_loading || t("loading", lang),
+                    }}
+                  />
+                </div>
               </div>
-              <div className="wedding-wish-body">
-                <Wishes
-                  weddingProfileId={profile.wedding_profile_id}
-                  guestId={profile.guest_id}
-                  guestName={guestName}
-                  guestLinkStrict={profile.guest_link_strict}
-                  nameFallback={guestLabel}
-                  language={lang}
-                  copy={{
-                    nameLabel: tc.wishes_name_label || t("dearGuest", lang),
-                    namePlaceholder: tc.wishes_name_placeholder || t("dearGuest", lang),
-                    messageLabel: tc.wishes_message_label || t("secWishes", lang),
-                    messagePlaceholder: tc.wishes_message_placeholder || t("secWishes", lang),
-                    submit: tc.wishes_submit || t("sendWishes", lang),
-                    empty: tc.wishes_empty || t("noWishesYet", lang),
-                    more: tc.wishes_more || t("loadingWishes", lang),
-                    loading: tc.wishes_loading || t("loading", lang),
-                  }}
-                />
-              </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* The reference's closing verse */}
           {quoteText ? (

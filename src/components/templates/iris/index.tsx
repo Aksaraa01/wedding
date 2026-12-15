@@ -186,6 +186,7 @@ export default function Iris(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const film = videoSource(profile.video_url)
   const hasVideo = gates.video !== false && profile.video_section_visible !== false && !!film
@@ -730,23 +731,25 @@ export default function Iris(profile: TemplateProps) {
         )}
 
         {/* 15 — wishes */}
-        <section className="ir-section ir-wishes" data-section="wishes" aria-label="Ucapan dan doa">
-          <img className="ir-wishes__curve" src={ART("curve-divider")} alt="" aria-hidden="true" />
-          <img className="ir-wishes__floral" src={ART("floral-corner-a")} alt="" aria-hidden="true" />
-          <p className="ir-script ir-script--lg" {...IN("up")}>{wishesKicker}</p>
-          {wishesTitle && <p className="ir-kicker" {...IN("up", 0.04)}>{wishesTitle}</p>}
-          {wishesIntro && <p className="ir-body" {...IN("fade", 0.08)}>{wishesIntro}</p>}
-          <div className="ir-wishes__body" {...IN("up", 0.12)}>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel}
-              copy={wishCopy} language={profile.language}
-            />
-          </div>
-        </section>
+        {wishesOn && (
+          <section className="ir-section ir-wishes" data-section="wishes" aria-label="Ucapan dan doa">
+            <img className="ir-wishes__curve" src={ART("curve-divider")} alt="" aria-hidden="true" />
+            <img className="ir-wishes__floral" src={ART("floral-corner-a")} alt="" aria-hidden="true" />
+            <p className="ir-script ir-script--lg" {...IN("up")}>{wishesKicker}</p>
+            {wishesTitle && <p className="ir-kicker" {...IN("up", 0.04)}>{wishesTitle}</p>}
+            {wishesIntro && <p className="ir-body" {...IN("fade", 0.08)}>{wishesIntro}</p>}
+            <div className="ir-wishes__body" {...IN("up", 0.12)}>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel}
+                copy={wishCopy} language={profile.language}
+              />
+            </div>
+          </section>
+        )}
 
         {/* 16 — closing */}
         <section className="ir-closing" data-section="closing" aria-label="Penutup">

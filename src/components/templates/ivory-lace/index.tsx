@@ -214,6 +214,7 @@ export default function IvoryLace(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? profile.gift_address || "" : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const film = videoSource(profile.video_url)
   const hasVideo = !!film && gates.video !== false && profile.video_section_visible !== false
@@ -747,22 +748,24 @@ export default function IvoryLace(profile: TemplateProps) {
         )}
 
         {/* ── 15. Wishes ───────────────────────────────────────── */}
-        <section className="il-section il-wishes" data-section="wishes">
-          <div className="il-wrap il-wishes__body" data-il-reveal>
-            <h2 className="il-display il-heading">{tc.wishes_title || t("secWishes", lang)}</h2>
-            <p className="il-body il-wishes__intro">
-              {tc.wishes_intro ||
-                (lang === "en" ? "Nothing would make us happier than celebrating this day surrounded by the people we love. Leave us a wish, and let us know you are coming." : "Tidak ada yang lebih membahagiakan bagi kami selain merayakan hari ini bersama orang-orang yang kami cintai. Tinggalkan ucapan dan beri tahu kami bahwa Anda akan hadir.")}
-            </p>
-            <Wishes
-              weddingProfileId={profile.wedding_profile_id}
-              guestId={profile.guest_id}
-              guestName={profile.guest_name}
-              guestLinkStrict={profile.guest_link_strict}
-              coupleName={coupleLabel} language={profile.language}
-            />
-          </div>
-        </section>
+        {wishesOn && (
+          <section className="il-section il-wishes" data-section="wishes">
+            <div className="il-wrap il-wishes__body" data-il-reveal>
+              <h2 className="il-display il-heading">{tc.wishes_title || t("secWishes", lang)}</h2>
+              <p className="il-body il-wishes__intro">
+                {tc.wishes_intro ||
+                  (lang === "en" ? "Nothing would make us happier than celebrating this day surrounded by the people we love. Leave us a wish, and let us know you are coming." : "Tidak ada yang lebih membahagiakan bagi kami selain merayakan hari ini bersama orang-orang yang kami cintai. Tinggalkan ucapan dan beri tahu kami bahwa Anda akan hadir.")}
+              </p>
+              <Wishes
+                weddingProfileId={profile.wedding_profile_id}
+                guestId={profile.guest_id}
+                guestName={profile.guest_name}
+                guestLinkStrict={profile.guest_link_strict}
+                coupleName={coupleLabel} language={profile.language}
+              />
+            </div>
+          </section>
+        )}
 
         {/* ── 16. Closing ──────────────────────────────────────── */}
         <section className="il-closing" data-section="closing">

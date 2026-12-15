@@ -358,6 +358,9 @@ function invSectionState(p: any, key: string, gift?: { accounts: any[]; address:
       if (gates.story?.included === false) return "locked"
       if (p?.story_visible === false) return "hidden"
       return !invHasArr(p?.stories) ? "empty" : "ok"
+    case "wish":
+      if (p?.wish_section_visible === false) return "hidden"
+      return "ok"
     case "gift":
       if (p?.gift_section_visible === false) return "hidden"
       return (gift && (invHasArr(gift.accounts) || invHasStr(gift.address))) ? "ok" : "empty"
@@ -1341,6 +1344,7 @@ export default function AntrianDetail({ id }: { id: string }) {
       key === "video" ? p?.video_section_visible === false :
       key === "story" ? p?.story_visible === false :
       key === "gift" ? p?.gift_section_visible === false :
+      key === "wish" ? p?.wish_section_visible === false :
       key === "dresscode" ? p?.dresscode_visible === false :
       key === "livestream" ? p?.livestream_visible === false :
       key === "rundown" ? p?.rundown_visible === false :
@@ -1546,6 +1550,7 @@ export default function AntrianDetail({ id }: { id: string }) {
       contacts_visible: p.contacts_visible !== false,
       template_content: p.template_content || {},
       gift_section_visible: p.gift_section_visible !== false,
+      wish_section_visible: p.wish_section_visible !== false,
       inviting_families_visible: p.inviting_families_visible !== false,
       selected_track_id: p.selected_track_id || "",
       language: normalizeLanguage(p.language),
@@ -1714,6 +1719,7 @@ export default function AntrianDetail({ id }: { id: string }) {
     visField("Tampil Video", f.video_section_visible, orig.video_section_visible !== false)
     visField("Tampil Kisah", f.story_visible, orig.story_visible !== false)
     visField("Tampil Hadiah", f.gift_section_visible, orig.gift_section_visible !== false)
+    visField("Tampil Wedding Wish", f.wish_section_visible, orig.wish_section_visible !== false)
     visField("Tampil Turut Mengundang", f.inviting_families_visible, orig.inviting_families_visible !== false)
     visField("Tampil Dress Code", f.dresscode_visible !== false, orig.dresscode_visible !== false)
     visField("Tampil Live Streaming", f.livestream_visible !== false, orig.livestream_visible !== false)
@@ -1806,6 +1812,7 @@ export default function AntrianDetail({ id }: { id: string }) {
           video_section_visible: !!f.video_section_visible,
           story_visible: !!f.story_visible,
           gift_section_visible: !!f.gift_section_visible,
+          wish_section_visible: !!f.wish_section_visible,
           dresscode: f.dresscode || {},
           livestream: f.livestream || {},
           dresscode_visible: f.dresscode_visible !== false,
@@ -4656,6 +4663,27 @@ export default function AntrianDetail({ id }: { id: string }) {
                           ))}
                         </div>
                       </div>
+                    )}
+                  </InvAccordion>
+
+                  <InvAccordion secKey="wish" icon="favorite" label="WEDDING WISH" {...invAccProps("wish")}>
+                    {invEditing && invForm ? (
+                      <div className="mt-6 space-y-4">
+                        <div className="p-4 border border-outline-variant rounded-lg bg-surface-container-lowest">
+                          <InvSectionToggle
+                            label="Tampilkan Wedding Wish"
+                            checked={invForm.wish_section_visible !== false}
+                            onChange={() => setInvForm({ ...invForm, wish_section_visible: invForm.wish_section_visible === false })}
+                          />
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant italic">
+                          Saat dimatikan, seluruh bagian Ucapan &amp; Doa (judul, form, dan daftar ucapan) disembunyikan dari undangan. Ucapan yang sudah tersimpan tidak dihapus.
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="mt-4 font-body-md text-sm text-on-surface-variant">
+                        {invitationData.profile?.wish_section_visible === false ? "Disembunyikan dari undangan" : "Tampil di undangan"}
+                      </p>
                     )}
                   </InvAccordion>
 

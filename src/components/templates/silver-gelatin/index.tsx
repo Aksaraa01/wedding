@@ -204,6 +204,7 @@ export default function SilverGelatin(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
   // Two tabs only make sense when both channels exist; otherwise the single
   // available one renders without a tab strip (never an empty panel).
   const canSwitchGiftTab = accounts.length > 0 && !!giftAddress
@@ -882,23 +883,27 @@ export default function SilverGelatin(profile: TemplateProps) {
 
           {/* 15 — wishes. The reference opens this block with a full-bleed
               still life; it is shown at its natural aspect, never cropped. */}
-          <figure className="sg-wishes__band" aria-hidden="true" {...IN("fade")}>
-            <img src={WISHES_BAND} alt="" loading="lazy" draggable={false} />
-          </figure>
-          <section className="sg-section sg-wishes" data-section="wishes" aria-label="Wishes for the couple">
-            <h2 className="sg-heading" {...IN("up")}>{wishesTitle}</h2>
-            {wishesIntro && <p className="sg-body-copy" {...IN("fade", 0.05)}>{wishesIntro}</p>}
-            <div className="sg-wishes__card" {...IN("fade", 0.08)}>
-              <Wishes
-                weddingProfileId={profile.wedding_profile_id}
-                guestId={profile.guest_id}
-                guestName={profile.guest_name}
-                guestLinkStrict={profile.guest_link_strict}
-                coupleName={coupleLabel}
-                copy={wishCopy} language={profile.language}
-              />
-            </div>
-          </section>
+          {wishesOn && (
+            <>
+            <figure className="sg-wishes__band" aria-hidden="true" {...IN("fade")}>
+              <img src={WISHES_BAND} alt="" loading="lazy" draggable={false} />
+            </figure>
+            <section className="sg-section sg-wishes" data-section="wishes" aria-label="Wishes for the couple">
+              <h2 className="sg-heading" {...IN("up")}>{wishesTitle}</h2>
+              {wishesIntro && <p className="sg-body-copy" {...IN("fade", 0.05)}>{wishesIntro}</p>}
+              <div className="sg-wishes__card" {...IN("fade", 0.08)}>
+                <Wishes
+                  weddingProfileId={profile.wedding_profile_id}
+                  guestId={profile.guest_id}
+                  guestName={profile.guest_name}
+                  guestLinkStrict={profile.guest_link_strict}
+                  coupleName={coupleLabel}
+                  copy={wishCopy} language={profile.language}
+                />
+              </div>
+            </section>
+            </>
+          )}
 
           {/* 16 — closing */}
           <section className="sg-closing" data-section="closing" aria-label="Closing">

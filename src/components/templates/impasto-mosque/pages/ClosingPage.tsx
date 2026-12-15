@@ -8,6 +8,7 @@ import { CouplePhoto } from "./MainPage"
 export default function ClosingPage({ profile, onWishOpenChange }: { profile: TemplateProps; onWishOpenChange: (open: boolean) => void }) {
   const lang = normalizeLanguage(profile.language)
   const tc = profile.template_content || {}
+  const wishesOn = profile.wish_section_visible !== false
   return (
     <div className="flex-1 w-full max-w-[360px] mx-auto flex flex-col items-center justify-start text-center px-6 pt-12 pb-8">
       <div className="relative w-full max-w-[360px] flex flex-col items-center p-8">
@@ -28,15 +29,17 @@ export default function ClosingPage({ profile, onWishOpenChange }: { profile: Te
             </span>
             <span className="h-px w-6 bg-[#8E6B3D]/40" />
           </div>
-          <button
-            type="button"
-            onClick={() => onWishOpenChange(true)}
-            className="inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full text-[#fffdfa] font-semibold text-[12px] tracking-wider shadow-md hover:brightness-110 active:scale-95 transition-all"
-            style={{ ...FONT_BODY, background: "linear-gradient(135deg, #8E6B3D 0%, #b38f53 100%)" }}
-          >
-            <span className="material-symbols-outlined text-[16px]">forum</span>
-            <span>{lang === "en" ? "Send Wishes & Prayers" : "Beri Doa & Ucapan"}</span>
-          </button>
+          {wishesOn && (
+            <button
+              type="button"
+              onClick={() => onWishOpenChange(true)}
+              className="inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full text-[#fffdfa] font-semibold text-[12px] tracking-wider shadow-md hover:brightness-110 active:scale-95 transition-all"
+              style={{ ...FONT_BODY, background: "linear-gradient(135deg, #8E6B3D 0%, #b38f53 100%)" }}
+            >
+              <span className="material-symbols-outlined text-[16px]">forum</span>
+              <span>{lang === "en" ? "Send Wishes & Prayers" : "Beri Doa & Ucapan"}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -88,6 +88,7 @@ export default function PastelCoastal(props: TemplateProps) {
   const initials = (props.couple_initials || "").trim() || initialsOf(props.groom_name, props.bride_name) || "AR"
 
   const showGuestDock = opened && !wishOpen && (!!props.guest_id || (props.guest_link_strict === false && !!props.guest_slug)) && !!props.wedding_profile_id
+  const wishesOn = props.wish_section_visible !== false
   const coupleName = resolveCoupleName(props)
   const tc = props.template_content ?? {}
 
@@ -124,7 +125,7 @@ export default function PastelCoastal(props: TemplateProps) {
             <PastelPages profile={props} onWishOpenChange={onWishOpenChange} />
           )}
 
-          {opened && (
+          {opened && wishesOn && (
             <LiveWishes
               open={wishOpen}
               onOpenChange={onWishOpenChange}

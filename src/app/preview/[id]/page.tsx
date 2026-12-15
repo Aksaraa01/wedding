@@ -31,12 +31,17 @@ export const metadata: Metadata = {
 // GET /preview/[id] — couple preview of an IN-HOUSE invitation, rendered from
 // SAVED profile data (no guest gating, no tracking, no QR/RSVP overlay). Used
 // as the editor preview iframe so couples see exactly what a real device shows.
-export default async function CouplePreview({ params }: { params: Promise<{ id: string }> }) {
+export default async function CouplePreview({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params
+  // The editor's live preview passes the un-saved toggle state so flipping
+  // "Tampilkan Wedding Wish" reflects immediately (no wait for the debounced
+  // save). Absent ⇒ the saved profile value wins.
+  const __sp = (await searchParams) || {}
+  const wishOverride = __sp.wishes === "0" ? false : __sp.wishes === "1" ? true : undefined
 
   const { data: profile } = await supabaseAdmin
     .from("wedding_profiles")
-    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, opening_title, opening_description, gift_section_visible, video_section_visible, inviting_families_visible, story_visible, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, organization_id")
+    .select("id, slug, bride_name, groom_name, estimated_wedding_date, selected_template_id, selected_track_id, display_name, couple_illustration_url, cover_photos, couple_initials, grayscale, groom_full_name, bride_full_name, groom_photo_url, bride_photo_url, groom_parents, bride_parents, groom_instagram, bride_instagram, video_url, sessions, quote_text, quote_source, stories, gallery_photos, inviting_families, rsvp_max_pax, package_type, opening_title, opening_description, gift_section_visible, wish_section_visible, video_section_visible, inviting_families_visible, story_visible, dresscode, livestream, dresscode_visible, livestream_visible, rundown, contacts, rundown_visible, contacts_visible, template_content, event_type, subject_gender, children, language, organization_id")
     .eq("id", id)
     .single()
 
@@ -130,6 +135,7 @@ export default async function CouplePreview({ params }: { params: Promise<{ id: 
       gift_address={rowGates.gift_address.included ? giftAddress : undefined}
       gift_address_name={giftAddressName || undefined}
       gift_section_visible={profile.gift_section_visible !== false}
+      wish_section_visible={wishOverride ?? (profile.wish_section_visible !== false)}
       video_section_visible={profile.video_section_visible !== false}
       inviting_families_visible={profile.inviting_families_visible !== false}
       story_visible={profile.story_visible !== false}

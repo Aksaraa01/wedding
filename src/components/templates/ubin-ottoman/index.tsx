@@ -192,6 +192,7 @@ export default function UbinOttoman(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const coverKicker = (tc.cover_kicker || "").trim() || labels.eventKicker
   const coverThanks = (tc.cover_syukur || "").trim() || (lang === "en" ? "with heartfelt gratitude" : "dengan penuh rasa syukur")
@@ -582,86 +583,88 @@ export default function UbinOttoman(profile: TemplateProps) {
           )}
 
           {/* Doa & Ucapan */}
-          <section className="uo-section uo-section--cream uo-wishes">
-            <p className="uo-kicker uo-kicker--center" data-uo-reveal>{wishKicker}</p>
-            <div className="uo-title-row" data-uo-reveal style={delay(0.06)}>
-              <i aria-hidden="true" />
-              <h2 className="uo-title">{wishTitle}</h2>
-              <i aria-hidden="true" />
-            </div>
-            {wishIntro && <p className="uo-lead" data-uo-reveal style={delay(0.08)}>{wishIntro}</p>}
+          {wishesOn && (
+            <section className="uo-section uo-section--cream uo-wishes">
+              <p className="uo-kicker uo-kicker--center" data-uo-reveal>{wishKicker}</p>
+              <div className="uo-title-row" data-uo-reveal style={delay(0.06)}>
+                <i aria-hidden="true" />
+                <h2 className="uo-title">{wishTitle}</h2>
+                <i aria-hidden="true" />
+              </div>
+              {wishIntro && <p className="uo-lead" data-uo-reveal style={delay(0.08)}>{wishIntro}</p>}
 
-            <div className="uo-wish-card" data-uo-reveal style={delay(0.1)}>
-              <label className="uo-wish-field">
-                <span>{wishNameLabel}</span>
-                <input
-                  value={wishName}
-                  onChange={(e) => setWishName(e.target.value)}
-                  placeholder={wishNamePlaceholder}
-                  readOnly={wishNameLocked}
-                  aria-label={wishNameLabel}
-                  style={wishNameLocked ? LOCKED_FIELD_STYLE : undefined}
-                />
-              </label>
-              <label className="uo-wish-field">
-                <span>{wishMessageLabel}</span>
-                <textarea
-                  value={wishMessage}
-                  onChange={(e) => setWishMessage(e.target.value)}
-                  placeholder={wishMessagePlaceholder}
-                  maxLength={500}
-                  rows={4}
-                  aria-label={wishMessageLabel}
-                />
-              </label>
-              <button
-                type="button"
-                className="uo-wish-send"
-                onClick={submitWish}
-                disabled={wishes.state === "sending" || !wishMessage.trim()}
-              >
-                {wishSubmit}
-              </button>
-              <p className="uo-wish-note" role="status">{wishes.feedback}</p>
-            </div>
+              <div className="uo-wish-card" data-uo-reveal style={delay(0.1)}>
+                <label className="uo-wish-field">
+                  <span>{wishNameLabel}</span>
+                  <input
+                    value={wishName}
+                    onChange={(e) => setWishName(e.target.value)}
+                    placeholder={wishNamePlaceholder}
+                    readOnly={wishNameLocked}
+                    aria-label={wishNameLabel}
+                    style={wishNameLocked ? LOCKED_FIELD_STYLE : undefined}
+                  />
+                </label>
+                <label className="uo-wish-field">
+                  <span>{wishMessageLabel}</span>
+                  <textarea
+                    value={wishMessage}
+                    onChange={(e) => setWishMessage(e.target.value)}
+                    placeholder={wishMessagePlaceholder}
+                    maxLength={500}
+                    rows={4}
+                    aria-label={wishMessageLabel}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="uo-wish-send"
+                  onClick={submitWish}
+                  disabled={wishes.state === "sending" || !wishMessage.trim()}
+                >
+                  {wishSubmit}
+                </button>
+                <p className="uo-wish-note" role="status">{wishes.feedback}</p>
+              </div>
 
-            <div className="uo-wish-list">
-              {!wishes.loaded ? (
-                <p className="uo-wish-empty">{wishLoading}</p>
-              ) : wishes.wishes.length === 0 ? (
-                <p className="uo-wish-empty">{wishEmpty}</p>
-              ) : (
-                visibleWishes.map((w) => (
-                  <article className="uo-wish" key={w.id}>
-                    <p className="uo-wish__name">{w.name || labels.guestFallback}</p>
-                    <p className="uo-wish__text">{w.message}</p>
-                    <span className="uo-wish__time">{formatDotDate(w.created_at)}</span>
-                  </article>
-                ))
-              )}
-              {wishes.loaded && wishPages > 1 && (
-                <div className="uo-wish-pager">
-                  <button
-                    type="button"
-                    onClick={() => setWishPage((p) => Math.max(0, p - 1))}
-                    disabled={wishPage === 0}
-                    aria-label={lang === "en" ? "Previous wish" : "Ucapan sebelumnya"}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: 18 }}>chevron_left</span>
-                  </button>
-                  <span>{`${wishPage + 1} / ${wishPages}`}</span>
-                  <button
-                    type="button"
-                    onClick={() => setWishPage((p) => Math.min(wishPages - 1, p + 1))}
-                    disabled={wishPage >= wishPages - 1}
-                    aria-label={lang === "en" ? "Next wish" : "Ucapan berikutnya"}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: 18 }}>chevron_right</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </section>
+              <div className="uo-wish-list">
+                {!wishes.loaded ? (
+                  <p className="uo-wish-empty">{wishLoading}</p>
+                ) : wishes.wishes.length === 0 ? (
+                  <p className="uo-wish-empty">{wishEmpty}</p>
+                ) : (
+                  visibleWishes.map((w) => (
+                    <article className="uo-wish" key={w.id}>
+                      <p className="uo-wish__name">{w.name || labels.guestFallback}</p>
+                      <p className="uo-wish__text">{w.message}</p>
+                      <span className="uo-wish__time">{formatDotDate(w.created_at)}</span>
+                    </article>
+                  ))
+                )}
+                {wishes.loaded && wishPages > 1 && (
+                  <div className="uo-wish-pager">
+                    <button
+                      type="button"
+                      onClick={() => setWishPage((p) => Math.max(0, p - 1))}
+                      disabled={wishPage === 0}
+                      aria-label={lang === "en" ? "Previous wish" : "Ucapan sebelumnya"}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 18 }}>chevron_left</span>
+                    </button>
+                    <span>{`${wishPage + 1} / ${wishPages}`}</span>
+                    <button
+                      type="button"
+                      onClick={() => setWishPage((p) => Math.min(wishPages - 1, p + 1))}
+                      disabled={wishPage >= wishPages - 1}
+                      aria-label={lang === "en" ? "Next wish" : "Ucapan berikutnya"}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 18 }}>chevron_right</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
 
           {/* Tanda Kasih */}
           {hasGift && (

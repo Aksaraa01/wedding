@@ -106,6 +106,9 @@ export type TemplateProps = {
   video_section_visible?: boolean
   inviting_families_visible?: boolean
   story_visible?: boolean
+  // Wedding wish (Ucapan & Doa) section gate. Absent ⇒ visible, so every
+  // existing invitation and template demo keeps rendering it.
+  wish_section_visible?: boolean
   // Template-specific reference copy (Sandhya). Kept generic so other in-house
   // templates can opt in without new columns per template.
   template_content?: Record<string, string>

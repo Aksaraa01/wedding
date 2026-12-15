@@ -133,6 +133,7 @@ export default function LoveLine(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const groomName = (profile.groom_name || "").trim()
   const brideName = (profile.bride_name || "").trim()
@@ -648,23 +649,25 @@ export default function LoveLine(profile: TemplateProps) {
           )}
 
           {/* 15 — wishes */}
-          <section className="ll-section ll-wishes" data-section="wishes" aria-label="Prayers and wishes">
-            <h2 className="ll-script ll-script--lg" {...IN("up")}>
-              {wishesTitle}
-              <span className="ll-heart-doodle ll-script__heart" aria-hidden="true" />
-            </h2>
-            {wishesIntro && <p className="ll-body" {...IN("fade", 0.06)}>{wishesIntro}</p>}
-            <div className="ll-wishes__body" {...IN("up", 0.1)}>
-              <Wishes
-                weddingProfileId={profile.wedding_profile_id}
-                guestId={profile.guest_id}
-                guestName={profile.guest_name}
-                guestLinkStrict={profile.guest_link_strict}
-                coupleName={coupleLabel}
-                copy={wishCopy}
-               language={profile.language} />
-            </div>
-          </section>
+          {wishesOn && (
+            <section className="ll-section ll-wishes" data-section="wishes" aria-label="Prayers and wishes">
+              <h2 className="ll-script ll-script--lg" {...IN("up")}>
+                {wishesTitle}
+                <span className="ll-heart-doodle ll-script__heart" aria-hidden="true" />
+              </h2>
+              {wishesIntro && <p className="ll-body" {...IN("fade", 0.06)}>{wishesIntro}</p>}
+              <div className="ll-wishes__body" {...IN("up", 0.1)}>
+                <Wishes
+                  weddingProfileId={profile.wedding_profile_id}
+                  guestId={profile.guest_id}
+                  guestName={profile.guest_name}
+                  guestLinkStrict={profile.guest_link_strict}
+                  coupleName={coupleLabel}
+                  copy={wishCopy}
+                 language={profile.language} />
+              </div>
+            </section>
+          )}
 
           {/* 16 — closing */}
           <section className="ll-closing" data-section="closing" aria-label="Thank you">

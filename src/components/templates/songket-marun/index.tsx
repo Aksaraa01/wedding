@@ -181,6 +181,7 @@ export default function SongketMarun(profile: TemplateProps) {
   const giftAddress =
     profile.gift_section_visible !== false && gates.gift_address !== false ? (profile.gift_address || "").trim() : ""
   const hasGift = accounts.length > 0 || !!giftAddress
+  const wishesOn = profile.wish_section_visible !== false
 
   const coverKicker = (tc.cover_kicker || "").trim() || labels.eventKicker
   const coverGuestLabel = (tc.cover_guest_label || "").trim() || (lang === "en" ? "To Mr./Mrs./Ms." : "Kepada Yth. Bapak/Ibu/Saudara/i")
@@ -663,85 +664,87 @@ export default function SongketMarun(profile: TemplateProps) {
             )}
 
             {/* Doa & Ucapan */}
-            <section className="skm-section skm-section--cream skm-ucapan">
-              <div className="skm-kain" aria-hidden="true" />
-              <span className="skm-icon skm-icon--pen skm-reveal skm-reveal--zoom" data-skm-reveal style={reveal(0)} aria-hidden="true" />
-              <p className="skm-kicker skm-kicker--maroon skm-reveal skm-reveal--up" data-skm-reveal style={reveal(0)}>{wishesKicker}</p>
-              <p className="skm-script skm-script--maroon skm-reveal skm-reveal--up" data-skm-reveal style={reveal(0.08)}>{wishesTitle}</p>
-              <span className="skm-pita skm-reveal skm-reveal--in" data-skm-reveal style={reveal(0.06)} aria-hidden="true" />
-              <p className="skm-lead skm-lead--maroon skm-reveal skm-reveal--up" data-skm-reveal style={reveal(0.06)}>{wishesLead}</p>
+            {wishesOn && (
+              <section className="skm-section skm-section--cream skm-ucapan">
+                <div className="skm-kain" aria-hidden="true" />
+                <span className="skm-icon skm-icon--pen skm-reveal skm-reveal--zoom" data-skm-reveal style={reveal(0)} aria-hidden="true" />
+                <p className="skm-kicker skm-kicker--maroon skm-reveal skm-reveal--up" data-skm-reveal style={reveal(0)}>{wishesKicker}</p>
+                <p className="skm-script skm-script--maroon skm-reveal skm-reveal--up" data-skm-reveal style={reveal(0.08)}>{wishesTitle}</p>
+                <span className="skm-pita skm-reveal skm-reveal--in" data-skm-reveal style={reveal(0.06)} aria-hidden="true" />
+                <p className="skm-lead skm-lead--maroon skm-reveal skm-reveal--up" data-skm-reveal style={reveal(0.06)}>{wishesLead}</p>
 
-              <div className="skm-wish-form skm-reveal skm-reveal--up" data-skm-reveal style={reveal(0.09)}>
-                <label className="skm-field">
-                  <span className="skm-field__label">{wishNameLabel}</span>
-                  <input
-                    value={wishName}
-                    onChange={(event) => setWishName(event.target.value)}
-                    placeholder={wishNamePlaceholder}
-                    readOnly={wishNameLocked}
-                    aria-label={wishNameLabel}
-                    style={wishNameLocked ? LOCKED_FIELD_STYLE : undefined}
-                  />
-                </label>
-                <label className="skm-field">
-                  <span className="skm-field__label">{wishMessageLabel}</span>
-                  <textarea
-                    value={wishMessage}
-                    onChange={(event) => setWishMessage(event.target.value)}
-                    placeholder={wishMessagePlaceholder}
-                    maxLength={500}
-                    rows={4}
-                    aria-label={wishMessageLabel}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="skm-wish-send"
-                  onClick={submitWish}
-                  disabled={wishes.state === "sending" || !wishMessage.trim()}
-                >
-                  {wishSubmit}
-                </button>
-                <p className="skm-note" role="status">{wishes.feedback}</p>
-              </div>
+                <div className="skm-wish-form skm-reveal skm-reveal--up" data-skm-reveal style={reveal(0.09)}>
+                  <label className="skm-field">
+                    <span className="skm-field__label">{wishNameLabel}</span>
+                    <input
+                      value={wishName}
+                      onChange={(event) => setWishName(event.target.value)}
+                      placeholder={wishNamePlaceholder}
+                      readOnly={wishNameLocked}
+                      aria-label={wishNameLabel}
+                      style={wishNameLocked ? LOCKED_FIELD_STYLE : undefined}
+                    />
+                  </label>
+                  <label className="skm-field">
+                    <span className="skm-field__label">{wishMessageLabel}</span>
+                    <textarea
+                      value={wishMessage}
+                      onChange={(event) => setWishMessage(event.target.value)}
+                      placeholder={wishMessagePlaceholder}
+                      maxLength={500}
+                      rows={4}
+                      aria-label={wishMessageLabel}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="skm-wish-send"
+                    onClick={submitWish}
+                    disabled={wishes.state === "sending" || !wishMessage.trim()}
+                  >
+                    {wishSubmit}
+                  </button>
+                  <p className="skm-note" role="status">{wishes.feedback}</p>
+                </div>
 
-              <div className="skm-wish-list">
-                {!wishes.loaded ? (
-                  <p className="skm-wish-empty">{wishLoading}</p>
-                ) : wishes.wishes.length === 0 ? (
-                  <p className="skm-wish-empty">{wishEmpty}</p>
-                ) : (
-                  visibleWishes.map((wish) => (
-                    <article className="skm-wish" key={wish.id}>
-                      <p className="skm-wish__name">{wish.name || labels.guestFallback}</p>
-                      <p className="skm-wish__text">{wish.message}</p>
-                      <span className="skm-wish__time">{formatDotDate(wish.created_at)}</span>
-                    </article>
-                  ))
-                )}
-                {wishes.loaded && wishPages > 1 && (
-                  <div className="skm-wish-pager">
-                    <button
-                      type="button"
-                      onClick={() => setWishPage((page) => Math.max(0, page - 1))}
-                      disabled={wishPage === 0}
-                      aria-label={pagerPrevLabel}
-                    >
-                      <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-                    </button>
-                    <span>{`${wishPage + 1} / ${wishPages}`}</span>
-                    <button
-                      type="button"
-                      onClick={() => setWishPage((page) => Math.min(wishPages - 1, page + 1))}
-                      disabled={wishPage >= wishPages - 1}
-                      aria-label={pagerNextLabel}
-                    >
-                      <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </section>
+                <div className="skm-wish-list">
+                  {!wishes.loaded ? (
+                    <p className="skm-wish-empty">{wishLoading}</p>
+                  ) : wishes.wishes.length === 0 ? (
+                    <p className="skm-wish-empty">{wishEmpty}</p>
+                  ) : (
+                    visibleWishes.map((wish) => (
+                      <article className="skm-wish" key={wish.id}>
+                        <p className="skm-wish__name">{wish.name || labels.guestFallback}</p>
+                        <p className="skm-wish__text">{wish.message}</p>
+                        <span className="skm-wish__time">{formatDotDate(wish.created_at)}</span>
+                      </article>
+                    ))
+                  )}
+                  {wishes.loaded && wishPages > 1 && (
+                    <div className="skm-wish-pager">
+                      <button
+                        type="button"
+                        onClick={() => setWishPage((page) => Math.max(0, page - 1))}
+                        disabled={wishPage === 0}
+                        aria-label={pagerPrevLabel}
+                      >
+                        <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                      </button>
+                      <span>{`${wishPage + 1} / ${wishPages}`}</span>
+                      <button
+                        type="button"
+                        onClick={() => setWishPage((page) => Math.min(wishPages - 1, page + 1))}
+                        disabled={wishPage >= wishPages - 1}
+                        aria-label={pagerNextLabel}
+                      >
+                        <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
 
             {/* Turut Mengundang */}
             {honored.length > 0 && (
