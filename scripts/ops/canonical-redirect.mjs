@@ -102,6 +102,26 @@ function rule(expression, description) {
   }
 }
 
+// Permanent alias: organizer.aksaraa.com is a natural host people type, but it
+// is not a couple slug on either origin (Biznet's Caddy wildcard rewrites it to
+// /w/organizer -> 404). Keep this rule in every write so `remove` (failback to
+// Biznet) never deletes it.
+const ORGANIZER_RULE = {
+  action: "redirect",
+  action_parameters: {
+    from_value: {
+      status_code: 302,
+      target_url: { value: "https://wedding.aksaraa.com/organizer" },
+      preserve_query_string: true,
+    },
+  },
+  expression: 'http.host eq "organizer.aksaraa.com" or http.host eq "organizer.wedding.aksaraa.com"',
+  description: "Organizer portal alias: organizer[.wedding].aksaraa.com -> wedding.aksaraa.com/organizer",
+  enabled: true,
+}
+
+const CANONICAL_DESC = "OUTAGE: canonical guest hosts -> the .wedding alias on the standby"
+
 async function call(url, init) {
   const res = await fetch(url, {
     ...init,
@@ -146,7 +166,11 @@ const commands = {
   },
 
   async test() {
-    await put([rule('http.host eq "zz-uji.aksaraa.com"', "TEST ONLY: validates the redirect target on an unused host")])
+    await put([
+      rule('http.host eq "zz-uji.aksaraa.com"', "TEST ONLY: validates the redirect target on an unused host"),
+      ORGANIZER_RULE,
+      rule(fullExpression, CANONICAL_DESC),
+    ])
     console.log(`
 ✓ test rule installed for zz-uji.aksaraa.com (no real traffic)
 
@@ -158,7 +182,7 @@ Install the real scope with "apply".`)
   },
 
   async apply() {
-    await put([rule(fullExpression, "OUTAGE: canonical guest hosts -> the .wedding alias on the standby")])
+    await put([ORGANIZER_RULE, rule(fullExpression, CANONICAL_DESC)])
     console.log(`
 ✓ redirect installed for canonical guest hosts
 
@@ -178,9 +202,11 @@ Remove with: node scripts/ops/canonical-redirect.mjs remove`)
 
   async remove() {
     // DELETE on the entrypoint is refused for a DNS-scoped token (10405), so
-    // empty the ruleset instead: an empty entrypoint redirects nothing.
-    await put([])
-    console.log("\n✓ redirect removed — canonical links resolve through DNS again\n")
+    // rewrite the ruleset: drop only the canonical outage rule and keep the
+    // permanent organizer alias.
+    await put([ORGANIZER_RULE])
+    console.log("\n✓ outage redirect removed — canonical links resolve through DNS again")
+    console.log("  (organizer.aksaraa.com redirect kept)\n")
   },
 }
 
