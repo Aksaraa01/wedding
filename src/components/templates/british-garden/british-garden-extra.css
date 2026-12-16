@@ -584,6 +584,13 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
   max-width:100%;
   overflow-wrap:break-word;
 }
+.british-garden-root .activity-head .activity-date{
+  color:var(--text-secondary);
+  font-family:var(--body-text-family);
+  font-size:12.5px;
+  font-weight:500;
+  line-height:1.4;
+}
 .british-garden-root .activity-head .activity-time{font-size:14px;line-height:1.45}
 .british-garden-root .event-details{
   width:100%;
@@ -596,6 +603,9 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 .british-garden-root .activity-content .event-city{font-size:12px;line-height:1.45}
 .british-garden-root .activity-content .event-address{font-size:12px;line-height:1.5;overflow-wrap:break-word;word-break:normal}
 .british-garden-root .activity-content .event-link{font-size:13px}
+
+/* ── couple: tighter gap between the portrait and the parents' names ────── */
+.british-garden-root .couple-preview{margin-bottom:24%}
 
 /* ── gift: reference accordion (plain detail + copy icon) ────────────────── */
 .british-garden-root .bg-gift{gap:24px}
