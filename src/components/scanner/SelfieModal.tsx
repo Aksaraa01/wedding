@@ -27,6 +27,8 @@ export default function SelfieModal({
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const uploadAbortRef = useRef<AbortController | null>(null)
+  const UPLOAD_TIMEOUT_MS = 15000
 
   const [facing, setFacing] = useState<"user" | "environment">("user")
   const [countdown, setCountdown] = useState<number | null>(null)
@@ -98,6 +100,8 @@ export default function SelfieModal({
     void start(facing)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
+      uploadAbortRef.current?.abort()
+      uploadAbortRef.current = null
       if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop())
       streamRef.current = null
       restartRef.current = null
@@ -138,19 +142,28 @@ export default function SelfieModal({
     let sy = (vh - visH) / 2
     let sw = visW
     let sh = visH
-    // 1080x1440 HD capture (3:4). Frame overlay scales proportionally;
-    // output stays well under the 2MB upload cap at q0.85.
-    canvas.width = 1080
-    canvas.height = 1440
-    const targetAspect = canvas.width / canvas.height
-    if (sw / sh > targetAspect) {
-      const sw2 = sh * targetAspect
-      sx += (sw - sw2) / 2
-      sw = sw2
+    // Portrait keeps the 3:4 photobook frame (1080x1440). Landscape captures
+    // match the live preview's aspect ratio (1440px on the long edge) so the
+    // photo never gets cropped to portrait and loses its left/right sides
+    // after it is taken.
+    if (Ew > Eh) {
+      canvas.width = 1440
+      canvas.height = Math.max(1, Math.round(1440 * Eh / Ew))
     } else {
-      const sh2 = sw / targetAspect
-      sy += (sh - sh2) / 2
-      sh = sh2
+      canvas.width = 1080
+      canvas.height = 1440
+    }
+    const targetAspect = canvas.width / canvas.height
+    if (Math.abs(sw / sh - targetAspect) > 0.002) {
+      if (sw / sh > targetAspect) {
+        const sw2 = sh * targetAspect
+        sx += (sw - sw2) / 2
+        sw = sw2
+      } else {
+        const sh2 = sw / targetAspect
+        sy += (sh - sh2) / 2
+        sh = sh2
+      }
     }
     const ctx = canvas.getContext("2d")
     if (!ctx) return
@@ -204,6 +217,10 @@ export default function SelfieModal({
     }
     setUploading(true)
     setUploadError("")
+    uploadAbortRef.current?.abort()
+    const controller = new AbortController()
+    uploadAbortRef.current = controller
+    const timeout = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS)
     try {
       const file = new File([capturedBlob], `selfie-${Date.now()}.jpg`, { type: "image/jpeg" })
       const form = new FormData()
@@ -211,17 +228,41 @@ export default function SelfieModal({
       form.append("guest_id", guestId)
       form.append("wedding_profile_id", weddingProfileId)
       form.append("source", "selfie")
-      const res = await fetch("/api/guest-photos/upload", { method: "POST", body: form })
+      const res = await fetch("/api/guest-photos/upload", { method: "POST", body: form, signal: controller.signal })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Gagal mengunggah foto")
       onDone(true)
     } catch (err: any) {
-      setUploadError(err?.message || "Gagal mengunggah foto. Coba lagi atau lewati.")
+      const aborted = err?.name === "AbortError"
+      setUploadError(
+        aborted
+          ? "Unggah terlalu lama. Periksa koneksi lalu coba lagi, atau lewati foto."
+          : err?.message || "Gagal mengunggah foto. Coba lagi atau lewati."
+      )
       setUploading(false)
+    } finally {
+      clearTimeout(timeout)
+      if (uploadAbortRef.current === controller) uploadAbortRef.current = null
     }
   }
 
-  if (!open) return null
+  const skipCaptured = () => {
+    uploadAbortRef.current?.abort()
+    uploadAbortRef.current = null
+    setUploading(false)
+    onDone(false)
+  }
+
+  const renderCoupleName = () => {
+    const display = coupleName || "Aksaraa"
+    const parts = display.split(" & ")
+    if (parts.length < 2) return display
+    return (
+      <>
+        {parts[0]} <span style={{ color: "#B34E3F" }}>&amp;</span> {parts.slice(1).join(" & ")}
+      </>
+    )
+  }
 
   if (!open) return null
 
@@ -284,14 +325,25 @@ export default function SelfieModal({
         {/* Couple name/date plate (preview) */}
         {!camError && !capturedSrc && (
           <div
-            className="absolute bottom-[max(96px,calc(env(safe-area-inset-bottom)+72px))] left-0 right-0 px-4 py-2.5 flex flex-col items-center gap-1 z-10"
-            style={{ backgroundColor: "rgba(252,248,241,.97)", borderTop: "1px solid rgba(184,149,105,.85)", boxShadow: "0 -14px 34px rgba(20,10,8,.25)" }}
+            className="absolute bottom-[max(96px,calc(env(safe-area-inset-bottom)+72px))] left-0 right-0 flex flex-col items-center z-10"
+            style={{ backgroundColor: "rgba(252,248,241,.97)", borderTop: "1px solid rgba(184,149,105,.85)", boxShadow: "0 -14px 34px rgba(20,10,8,.25)", padding: "2vmin 6vw", gap: "1.2vmin" }}
           >
-            <span style={{ width: 4, height: 4, backgroundColor: "#b89569", transform: "rotate(45deg)" }} />
-            <span className="font-serif tracking-widest whitespace-nowrap max-w-full overflow-hidden text-ellipsis" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: "#4f1519", fontSize: "clamp(12px, 3.6vw, 16px)" }}>
-              {coupleName || "Aksaraa"}
+            <div className="flex items-center" style={{ gap: "1.1vmin" }}>
+              <span style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif", fontWeight: 700, fontSize: "1.5vmin", lineHeight: 1.25, letterSpacing: "0.22em", color: "#B34E3F" }}>
+                THE WEDDING OF
+              </span>
+              {endDate && (
+                <>
+                  <span style={{ width: "0.4vmin", height: "0.4vmin", minWidth: 3, minHeight: 3, backgroundColor: "#b89569", transform: "rotate(45deg)", flex: "none" }} />
+                  <span style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif", fontWeight: 600, fontSize: "1.8vmin", lineHeight: 1.25, letterSpacing: "0.1em", color: "#6b2b2d" }}>
+                    {endDate}
+                  </span>
+                </>
+              )}
+            </div>
+            <span className="w-full text-center whitespace-nowrap overflow-hidden text-ellipsis" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 600, lineHeight: 1.25, color: "#4f1519", fontSize: "3vmin" }}>
+              {renderCoupleName()}
             </span>
-            <span className="text-[10px] tracking-widest" style={{ color: "#6b2b2d" }}>{endDate}</span>
           </div>
         )}
       </div>
@@ -375,6 +427,12 @@ export default function SelfieModal({
               className="w-full max-w-md mx-auto bg-white/15 backdrop-blur-md text-white border border-white/20 py-3 rounded-full font-sans text-[11px] uppercase tracking-widest font-bold hover:bg-white/25 transition-colors disabled:opacity-50"
             >
               Ulangi
+            </button>
+            <button
+              onClick={skipCaptured}
+              className="w-full max-w-md mx-auto text-white/75 hover:text-white py-2 text-[10px] uppercase tracking-widest font-bold transition-colors"
+            >
+              Lewati Foto &amp; Lanjutkan
             </button>
           </>
         )}
