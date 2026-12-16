@@ -7,9 +7,10 @@ Ditautkan dari `docs/standby-fly.md` dan bagian Deploy di `AGENTS.md`.
 > Status 16 Des 2026: Langkah 0 (§2) **selesai** — kode standby sudah ada di
 > `origin/main` dan `origin/prod` (`ops/fly/fly.toml`, `scripts/ops/standby.sh`,
 > `src/components/InvitationPaused.tsx`, `scripts/ops/failover.mjs`
-> terverifikasi ada di kedua branch). Tabel status §1 dan §8 butir 4 adalah
-> snapshot 15 Des dan sudah tidak akurat pada dua poin itu; sisa dokumen
-> tetap berlaku sebagai runbook.
+> terverifikasi ada di kedua branch). §1 diperbarui 16 Des 2026; audit
+> paritas failback (nol feature gap) ada di §4.3. Worktree standby kini
+> permanen di `~/development/standby-build` (dipindah 16 Des 2026 dari temp
+> macOS).
 
 Selama origin utama (Biznet VPS `103.93.135.176`) mati, dokumen ini menggantikan
 alur deploy di `AGENTS.md`. Setelah Biznet pulih, alur normal `AGENTS.md` berlaku
@@ -38,27 +39,32 @@ lagi, ditambah bagian "Failover rutin" di bawah agar Fly tetap sinkron.
    `.ops-state/failover-latest.json` dan tidak pernah ditimpa nilai standby.
 6. **Deploy ke origin yang sedang tidak melayani lebih dulu.** Smoke-test di sana,
    baru deploy origin yang sedang menerima tamu.
+7. **Failback hanya dari bukti paritas (§4.3).** Fitur yang naik ke Fly selama
+   Biznet mati selalu lewat `prod` (§0.2), jadi tidak ada commit liar di Fly.
+   Sebelum DNS kembali, paritas commit/secret/schema dibuktikan read-only —
+   VPS tidak pernah menerima build yang tertinggal dari Fly.
 
 ---
 
-## 1. Kondisi saat dokumen ini dibuat
+## 1. Kondisi terkini (diperbarui 16 Des 2026; snapshot asli 15 Des ditandai)
 
 | Hal | Status |
 |---|---|
-| Biznet `103.93.135.176` | mati (SSH/HTTP/TLS timeout dari 2 jaringan; edge Biznet hidup) |
+| Biznet `103.93.135.176` | **masih mati per 16 Des 2026** (SSH outage; `wedding-stg`/`wp`/`cdn` tak terjangkau; edge Cloudflare hidup). Snapshot asli: mati dari 2 jaringan |
 | `wedding.aksaraa.com` + `*.wedding.aksaraa.com` | DNS ke Fly `66.241.125.46`, `origin: standby` |
-| `wp.aksaraa.com`, `cdn`, `education`, `staging`, `wedding-stg` | 522 — tetap di Biznet |
+| `wp.aksaraa.com`, `cdn`, `staging`, `wedding-stg` | tak terjangkau — tetap di Biznet (mati). `education.aksaraa.com` kini **menjawab (HTTP 307)** per 16 Des — tidak lagi 522 seperti snapshot 15 Des |
 | Canonical redirect `*.aksaraa.com` → `*.wedding.aksaraa.com` | terpasang di Cloudflare edge |
 | Profil WP di standby | halaman maintenance 200 (bukan undangan) |
 | Worker di Fly | mati (`STANDBY_ORIGIN=1`): WP sync, project completion, CS re-engage |
-| Fly image | `deployment-01M9STZS78659B5J4Q4C9AG488`, machine `e820794ce46128` (sin), `autostop=on` |
-| Fly build live | commit `d4f05af5` (branch `feat/fly-standby`), `buildId _ThnuoPvsokzKps4sZTvQ` |
+| Fly image | `deployment-01M9YPFV1CA8A578ZPT26B6EM9` (16 Des), machine `e820794ce46128` (sin). Snapshot asli: `deployment-01M9STZS78659B5J4Q4C9AG488` |
+| Fly build live | commit `0debb320` = tip `origin/prod` (16 Des 2026, `buildId 9_c_Wk2R4BbocLUIbMysH`). Snapshot asli: `d4f05af5` di `feat/fly-standby` |
 | Kode standby di `origin/prod` | **SUDAH ADA (diperbarui 16 Des 2026)** — snapshot asli 15 Des: BELUM ADA, hanya di `feat/fly-standby` (9 commit di atas `prod`; tip `c2cd8b66` hanya mengubah skrip redirect, app tidak berubah). Langkah 0 (§2) kini selesai di `main` dan `prod` |
-| `origin/main` | 755 commit di depan `prod`; hanya `src/app/w/[slug]/page.tsx` yang overlap dengan commit standby |
+| `origin/main` / `origin/prod` | tip `3f7c2eaf` / `0debb320` (16 Des 2026). Snapshot asli: `main` 755 commit di depan `prod`, satu-satunya overlap standby di `page.tsx` |
 | Working tree utama | branch `wip/organizer-local-20261212-2133` (stale) — **jangan build/deploy dari sini**; hanya ambil `.env.*` darinya |
-| `.ops-state/` | hanya ada di worktree `standby-build` (gitignored, berisi snapshot DNS + `standby-secrets.json` chmod 600) |
+| `.ops-state/` | di worktree permanen `~/development/standby-build/.ops-state` (gitignored; `standby-secrets.json` 600, direktori 700; berisi snapshot DNS + secret standby) |
 
-> **Konsekuensi penting:** `origin/prod` belum memuat `src/proxy.ts` host routing,
+> **Konsekuensi penting (historis — sudah selesai lewat Langkah 0):** saat
+> dokumen dibuat `origin/prod` belum memuat `src/proxy.ts` host routing,
 > `InvitationPaused`, `wpPostCache` timeout, `ops/fly/*`, atau skrip failover.
 > Build dari `origin/prod` lalu mengirimnya ke Fly akan menghilangkan perilaku
 > standby (host `{slug}.wedding.aksaraa.com` tidak dirutekan). Karena itu Langkah 0
@@ -96,7 +102,7 @@ sebelum menyentuh branch `prod`.
 
 ```bash
 export DEVELOPER_DIR=/Library/Developer/CommandLineTools
-WT="/private/var/folders/h9/00699n8j5_72btn55c8dfg400000gn/T/opencode/standby-build"
+WT="/Users/delanataliamalau/development/standby-build"
 
 # 1. amankan branch standby (4 commit terakhir belum di-push)
 git -C "$WT" push origin feat/fly-standby
@@ -182,7 +188,7 @@ dari `ENV_ROOT`, bukan dari worktree `/tmp`:
 ```bash
 export DEVELOPER_DIR=/Library/Developer/CommandLineTools
 REPO_MAIN="/Users/delanataliamalau/development/Wedding Experience"
-WT="/private/var/folders/h9/00699n8j5_72btn55c8dfg400000gn/T/opencode/standby-build"
+WT="/Users/delanataliamalau/development/standby-build"
 export ENV_ROOT="$REPO_MAIN"
 ```
 
@@ -375,7 +381,53 @@ memastikan yang diuji benar-benar VPS.
 Baru setelah itu deploy Fly (atau sudah sama), lalu urus kembali ke Biznet
 (Bagian 5).
 
-### 4.3 Migrasi database (berlaku di semua fase)
+### 4.3 Audit paritas wajib sebelum kembali ke Biznet (nol feature gap)
+
+Jalankan audit **read-only** ini sebelum §5.1 dinyatakan hijau. Prinsipnya
+(§0.7): selama outage fitur hanya naik lewat `prod` (§0.2/§3), jadi Fly tidak
+pernah punya commit di luar `prod` — audit ini membuktikannya berdasarkan
+bukti live, bukan asumsi. Baseline terakhir terverifikasi **16 Des 2026**
+(commit live Fly == tip `origin/prod` `0debb320`; secret Fly hanya pasangan
+standby/shared; `check-schema` hijau) — selalu verifikasi ulang saat flip,
+jangan pakai angka baseline sebagai bukti.
+
+1. **Commit live Fly == tip `origin/prod`.** Ambil commit dari
+   `/api/health/env` Fly (token = `CRON_SECRET` standby, §4.2) dan bandingkan
+   dengan `git rev-parse origin/prod`. Harus sama persis. Fly tertinggal =
+   deploy ulang dari `prod` (§3.3); Fly **mendahului** `prod` = berhenti dan
+   selidiki — ada commit di luar release train.
+2. **Nama secret Fly ⊆ nama secret runtime prod.** Daftar nama (bukan nilai)
+   dari `~/.fly/bin/flyctl secrets list -a aksaraa-wedding-standby` vs nama di
+   `.env.runtime.prod` + nama di `.env.production` VPS via SSH
+   (`grep -o '^[A-Za-z_][A-Za-z0-9_]*' …`). Per 16 Des Fly hanya punya
+   `CRON_SECRET` (pasangan standby: nama sama, nilai beda by design),
+   `SUPABASE_SERVICE_ROLE_KEY` (shared), dan `WP_INTERNAL_SECRET` (ada juga
+   di VPS). Secret fitur yang hanya ada di Fly = gap: tambahkan nama itu ke
+   env VPS sebelum deploy §4.2.
+3. **`check-schema --env prod` hijau.** Catatan 16 Des: 5 versi migrasi sudah
+   *applied* di DB prod tetapi file-nya belum ada di tree `prod`
+   (`20261213000000`, `20261214000000`–`…00003`; `…00004` wish sudah di
+   `prod`). Runtime aman (expand/contract, §4.4), tetapi pick file migrasi
+   tersebut ke `prod` agar checkout lengkap sebelum build failback.
+4. **Deploy artefak `origin/prod` terkini ke VPS (§4.2, non-aktif)** dan
+   buktikan commit + fingerprint anon VPS == Fly lewat `/api/health/env`.
+   Langkah inilah yang menarik fitur era-outage ke disk Biznet — jangan flip
+   DNS dari build lama yang masih di disk VPS.
+5. **Smoke fitur era-outage di Biznet** (read-only, di atas): toggle Wedding
+   Wish (`7af90623`), check-in event-gate + e-pass read-only (`47881731`,
+   `77c88c7b`), scanner slug case-insensitive (`0ea1eb1a`), fix kartu
+   mempelai Noir (`26fcb1fd`). Canary tamu: `/w/rafi-novi` **tanpa** `?to=`
+   (dengan `?to=` tidak dikenal memang 404 karena `guest_link_strict` —
+   perilaku lama, bukan gap).
+6. **WP drain.** Di VPS worker hidup lagi (tanpa `STANDBY_ORIGIN`, §5.4 butir
+   2). Periksa antrean `wp_sync_jobs` yang menumpuk selama outage dan drain
+   secara terkontrol; pastikan Fly tetap tidak ikut memprosesnya
+   (`STANDBY_ORIGIN=1` tidak diubah, §5.3).
+7. Baru §5.2. Jika satu langkah gagal: perbaiki di origin yang non-aktif,
+   ulangi audit dari langkah 1. Tidak ada jalan pintas "flip dulu, paritas
+   belakangan".
+
+### 4.4 Migrasi database (berlaku di semua fase)
 
 - VPS dan Fly menulis ke Supabase produksi yang sama.
 - Terapkan migrasi ke Supabase prod **sebelum** deploy kode: `supabase link --project-ref ylmgorryxzpdckkebnr` lalu `supabase db push` (perhatikan aturan versi unik & repair di `AGENTS.md`).
@@ -392,6 +444,8 @@ sama sehingga failover berikutnya tinggal ubah DNS.
 
 ### 5.1 Prasyarat
 
+- [ ] Audit paritas §4.3 hijau (commit Fly == `origin/prod`, nama secret,
+      schema, smoke fitur era-outage, antrean WP siap di-drain di VPS).
 - [ ] Biznet menjawab (SSH + HTTP/TLS; cek dari dua jaringan, bukan hanya Mac —
       port 80 bisa palsu "open" karena middlebox ISP).
 - [ ] VPS sudah menjalankan **commit prod yang sama dengan Fly** — buktikan lewat
@@ -576,11 +630,12 @@ Cek tidak ada pekerjaan ganda: di Fly worker mati (log tidak menjalankan
 4. **Selesai 16 Des 2026:** dokumen dipindahkan ke repo sebagai
    `docs/standby-deploy.md` dan ditautkan dari `docs/standby-fly.md` + bagian
    Deploy `AGENTS.md`.
-5. **Path sementara.** Worktree `/private/var/folders/.../standby-build` dan
-   `/tmp/build-prod` bisa hilang saat reboot/pembersihan; `.ops-state` berisi
-   snapshot DNS + secret standby (gitignored). Sebelum menyerahkan ke agent lain,
-   pastikan lokasinya diketahui (atau buat worktree permanen + salin `.ops-state`
-   dengan izin `chmod -R go-rwx`).
+5. **Selesai 16 Des 2026:** worktree standby permanen di
+   `~/development/standby-build` (bukan lagi temp macOS; `.ops-state` di
+   dalamnya, direktori 700, `standby-secrets.json` 600). Yang masih temporer
+   dan memang dibuat ulang per deploy: worktree build (`/tmp/build-prod`)
+   dan worktree `prod` di temp (`wt-prod-reconcile`, §3.1) — keduanya
+   recreatable dari git, tidak menyimpan state unik.
 
 ---
 
@@ -609,7 +664,7 @@ Cek tidak ada pekerjaan ganda: di Fly worker mati (log tidak menjalankan
 # preamble (wajib di setiap shell/agent):
 export DEVELOPER_DIR=/Library/Developer/CommandLineTools
 REPO_MAIN="/Users/delanataliamalau/development/Wedding Experience"
-WT="/private/var/folders/h9/00699n8j5_72btn55c8dfg400000gn/T/opencode/standby-build"
+WT="/Users/delanataliamalau/development/standby-build"
 export ENV_ROOT="$REPO_MAIN"
 
 # --- keadaan ---
@@ -634,6 +689,7 @@ node scripts/ops/failover.mjs to-fly --apply
 node scripts/ops/canonical-redirect.mjs test && node scripts/ops/canonical-redirect.mjs apply
 
 # --- kembali ke Biznet (Fly tetap hidup) ---
+# WAJIB: audit paritas §4.3 hijau dulu (commit Fly == prod, secret names, schema)
 node scripts/ops/failover.mjs to-biznet --apply
 node scripts/ops/canonical-redirect.mjs remove
 # jangan hapus Fly app/machine/cert/secret/snapshot
