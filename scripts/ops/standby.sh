@@ -49,7 +49,7 @@ load_env() { # load_env .env.build.prod .env.runtime.prod …
 
 need_fly_token() {
   if [ -z "${FLY_API_TOKEN:-}" ] && [ -f "$ENV_ROOT/.env.local.prod" ]; then
-    FLY_API_TOKEN="$(sed -n 's/^FLY_API_TOKEN=//p' "$ENV_ROOT/.env.local.prod" | head -1 | tr -d '\r"')"
+    FLY_API_TOKEN="$(sed -n 's/^FLY_API_TOKEN=//p' "$ENV_ROOT/.env.local.prod" | head -1 | tr -d "\r\"'")"
     export FLY_API_TOKEN
   fi
   [ -n "${FLY_API_TOKEN:-}" ] || die "FLY_API_TOKEN is not set (add it to .env.local.prod or the environment)"
