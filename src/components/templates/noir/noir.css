@@ -609,6 +609,18 @@
   transform: translate3d(0, 100px, 0);
 }
 
+/* Couple-card lines (name, parents, Instagram) sit at most ~56px above the
+   bottom edge of the overflow:hidden couple section (40px wrap padding +
+   16px card padding). A 100px rise pushes the last line fully outside that
+   clip, so its IntersectionObserver never fires and it stays invisible
+   forever — the bride's parents line was the casualty. Keep the rise small
+   inside the card so every line stays inside the clip while it animates.
+   This rule must stay above the `.aos-animate` rule below: equal
+   specificity, so the animated state (translate 0) wins by order. */
+.noir-root .couple-details [data-aos="fade-up"] {
+  transform: translate3d(0, 16px, 0);
+}
+
 .noir-root [data-aos="fade-down"] {
   transform: translate3d(0, -100px, 0);
 }
