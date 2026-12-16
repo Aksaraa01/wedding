@@ -188,7 +188,9 @@ async function handleGalleryUpload(
   return NextResponse.json({ photo: result.photo, dedup: !!result.dedup, used, quota })
 }
 
-export async function POST(req: NextRequest) {
+const UPLOAD_ROUTE_TIMEOUT_MS = 12000
+
+async function handleUploadPost(req: NextRequest) {
   try {
     await ensureBucket()
 
@@ -264,7 +266,9 @@ export async function POST(req: NextRequest) {
 
     const ext = file.name.split(".").pop() || "jpg"
     const name = `${guest_id}-${Date.now()}.${ext}`
-    const imageUrl = await uploadFile(file, "guest-photos", name)
+    // Selfie check-in must not wait on thumbnail derivatives; the original is
+    // already stored and the kiosk should return to the queue immediately.
+    const imageUrl = await uploadFile(file, "guest-photos", name, { deferThumbnails: isSelfie })
 
     const caption = (((formData.get("caption") as string | null) || "").trim()).slice(0, MAX_CAPTION) || null
 
@@ -288,5 +292,27 @@ export async function POST(req: NextRequest) {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err)
     return NextResponse.json({ error: message }, { status: 500 })
+  }
+}
+
+export async function POST(req: NextRequest) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    const work = handleUploadPost(req)
+    const timeout = new Promise<NextResponse>((resolve) => {
+      timer = setTimeout(
+        () => resolve(NextResponse.json({ error: "Unggah terlalu lama. Coba lagi atau lewati foto." }, { status: 504 })),
+        UPLOAD_ROUTE_TIMEOUT_MS
+      )
+    })
+    const result = await Promise.race([work, timeout])
+    // If the timeout won, let the in-flight work settle without an unhandled rejection.
+    void work.catch(() => {})
+    return result
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err)
+    return NextResponse.json({ error: message }, { status: 500 })
+  } finally {
+    if (timer) clearTimeout(timer)
   }
 }

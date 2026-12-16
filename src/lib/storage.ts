@@ -366,7 +366,12 @@ function limitForFolder(folder: string, mime: string) {
   return 5 * 1024 * 1024
 }
 
-export async function uploadFile(file: File, folder: string, name: string) {
+export async function uploadFile(
+  file: File,
+  folder: string,
+  name: string,
+  options?: { deferThumbnails?: boolean }
+) {
   const guestPhoto = isGuestPhotoFolder(folder) && isImageFile(file)
 
   let body: File | Buffer = file
@@ -409,7 +414,17 @@ export async function uploadFile(file: File, folder: string, name: string) {
   )
   if (error) throw error
 
-  if (contentType.startsWith("image/")) await generateThumbnails(body, path)
+  if (contentType.startsWith("image/")) {
+    if (options?.deferThumbnails) {
+      // Derivatives are best-effort and must not keep the check-in photo
+      // upload waiting (or hanging) while the event is live.
+      void generateThumbnails(body, path).catch((err) => {
+        console.warn("[storage] deferred thumbnail generation failed:", err instanceof Error ? err.message : String(err))
+      })
+    } else {
+      await generateThumbnails(body, path)
+    }
+  }
   return getPublicUrl(path)
 }
 
