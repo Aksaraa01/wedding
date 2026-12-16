@@ -214,10 +214,10 @@ export default function LedDisplay({ params }: { params: Promise<{ slug: string 
   const spotShown = pinned.slice(safeSpot * SPOT_SIZE, safeSpot * SPOT_SIZE + SPOT_SIZE)
 
   const allApproved = [...pinned, ...others]
-  const hashtag = coupleName ? `#${coupleName.replace(/[^a-zA-Z0-9]/g, "")}` : ""
 
   const row1 = allApproved.length > 0 ? allApproved : []
   const row2 = allApproved.length > 0 ? [...allApproved].reverse() : []
+  const marqueeSeconds = Math.max(120, Math.ceil((allApproved.length * 464) / 28))
 
   const renderCard = (wish: Wish) => (
     <div key={wish.id} className="wish-card w-[380px] md:w-[440px] min-h-[200px] md:min-h-[220px] rounded-2xl p-6 md:p-7 flex flex-col justify-between shrink-0 shadow-sm border border-[#E8DCDB]/80 bg-white/90">
@@ -314,12 +314,11 @@ export default function LedDisplay({ params }: { params: Promise<{ slug: string 
           <p className="font-serif italic text-lg md:text-2xl lg:text-3xl text-[#7E3B42] font-medium tracking-wide mb-0.5" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
             The Wedding of
           </p>
-          <h1 className="text-3xl md:text-5xl lg:text-[4.2rem] leading-none text-[#5B242A] font-normal tracking-tight" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
+          <h1 className="px-6 md:px-24 lg:px-48 text-3xl md:text-5xl lg:text-[4.2rem] leading-none text-[#5B242A] font-normal tracking-tight break-words text-balance" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
             {groomDisplay} {brideDisplay && <><span className="italic text-[#7E3B42] text-2xl md:text-4xl lg:text-5xl" style={{ fontFamily: '"Playfair Display", serif' }}>&amp;</span> {brideDisplay}</>}
           </h1>
         </div>
         <div className="absolute right-6 md:right-14 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-end text-right select-none opacity-80 pointer-events-none">
-          {hashtag && <span className="font-sans text-xs font-semibold tracking-[0.2em] text-[#5B242A] uppercase">{hashtag}</span>}
           {dateLabel && <span className="font-sans italic text-sm text-[#7E3B42] tracking-wider mt-0.5" style={{ fontFamily: '"Cormorant Garamond", serif' }}>{dateLabel}</span>}
         </div>
       </header>
@@ -390,20 +389,20 @@ export default function LedDisplay({ params }: { params: Promise<{ slug: string 
                 </div>
               ) : (
                 <div className="marquee-row-wrapper overflow-hidden flex select-none">
-                  <div className="marquee-track flex gap-4 md:gap-6 shrink-0" style={{ animation: "marqueeLeft 75s linear infinite" }}>
+                  <div className="marquee-track flex gap-4 md:gap-6 shrink-0" style={{ animation: `marqueeLeft ${marqueeSeconds}s linear infinite` }}>
                     {row1.map((w, i) => renderMarqueeCard(w, i))}
                   </div>
-                  <div className="marquee-track flex gap-4 md:gap-6 shrink-0 ml-4 md:ml-6" aria-hidden="true" style={{ animation: "marqueeLeft 75s linear infinite" }}>
+                  <div className="marquee-track flex gap-4 md:gap-6 shrink-0 ml-4 md:ml-6" aria-hidden="true" style={{ animation: `marqueeLeft ${marqueeSeconds}s linear infinite` }}>
                     {row1.map((w, i) => renderMarqueeCard(w, i + 1000))}
                   </div>
                 </div>
               )}
 
               <div className="marquee-row-wrapper overflow-hidden flex select-none">
-                <div className="marquee-track flex gap-4 md:gap-6 shrink-0" style={{ animation: "marqueeRight 80s linear infinite" }}>
+                <div className="marquee-track flex gap-4 md:gap-6 shrink-0" style={{ animation: `marqueeRight ${marqueeSeconds}s linear infinite` }}>
                   {(row2.length > 0 ? row2 : row1).map((w, i) => renderMarqueeCard(w, i))}
                 </div>
-                <div className="marquee-track flex gap-4 md:gap-6 shrink-0 ml-4 md:ml-6" aria-hidden="true" style={{ animation: "marqueeRight 80s linear infinite" }}>
+                <div className="marquee-track flex gap-4 md:gap-6 shrink-0 ml-4 md:ml-6" aria-hidden="true" style={{ animation: `marqueeRight ${marqueeSeconds}s linear infinite` }}>
                   {(row2.length > 0 ? row2 : row1).map((w, i) => renderMarqueeCard(w, i + 2000))}
                 </div>
               </div>
