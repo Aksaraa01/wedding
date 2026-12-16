@@ -662,13 +662,7 @@ export default function BritishGarden(profile: TemplateProps) {
                   </div>
                   <div className="couple-details" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="180">
                     <Ornaments nodes={[ORNS["couple-wrap"][0]]} />
-                    {profile.groom_parents ? (
-                      <p className="couple-parents">
-                        {t("sonOf", lang)}
-                        <br />
-                        {profile.groom_parents}
-                      </p>
-                    ) : null}
+                    {profile.groom_parents ? <p className="couple-parents">{profile.groom_parents}</p> : null}
                   </div>
                 </div>
 
@@ -703,13 +697,7 @@ export default function BritishGarden(profile: TemplateProps) {
                   </div>
                   <div className="couple-details" data-aos="fade-up" data-aos-duration="1100" data-aos-delay="180">
                     <Ornaments nodes={[ORNS["couple-wrap"][2]]} />
-                    {profile.bride_parents ? (
-                      <p className="couple-parents">
-                        {t("daughterOf", lang)}
-                        <br />
-                        {profile.bride_parents}
-                      </p>
-                    ) : null}
+                    {profile.bride_parents ? <p className="couple-parents">{profile.bride_parents}</p> : null}
                   </div>
                 </div>
               </div>
@@ -753,7 +741,15 @@ export default function BritishGarden(profile: TemplateProps) {
                           </div>
                         </div>
                         <div className="activity-wrap same-location">
-                          {list.map((session, index) => (
+                          {list.map((session, index) => {
+                            const sessionParts = dateParts(
+                              session.date || (dateKey === "__none" ? undefined : dateKey),
+                              lang
+                            )
+                            const sessionDate = sessionParts
+                              ? `${sessionParts.weekday}, ${sessionParts.day}${sessionParts.ord} ${sessionParts.month} ${sessionParts.year}`
+                              : ""
+                            return (
                             <div className="activity-item" key={`${dateKey}-${index}`}>
                               <div className="frame-wrap">
                                 <Ornaments nodes={[ORNS["agenda-wrap"][1 + (index % 2) * 2]]} />
@@ -773,6 +769,7 @@ export default function BritishGarden(profile: TemplateProps) {
                                 <div className="activity-content-inner no-scrollbar">
                                   <div className="activity-head">
                                     <h3 className="activity-title">{session.name || t("weddingEventFallback", lang)}</h3>
+                                    {sessionDate ? <p className="activity-date">{sessionDate}</p> : null}
                                     {session.time ? <p className="activity-time">{session.time}</p> : null}
                                   </div>
                                   <div className="event-details no-scrollbar">
@@ -793,7 +790,8 @@ export default function BritishGarden(profile: TemplateProps) {
                                 </div>
                               </div>
                             </div>
-                          ))}
+                            )
+                          })}
                         </div>
                       </div>
                     )

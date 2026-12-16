@@ -258,3 +258,14 @@ The music button now uses the Sandhya vinyl artwork: a translucent blurred
 circle holding a spinning record (grooves + white label) and a tonearm that
 drops onto the disc while the track plays (`is-playing`) and lifts when paused.
 Bottom-left placement is unchanged; reduced motion disables only the spin.
+
+### Couple + event polish (2026-12-16)
+
+- Removed the static "Son of" / "Daughter of" i18n labels from the couple
+  parent blocks; only `groom_parents` / `bride_parents` render (the keys stay
+  in `i18n.ts` for other templates).
+- Every event card now shows its own date line (`sessions[].date`, formatted
+  like the section heading) under the event title; the date-group heading is
+  unchanged, so events on different days each get the right date.
+- `.couple-preview` bottom margin tightened from 30% to 24% so the parents'
+  names sit just below the hanging willow ornament (no overlap).
