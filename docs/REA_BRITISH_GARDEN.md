@@ -269,3 +269,16 @@ Bottom-left placement is unchanged; reduced motion disables only the spin.
   unchanged, so events on different days each get the right date.
 - `.couple-preview` bottom margin tightened from 30% to 24% so the parents'
   names sit just below the hanging willow ornament (no overlap).
+
+### Wishes name field, send icon, gift arrow (2026-12-17)
+
+- Wishes now always renders the guest-name field (read-only while the guest is
+  identified, editable otherwise) like the other in-house templates; it is no
+  longer hidden for a resolved `guest_id` (the demo preview kept a demo guest
+  id, so the name field vanished there).
+- The send button uses a clean 14 px filled paper-plane glyph; the previous
+  hand-copied outline path rendered inconsistently at 14 px. The button also
+  exposes `copy.submit` as its accessible label.
+- The gift accordion chevron starts pointing down and rotates 180° on open
+  (standard expand/collapse direction), instead of the previous inverted
+  border-triangle pair.
