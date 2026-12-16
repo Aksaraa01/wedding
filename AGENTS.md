@@ -546,6 +546,13 @@ their stored copy until they edit it.
 The VPS has 2GB RAM and CANNOT run `next build`. Build locally, ship the build
 output, then restart PM2 — all handled by `npm run deploy`.
 
+While Biznet is down and `wedding.aksaraa.com` is served by the Fly standby
+(`/api/health` → `origin: "standby"`), follow `docs/standby-deploy.md` instead:
+that runbook replaces this section until the VPS is back, and keeps Fly in sync
+with prod afterwards. Staging verification then runs locally (standalone
+against the staging Supabase), because `wedding-stg.aksaraa.com` is on the same
+dead VPS.
+
 **Order is commit → push → build:env → deploy.** The guard refuses an unpushed HEAD, dirty tree, or bundle whose `RELEASE.json`/anon-key fingerprint does not match the target env.
 
 ```bash

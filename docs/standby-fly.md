@@ -5,6 +5,10 @@ A second place that can serve `wedding.aksaraa.com`, `*.wedding.aksaraa.com` and
 second production: it receives no traffic until a DNS record is flipped, and it
 is reverted with one command.
 
+Deploy and failover procedure while Biznet is down — and keeping Fly in sync
+after it recovers — lives in `docs/standby-deploy.md`. That runbook replaces
+the normal deploy flow in `AGENTS.md` until the VPS is back.
+
 ## What it is (and is not)
 
 | | Biznet VPS (prod) | Fly standby |
