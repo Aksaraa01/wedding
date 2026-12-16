@@ -613,11 +613,11 @@ body:has(.british-garden-root .bg-lightbox){overflow:hidden}
 .british-garden-root .bank-btn-accordion p.bank-btop-txt{font-size:16px;font-weight:500;line-height:1.4}
 .british-garden-root .bg-gift__chev{
   width:0;height:0;background:none;border:0;border-left:6px solid transparent;
-  border-right:6px solid transparent;border-bottom:8px solid currentColor;
-  transform:none;transition:transform .3s ease;
+  border-right:6px solid transparent;border-top:8px solid currentColor;
+  transform:rotate(0deg);transition:transform .3s ease;
 }
 .british-garden-root .bg-gift__account.is-open .bg-gift__chev{
-  border-bottom:0;border-top:8px solid currentColor;transform:none;
+  transform:rotate(180deg);
 }
 .british-garden-root .bg-gift__detail{
   background:transparent;border:0;border-radius:0;
