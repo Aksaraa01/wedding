@@ -223,13 +223,22 @@ export async function PUT(  req: NextRequest,
       // Re-publishing must not revive it — only Ops can reset the flag.
       const { data: gate } = await supabaseAdmin
         .from("wedding_profiles")
-        .select("invitation_disabled_at")
+        .select("invitation_disabled_at, payment_status")
         .eq("id", id)
         .maybeSingle()
       if ((gate as { invitation_disabled_at?: string | null } | null)?.invitation_disabled_at) {
         return NextResponse.json(
           { error: "Masa aktif undangan ini telah berakhir. Hubungi tim Aksaraa untuk mengaktifkan kembali." },
           { status: 409 }
+        )
+      }
+      if ((gate as { payment_status?: string | null } | null)?.payment_status === "UNPAID") {
+        return NextResponse.json(
+          {
+            error: "Undangan belum dapat dikonfirmasi karena pembayaran belum selesai. Hubungi tim Aksaraa via WhatsApp untuk bantuan.",
+            code: "PAYMENT_REQUIRED",
+          },
+          { status: 402 }
         )
       }
 
