@@ -30,6 +30,17 @@ const WEEKDAYS: Record<"id" | "en", string[]> = {
 
 const pad2 = (value: number) => String(value).padStart(2, "0")
 
+// Normalize "YYYY-MM-DD" and longer ISO values to the same local day key so a
+// session matches the cover date regardless of any trailing time part.
+function dateKey(value?: string | null): string {
+  const raw = String(value || "").trim()
+  if (!raw) return ""
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`
+  const d = new Date(raw)
+  return isNaN(d.getTime()) ? raw : `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+}
+
 function calendarCells(date: Date): { day: number; current: boolean }[] {
   const first = new Date(date.getFullYear(), date.getMonth(), 1)
   const offset = (first.getDay() + 6) % 7 // Monday-first, like the reference
@@ -59,10 +70,17 @@ export default function JazzVintage(profile: TemplateProps) {
     () => (profile.sessions || []).filter((session) => session && (session.name || session.venue || session.date)),
     [profile.sessions]
   )
-  const target = useMemo(
-    () => countdownTarget(profile.sessions, profile.estimated_wedding_date),
-    [profile.sessions, profile.estimated_wedding_date]
-  )
+  // The invitation's main date is the cover date (estimated_wedding_date,
+  // falling back to the first session only when the couple hasn't set one).
+  // Save the Date must follow that date, never an earlier first event.
+  const coverDateValue = (profile.estimated_wedding_date || sessions[0]?.date || "").trim()
+  const saveDateSession = useMemo(() => {
+    if (!coverDateValue) return undefined
+    const key = dateKey(coverDateValue)
+    const match = sessions.find((session) => dateKey(session.date) === key)
+    return match || { date: coverDateValue }
+  }, [coverDateValue, sessions])
+  const target = useMemo(() => countdownTarget([], coverDateValue), [coverDateValue])
   const targetMs = target ? target.getTime() : 0
   const [now, setNow] = useState<number | null>(null)
   useEffect(() => {
@@ -111,10 +129,10 @@ export default function JazzVintage(profile: TemplateProps) {
   const hasVideo = !!video && gates.video !== false && profile.video_section_visible !== false
 
 
-  const coverDate = formatDotDate(profile.estimated_wedding_date || sessions[0]?.date)
-  const closingDate = formatDotDate(profile.estimated_wedding_date || sessions[0]?.date)
+  const coverDate = formatDotDate(coverDateValue)
+  const closingDate = formatDotDate(coverDateValue)
   const monthLabel = target ? formatIdDate(target.toISOString(), lang).replace(/^\d+\s+/, "") : ""
-  const eventTime = (sessions[0]?.time || "").trim()
+  const eventTime = (saveDateSession?.time || "").trim()
 
   const heroPhoto = coverPhoto(profile)
   const groomPortrait = groomPhoto(profile.groom_photo_url)
@@ -283,7 +301,7 @@ export default function JazzVintage(profile: TemplateProps) {
 
   const waHref = `https://wa.me/${AKSARAA_WA_NUMBER}?text=${encodeURIComponent(t("weddingInvitationByAksaraa", lang))}`
   const closingMessage = (tc.closing_message || "").trim() || t("closingMessageDefault", lang)
-  const gcal = gcalLink(sessions[0], groom, bride)
+  const gcal = saveDateSession ? gcalLink(saveDateSession, groom, bride) : ""
   const cells = target ? calendarCells(target) : []
   const selectedDay = target ? target.getDate() : -1
   const giftTabs = accounts.length > 0 && !!giftAddress
@@ -411,7 +429,7 @@ export default function JazzVintage(profile: TemplateProps) {
               <span>{bride}</span>
             </p>
             <p className="jv-welcome__date">
-              {formatIdDate(profile.estimated_wedding_date || sessions[0]?.date, lang)}
+              {formatIdDate(coverDateValue, lang)}
             </p>
             <p className="jv-welcome__hashtag">{hashtagLabel}</p>
             <span className="jv-welcome__flourish" aria-hidden="true" />
