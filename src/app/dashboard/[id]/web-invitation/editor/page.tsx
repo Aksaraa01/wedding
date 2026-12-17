@@ -332,6 +332,7 @@ function EditorInner({ id }: { id: string }) {
   const [feedbackSubmissions, setFeedbackSubmissions] = useState<any[]>([])
   const [feedbackLoading, setFeedbackLoading] = useState(true)
   const [showPaymentGate, setShowPaymentGate] = useState(false)
+  const [showConfirmPaywall, setShowConfirmPaywall] = useState(false)
   const [showFeedbackGate, setShowFeedbackGate] = useState(false)
   const [initialLoading, setInitialLoading] = useState(true)
   const [gates, setGates] = useState<RowGates>({
@@ -1403,12 +1404,23 @@ function EditorInner({ id }: { id: string }) {
     setReviewMode(false)
   }, [])
 
+  const isPaymentUnpaid = ((profile as any)?.payment_status ?? (data as any)?.payment_status ?? null) === "UNPAID"
+  const activationCoupleLabel = (profile ? resolveCoupleName(profile) : "") || "saya"
+  const activationSlug = profile?.slug || ""
+  const activationWaHref = waLink(
+    `Halo Aksaraa Wedding, saya ingin menyelesaikan pembayaran untuk mengaktifkan undangan ${activationCoupleLabel}${activationSlug ? ` (${activationSlug})` : ""}. Mohon dibantu prosesnya.`
+  )
+
   // Final confirmation from the review screen: mark published, then show the
   // feedback upsell popup (choose). No re-sync needed — edits are locked
   // during review so the preview already matches the server data.
   const finalizePublish = useCallback(async () => {
-    setPublishing(true)
     setReviewError("")
+    if (isPaymentUnpaid) {
+      setShowConfirmPaywall(true)
+      return
+    }
+    setPublishing(true)
     try {
       const res = await fetch(`/api/dashboard/${id}/web-invitation`, {
         method: "PUT",
@@ -1417,6 +1429,10 @@ function EditorInner({ id }: { id: string }) {
       })
       if (!res.ok) {
         const payload = await res.json().catch(() => ({} as any))
+        if (res.status === 402 || (payload as any)?.code === "PAYMENT_REQUIRED") {
+          setShowConfirmPaywall(true)
+          return
+        }
         const blocked = Array.isArray((payload as any)?.incomplete) ? (payload as any).incomplete : []
         if (res.status === 422 && blocked.length > 0) {
           setReviewError(`Masih ada konten yang belum lengkap: ${blocked.map((s: any) => s.label).join(", ")}. Kembali ke edit untuk melengkapi.`)
@@ -1436,7 +1452,7 @@ function EditorInner({ id }: { id: string }) {
     } finally {
       setPublishing(false)
     }
-  }, [id])
+  }, [id, isPaymentUnpaid])
 
   const openPublishConfirm = () => {
     if (isPublished || reviewMode) return
@@ -3880,6 +3896,88 @@ function EditorInner({ id }: { id: string }) {
               >
                 Nanti Saja
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showConfirmPaywall && (
+        <div
+          className="fixed inset-0 z-[95] bg-[#2C2A29]/55 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirmPaywallTitle"
+          onClick={() => setShowConfirmPaywall(false)}
+        >
+          <div
+            className="relative w-full max-w-[420px] overflow-hidden rounded-[28px] border border-[#EADFD4] bg-[#FFFDF9] shadow-[0_30px_80px_-20px_rgba(44,42,41,.55)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#B34E3F] via-[#A84436] to-[#8D2E20] px-6 pb-8 pt-7 text-center text-white">
+              <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" />
+              <div className="pointer-events-none absolute -left-12 bottom-0 h-28 w-28 rounded-full bg-[#F2C9A0]/15" />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPaywall(false)}
+                aria-label="Tutup"
+                className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white/90 transition-colors hover:bg-white/25"
+              >
+                <span className="material-symbols-outlined text-[19px]">close</span>
+              </button>
+              <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 shadow-inner">
+                <span className="material-symbols-outlined text-[28px]">payments</span>
+              </span>
+              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#F6D9B8]">Satu Langkah Lagi</p>
+              <h3 id="confirmPaywallTitle" className="mt-2 font-headline-md text-[24px] leading-tight text-white">
+                Undangan siap,<br />tinggal aktifkan
+              </h3>
+            </div>
+            <div className="px-6 pb-6 pt-5">
+              <p className="text-center text-[13px] leading-relaxed text-[#5C5550]">
+                Pratinjau final kamu sudah tersimpan dan siap memukau tamu undangan. Selesaikan pembayaran agar undangan bisa segera diaktifkan.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-700">
+                  <span className="material-symbols-outlined text-[13px]">check_circle</span>
+                  Pratinjau final siap
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[10px] font-semibold text-amber-700">
+                  <span className="material-symbols-outlined text-[13px]">schedule</span>
+                  Menunggu pembayaran
+                </span>
+              </div>
+              <div className="mt-5 rounded-2xl border border-[#EADFD4] bg-[#FAF7F2] p-4 text-left">
+                <div className="flex items-start gap-3">
+                  <span className="material-symbols-outlined mt-0.5 text-[20px] text-[#B34E3F]">chat</span>
+                  <div>
+                    <p className="text-[12px] font-semibold text-[#2C2A29]">Tim Aksaraa siap bantu prosesnya</p>
+                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#6B625B]">
+                      Klik tombol di bawah untuk chat konsultan via WhatsApp. Setelah pembayaran terverifikasi, undangan bisa langsung kamu konfirmasi.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5 space-y-3">
+                <a
+                  href={activationWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#B34E3F] to-[#9E3B2D] px-5 py-4 text-center text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_14px_28px_-14px_rgba(179,78,63,.8)] transition-all hover:from-[#9E3B2D] hover:to-[#8D2E20] active:scale-[0.99]"
+                >
+                  <span className="material-symbols-outlined text-[19px]">chat</span>
+                  Chat Konsultan via WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPaywall(false)}
+                  className="w-full rounded-2xl border border-[#E2D9CF] bg-white px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2C2A29] transition-colors hover:bg-[#FAF7F2]"
+                >
+                  Kembali ke Pratinjau
+                </button>
+              </div>
+              <p className="mt-4 text-center text-[10.5px] leading-relaxed text-[#8C827A]">
+                Undangan belum aktif sampai konfirmasi selesai. <span className="font-semibold text-[#B34E3F]">Butuh bantuan?</span> Kami siap membantu.
+              </p>
             </div>
           </div>
         </div>
