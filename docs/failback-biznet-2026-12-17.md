@@ -122,3 +122,43 @@ DB is the shared Supabase prod project on both origins (`check-schema` green via
   revoke the stray Fly token copy noted in `~/.env.ops` history if still valid.
 - WhatsApp gateway (`aksaraa-cs-wa-real`) remains stopped on the VPS — restore
   separately (session re-pair) when needed; education WA bot likewise.
+
+---
+
+## Follow-up (18 Dec 2026): WP invitation must stay on the slug host
+
+**Symptom:** on a guest's phone browser, opening
+`dalbir-pinky.wedding.aksaraa.com/?to=…` ended with the address bar on
+`https://wp.aksaraa.com/dalbir-pinky/?to=…` instead of staying on the slug host
+with the WP page inside the iframe.
+
+**Diagnosis:** server side was correct on every origin (Biznet pre-outage,
+Fly standby, Biznet post-failback): `/w/[slug]` returns 200 with the WP page in a
+full-viewport iframe (`src/app/w/[slug]/page.tsx`, unchanged between `bf24f5e0`
+and `806cee42` except the standby gate). No frame-busting script exists in the
+WP stack (mu-plugin, WeddingPress, Elementor, inline scripts all audited —
+only benign editor-mode `window.top` reads). Desktop Chromium also stays on the
+slug host after clicking "Open Invitation". The top-frame navigation happens
+only in the guest's mobile browser flow (link/popup tap inside the frame
+promoted to top-level).
+
+**Fix:** `sandbox` on both WP iframes in `w/[slug]` (active post + demo
+fallback) and the editor preview iframe, deliberately **without**
+`allow-top-navigation`:
+
+```
+sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals"
+```
+
+**Verified live** (Biznet, `1979d148`): load → top URL stays slug; click
+"Open Invitation" → popup closes, content interactive; deliberate
+`top.location` attempt inside the frame → blocked by the browser
+("Unsafe attempt to initiate navigation…"), top URL unchanged; guestbook
+fetch inside the frame → 200; nested YouTube embed loads.
+
+**Released via the normal train:** main `adb67569`, prod `1979d148`;
+staging rehearsal + ledger verify (`2583084a` corrects an entry first recorded
+against a stale local `prod` ref), deployed to Fly standby first, then Biznet.
+Note for future agents: `release:verify --ref prod` resolves the **local**
+`prod` branch — fetch and confirm it points at `origin/prod` before use, or
+pass `--commit <full-sha>`.
