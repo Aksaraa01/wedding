@@ -4653,7 +4653,7 @@ export default function AntrianDetail({ id }: { id: string }) {
                     )}
                   </InvAccordion>
 
-                  <InvAccordion secKey="wish" icon="favorite" label="WEDDING WISH" {...invAccProps("wish")}>
+                  <InvAccordion secKey="wish" icon="favorite" label="WEDDING WISH" {...invAccProps("wish")} omit={!invIsInhouseTpl}>
                     {invEditing && invForm ? (
                       <div className="mt-6 space-y-4">
                         <div className="p-4 border border-outline-variant rounded-lg bg-surface-container-lowest">
