@@ -1508,6 +1508,7 @@ body:has(.il-root.is-locked) {
   right: 12px;
   bottom: 14%;
   font-family: var(--il-display);
+  font-weight: 700;
   font-size: clamp(1.15rem, 6vw, 1.85rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
