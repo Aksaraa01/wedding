@@ -259,7 +259,9 @@ body:has(.il-root.is-locked) {
   justify-content: center;
   overflow: hidden;
   background: var(--il-paper-3);
-  padding: 88px 24px;
+  /* Asymmetric padding shifts the centred cover block down 50px so the
+     monogram, kicker and names sit below the photo's focal point. */
+  padding: 138px 24px 38px;
 }
 
 .il-cover__photo {
@@ -1509,8 +1511,12 @@ body:has(.il-root.is-locked) {
   font-size: clamp(1.15rem, 6vw, 1.85rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #fff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  color: #ad3836;
+  /* The closing plate is a grayscale photograph; a soft light halo keeps
+     the deep-red names legible over both dark and light areas. */
+  text-shadow:
+    0 0 10px rgba(255, 255, 255, 0.85),
+    0 2px 18px rgba(255, 255, 255, 0.55);
 }
 
 .il-hashtag {
