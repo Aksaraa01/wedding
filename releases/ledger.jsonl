@@ -558,3 +558,4 @@
 {"at":"2026-12-22T04:02:23.853Z","state":"picked","env":"prod","by":"askaraamini","picks":["752b6ad36a0ccf00f7d18e0dd70afb2477a58dca"],"short":"752b6ad","note":"picked 1 commit(s) onto prod"}
 {"at":"2026-12-22T04:05:46.999Z","state":"picked","env":"prod","by":"askaraamini","picks":["6fe24ca8"],"short":"6fe24ca8","note":"picked 1 commit(s) onto prod"}
 {"at":"2026-12-22T04:10:55.906Z","sha":"71b92d4cf8bf1db9c5f052f63abb4fea778b07aa","short":"71b92d4","env":"staging","state":"staged","purpose":"rehearsal","by":"runner","buildId":"wmGfZYikQ83YuB6KzC9wf","branch":"prod"}
+{"at":"2026-12-22T04:11:44.864Z","sha":"71b92d4cf8bf1db9c5f052f63abb4fea778b07aa","short":"71b92d4","env":"staging","state":"verified","by":"askaraamini","note":"prod-branch rehearsal on staging (prod 71b92d4c): WP iframe allow-forms + Linux deploy stamp fix; staging bundle contains allow-forms; staging has no WP couple profile for live UI test","branch":"prod"}
