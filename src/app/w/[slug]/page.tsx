@@ -551,7 +551,9 @@ export default async function WeddingInvitation({
     // URL stays on wedding.aksaraa.com instead of redirecting to wp.aksaraa.com.
     // The sandbox deliberately omits allow-top-navigation: framed WP content
     // (scripts or link clicks, esp. mobile browsers) must never navigate the
-    // top frame to wp.aksaraa.com. Scripts/forms/popups keep working.
+    // top frame to wp.aksaraa.com. allow-forms is REQUIRED: without it browsers
+    // drop the submit event entirely, so the WeddingPress guestbook/wish form
+    // (and RSVP inside the kit) silently fails to send.
     // A floating QR (Prestige qr_code_book) + RSVP dock overlays it for the guest.
     return (
       <>
@@ -560,7 +562,7 @@ export default async function WeddingInvitation({
             src={wpUrl}
             title="Undangan Pernikahan"
             allow="autoplay; fullscreen"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals"
             style={{ width: "100%", height: "100%", border: "none", display: "block" }}
           />
         </div>
@@ -602,7 +604,7 @@ export default async function WeddingInvitation({
     return (
       <>
         <div style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", background: "#fff" }}>
-          <iframe src={wpUrl} title="Undangan Pernikahan" allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals" style={{ width: "100%", height: "100%", border: "none", display: "block" }} />
+          <iframe src={wpUrl} title="Undangan Pernikahan" allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals" style={{ width: "100%", height: "100%", border: "none", display: "block" }} />
         </div>
         <InvitationOpenedTracker guestId={guestContext?.id} />
         {((guestContext?.id) || (!linkStrict && !!to)) && (

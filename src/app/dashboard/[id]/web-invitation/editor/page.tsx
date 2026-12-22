@@ -1735,7 +1735,7 @@ function EditorInner({ id }: { id: string }) {
           src={previewFrame.src}
           className="w-full h-full border-0"
           title="Pratinjau"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals"
           onLoad={handleIframeLoad}
           onError={handleIframeError}
         />
