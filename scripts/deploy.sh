@@ -200,7 +200,12 @@ sync_public() {
 # node_modules is identical between builds. Fingerprint the traced tree (file
 # list + sizes) and skip the whole 1100-file / 47 MB transfer when it matches.
 nm_stamp() {
-  ( cd .next/standalone/node_modules && find . -type f | LC_ALL=C sort | xargs stat -f '%N:%z' 2>/dev/null | shasum | cut -d' ' -f1 )
+  if [ "$(uname -s)" = "Darwin" ]; then
+    ( cd .next/standalone/node_modules && find . -type f | LC_ALL=C sort | xargs stat -f '%N:%z' 2>/dev/null | shasum | cut -d' ' -f1 )
+  else
+    # GNU stat/sha1sum (CI runner is Linux); same '<path>:<size>' shape as the macOS branch.
+    ( cd .next/standalone/node_modules && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 stat -c '%n:%s' | sha1sum | cut -d' ' -f1 )
+  fi
 }
 NM_STAMP="$(nm_stamp)"
 NM_REMOTE="$(ssh "${SSH_OPTS[@]}" "$SERVER" "cat '$REMOTE/.next/standalone/node_modules/.deploy-stamp' 2>/dev/null" 2>/dev/null || true)"
