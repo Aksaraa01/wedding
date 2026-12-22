@@ -1,0 +1,163 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Environment to build and deploy"
+        required: true
+        type: choice
+        default: staging
+        options:
+          - staging
+          - prod
+      dry_run:
+        description: "Build + pre-deploy guard only (no upload, no restart)"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    name: ${{ inputs.target }} ${{ inputs.dry_run && '(dry run)' || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TARGET: ${{ inputs.target }}
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target == 'prod' && 'prod' || 'main' }}
+          fetch-depth: 0
+
+      - name: Refresh remote refs
+        run: |
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
+          echo "HEAD $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-ref HEAD)"
+          echo "DEPLOYED_SHA_SHORT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Write build/runtime env (prod)
+        if: inputs.target == 'prod'
+        env:
+          ENV_BUILD: ${{ secrets.ENV_BUILD_PROD }}
+          ENV_RUNTIME: ${{ secrets.ENV_RUNTIME_PROD }}
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s\n' "$ENV_BUILD" > .env.build.prod
+          printf '%s\n' "$ENV_RUNTIME" > .env.runtime.prod
+          if [ -n "$PROD_DB_PASSWORD" ]; then
+            printf 'SUPABASE_DB_PASSWORD=%s\n' "$PROD_DB_PASSWORD" >> .env.runtime.prod
+          fi
+          test -s .env.build.prod && test -s .env.runtime.prod
+
+      - name: Write build/runtime env (staging)
+        if: inputs.target == 'staging'
+        env:
+          ENV_BUILD: ${{ secrets.ENV_BUILD_STAGING }}
+          ENV_RUNTIME: ${{ secrets.ENV_RUNTIME_STAGING }}
+        run: |
+          umask 077
+          printf '%s\n' "$ENV_BUILD" > .env.build.staging
+          printf '%s\n' "$ENV_RUNTIME" > .env.runtime.staging
+          test -s .env.build.staging && test -s .env.runtime.staging
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/aksaraa_deploy"
+          chmod 600 "$RUNNER_TEMP/aksaraa_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          echo "SSH_KEY=$RUNNER_TEMP/aksaraa_deploy" >> "$GITHUB_ENV"
+          ssh -i "$RUNNER_TEMP/aksaraa_deploy" -o BatchMode=yes -o ConnectTimeout=20 askaraa@103.93.135.176 'echo ssh-ok'
+
+      - name: Prod schema gate fallback (only when PROD_DB_PASSWORD is not set)
+        if: inputs.target == 'prod'
+        env:
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+        run: |
+          if [ -n "$PROD_DB_PASSWORD" ]; then
+            echo "PROD_DB_PASSWORD is set - build:env runs the real schema check"
+            exit 0
+          fi
+          LIVE_COMMIT="$(ssh -i "$SSH_KEY" -o BatchMode=yes askaraa@103.93.135.176 'cat /var/www/aksara-wedding/.next/standalone/RELEASE.json' | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{process.stdout.write(JSON.parse(s).commit)})")"
+          echo "live prod commit: $LIVE_COMMIT"
+          git cat-file -e "${LIVE_COMMIT}^{commit}"
+          CHANGED="$(git diff --name-only "$LIVE_COMMIT" HEAD -- supabase/migrations | tr '\n' ' ')"
+          if [ -n "$CHANGED" ]; then
+            echo "::error::Migrations differ from live prod ($CHANGED). Add the PROD_DB_PASSWORD secret so check-schema can verify them, or apply the migrations first."
+            exit 1
+          fi
+          echo "Migration files are identical to live prod - DB schema check is not needed for this build"
+          echo "SKIP_SCHEMA=--skip-schema-check" >> "$GITHUB_ENV"
+
+      - name: Build (${{ inputs.target }})
+        run: npm run build:env -- --env "$TARGET" $SKIP_SCHEMA
+
+      - name: Pre-deploy guard (dry run)
+        if: inputs.dry_run
+        env:
+          GUARD_BRANCH: ${{ inputs.target == 'prod' && 'prod' || 'main' }}
+          GUARD_REF: ${{ inputs.target == 'prod' && 'ylmfgorryxzpdckkebnr' || 'jclolnjkjhyjilvymagr' }}
+        run: node scripts/predeploy-guard.mjs --target "$TARGET" --branch "$GUARD_BRANCH" --ref "$GUARD_REF"
+
+      - name: Deploy (${{ inputs.target }})
+        if: ${{ !inputs.dry_run }}
+        run: bash scripts/deploy.sh --target "$TARGET"
+
+      - name: Record deploy in ledger on main
+        if: ${{ success() && !inputs.dry_run }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- releases/ledger.jsonl; then
+            echo "ledger unchanged"
+            exit 0
+          fi
+          git diff -U0 -- releases/ledger.jsonl | grep '^+{' | sed 's/^+//' > "$RUNNER_TEMP/ledger.new" || true
+          if [ ! -s "$RUNNER_TEMP/ledger.new" ]; then
+            echo "no new ledger lines found"
+            exit 0
+          fi
+          git checkout -- releases/ledger.jsonl
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -B ledger-record origin/main
+            while IFS= read -r line; do
+              grep -qxF "$line" releases/ledger.jsonl || echo "$line" >> releases/ledger.jsonl
+            done < "$RUNNER_TEMP/ledger.new"
+            if git diff --quiet -- releases/ledger.jsonl; then
+              echo "ledger already contains the entry"
+              exit 0
+            fi
+            git add releases/ledger.jsonl
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore(release): record ${TARGET} deploy ${DEPLOYED_SHA_SHORT}"
+            if git push origin HEAD:main; then
+              echo "ledger recorded on main"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::could not push ledger entry to main"
