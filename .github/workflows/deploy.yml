@@ -11,6 +11,14 @@ on:
         options:
           - staging
           - prod
+      source_branch:
+        description: "Branch to build for staging (prod target always uses prod; pick prod to rehearse a prod release on staging)"
+        required: false
+        type: choice
+        default: main
+        options:
+          - main
+          - prod
       dry_run:
         description: "Build + pre-deploy guard only (no upload, no restart)"
         required: false
@@ -31,17 +39,18 @@ jobs:
     timeout-minutes: 45
     env:
       TARGET: ${{ inputs.target }}
+      BRANCH: ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }}
     steps:
       - name: Checkout target branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target == 'prod' && 'prod' || 'main' }}
+          ref: ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }}
           fetch-depth: 0
 
       - name: Refresh remote refs
         run: |
           git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
-          echo "HEAD $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-ref HEAD)"
+          echo "HEAD $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-ref HEAD) (target=$TARGET branch=$BRANCH)"
           echo "DEPLOYED_SHA_SHORT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
 
       - name: Setup Node 22
@@ -113,8 +122,8 @@ jobs:
           echo "Migration files are identical to live prod - DB schema check is not needed for this build"
           echo "SKIP_SCHEMA=--skip-schema-check" >> "$GITHUB_ENV"
 
-      - name: Build (${{ inputs.target }})
-        run: npm run build:env -- --env "$TARGET" $SKIP_SCHEMA
+      - name: Build (${{ inputs.target }} from ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }})
+        run: npm run build:env -- --env "$TARGET" --branch "$BRANCH" $SKIP_SCHEMA
 
       - name: Restore next-env.d.ts touched by next build
         run: |
@@ -124,13 +133,12 @@ jobs:
       - name: Pre-deploy guard (dry run)
         if: inputs.dry_run
         env:
-          GUARD_BRANCH: ${{ inputs.target == 'prod' && 'prod' || 'main' }}
           GUARD_REF: ${{ inputs.target == 'prod' && 'ylmfgorryxzpdckkebnr' || 'jclolnjkjhyjilvymagr' }}
-        run: node scripts/predeploy-guard.mjs --target "$TARGET" --branch "$GUARD_BRANCH" --ref "$GUARD_REF"
+        run: node scripts/predeploy-guard.mjs --target "$TARGET" --branch "$BRANCH" --ref "$GUARD_REF"
 
       - name: Deploy (${{ inputs.target }})
         if: ${{ !inputs.dry_run }}
-        run: bash scripts/deploy.sh --target "$TARGET"
+        run: bash scripts/deploy.sh --target "$TARGET" --branch "$BRANCH"
 
       - name: Record deploy in ledger on main
         if: ${{ success() && !inputs.dry_run }}
