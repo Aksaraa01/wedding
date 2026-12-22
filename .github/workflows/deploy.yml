@@ -116,6 +116,11 @@ jobs:
       - name: Build (${{ inputs.target }})
         run: npm run build:env -- --env "$TARGET" $SKIP_SCHEMA
 
+      - name: Restore next-env.d.ts touched by next build
+        run: |
+          git checkout -- next-env.d.ts 2>/dev/null || true
+          git status --short
+
       - name: Pre-deploy guard (dry run)
         if: inputs.dry_run
         env:
