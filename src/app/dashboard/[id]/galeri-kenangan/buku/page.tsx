@@ -294,7 +294,7 @@ function CoverPage({ couple }: { couple: Couple }) {
         {(couple.dateLabel || couple.venue) && (
           <div className="mt-[15px] flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             {couple.dateLabel && (
-              <span style={{ ...SERIF, fontSize: 20, color: INK, lineHeight: 1.25 }}>{couple.dateLabel}</span>
+              <span style={{ ...BODY, fontSize: 15.5, color: "#735955", lineHeight: 1.3 }}>{couple.dateLabel}</span>
             )}
             {couple.dateLabel && couple.venue && (
               <span aria-hidden="true" style={{ width: 4, height: 4, background: GOLD, transform: "rotate(45deg)", flexShrink: 0 }} />
