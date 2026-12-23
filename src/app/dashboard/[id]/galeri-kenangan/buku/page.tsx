@@ -35,6 +35,7 @@ type Entry = {
 
 type Couple = {
   coupleName: string
+  initials: string
   dateLabel: string
   timeLabel: string
   venue: string
@@ -46,6 +47,14 @@ function initialsOf(name: string): string {
   const take = (s: string) => (s.trim()[0] || "").toUpperCase()
   if (parts.length >= 2) return take(parts[0]) + take(parts[1])
   return (String(name || "").trim()[0] || "A").toUpperCase()
+}
+
+function formatEventDate(value: string | null | undefined): string {
+  const raw = (value || "").trim()
+  if (!raw) return ""
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00+07:00` : raw)
+  if (Number.isNaN(d.getTime())) return ""
+  return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })
 }
 
 // Orientation is measured client-side, before pages are built, so the layout
@@ -196,12 +205,16 @@ function Folio({ right }: { right: React.ReactNode }) {
 }
 
 function Emblem({ size, mono }: { size: number; mono: string }) {
+  const text = (mono || "").trim()
+  const fontSize = text.length > 2
+    ? Math.max(10, Math.round((size * 0.32 * 2) / text.length))
+    : Math.round(size * 0.32)
   return (
     <div
       className="rounded-full flex items-center justify-center shrink-0"
       style={{ width: size, height: size, backgroundColor: CREAM, border: "1px solid #cbb08a" }}
     >
-      <span style={{ ...SERIF, fontSize: Math.round(size * 0.32), color: INK, fontWeight: 600, letterSpacing: ".06em" }}>{mono}</span>
+      <span style={{ ...SERIF, fontSize, color: INK, fontWeight: 600, letterSpacing: ".06em", lineHeight: 1, whiteSpace: "nowrap" }}>{text || "A"}</span>
     </div>
   )
 }
@@ -278,15 +291,20 @@ function CoverPage({ couple }: { couple: Couple }) {
           {n1 && n2 && (<> <span style={{ fontStyle: "italic", color: GOLD, fontWeight: 400, padding: "0 3px" }}>&amp;</span> {n2}</>)}
         </h1>
         <div className="mt-[15px]"><Divider width={182} /></div>
-        {couple.dateLabel && <p className="mt-[15px]" style={{ ...SERIF, fontSize: 20, color: INK }}>{couple.dateLabel}</p>}
-        {couple.timeLabel && <p className="mt-1.5 text-[9.5px] uppercase font-semibold" style={{ ...SANS, letterSpacing: ".28em", color: MAROON }}>{couple.timeLabel}</p>}
-        {couple.venue && (
-          <div className="mt-2.5 flex items-center justify-center gap-2.5" style={{ color: "#735955" }}>
-            <span style={{ width: 4, height: 4, background: GOLD, transform: "rotate(45deg)" }} />
-            <span style={{ ...BODY, fontSize: 15.5 }}>{couple.venue}</span>
-            <span style={{ width: 4, height: 4, background: GOLD, transform: "rotate(45deg)" }} />
+        {(couple.dateLabel || couple.venue) && (
+          <div className="mt-[15px] flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
+            {couple.dateLabel && (
+              <span style={{ ...SERIF, fontSize: 20, color: INK, lineHeight: 1.25 }}>{couple.dateLabel}</span>
+            )}
+            {couple.dateLabel && couple.venue && (
+              <span aria-hidden="true" style={{ width: 4, height: 4, background: GOLD, transform: "rotate(45deg)", flexShrink: 0 }} />
+            )}
+            {couple.venue && (
+              <span style={{ ...BODY, fontSize: 15.5, color: "#735955", lineHeight: 1.3 }}>{couple.venue}</span>
+            )}
           </div>
         )}
+        {couple.timeLabel && <p className="mt-1.5 text-[9.5px] uppercase font-semibold" style={{ ...SANS, letterSpacing: ".28em", color: MAROON }}>{couple.timeLabel}</p>}
       </div>
     </div>
   )
@@ -297,6 +315,7 @@ function EntryPage({
   pageNo,
   pageTotal,
   coupleName,
+  coupleInitials,
   photos,
   cols,
 }: {
@@ -304,6 +323,7 @@ function EntryPage({
   pageNo: number
   pageTotal: number
   coupleName: string
+  coupleInitials: string
   photos: Photo[]
   cols: 3 | 4
 }) {
@@ -325,7 +345,7 @@ function EntryPage({
       </div>
 
       <header className="relative flex flex-col items-center pt-[18px] pb-2.5" style={{ zIndex: 10 }}>
-        <Emblem size={48} mono={initialsOf(coupleName)} />
+        <Emblem size={48} mono={coupleInitials} />
         <div className="mt-2.5 mb-3.5"><Divider width={150} /></div>
         <div
           className="w-full flex items-center gap-3.5 text-left p-3 px-4"
@@ -468,7 +488,7 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
         }
 
         let setup: { gallery_couple_name?: string; date_label?: string; start_label?: string; end_label?: string; gallery_photo_url?: string } | null = null
-        let dashProfile: { bride_name?: string; groom_name?: string; bride_full_name?: string | null; groom_full_name?: string | null; sessions?: { venue?: string }[] | null } | null = null
+        let dashProfile: { bride_name?: string; groom_name?: string; bride_full_name?: string | null; groom_full_name?: string | null; couple_initials?: string | null; estimated_wedding_date?: string | null; sessions?: { venue?: string; date?: string }[] | null } | null = null
         try {
           const [sres, dres] = await Promise.all([
             fetch(`/api/dashboard/${id}/gallery-setup`),
@@ -506,9 +526,19 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
           (dashProfile ? resolveCoupleName(dashProfile) : "") ||
           "Mempelai"
         const venue = dashProfile?.sessions?.[0]?.venue || ""
+        // Cover date follows the editor's "Tanggal Acara" under Sampul
+        // (estimated_wedding_date); gallery_start_at is only a last-resort
+        // fallback for standalone Galeri profiles without invitation data.
+        const dateLabel =
+          formatEventDate(dashProfile?.estimated_wedding_date) ||
+          formatEventDate(dashProfile?.sessions?.[0]?.date) ||
+          setup?.date_label ||
+          ""
+        const editorInitials = (dashProfile?.couple_initials || "").trim()
         setCouple({
           coupleName,
-          dateLabel: (setup as { date_label?: string } | null)?.date_label || "",
+          initials: editorInitials || initialsOf(coupleName),
+          dateLabel,
           timeLabel:
             (setup as { start_label?: string; end_label?: string } | null)?.start_label && (setup as { start_label?: string; end_label?: string } | null)?.end_label
               ? `${(setup as { start_label?: string }).start_label!.replace(":", ".")} – ${(setup as { end_label?: string }).end_label!.replace(":", ".")} WIB`
@@ -601,6 +631,7 @@ export default function BukuPage({ params }: { params: Promise<{ id: string }> }
                   pageNo={i + 2}
                   pageTotal={pageTotal}
                   coupleName={couple.coupleName}
+                  coupleInitials={couple.initials}
                   photos={c.photos}
                   cols={c.cols}
                 />
