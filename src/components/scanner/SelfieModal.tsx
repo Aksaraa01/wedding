@@ -45,6 +45,9 @@ export default function SelfieModal({
   // Start the selfie camera whenever the modal opens.
   useEffect(() => {
     if (!open) return
+    uploadAbortRef.current?.abort()
+    uploadAbortRef.current = null
+    setUploading(false)
     setCountdown(null)
     setCapturedSrc(null)
     setCapturedBlob(null)
@@ -231,6 +234,7 @@ export default function SelfieModal({
       const res = await fetch("/api/guest-photos/upload", { method: "POST", body: form, signal: controller.signal })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Gagal mengunggah foto")
+      setUploading(false)
       onDone(true)
     } catch (err: any) {
       const aborted = err?.name === "AbortError"
