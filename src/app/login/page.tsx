@@ -63,7 +63,17 @@ export default function LoginPage() {
           setError(data.error || "Gagal masuk")
           return
         }
-        router.push(`/dashboard/${data.wedding_profile_id}`)
+        const target =
+          typeof data.redirect === "string" && data.redirect && data.redirect !== "/dashboard/"
+            ? data.redirect
+            : data.wedding_profile_id
+              ? `/dashboard/${data.wedding_profile_id}`
+              : ""
+        if (!target) {
+          setError("Akun ini belum terhubung ke proyek undangan.")
+          return
+        }
+        router.push(target)
       } catch {
         setError("Terjadi kesalahan. Silakan coba lagi.")
       } finally {

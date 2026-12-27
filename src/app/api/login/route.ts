@@ -94,15 +94,59 @@ export async function POST(req: Request) {
           { status: 401 }
         )
       }
-      const { data: first } = await supabaseAdmin
+      let { data: first } = await supabaseAdmin
         .from("wedding_profiles")
         .select("id, slug, bride_name, groom_name")
         .eq("user_id", user.id)
         .order("created_at", { ascending: true })
         .limit(1)
         .maybeSingle()
-      if (first) profile = first
-      redirect = `/dashboard/${first?.id || ""}`
+
+      if (!first) {
+        // Staging copies and legacy rows can lose wedding_profiles.user_id while
+        // keeping the couple's phone number. Re-attach the matching unowned
+        // profile after the PIN check so the account can still reach its dashboard.
+        const rawPhone = String(phone || "").trim()
+        const digits = rawPhone.replace(/\D/g, "")
+        const local = normalizedPhone.replace(/^\+62/, "0")
+        const candidates = Array.from(
+          new Set(
+            [
+              normalizedPhone,
+              rawPhone,
+              digits,
+              local,
+              normalizedPhone.replace(/^\+62/, ""),
+              local.replace(/^0/, ""),
+            ].filter(Boolean),
+          ),
+        )
+        const { data: orphan } = await supabaseAdmin
+          .from("wedding_profiles")
+          .select("id, slug, bride_name, groom_name")
+          .is("user_id", null)
+          .in("whatsapp_number", candidates)
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle()
+        if (orphan) {
+          await supabaseAdmin
+            .from("wedding_profiles")
+            .update({ user_id: user.id })
+            .eq("id", orphan.id)
+            .is("user_id", null)
+          first = orphan
+        }
+      }
+
+      if (!first) {
+        return NextResponse.json(
+          { error: "Akun ini belum terhubung ke proyek undangan. Hubungi tim Aksaraa." },
+          { status: 409 }
+        )
+      }
+      profile = first
+      redirect = `/dashboard/${first.id}`
     }
 
     if (!profile && !redirect) {
