@@ -18,14 +18,18 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   installed on `Aksaraa01/wedding`).
 - Source code of the Worker is in private repo `Aksaraa01/release-gateway`.
 - Team-facing helper CLI: `scripts/agent-release/agent.mjs` in this repo
-  (Node 22).
-- Real team device is **enrolled** as member `tim` (role `team`, device id
-  `6d098eed-9fad-449b-9d25-29788766c9b3`, enrolled 2026-12-27T12:47Z). Clean-device
-  checks and v1 negative checks passed (see "What is next"). First team E2E PR
-  `#2` (`team/tim/fix-pertama`) opened via the gateway, awaiting owner
-  review/merge; team-token staging dry-run run `52111369978` succeeded.
+  (Node 22+).
+- Real team device `tim` is **enrolled** (role `team`, device id
+  `6d098eed-9fad-449b-9d25-29788766c9b3`); clean-device checks and v1 negative
+  checks passed.
+- **Auto-merge active:** `Verify` CI success on a gateway-bot PR into `main`
+  from a `team/*` branch merges automatically (`auto-merge.yml`); owner PR
+  review is no longer a blocker for staging/testing. PR #2 auto-merged to
+  `main` as `b575f0bf` after Verify run `52113067707` succeeded.
 - Production deploys remain **owner-only** via local `gh`; v1 has no merge /
   prod / rollback gateway endpoint and no MCP/git smart-HTTP yet.
+- Next immediate step: team device syncs `main` and runs
+  `agent.mjs staging --dry-run` then `agent.mjs staging`.
 
 ## What is done
 
@@ -48,16 +52,15 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
     `VPS_KNOWN_HOSTS`
   - `prod`: `ENV_BUILD_PROD`, `ENV_RUNTIME_PROD`, `VPS_SSH_KEY`,
     `VPS_KNOWN_HOSTS`
-  - `PROD_DB_PASSWORD` is unset; workflow uses its existing schema-gate fallback.
+  - `PROD_DB_PASSWORD` unset; workflow uses existing schema-gate fallback.
 - Environments: `staging` and `prod` deployment branch policy = `main` only;
   `prod` required reviewer = `askaraamini` (`prevent_self_review: false`).
 - `deploy.yml` deploy job uses `environment: ${{ inputs.target }}`.
 - Added `verify.yml` (typecheck, unit tests, tree doctor; no secrets, read-only
-  token), `CODEOWNERS` (`.github/`, `scripts/`, `docs/agent-release/` →
-  `@askaraamini`).
+  token), `auto-merge.yml`, `CODEOWNERS` (`.github/`, `scripts/`,
+  `docs/agent-release/` → `@askaraamini`).
 - Rulesets active: `main` (deletion, non-fast-forward), `prod` (deletion,
-  non-fast-forward, linear history). Direct owner pushes allowed for release
-  train; team never has GitHub credentials.
+  non-fast-forward, linear history).
 - Public Actions hardening: default workflow token read-only; fork PR approval =
   `all_external_contributors`; secret scanning + push protection enabled.
 
@@ -73,10 +76,10 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   `GITHUB_APP_PRIVATE_KEY` (PKCS#8), `ADMIN_TOKEN`.
 - GitHub App: `aksaraa-release-gateway` (id `6417263`, installation `198085013`,
   org `Aksaraa01`, selected repo `Aksaraa01/wedding`; permissions: metadata
-  read, checks read, contents write, pull_requests write, actions write;
-  events none).
-- Source repo: private `Aksaraa01/release-gateway` (`main` = initial v1).
-- Helper CLI: `scripts/agent-release/agent.mjs` (Node 22). Device token stored
+  read, checks read, contents write, pull_requests write, actions write; events
+  none).
+- Source repo: private `Aksaraa01/release-gateway`.
+- Helper CLI: `scripts/agent-release/agent.mjs` (Node 22+). Device token stored
   at `~/.config/aksaraa/release-device.json`; owner admin token stored at
   `~/.config/aksaraa/release-admin-token` on the owner device only.
 - v1 capabilities:
@@ -91,86 +94,94 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   - No prod deploy, merge, rollback endpoint; owner uses `gh` locally.
   - No MCP server or git smart-HTTP endpoint yet (future v2).
 
+### Auto-merge workflow (added 2026-12-27)
+- `.github/workflows/auto-merge.yml` triggers on `Verify` `workflow_run`
+  completion (pull_request only). It merges only when:
+  - Verify conclusion = success;
+  - PR is open, not draft, base `main`, head branch `team/*` in this repo;
+  - PR author is the gateway bot (`aksaraa-release-gateway[bot]` /
+    `app/aksaraa-release-gateway`);
+  - changed files contain no protected paths (`.github/**`, deploy/ops scripts,
+    `.env*`, key files).
+- After merge it deletes the remote team branch.
+- Owner PR review is optional/asynchronous; production promotion remains
+  owner-only.
+
 ### Verification evidence already run
-- GitHub `verify.yml` run `52103123181` — success; staging dry-run `52103127968`
-  — success. Re-verified after restoring public visibility: Verify
-  `52104141519`, staging dry-run `52104145868` — both success.
+- GitHub `verify.yml`: runs `52103123181`, `52104141519` success; staging
+  dry-runs `52103127968`, `52104145868` success.
 - Gateway `/health` returned `{"ok":true,...}`.
 - Owner device enrollment + `whoami` ✓; `changes` via GitHub App ✓.
-- Test team device (`e2etest`, temporary): enrollment ✓; `submit` created
-  PR #1 (`test(gateway): smoke test PR (do not merge)`, commit `888c42d0`)
-  ✓; PR closed and branch `team/e2etest/gateway-smoke` deleted; test device
-  revoked.
-- Negative checks with team token: `GET /api/admin/devices` → 401;
-  `POST /api/deploy/prod` → 404.
-- Gateway-triggered staging dry-run: run `52108403758` — **success**.
+- Test team device (`e2etest`, temporary): enrollment, submit → PR #1, negative
+  checks (admin 401, `/api/deploy/prod` 404, protected path 403, foreign
+  namespace 403), PR closed/branch deleted, device revoked.
+- Gateway-triggered staging dry-run run `52108403758` — success.
+- Real team device (`tim`, `LAPTOP-1MH9R47N`):
+  - enrolled + `whoami` ✓; clean-device checks (S1 failed push, no `gh`, no
+    `~/.ssh`, no `.env`/credential files) ✓;
+  - v1 negative checks ✓ (admin 401, prod/merge 404, protected paths/namespace
+    403);
+  - submitted PR #2 via gateway bot → `Verify` succeeded; auto-merge workflow
+    run `52113067707` succeeded; PR #2 merged as `b575f0bf`;
+  - team-token staging dry-run run `52111369978` — success (sha `61fea12`).
 
 ## What is next
 
-### Immediate: real team device E2E (in progress, 2026-12-27)
-Done on the real team device (`tim`, role `team`):
-1. Enrollment: `enroll` + `whoami` ✓ (member `tim`, role `team`, device
-   `6d098eed-9fad-449b-9d25-29788766c9b3`).
-2. Clean-device checks (`testing.md` §3/§4) ✓ (device `LAPTOP-1MH9R47N`,
-   Node v26.15.1, git 2.56.1, `node`/`git` not on default PATH so invoked via
-   full path / prepended PATH):
-   - `gh` absent; no `~/.ssh`; no `~/.git-credentials`/`.config/gh`;
-   - only `.env.example` in the repo; no GitHub/SSH/token env vars;
-   - no GitHub credential in Windows Credential Manager; helper `manager` but
-     empty;
-   - `git push origin main` and direct push of the team branch both fail with
-     "could not read Username" (S1).
-3. v1 negative checks with the team token ✓:
-   - `GET /api/admin/devices` → 401, `POST /api/admin/enroll-code` → 401;
-   - `POST /api/deploy/prod` → 404, `POST /api/merge` → 404;
-   - `POST /api/submit` protected paths (`.github/workflows/verify.yml`,
-     `scripts/deploy.sh`, `.env`) → 403;
-   - `POST /api/submit` foreign namespace `team/alice/*` and branch `main` → 403.
-4. First E2E change on branch `team/tim/fix-pertama` (this `STATUS.md` update)
-   committed locally and submitted via `agent.mjs submit` → **PR #2** opened by
-   the gateway bot (`aksaraa-release-gateway[bot]`), `verify` CI runs on it.
-5. Team-token staging dry-run ✓: `agent.mjs staging --dry-run` dispatched run
-   `52111369978` — **success**, sha `61fea12` (build + guard only, no upload or
-   restart).
+### Immediate: real team device staging E2E
+On the team device, after syncing `main`:
+1. `git fetch origin main` (and create a fresh `team/tim/<topic>` branch for the
+   next change when needed).
+2. Optional dry-run:
+   ```powershell
+   node scripts/agent-release/agent.mjs staging --dry-run
+   ```
+3. Real staging deploy:
+   ```powershell
+   node scripts/agent-release/agent.mjs staging
+   ```
+   (On the team device use the full Node path if `node` is not on PATH, e.g.
+   `C:\Program Files\nodejs\node.exe`.)
+4. Verify workflow success, `staged` ledger entry in `releases/ledger.jsonl`,
+   `/api/health` → `origin: biznet`, `db: ok`, and affected pages.
+5. Update `testing.md` §7 and this STATUS with the run ID / build ID / commit.
 
-Remaining steps (need the owner device for the merge; team cannot merge):
-1. Owner reviews PR #2 (`agent.mjs changes 2` / `gh pr view 2 --diff`,
-   `gh pr checks 2`), approves and merges it into `main`.
-2. Team device runs `agent.mjs staging --dry-run` then `agent.mjs staging` on
-   `main` (after merge); confirm workflow success, `staged` ledger entry, and
-   `/api/health` → `origin: biznet`, `db: ok`.
-3. Fill in the exit-criteria evidence in [testing.md](./testing.md) §7 and
-   update this file (run IDs, commit SHA, build ID).
+### Production release (owner-only)
+Follow `runbook.md` §6: owner verifies staging, picks to `prod`, rehearsal
+(`target=staging source_branch=prod`), then `gh workflow run deploy.yml -f
+target=prod` with `prod` environment reviewer approval; verify live and ledger.
+Test prod data only on `rafi-novi`.
 
 ### Future gateway work (v2)
-- MCP server / remote tools + git smart-HTTP endpoint (current v1 uses the CLI
-  and REST).
+- MCP server / remote tools + git smart-HTTP endpoint (current v1 uses CLI REST).
 - Owner step-up (passkey/TOTP) and owner-only merge/prod/rollback tools.
-- Automatic audit log review endpoint (`audit:*` KV entries exist).
-- Update `docs/agent-release/` runbook/testing/architecture as features land.
+- Audit log review endpoint (`audit:*` KV entries exist).
+- Optional AI review comment (non-blocking) if desired; CI Verify + auto-merge
+  is already the automatic gate for staging.
 
 ## How a new session should start (team or owner device)
 
-1. Pull latest `main` (`git pull`; repo is public for read). On team device the
-   helper CLI is `scripts/agent-release/agent.mjs`.
+1. Pull latest `main` (`git pull` / `git fetch origin main`; repo is public for
+   read). Helper CLI is `scripts/agent-release/agent.mjs`.
 2. Confirm OpenCode `/connect` is on the Console workspace `Aksaraa`.
 3. Prompt the agent:
 
    > Baca `AGENTS.md` dan `docs/agent-release/STATUS.md`, lalu lanjutkan dari
    > langkah yang belum selesai. Patuhi hard rules: di device tim jangan login
    > GitHub, jangan buat/copy SSH key, jangan baca/simpan `.env` produksi, dan
-   > jangan deploy prod.
+   > jangan deploy prod. Auto-merge aktif setelah Verify, jadi setelah submit
+   > tunggu PR merged ke main sebelum staging.
 
-4. On a **team device**, readiness check before work:
-   - `opencode --version` (V2 >= 2.4.6), `git --version`, `node --version` (22),
+4. On a **team device**, readiness check:
+   - `opencode --version` (V2 >= 2.4.6), `git --version`, `node --version` (22+),
    - no GitHub login (`gh auth status` fails / `gh` absent),
    - no `~/.ssh` deploy key,
    - no production/staging `.env*`.
-5. If not enrolled yet: wait for the owner's enrollment code, then run
+5. Device should already be enrolled; if not, owner issues a code and device runs
    `node scripts/agent-release/agent.mjs enroll <code>`.
-6. While v1 is the only gateway: team can clone/fetch public repo, edit on
-   `team/<member>/<topic>`, commit, `submit` to open a PR, and trigger staging
-   after merge. No prod, no merge, no protected paths.
+
+6. Daily flow: branch `team/tim/<topic>` → commit locally → `submit` → wait for
+   Verify + auto-merge to `main` → `staging --dry-run`/`staging` → verify →
+   report. Owner handles prod-only steps.
 
 ## Hard rules (repeat)
 
@@ -182,3 +193,5 @@ Remaining steps (need the owner device for the merge; team cannot merge):
 - Builds run on GitHub Actions runner, never on the VPS.
 - Gateway admin token and owner device token must never be copied to a team
   device.
+- Auto-merge only applies to gateway-bot `team/*` PRs into `main` that passed
+  Verify and touch no protected paths; never bypass it or merge other branches.

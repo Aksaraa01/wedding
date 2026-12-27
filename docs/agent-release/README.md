@@ -78,7 +78,7 @@ OpenCode (local) + Console workspace      OpenCode (local) + Console workspace
 | GitHub access | Only a GitHub App via the Release Gateway. Humans do not open GitHub in normal operation. |
 | Staging deploy trigger | Team (through their agent → Gateway) and owner. |
 | Production deploy trigger | Owner only, with a fresh step-up confirmation (passkey/TOTP). |
-| Merge authority | Only owner-approved merges reach `main`; the team submits changes, it does not merge. |
+| Merge authority | Verified gateway PRs auto-merge to `main` after `verify` CI passes (auto-merge workflow `auto-merge.yml`, 2026-12-27); only gateway-bot team PRs into `main` with allowed paths qualify. Owner review is optional/async for staging; production promotion stays owner-only. |
 | Build location | GitHub Actions runner; VPS never runs `next build`. |
 | SSH credential | GitHub Environment secrets only; the runner uses it. Never on team or owner devices. |
 | Gateway hosting | **Decided 2026-12-27:** Cloudflare Workers (serverless, no machine to keep awake; never on the prod VPS). |
@@ -119,7 +119,7 @@ OpenCode (local) + Console workspace      OpenCode (local) + Console workspace
 | Deploy secrets | Environment secrets `staging`/`prod` (`ENV_BUILD_*`, `ENV_RUNTIME_*`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`); repo-level secrets empty | Same |
 | Environment protection | Both environments restricted to `main`; `prod` required reviewer `askaraamini` | `prod` reviewer becomes release-approver/gateway-gated |
 | Deploy trigger | Owner runs `gh workflow run`; team/owner can trigger staging via gateway CLI after enrollment (verified dry-run); prod remains owner `gh` only | Agent calls Release Gateway for staging; owner confirms prod via step-up |
-| Team access | Team device `tim` enrolled (role `team`, 2026-12-27); clean-device + v1 negative checks passed; first E2E PR awaiting owner review/merge | OpenCode locally + Gateway device token + CLI |
+| Team access | Real team device `tim` enrolled (role `team`, device id `6d098eed-...`); clean-device + v1 negative checks passed; auto-merge workflow active; PR #2 auto-merged to `main` after Verify (`b575f0bf`) | OpenCode locally + Gateway device token + CLI |
 | GitHub credentials | Owner device `gh`/git auth (sole admin/collaborator); no team accounts | Only Gateway holds GitHub App credentials; owner break-glass only |
 | SSH | Actions runner secret for CI; owner local break-glass key | Actions runner secret only; no device keys |
 | Build | GitHub Actions runner (current workflow) | Unchanged |

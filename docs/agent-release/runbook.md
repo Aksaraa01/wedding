@@ -130,15 +130,19 @@ No GitHub login, no SSH key, no `.env` file on the device.
      or inspects open PRs.
 5. Team cannot merge or deploy prod. Wait for owner review.
 
-## 4. Owner review and merge
+## 4. Review, auto-merge, and production gate
 
-1. Owner asks agent: "summarize PR #N and its checks". Owner can inspect with
-   `gh pr view N --diff` / `gh pr checks N` (owner device) or
-   `agent.mjs changes N`.
-2. Owner approves or requests changes.
-3. On approval, owner merges the PR (v1: `gh pr merge N`; the gateway merge
-   endpoint with owner step-up is future work). Never let a team branch merge
-   itself.
+1. CI `verify` runs automatically on the gateway PR (typecheck, unit tests,
+   tree doctor; no secrets). The gateway already blocks team edits to protected
+   paths (`.github/**`, deploy/ops scripts, `.env*`, keys) and foreign branch
+   namespaces.
+2. When `Verify` succeeds on a gateway-bot PR into `main` from `team/*`, the
+   `auto-merge.yml` workflow merges it into `main` automatically and deletes the
+   remote team branch. Owner PR review is therefore **not a blocker** for
+   staging/testing. Owner can still inspect via `gh pr view`/`agent.mjs changes`.
+3. Owner reviews PRs asynchronously for quality; revert via normal PR/revert if
+   needed. Human owner review remains mandatory before **production** promotion
+   (see §6).
 4. Ledger/commit automation remains unchanged.
 
 ## 5. Staging deploy (team or owner)

@@ -58,3 +58,4 @@ jobs:
           fi
           echo "Auto-merging PR #$pr_number ($head_ref) after Verify run $RUN_ID"
           gh pr merge "$pr_number" --repo "$REPO" --merge
+          gh api -X DELETE "repos/$REPO/git/refs/heads/$head_ref" >/dev/null 2>&1 || true

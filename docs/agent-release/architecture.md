@@ -313,9 +313,16 @@ endpoint described above are deferred):
 - v1 tools: `enroll`, `whoami`, `submit` (branch `team/<member>/*` → PR via
   GitHub App), `staging [--dry-run]`, `status`, `changes`, plus owner-only
   `admin-enroll` / `admin-devices` / `admin-revoke`.
-- Not in v1: MCP server/git smart-HTTP, merge endpoint, owner passkey step-up,
-  prod deploy/rollback endpoints, automatic ledger updates beyond the existing
+- Not in v1: MCP server/git smart-HTTP, owner passkey step-up, prod
+  deploy/rollback endpoints, automatic ledger updates beyond the existing
   workflow. Owner keeps prod via local `gh`.
+- **Auto-merge (added 2026-12-27):** `.github/workflows/auto-merge.yml` triggers
+  on `Verify` workflow_run success for `pull_request`; it only merges open,
+  non-draft PRs authored by `aksaraa-release-gateway[bot]` (or
+  `app/aksaraa-release-gateway`), base `main`, head branch `team/*` in this repo,
+  and rejects any PR touching protected paths (`.github/**`, deploy/ops scripts,
+  `.env*`, keys). After merge it deletes the remote team branch. This removes
+  owner PR review as a blocker for staging while production stays owner-gated.
 
 ## 7. Open questions
 

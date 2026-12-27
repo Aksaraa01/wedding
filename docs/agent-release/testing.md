@@ -55,7 +55,9 @@ available (e.g. docs text or a staging-only template tweak on a test branch).
    - Expect: PR created on GitHub via the gateway GitHub App; `verify` CI runs.
 4. Agent attempts unsupported/forbidden actions (`POST /api/deploy/prod`,
    admin endpoints, protected paths) → rejected (404/401/403).
-5. Owner reviews PR and merges it (`gh pr merge` on owner device).
+5. Auto-merge: when the PR `Verify` check succeeds, `auto-merge.yml` merges the
+   gateway PR into `main` (no owner review blocker). Owner may still review
+   asynchronously; production promotion stays owner-only.
 6. Team agent triggers staging `dry_run`:
    ```bash
    node scripts/agent-release/agent.mjs staging --dry-run
