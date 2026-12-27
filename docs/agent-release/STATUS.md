@@ -37,9 +37,21 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   `52118252156`; prod deploy `52119667918` succeeded after owner approval; live
   commit `8109b124`, build `4Dlrw0u09Z0dqNcA6AKaB`; `/api/health` ok; ledger
   `deployed` recorded on `main` (`85bc9653`).
+- Production release of **PR #5 + PR #6** **done** (2026-12-27): PR #6 product
+  commit `6b086fae` cherry-picked on `prod` as `b5f2b215`; PR #5's
+  prod-relevant release scripts (`build-env.mjs`, `deploy.sh`,
+  `predeploy-guard.mjs`) synced as `55d6058c` (workflow/docs/agent CLI stay on
+  `main`); pick ledger + prod tip `78391a3e`. Staging verified `d64b45f5`
+  (run `52122765446`); prod-branch rehearsal run `52126334069` success at
+  `78391a3e`; prod deploy run `52127060286` owner-approved and success; live
+  commit `78391a3e`, build `a0AYqakxq6eEQtHM6N3Jm`; `/api/health` ok;
+  `deployed` ledger on `main` (`a96ef24e`).
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
-  lock, richer email/gateway diagnostics — see below).
+  lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
+  below). Runbook §6 / architecture §7c (commit `93bb403e`) now spell out the
+  `main` vs `prod` workflow split, the two ledgers, PR-mixed file handling, and
+  Windows release-script caveats.
 
 ## What is done
 
@@ -138,9 +150,12 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
 - Environment secrets configured in **both** `staging` and `prod`:
   `NOTIFY_RESEND_API_KEY`, `NOTIFY_EMAIL_TO` (`askaraa.mini@gmail.com`);
   `NOTIFY_EMAIL_FROM` unset → defaults to `onboarding@resend.dev`.
-- Verified: direct Resend test email 200; staging deploy run `52115926694`
-  completed success with step `Notify by email (Resend)` ✓. Success/failure
-  email context and failed-step resolution are validated on the next deploy.
+- Verified: direct Resend test email 200; `Notify by email (Resend)` step
+  succeeded on staging runs `52115926694`, `52122671446`, `52122765446`,
+  prod-branch rehearsal `52126334069`, and prod deploy `52127060286` (email
+  sent). Success/failure context resolution now walks past ledger commits and
+  omits unavailable fields; failure-step lookup requires `actions: read`, now
+  present in workflow permissions.
 - If later sending to more recipients / branding from a domain, verify a domain
   in Resend and set `NOTIFY_EMAIL_FROM` + `NOTIFY_EMAIL_TO` env secrets.
 
@@ -165,14 +180,20 @@ push landed on `main` during sync (safe rollback; prod unaffected). Fixes:
   to 9 min for the lock (15s polls, 20min stale recovery), and serializes
   syncing/restarts on the 2GB VPS. Workflow concurrency still groups per target
   (`deploy-staging` / `deploy-prod`).
-- **Queue caveat:** GitHub Actions keeps only 1 running + 1 pending per target
-  concurrency group; a third dispatch while two are queued cancels the older
-  pending run. Coordinate dispatches; avoid dispatching a new staging deploy
-  while a release rehearsal/prod deploy is queued.
+- **Queue caveat + gateway guard:** GitHub Actions keeps only 1 running + 1
+  pending per target concurrency group; a third dispatch while two are queued
+  cancels the older pending run. Gateway `POST /api/deploy/staging` now returns
+  `409` with the active run URL while a gateway-started staging run is still
+  queued/in progress (KV key `staging:active_run`), so team retries instead of
+  cancelling someone's pending run. This does not track owner-dispatched
+  rehearsals or `gh`-dispatched runs — avoid dispatching a new staging deploy
+  while a rehearsal/prod deploy is queued.
 - **Gateway diagnostics:** `/api/deploy/status?run_id=` now returns job summary
   (`jobs[]`), `failed_steps[]`, and a bounded `log_excerpt` for a failed job
   (best-effort via GitHub App Actions permission); `agent.mjs status` and
-  `agent.mjs staging` print failed steps + log excerpt on failure.
+  `agent.mjs staging` print failed steps + log excerpt on failure. Diagnostics
+  are fetched only after the run completes. Verified against failed run
+  `52117241277` (showed `PREDEPLOY GUARD FAILED` + sync message).
 - **Not implemented (future):** failed deploys are still not written to
   `releases/ledger.jsonl` (only successful staged/deployed + explicit
   verified/picked entries exist); failure history currently lives in Actions
@@ -213,14 +234,23 @@ On `main` `f7ab141a`:
   `/templates` → 200 (176 KB), `/api/web-templates` → 200;
 - evidence recorded in [testing.md](./testing.md) §7.
 
-### Historical: production release (owner-only)
-Scanner selfie reset `a1c44aec` was released 2026-12-27 as documented in TL;DR.
-For future releases follow `runbook.md` §6: owner verifies staging, picks to
-`prod`, rehearsal (`target=staging source_branch=prod`), then `gh workflow run
-deploy.yml -f target=prod` with `prod` environment reviewer approval; verify
-live and ledger. Test prod data only on `rafi-novi`. Note `main` has other
-unreleased organizer/order-flow work — never deploy full `main` blindly; pick
-only intended commits.
+### Historical: production releases (owner-only)
+- Scanner selfie reset `a1c44aec` released 2026-12-27 (prod `8109b124`, build
+  `4Dlrw0u09Z0dqNcA6AKaB`).
+- PR #5 + PR #6 released 2026-12-27 (prod `78391a3e`, build
+  `a0AYqakxq6eEQtHM6N3Jm`): PR #6 login fix `b5f2b215`, PR #5 scripts sync
+  `55d6058c`, rehearsal `52126334069`, prod run `52127060286`.
+For future releases follow `runbook.md` §6 (updated `93bb403e`): owner verifies
+staging on the `main` ledger, picks only product commits/runtime scripts to
+`prod` (not workflow/docs/team CLI), records the prod pick ledger, runs a
+mandatory pinned prod-branch rehearsal on staging, records `verified` on `main`,
+then dispatches prod from `--ref main` with `pinned_sha`, approves the `prod`
+environment, and verifies live + `deployed` ledger. Test prod data only on
+`rafi-novi`. Note `main` has other unreleased organizer/order-flow work — never
+deploy full `main` blindly; pick only intended commits. See `runbook.md` §6.0
+for the two-ledger split, PR-mixed file handling (PR #5 example), divergent-file
+cherry-pick guidance, and the Windows `^{commit}` script caveat; architecture
+§7c mirrors the summary.
 
 ### Future gateway work (v2)
 - MCP server / remote tools + git smart-HTTP endpoint (current v1 uses CLI REST).
