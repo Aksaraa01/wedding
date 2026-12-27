@@ -240,7 +240,7 @@ async function cmdStaging(args) {
     console.log("Staging deploy dispatched; run id not returned yet. Use: agent.mjs status");
     return;
   }
-  console.log(`Staging ${data.dryRun ? "dry-run " : ""}dispatched: run ${data.run.id}`);
+  console.log(`Staging ${data.dryRun ? "dry-run " : ""}dispatched${data.commit ? ` at ${data.commit.slice(0, 7)}` : ""}: run ${data.run.id}`);
   console.log(data.run.html_url || "");
   if (flags["no-wait"]) return;
   let last = "";
@@ -253,9 +253,14 @@ async function cmdStaging(args) {
       console.log(`run ${r.id}: ${line}`);
       last = line;
     }
+    if (r.failed_steps?.length) console.log(`failed steps: ${r.failed_steps.join("; ")}`);
     if (r.status === "completed") {
       console.log(`conclusion=${r.conclusion} sha=${(r.head_sha || "").slice(0, 7)}`);
       if (r.html_url) console.log(r.html_url);
+      if (r.conclusion !== "success") {
+        if (r.failed_steps?.length) console.log(`Failed steps: ${r.failed_steps.join("; ")}`);
+        if (r.log_excerpt) console.log(`--- log excerpt ---\n${r.log_excerpt}`);
+      }
       process.exitCode = r.conclusion === "success" ? 0 : 1;
       return;
     }
@@ -272,6 +277,10 @@ async function cmdStatus(args) {
   if (data.run) {
     const r = data.run;
     console.log(`${r.status}${r.conclusion ? `/${r.conclusion}` : ""} sha=${(r.head_sha || "").slice(0, 7)} ${r.html_url || ""}`);
+    if (r.failed_steps?.length) console.log(`Failed steps: ${r.failed_steps.join("; ")}`);
+    if (r.conclusion && r.conclusion !== "success" && r.log_excerpt) {
+      console.log(`--- log excerpt ---\n${r.log_excerpt}`);
+    }
   } else {
     for (const r of data.runs || []) {
       console.log(`#${r.id} ${r.status}${r.conclusion ? `/${r.conclusion}` : ""} ${r.head_branch} ${(r.head_sha || "").slice(0, 7)} ${r.created_at}`);

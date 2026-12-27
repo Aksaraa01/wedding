@@ -82,8 +82,10 @@ From a team account/device test:
 ## 2. Team onboarding (per device) — v1 commands
 
 1. Install OpenCode on the device; sign in and `/connect` to the OpenCode
-   Console workspace `Aksaraa` (member role, spend limit set). Node 22 + Git
-   required for the helper CLI.
+   Console workspace `Aksaraa` (member role, spend limit set). Node 22+ (Node 26
+   observed working) and Git are required for the helper CLI; install on PATH
+   when possible (otherwise invoke via full path e.g.
+   `C:\Program Files\nodejs\node.exe` and `C:\Program Files\Git\cmd\git.exe`).
 2. On the **owner device**, create a one-time enrollment code (10 min TTL):
    ```bash
    node scripts/agent-release/agent.mjs admin-enroll --member <name> --role team
@@ -155,9 +157,21 @@ Precondition: change is already merged into `main`.
    node scripts/agent-release/agent.mjs staging --dry-run   # build + guard only
    node scripts/agent-release/agent.mjs staging             # real staging deploy
    ```
-   The CLI dispatches the `Deploy` workflow with `target=staging`,
-   `source_branch=main` and polls `/api/deploy/status`.
-3. Agent reports run id, commit, build ID, smoke result, ledger entry.
+   The CLI asks the gateway to dispatch `Deploy` with `target=staging`,
+   `source_branch=main` and the current `main` SHA as `pinned_sha`; it polls
+   `/api/deploy/status` and prints failed steps + log excerpt on failure.
+   - Pinned SHA keeps the build deterministic even if `main` moves while the
+     run is queued (`build-env.mjs --commit`, guard `--commit`, and deploy
+     checkout all use the same pinned SHA).
+   - `deploy.sh` uses one VPS-wide lock (`/home/askaraa/.aksaraa-vps-deploy.lock`)
+     shared by staging and prod; a second deploy waits up to 9 min. Do not
+     dispatch prod/rehearsal and staging at the same time; also remember a
+     concurrency group keeps only 1 running + 1 pending — a third dispatch
+     cancels the older pending run.
+   - The predeploy guard allows `HEAD` behind `origin/<branch>` only when all
+     newer commits touch `releases/ledger.jsonl` or `docs/**`; any app/script
+     change still aborts the deploy and rolls back.
+3. Agent reports run id, pinned commit, build ID, smoke result, ledger entry.
 4. Verify staging:
    - `/api/health` returns `origin: biznet`, `db: ok`;
    - `/api/health/env` (with health token via agent/runner-only path) or
@@ -165,15 +179,24 @@ Precondition: change is already merged into `main`.
    - affected templates/pages tested (UI change → screenshot via headless
      browser; API change → hit endpoint);
    - ledger shows `staged`.
-5. On failure: agent returns workflow error excerpt (bounded); no prod action.
-   Fix on a new branch/PR.
+5. On failure: gateway `/api/deploy/status` returns `jobs`, `failed_steps` and a
+   bounded `log_excerpt` (from the failed GitHub Actions job) so the CLI can
+   show it to the team; owner also gets the failure email. No prod action.
 
 ## 5b. Email notification for staging review (Resend)
 
 `deploy.yml` has a final `Notify by email (Resend)` step that runs on every
-non-dry-run deploy (`if: always()`), including failures. For `target=staging`
-success it emails `"Staging deploy SUCCESS — ready for review"` with the commit,
-branch, and Actions run URL; prod and failures get matching subjects.
+non-dry-run deploy (`if: always()`), including failures. Staging success emails
+`"Staging ready for review: <change>"`; failure emails include failed step
+names and job status; prod gets its own subject.
+
+Change context resolution walks first-parent history (up to 15 commits),
+skips `chore(release):*` ledger commits, and resolves a PR via GitHub API or
+`Merge pull request #N` / `(#N)` commit subject. It includes PR title/link,
+author, up to 8 changed files, and a PR summary; unavailable fields are omitted
+(never `n/a`). Non-PR commits fall back to the commit subject. Email logs from
+the running job itself are not fetched; the gateway status API carries the log
+excerpt after completion.
 
 Required **Environment secrets** in both `staging` and `prod`:
 
@@ -206,10 +229,16 @@ deploy. Dry-run deploys do not send email.
      (cherry-pick `-x`, ledger pick entry) from the owner device (v1 has no
      gateway prod/pick tool).
    - Mandatory rehearsal: `gh workflow run deploy.yml -f target=staging
-     -f source_branch=prod -f dry_run=false`.
+     -f source_branch=prod -f dry_run=false` (optionally pass
+     `-f pinned_sha=<prod tip SHA>`).
    - Agent verifies rehearsal (health, affected pages, CSS/HTML checks).
 2. Owner asks: "deploy prod".
-   - Owner triggers `gh workflow run deploy.yml -f target=prod`.
+   - Owner triggers `gh workflow run deploy.yml -f target=prod` (optionally
+     `-f pinned_sha=<prod SHA>`). Do not dispatch staging concurrently: the VPS
+     lock serializes syncs, and pushing ledger/verify to `main` while a main
+     staging deploy is syncing can abort that staging run (ledger/docs-only
+     upstream commits are now ignored by the guard, but avoid parallel pushes
+     during release).
    - GitHub Environments `prod` requires reviewer approval (owner / future
      release-approver).
    - Runner builds prod from `prod`, deploys to VPS, smoke tests, writes
