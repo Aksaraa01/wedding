@@ -107,14 +107,26 @@ Two install/upgrade traps on this repo:
 - WP guestbook/RSVP (WeddingPress comment-kit/kit2) validates the author with `/^[^?%$=\/]{1,30}$/` and answers “Mohon maaf! Khusus untuk tamu undangan”. The mu-plugin's `wp_footer` script fills the field with `aksaraa_clean_guest_name()` (`/` → ` & `, drops `? % $ =`); keep the PHP and JS rules in sync (`&` is allowed by WP, so it is left alone).
 
 ### Repository visibility & rulesets
-- The repo is **public** (`Aksaraa01/wedding`). Public visibility is what makes
-  rulesets free; a paid Team plan is no longer needed for them.
+- The repo is **public** (`Aksaraa01/wedding`) on GitHub Free — public visibility
+  keeps rulesets, environment required reviewers, and unmetered Actions minutes
+  free. Do not switch it to private without explicit owner approval (private
+  Free disables rulesets/reviewers and meters Actions at 2,000 min/month).
 - Active rulesets: `prod` (deletion, force-push, linear history) and `main`
-  (deletion, force-push). Both allow **direct pushes** (no PR requirement), so
-  the release train (`release:pick` -> `git push origin prod`) keeps working.
-- Because the repo is public, `AGENTS.md`, `docs/`, the ledger and the commit
-  history are world-readable. Never add a credential, internal token, or private
-  customer data here — see "Credentials — never in git" above.
+  (deletion, force-push). Both allow **direct pushes** for the sole owner
+  account so the release train (`release:pick` -> `git push origin prod`) keeps
+  working. Only `askaraamini` is a collaborator/member; team devices never get
+  GitHub accounts or credentials (they use the Release Gateway GitHub App).
+- Because the repo is public, `AGENTS.md`, `docs/`, the ledger, workflow files,
+  and Actions run logs are world-readable. **Never** add credentials, internal
+  tokens, or customer data here — see "Credentials — never in git" above.
+  Secrets live only in Environment secrets (`staging`/`prod`), are write-only,
+  and are never exposed to public users. Do not print secrets/PII in Actions
+  logs.
+- Public-repo Actions hardening (configured 2026-12-27): default workflow token
+  is read-only; fork PR workflows require approval for all external
+  contributors and don't receive repo/environment secrets; `verify.yml` has
+  `contents: read` and no secrets; never introduce `pull_request_target`.
+  Secret scanning + push protection are enabled.
 
 ### Git
 - Commit directly to `origin main`

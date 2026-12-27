@@ -1,6 +1,7 @@
 # Agent-Driven Development & Release Architecture
 
-Status: **design / not yet implemented** (last updated 2026-12-23)
+Status: **Phase 1 owner-side GitHub bootstrap complete; Release Gateway next** (last updated 2026-12-27)
+Live handoff state for the next agent session: [STATUS.md](./STATUS.md)
 Owner: Aksaraa engineering
 Applies to: `Aksaraa01/wedding`
 
@@ -27,6 +28,13 @@ owner operating GitHub or SSH directly**.
 7. **OpenCode runs locally on each device** and connects to the shared OpenCode
    Console workspace for models, spend limits, workspace rules, and usage
    auditing. There is no shared OpenCode server that has to stay online.
+8. **The GitHub repository is public on a GitHub Free org** so rulesets,
+   environment required reviewers, and unmetered Actions minutes stay free.
+   Source, docs, ledger, workflow files, and Actions logs are world-readable.
+   Secrets live only in Environment secrets (`staging`/`prod`) and are write-only
+   to GitHub — never committed, never printed in logs. If source
+   confidentiality is ever required, upgrade to GitHub Team (private) or move to
+   a self-hosted forge.
 
 ## Architecture at a glance
 
@@ -71,13 +79,14 @@ OpenCode (local) + Console workspace      OpenCode (local) + Console workspace
 | Merge authority | Only owner-approved merges reach `main`; the team submits changes, it does not merge. |
 | Build location | GitHub Actions runner; VPS never runs `next build`. |
 | SSH credential | GitHub Environment secrets only; the runner uses it. Never on team or owner devices. |
-| Gateway hosting | Proposed default: Cloudflare Worker (serverless, no machine to keep awake). |
+| Gateway hosting | **Decided 2026-12-27:** Cloudflare Workers (serverless, no machine to keep awake; never on the prod VPS). |
+| Repository visibility | **Public** (`Aksaraa01/wedding`) for GitHub Free rulesets + environment reviewers + unmetered Actions. Public source; secrets only in Environment secrets; only owner + gateway GitHub App can write. |
 
-## Proposed defaults still to confirm at build time
+## Proposed defaults still to build/confirm
 
-- **Gateway host:** Cloudflare Workers + Durable Objects/KV (or a small VM
-  separate from the production VPS). The production VPS must not host the
-  gateway.
+- **Gateway stack:** Cloudflare Workers + Durable Objects/KV (Cloudflare auth
+  and GitHub App creation still needed before deploy). The production VPS must
+  not host the gateway.
 - **Owner step-up:** WebAuthn passkey preferred, TOTP fallback.
 - **Second GitHub identity for approval:** a machine "release-approver" GitHub
   account whose credentials live only in the gateway vault, so GitHub
@@ -88,6 +97,8 @@ OpenCode (local) + Console workspace      OpenCode (local) + Console workspace
 
 ## Document map
 
+- [STATUS.md](./STATUS.md) — living handoff: what is done, what is blocked,
+  and the exact next steps for a new owner/team agent session.
 - [architecture.md](./architecture.md) — components, trust boundaries, roles,
   gateway tool surface, end-to-end flows, and the concrete repo/GitHub changes
   needed.
@@ -100,28 +111,30 @@ OpenCode (local) + Console workspace      OpenCode (local) + Console workspace
 
 ## Current state vs target
 
-| Area | Today (2026-12-23) | Target |
+| Area | Today (2026-12-27) | Target |
 |---|---|---|
-| Repo/CI | GitHub `Aksaraa01/wedding`, `Deploy` workflow with `target`/`source_branch`/`dry_run`, ledger on `main` | Same workflow, hardened with environments and branch rules |
-| Deploy secrets | Repo-level GitHub Actions secrets | Environment secrets (`staging`, `prod`) + environment protection |
-| Deploy trigger | Owner runs workflow from a device with `gh` auth | Agent calls Release Gateway; owner confirms prod via step-up |
-| Team access | Paired/screen-shared onto an owner machine | OpenCode locally on each device + Gateway device token |
-| GitHub credentials | Owner's device has `gh`/git auth | Only Gateway holds GitHub App credentials |
-| SSH | Owner device key for manual ops; Actions runner secret for CI | Actions runner secret only; no device keys |
+| Repo/CI | Public `Aksaraa01/wedding`; `Deploy` workflow with `target`/`source_branch`/`dry_run` + `environment: inputs.target`; ledger on `main`; `verify.yml`; CODEOWNERS; rulesets active; secret scanning + push protection enabled; default workflow token read-only; fork PRs require approval | Same workflow + Release Gateway orchestration |
+| Deploy secrets | Environment secrets `staging`/`prod` (`ENV_BUILD_*`, `ENV_RUNTIME_*`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`); repo-level secrets empty | Same |
+| Environment protection | Both environments restricted to `main`; `prod` required reviewer `askaraamini` | `prod` reviewer becomes release-approver/gateway-gated |
+| Deploy trigger | Owner runs `gh workflow run` (verified: Verify + staging dry-run green) | Agent calls Release Gateway; owner confirms prod via step-up |
+| Team access | Team device connected to OpenCode Console workspace `Aksaraa`; not yet gateway-enrolled | OpenCode locally + Gateway device token + gateway git remote |
+| GitHub credentials | Owner device `gh`/git auth (sole admin/collaborator); no team accounts | Only Gateway holds GitHub App credentials; owner break-glass only |
+| SSH | Actions runner secret for CI; owner local break-glass key | Actions runner secret only; no device keys |
 | Build | GitHub Actions runner (current workflow) | Unchanged |
-| Gateway | Does not exist yet | New serverless service (separate repo recommended) |
-| Docs | This directory | Same, kept in sync as implementation lands |
+| Gateway | Not built/deployed yet; host decided: Cloudflare Workers; blocked on Cloudflare credentials + GitHub App creation | Cloudflare Worker service (separate repo recommended) |
+| Docs | This directory + live STATUS.md | Kept in sync as implementation lands |
 
 ## Implementation phases
 
 1. **Docs** — this directory (done).
-2. **GitHub hardening** — move secrets to environment secrets; add
-   `environment: ${{ inputs.target }}` to the deploy job; rulesets on `main`
-   and `prod`; CI `verify` workflow without secrets; CODEOWNERS for
-   `.github/**` and `scripts/**`.
-3. **Release Gateway** — GitHub App, device enrollment, role policy, git gateway
-   and MCP tools, audit log, owner step-up. Recommended as a separate repository
-   (it holds credentials and deploys independently of the app).
+2. **GitHub hardening** — DONE owner-side (2026-12-27): env secrets migrated
+   (repo secrets empty), `environment: ${{ inputs.target }}`, `verify` workflow,
+   CODEOWNERS, rulesets active, `prod` required reviewer restored, public-repo
+   Actions hardening + secret scanning/push protection enabled. Verified:
+   Verify run `52103123181` and staging dry-run `52103127968` green.
+3. **Release Gateway** — host decided: Cloudflare Workers. Code/repo, GitHub App
+   and deployment are next; currently blocked on Cloudflare credentials and
+   GitHub App creation.
 4. **Agent integration** — remote MCP config + git remote setup for OpenCode;
    onboarding/offboarding commands.
 5. **Rollout** — run the test plan in [testing.md](./testing.md), then switch

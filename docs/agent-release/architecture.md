@@ -17,9 +17,9 @@ technical design.
 - No GitHub token, `gh` login, SSH key, `.env` build/runtime secret, or VPS
   credential exists on these devices. The only credential is a per-device
   gateway token stored in the OS keychain.
-- Team has no GitHub account access. Cloning for read is possible because the
-  repo is public; if the repo becomes private, the gateway git endpoint serves
-  authenticated clone/fetch too.
+- Team has no GitHub account access. The repo is **public**, so read-only clone
+  via HTTPS works without auth; team writes still go through the Release
+  Gateway git endpoint. Never put a GitHub credential on a team device.
 
 ### 1.2 Release Gateway
 
@@ -72,6 +72,16 @@ are short-lived and minted per request/run.
   - `prod`: deployment branches restricted to `main` (workflow is dispatched on
     `main`), required reviewer = owner/release-approver, only owner-gated
     gateway calls reach it.
+- **Public-repo security note (current GitHub Free setup):** the repo is public
+  so rulesets, environment required reviewers, and unmetered Actions remain
+  free. Source code, docs, ledger, workflow files, and Actions run logs are
+  world-readable; secrets stay in Environment secrets (write-only, never shown
+  to public users), repo-level secrets are empty, default workflow token is
+  read-only, fork PRs from external contributors require approval and receive no
+  secrets, and secret scanning + push protection are enabled. Never commit
+  credentials or customer data; never print secrets/PII in logs. If source
+  confidentiality is ever required, upgrade to GitHub Team (private) or move to
+  a self-hosted forge.
 - The `Deploy` job must declare `environment: ${{ inputs.target }}` so the
   protection rules and environment secrets actually apply.
 - CODEOWNERS must require owner review for `.github/**` and `scripts/**`
@@ -123,8 +133,8 @@ can always run code locally).
   `prod`, or another member's namespace is rejected.
 - Gateway forwards accepted branch updates to GitHub using the GitHub App
   token, where the branch namespace is mirrored and a PR can be opened.
-- Clone/fetch works for public repo already; gateway can proxy private clones
-  later.
+- Public repo allows read-only clone/fetch via HTTPS for anyone; writes and
+  team branch pushes go through the gateway git endpoint using the device token.
 
 ### MCP tools
 
@@ -198,8 +208,8 @@ model to reduce secret/data leakage.
 
 ### 5.3 Development and change submission
 
-1. Agent clones/fetches repo (public HTTPS or gateway), creates branch
-   `team/<member>/<topic>`, edits files.
+1. Agent clones/fetches repo (public HTTPS read or gateway remote), creates
+   branch `team/<member>/<topic>`, edits files; pushes go through the gateway.
 2. Runs local checks that need no secrets (lint, typecheck, unit tests; local
    Supabase if needed).
 3. Team asks agent to submit. Agent pushes to gateway remote; gateway validates

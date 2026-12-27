@@ -4,6 +4,16 @@ Operational procedures for the architecture in [architecture.md](./architecture.
 Until the Release Gateway is implemented, this is the intended target runbook;
 sections marked **[bootstrap]** are one-time setup tasks.
 
+> **Current repo state (2026-12-27):** `Aksaraa01/wedding` is **public** on a
+> GitHub Free org so rulesets, environment required reviewers, and unmetered
+> Actions remain available. Secrets live in Environment secrets only (repo-level
+> secrets empty); `staging` and `prod` deployment branch policy is `main`;
+> `prod` requires reviewer `askaraamini`; rulesets on `main`/`prod` are active;
+> default workflow token is read-only; fork PR workflows require approval for
+> all external contributors; secret scanning + push protection enabled. Public
+> repo means source/docs/ledger/Actions logs are readable by anyone — never put
+> secrets or customer data in git or logs.
+
 ## 1. One-time bootstrap
 
 ### 1.1 GitHub App and gateway secret
@@ -80,7 +90,8 @@ From a team account/device test:
    - git remote `gateway` pointing to gateway git endpoint;
    - device token stored in OS keychain (via enrollment code exchange).
 4. Agent runs `whoami` → expects `role: team`, device id visible.
-5. Agent clones/fetches repo and runs safe local checks.
+5. Agent clones/fetches repo (public HTTPS read or gateway remote) and runs
+   safe local checks; pushes only via gateway.
 
 No GitHub login, no SSH key, no `.env` file on the device.
 
