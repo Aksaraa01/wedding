@@ -340,13 +340,14 @@ These facts are easy to miss and caused confusion during the PR #5/#6 release;
   `.github/workflows/deploy.yml` is intentionally absent on `prod`; workflow
   changes merged to `main` already govern prod dispatches. Always dispatch with
   `--ref main`.
-- **Main-only paths:** `docs/agent-release/**`, `scripts/agent-release/**`, and
-  `.github/workflows/**` live on `main` only. `prod` holds app code plus the
-  scripts used by the Actions runner (`scripts/build-env.mjs`,
-  `scripts/deploy.sh`, `scripts/predeploy-guard.mjs`, `scripts/release-*.mjs`).
-  When a main PR changes both app/runtime scripts and main-only files (as PR #5
-  did), cherry-pick/sync only the prod-relevant files; never force docs/CLI or
-  workflow files onto `prod`.
+- **Prod branch contents (corrected 2026-12-27):** after PR #5 was found
+  incomplete on prod, all remaining files (`.github/workflows/deploy.yml`,
+  `docs/agent-release/**`, `scripts/agent-release/agent.mjs`) were synced to
+  `prod` (`573eccff`), on top of the three runtime scripts (`55d6058c`). A PR
+  claimed as released must be complete on `prod`; verify with
+  `git diff origin/main origin/prod -- <PR paths>`. Workflow dispatch still
+  uses `--ref main` (workflow YAML comes from the dispatch ref; build checks
+  out `prod`).
 - **Ledger split:** `main:releases/ledger.jsonl` holds staging `staged` /
   `verified` / `rejected` entries and runner `deployed` entries. The `prod`
   branch has its own historical `releases/ledger.jsonl` with `picked` entries;
