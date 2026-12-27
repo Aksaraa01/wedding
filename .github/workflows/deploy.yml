@@ -1,0 +1,334 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Environment to build and deploy"
+        required: true
+        type: choice
+        default: staging
+        options:
+          - staging
+          - prod
+      source_branch:
+        description: "Branch to build for staging (prod target always uses prod; pick prod to rehearse a prod release on staging)"
+        required: false
+        type: choice
+        default: main
+        options:
+          - main
+          - prod
+      dry_run:
+        description: "Build + pre-deploy guard only (no upload, no restart)"
+        required: false
+        type: boolean
+        default: false
+      pinned_sha:
+        description: "Optional commit SHA to pin checkout (must be on the selected branch; gateway sets this for staging)"
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+
+jobs:
+  deploy:
+    name: ${{ inputs.target }} ${{ inputs.dry_run && '(dry run)' || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: ${{ inputs.target }}
+    env:
+      TARGET: ${{ inputs.target }}
+      BRANCH: ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }}
+      PINNED_SHA: ${{ inputs.pinned_sha }}
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.pinned_sha || (inputs.target == 'prod' && 'prod' || inputs.source_branch) }}
+          fetch-depth: 0
+
+      - name: Refresh remote refs
+        run: |
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
+          echo "HEAD $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-ref HEAD) (target=$TARGET branch=$BRANCH pinned=${PINNED_SHA:-none})"
+          if [ -n "${PINNED_SHA:-}" ]; then
+            if ! git merge-base --is-ancestor HEAD "origin/${BRANCH}"; then
+              echo "::error::pinned_sha ${PINNED_SHA} is not on origin/${BRANCH}"
+              exit 1
+            fi
+            echo "Checkout pinned to ${PINNED_SHA} (on origin/${BRANCH})"
+          fi
+          echo "DEPLOYED_SHA_SHORT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "DEPLOYED_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Write build/runtime env (prod)
+        if: inputs.target == 'prod'
+        env:
+          ENV_BUILD: ${{ secrets.ENV_BUILD_PROD }}
+          ENV_RUNTIME: ${{ secrets.ENV_RUNTIME_PROD }}
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s\n' "$ENV_BUILD" > .env.build.prod
+          printf '%s\n' "$ENV_RUNTIME" > .env.runtime.prod
+          if [ -n "$PROD_DB_PASSWORD" ]; then
+            printf 'SUPABASE_DB_PASSWORD=%s\n' "$PROD_DB_PASSWORD" >> .env.runtime.prod
+          fi
+          test -s .env.build.prod && test -s .env.runtime.prod
+
+      - name: Write build/runtime env (staging)
+        if: inputs.target == 'staging'
+        env:
+          ENV_BUILD: ${{ secrets.ENV_BUILD_STAGING }}
+          ENV_RUNTIME: ${{ secrets.ENV_RUNTIME_STAGING }}
+        run: |
+          umask 077
+          printf '%s\n' "$ENV_BUILD" > .env.build.staging
+          printf '%s\n' "$ENV_RUNTIME" > .env.runtime.staging
+          test -s .env.build.staging && test -s .env.runtime.staging
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/aksaraa_deploy"
+          chmod 600 "$RUNNER_TEMP/aksaraa_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          echo "SSH_KEY=$RUNNER_TEMP/aksaraa_deploy" >> "$GITHUB_ENV"
+          ssh -i "$RUNNER_TEMP/aksaraa_deploy" -o BatchMode=yes -o ConnectTimeout=20 askaraa@103.93.135.176 'echo ssh-ok'
+
+      - name: Prod schema gate fallback (only when PROD_DB_PASSWORD is not set)
+        if: inputs.target == 'prod'
+        env:
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+        run: |
+          if [ -n "$PROD_DB_PASSWORD" ]; then
+            echo "PROD_DB_PASSWORD is set - build:env runs the real schema check"
+            exit 0
+          fi
+          LIVE_COMMIT="$(ssh -i "$SSH_KEY" -o BatchMode=yes askaraa@103.93.135.176 'cat /var/www/aksara-wedding/.next/standalone/RELEASE.json' | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{process.stdout.write(JSON.parse(s).commit)})")"
+          echo "live prod commit: $LIVE_COMMIT"
+          git cat-file -e "${LIVE_COMMIT}^{commit}"
+          CHANGED="$(git diff --name-only "$LIVE_COMMIT" HEAD -- supabase/migrations | tr '\n' ' ')"
+          if [ -n "$CHANGED" ]; then
+            echo "::error::Migrations differ from live prod ($CHANGED). Add the PROD_DB_PASSWORD secret so check-schema can verify them, or apply the migrations first."
+            exit 1
+          fi
+          echo "Migration files are identical to live prod - DB schema check is not needed for this build"
+          echo "SKIP_SCHEMA=--skip-schema-check" >> "$GITHUB_ENV"
+
+      - name: Build (${{ inputs.target }} from ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }})
+        run: |
+          args=(--env "$TARGET" --branch "$BRANCH")
+          if [ -n "${PINNED_SHA:-}" ]; then args+=(--commit "$PINNED_SHA"); fi
+          npm run build:env -- "${args[@]}" $SKIP_SCHEMA
+
+      - name: Restore next-env.d.ts touched by next build
+        run: |
+          git checkout -- next-env.d.ts 2>/dev/null || true
+          git status --short
+
+      - name: Pre-deploy guard (dry run)
+        if: inputs.dry_run
+        env:
+          GUARD_REF: ${{ inputs.target == 'prod' && 'ylmfgorryxzpdckkebnr' || 'jclolnjkjhyjilvymagr' }}
+        run: |
+          args=(--target "$TARGET" --branch "$BRANCH" --ref "$GUARD_REF")
+          if [ -n "${PINNED_SHA:-}" ]; then args+=(--commit "$PINNED_SHA"); fi
+          node scripts/predeploy-guard.mjs "${args[@]}"
+
+      - name: Deploy (${{ inputs.target }})
+        if: ${{ !inputs.dry_run }}
+        run: |
+          args=(--target "$TARGET" --branch "$BRANCH")
+          if [ -n "${PINNED_SHA:-}" ]; then args+=(--commit "$PINNED_SHA"); fi
+          bash scripts/deploy.sh "${args[@]}"
+
+      - name: Record deploy in ledger on main
+        if: ${{ success() && !inputs.dry_run }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- releases/ledger.jsonl; then
+            echo "ledger unchanged"
+            exit 0
+          fi
+          git diff -U0 -- releases/ledger.jsonl | grep '^+{' | sed 's/^+//' > "$RUNNER_TEMP/ledger.new" || true
+          if [ ! -s "$RUNNER_TEMP/ledger.new" ]; then
+            echo "no new ledger lines found"
+            exit 0
+          fi
+          git checkout -- releases/ledger.jsonl
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -B ledger-record origin/main
+            while IFS= read -r line; do
+              grep -qxF "$line" releases/ledger.jsonl || echo "$line" >> releases/ledger.jsonl
+            done < "$RUNNER_TEMP/ledger.new"
+            if git diff --quiet -- releases/ledger.jsonl; then
+              echo "ledger already contains the entry"
+              exit 0
+            fi
+            git add releases/ledger.jsonl
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore(release): record ${TARGET} deploy ${DEPLOYED_SHA_SHORT}"
+            if git push origin HEAD:main; then
+              echo "ledger recorded on main"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::could not push ledger entry to main"
+
+      - name: Notify by email (Resend)
+        if: ${{ always() && !inputs.dry_run }}
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.NOTIFY_RESEND_API_KEY }}
+          NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
+          NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          JOB_STATUS: ${{ job.status }}
+          TARGET: ${{ inputs.target }}
+          BRANCH: ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+          DEPLOYED_SHA: ${{ env.DEPLOYED_SHA }}
+          DEPLOYED_SHORT: ${{ env.DEPLOYED_SHA_SHORT }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RESEND_API_KEY:-}" ] || [ -z "${NOTIFY_EMAIL_TO:-}" ]; then
+            echo "Email notification secrets are not configured; skipping."
+            exit 0
+          fi
+          from="${NOTIFY_EMAIL_FROM:-onboarding@resend.dev}"
+          sha="${DEPLOYED_SHA:-$COMMIT_SHA}"
+          short="${DEPLOYED_SHORT:-${sha:0:7}}"
+          # Resolve the change under test by walking first-parent history: a
+          # ledger/record commit may sit on top of the real merged PR.
+          change_title=""
+          change_body=""
+          change_url=""
+          change_author=""
+          change_files=""
+          pr_number=""
+          submitted_by=""
+          if [ -n "${GH_TOKEN:-}" ] && [ -n "$sha" ]; then
+            while IFS= read -r cand; do
+              [ -n "$cand" ] || continue
+              subject="$(git show -s --format=%s "$cand" 2>/dev/null | head -c 160 || true)"
+              case "$subject" in
+                "chore(release):"*) continue ;;
+              esac
+              pr_json="$(gh api -H "Accept: application/vnd.github+json" "repos/${REPO}/commits/${cand}/pulls" 2>/dev/null || echo '[]')"
+              pr_number="$(printf '%s' "$pr_json" | jq -r '.[0].number // empty' 2>/dev/null || true)"
+              if [ -z "$pr_number" ]; then
+                # Prod commits are cherry-picked with -x; follow the source
+                # commit trailer to resolve the original PR metadata.
+                cp_sha="$(git show -s --format=%B "$cand" 2>/dev/null | sed -n 's/.*(cherry picked from commit \([0-9a-f][0-9a-f]*\)).*/\1/p' | head -n 1 || true)"
+                if [ -n "$cp_sha" ]; then
+                  cp_json="$(gh api -H "Accept: application/vnd.github+json" "repos/${REPO}/commits/${cp_sha}/pulls" 2>/dev/null || echo '[]')"
+                  pr_number="$(printf '%s' "$cp_json" | jq -r '.[0].number // empty' 2>/dev/null || true)"
+                fi
+              fi
+              if [ -z "$pr_number" ]; then
+                pr_number="$(printf '%s' "$subject" | sed -n 's/^Merge pull request #\([0-9][0-9]*\).*/\1/p' | head -n 1 || true)"
+              fi
+              if [ -z "$pr_number" ]; then
+                pr_number="$(printf '%s' "$subject" | sed -n 's/.*(#\([0-9][0-9]*\))$/\1/p' | head -n 1 || true)"
+              fi
+              if [ -n "$pr_number" ]; then
+                pr_obj="$(gh api "repos/${REPO}/pulls/${pr_number}" 2>/dev/null || echo '{}')"
+                change_title="$(printf '%s' "$pr_obj" | jq -r '.title // empty' 2>/dev/null | head -c 160 || true)"
+                body_full="$(printf '%s' "$pr_obj" | jq -r '.body // empty' 2>/dev/null || true)"
+                change_body="$(printf '%s' "$body_full" | head -c 1200 || true)"
+                submitted_by="$(printf '%s' "$body_full" | sed -n 's/.*Submitted via Aksaraa Release Gateway by `\([^`]*\)`.*/\1/p' | head -n 1 || true)"
+                change_url="$(printf '%s' "$pr_obj" | jq -r '.html_url // empty' 2>/dev/null || true)"
+                change_author="$(printf '%s' "$pr_obj" | jq -r '.user.login // empty' 2>/dev/null || true)"
+                files="$(gh api "repos/${REPO}/pulls/${pr_number}/files?per_page=100" --jq '.[].filename' 2>/dev/null | head -n 8 | paste -sd ', ' - || true)"
+                if [ -n "$files" ]; then change_files="$files"; fi
+                break
+              fi
+              if [ -n "$subject" ]; then
+                change_title="$subject"
+                break
+              fi
+            done < <(git rev-list --first-parent -n 15 "$sha" 2>/dev/null || true)
+          fi
+          if [ -n "${change_title}" ]; then
+            if [ -n "$pr_number" ]; then change_label="${change_title} (#${pr_number})"; else change_label="$change_title"; fi
+          else
+            change_label="${short}"
+          fi
+          if [ -n "$submitted_by" ]; then change_author="$submitted_by (via gateway)"; fi
+          failed_steps=""
+          if [ "$JOB_STATUS" != "success" ] && [ -n "${RUN_ID:-}" ]; then
+            failed_steps="$(gh api "repos/${REPO}/actions/runs/${RUN_ID}/jobs?per_page=100" 2>/dev/null \
+              | jq -r '.jobs[] | .name as $job | .steps[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "\($job) / \(.name)"' 2>/dev/null \
+              | head -n 8 || true)"
+          fi
+          if [ "$TARGET" = "staging" ]; then
+            if [ "$JOB_STATUS" = "success" ]; then
+              headline="Staging ready for review: ${change_label}"
+            else
+              headline="Staging deploy FAILED (${JOB_STATUS}): ${change_label}"
+            fi
+          else
+            if [ "$JOB_STATUS" = "success" ]; then
+              headline="Production deploy SUCCESS: ${change_label}"
+            else
+              headline="Production deploy FAILED (${JOB_STATUS}): ${change_label}"
+            fi
+          fi
+          subject="[Aksaraa] ${headline}"
+          lines=("$headline" "" "Change: ${change_label}")
+          if [ -n "$change_url" ]; then lines+=("PR: ${change_url}"); fi
+          if [ -n "$change_author" ]; then lines+=("PR author: ${change_author}"); fi
+          if [ -n "$change_files" ]; then lines+=("Files: ${change_files}"); fi
+          if [ -n "$change_body" ]; then
+            lines+=("" "PR summary:" "${change_body}")
+          fi
+          if [ -n "$failed_steps" ]; then
+            lines+=("" "Failed steps:" "${failed_steps}")
+          fi
+          if [ "$JOB_STATUS" != "success" ]; then lines+=("" "Job status: ${JOB_STATUS}"); fi
+          lines+=("" "Target: ${TARGET}" "Branch: ${BRANCH}" "Commit: ${sha}" "Workflow run: ${RUN_URL}")
+          if [ "$TARGET" = "staging" ] && [ "$JOB_STATUS" = "success" ]; then
+            lines+=("" "Verify staging, then promote to production from the owner device if everything looks good.")
+          fi
+          text="$(printf '%s\n' "${lines[@]}")"
+          payload="$(jq -n \
+            --arg from "$from" \
+            --arg to "$NOTIFY_EMAIL_TO" \
+            --arg subject "$subject" \
+            --arg text "$text" \
+            '{from:$from,to:($to | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))),subject:$subject,text:$text}')"
+          curl -sS --fail-with-body -X POST "https://api.resend.com/emails" \
+            -H "Authorization: Bearer ${RESEND_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "$payload" > /dev/null
+          echo "Notification email sent to ${NOTIFY_EMAIL_TO}"

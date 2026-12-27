@@ -1,0 +1,301 @@
+# STATUS — Agent-Driven Development & Release
+
+Last updated: **2026-12-27**
+Owner device used for bootstrap: `DESKTOP-S7J1RLK` (Windows), GitHub account
+`askaraamini` (org/repo admin).
+This file is the living handoff. **Read this first in any new agent session**,
+then follow [README.md](./README.md), [architecture.md](./architecture.md),
+[runbook.md](./runbook.md), and [testing.md](./testing.md).
+
+## TL;DR
+
+- GitHub bootstrap for Phase 1 is **done** (public repo + environment secrets +
+  environment branch policy + prod reviewer + verify workflow + public-repo
+  Actions hardening).
+- Release Gateway **v1 is deployed** on Cloudflare Workers:
+  `https://aksaraa-release-gateway.aksaraa-gateway.workers.dev`
+  (GitHub App `aksaraa-release-gateway` id `6417263`, installation `198085013`
+  installed on `Aksaraa01/wedding`).
+- Source code of the Worker is in private repo `Aksaraa01/release-gateway`.
+- Team-facing helper CLI: `scripts/agent-release/agent.mjs` in this repo
+  (Node 22+).
+- Real team device `tim` is **enrolled** (role `team`, device id
+  `6d098eed-9fad-449b-9d25-29788766c9b3`); clean-device checks and v1 negative
+  checks passed.
+- **Auto-merge active:** `Verify` CI success on a gateway-bot PR into `main`
+  from a `team/*` branch merges automatically (`auto-merge.yml`); owner PR
+  review is no longer a blocker for staging/testing. PR #2 auto-merged to
+  `main` as `b575f0bf` after Verify run `52113067707` succeeded.
+- Production deploys remain **owner-only** via local `gh`; v1 has no merge /
+  prod / rollback gateway endpoint and no MCP/git smart-HTTP yet.
+- Real team device staging E2E **done** (2026-12-27): dry-run run `52113443951`
+  and real staging deploy run `52113711308` (sha `f7ab141a`, build ID
+  `-qCAw1CH8Ic8mJ8mMSmlq`) both success; ledger `staged` entry committed on
+  `main`; staging `/api/health` `{"status":"ok","origin":"biznet","db":"ok"}`.
+- Production release of scanner selfie reset `a1c44aec` **done** (2026-12-27):
+  cherry-pick `ab960618` on `prod`, pick record `8109b124`; rehearsal staging
+  `52118252156`; prod deploy `52119667918` succeeded after owner approval; live
+  commit `8109b124`, build `4Dlrw0u09Z0dqNcA6AKaB`; `/api/health` ok; ledger
+  `deployed` recorded on `main` (`85bc9653`).
+- Production release of **PR #5 + PR #6** **done** (2026-12-27): PR #6 product
+  commit `6b086fae` cherry-picked on `prod` as `b5f2b215`; PR #5's
+  prod-relevant release scripts (`build-env.mjs`, `deploy.sh`,
+  `predeploy-guard.mjs`) synced as `55d6058c` (workflow/docs/agent CLI stay on
+  `main`); pick ledger + prod tip `78391a3e`. Staging verified `d64b45f5`
+  (run `52122765446`); prod-branch rehearsal run `52126334069` success at
+  `78391a3e`; prod deploy run `52127060286` owner-approved and success; live
+  commit `78391a3e`, build `a0AYqakxq6eEQtHM6N3Jm`; `/api/health` ok;
+  `deployed` ledger on `main` (`a96ef24e`).
+- Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
+  (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
+  lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
+  below). Runbook §6 / architecture §7c (commit `93bb403e`) now spell out the
+  `main` vs `prod` workflow split, the two ledgers, PR-mixed file handling, and
+  Windows release-script caveats.
+
+## What is done
+
+### Documentation
+- Architecture, runbook, testing, threat model, and this STATUS file are in
+  `docs/agent-release/` on GitHub `main`.
+- `AGENTS.md` points every new agent session here and states team-device hard
+  rules.
+
+### GitHub hardening (2026-12-27)
+- Repository `Aksaraa01/wedding` is **public** on GitHub Free so rulesets,
+  environment required reviewers, and unmetered Actions stay available.
+  - Sole collaborator/org member: `askaraamini` (admin). No forks, no other
+    invitations.
+  - Public exposure: source, docs, ledger, workflow YAML, Actions logs are
+    world-readable. **Never** commit secrets/customer data or print secrets/PII
+    in logs.
+- Secrets live only in **Environment secrets** (repo-level secrets empty):
+  - `staging`: `ENV_BUILD_STAGING`, `ENV_RUNTIME_STAGING`, `VPS_SSH_KEY`,
+    `VPS_KNOWN_HOSTS`
+  - `prod`: `ENV_BUILD_PROD`, `ENV_RUNTIME_PROD`, `VPS_SSH_KEY`,
+    `VPS_KNOWN_HOSTS`
+  - `PROD_DB_PASSWORD` unset; workflow uses existing schema-gate fallback.
+- Environments: `staging` and `prod` deployment branch policy = `main` only;
+  `prod` required reviewer = `askaraamini` (`prevent_self_review: false`).
+- `deploy.yml` deploy job uses `environment: ${{ inputs.target }}`.
+- Added `verify.yml` (typecheck, unit tests, tree doctor; no secrets, read-only
+  token), `auto-merge.yml`, `CODEOWNERS` (`.github/`, `scripts/`,
+  `docs/agent-release/` → `@askaraamini`).
+- Rulesets active: `main` (deletion, non-fast-forward), `prod` (deletion,
+  non-fast-forward, linear history).
+- Public Actions hardening: default workflow token read-only; fork PR approval =
+  `all_external_contributors`; secret scanning + push protection enabled.
+
+### Release Gateway v1 (Cloudflare Worker)
+- Worker: `aksaraa-release-gateway` at
+  `https://aksaraa-release-gateway.aksaraa-gateway.workers.dev`
+  (health endpoint `/health`).
+- Cloudflare account: `askaraa.mini@gmail.com`
+  (`b375188e5f56e7ac92108a9d29c6e2ef`); `workers.dev` subdomain
+  `aksaraa-gateway`; KV namespace `GATEWAY_KV` id
+  `a746decf6f344d5eae3537a7ecb191f3`.
+- Worker secrets (names only): `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`,
+  `GITHUB_APP_PRIVATE_KEY` (PKCS#8), `ADMIN_TOKEN`.
+- GitHub App: `aksaraa-release-gateway` (id `6417263`, installation `198085013`,
+  org `Aksaraa01`, selected repo `Aksaraa01/wedding`; permissions: metadata
+  read, checks read, contents write, pull_requests write, actions write; events
+  none).
+- Source repo: private `Aksaraa01/release-gateway`.
+- Helper CLI: `scripts/agent-release/agent.mjs` (Node 22+). Device token stored
+  at `~/.config/aksaraa/release-device.json`; owner admin token stored at
+  `~/.config/aksaraa/release-admin-token` on the owner device only.
+- v1 capabilities:
+  - `enroll <code>`, `whoami`, `changes [pr]`
+  - `submit --title ... [--body ...] [--branch team/<member>/<topic>]` → commits
+    changed files via GitHub App, pushes `team/<member>/*` branch, opens/updates
+    PR; team role blocked from `.github/**`, deploy/ops scripts, `.env*`, keys.
+  - `staging [--dry-run] [--no-wait]`, `status [run_id]` → dispatch `Deploy`
+    target `staging` from `main` and poll run status.
+  - Owner admin: `admin-enroll --member <name> --role team|owner`,
+    `admin-devices`, `admin-revoke <device-id>`.
+  - No prod deploy, merge, rollback endpoint; owner uses `gh` locally.
+  - No MCP server or git smart-HTTP endpoint yet (future v2).
+
+### Auto-merge workflow (added 2026-12-27)
+- `.github/workflows/auto-merge.yml` triggers on `Verify` `workflow_run`
+  completion (pull_request only). It merges only when:
+  - Verify conclusion = success;
+  - PR is open, not draft, base `main`, head branch `team/*` in this repo;
+  - PR author is the gateway bot (`aksaraa-release-gateway[bot]` /
+    `app/aksaraa-release-gateway`);
+  - changed files contain no protected paths (`.github/**`, deploy/ops scripts,
+    `.env*`, key files).
+- After merge it deletes the remote team branch.
+- Owner PR review is optional/asynchronous; production promotion remains
+  owner-only.
+
+### Email notification (active, verified 2026-12-27)
+- `deploy.yml` has a final `Notify by email (Resend)` step (`if: always()`,
+  non-dry-run only) that emails the owner:
+  - staging success: `Staging ready for review: <change>` plus target/branch/run;
+  - staging/prod failure: failure subject + failed steps + status + run URL;
+  - prod success: production subject.
+- **Change context resolution (2026-12-27):** walks first-parent history up to
+  15 commits, skipping `chore(release):*` ledger commits, resolves a PR via
+  GitHub API or `Merge pull request #N` / `(#N)` subject, and includes PR title,
+  link, author, up to 8 changed files, and a summary. Fields are omitted when
+  unavailable (no `n/a` placeholders); non-PR commits fall back to the commit
+  subject.
+- **Failure detail:** on failure, the email resolves failed step names from the
+  run's jobs API (`<job> / <step>`) and includes `Job status`; it never includes
+  logs from inside the still-running job. Workflow permissions include
+  `actions: read` and `pull-requests: read` so these lookups succeed with the
+  scoped workflow token. Gateway-submitted PRs show the submitting team member
+  (`tim (via gateway)`) instead of only the bot login.
+- Environment secrets configured in **both** `staging` and `prod`:
+  `NOTIFY_RESEND_API_KEY`, `NOTIFY_EMAIL_TO` (`askaraa.mini@gmail.com`);
+  `NOTIFY_EMAIL_FROM` unset → defaults to `onboarding@resend.dev`.
+- Verified: direct Resend test email 200; `Notify by email (Resend)` step
+  succeeded on staging runs `52115926694`, `52122671446`, `52122765446`,
+  prod-branch rehearsal `52126334069`, and prod deploy `52127060286` (email
+  sent). Success/failure context resolution now walks past ledger commits and
+  omits unavailable fields; failure-step lookup requires `actions: read`, now
+  present in workflow permissions.
+- If later sending to more recipients / branding from a domain, verify a domain
+  in Resend and set `NOTIFY_EMAIL_FROM` + `NOTIFY_EMAIL_TO` env secrets.
+
+### Deploy resilience fixes (2026-12-27, after staging incident)
+Staging run `52117241277` was aborted by the sync guard because a verify-ledger
+push landed on `main` during sync (safe rollback; prod unaffected). Fixes:
+- **Guard ignores metadata-only upstream commits:** `predeploy-guard.mjs` now
+  allows `HEAD` to be behind `origin/<branch>` when the only upstream paths are
+  `releases/ledger.jsonl` and `docs/**`; any `src/`/app/script change still fails
+  with the list of blocking paths.
+- **Pinned SHA:** `Deploy` workflow has optional input `pinned_sha`; checkout
+  uses it (must be on the selected branch) and records `DEPLOYED_SHA` from HEAD.
+  Gateway `POST /api/deploy/staging` now resolves `main` SHA and passes it, so
+  a moving branch tip cannot change what gets built after dispatch. CLI prints
+  `dispatched at <sha>`. `scripts/build-env.mjs` accepts `--commit <sha>` for
+  pinned builds (proves HEAD is that SHA and the SHA is on `origin/<branch>`),
+  and `deploy.sh`/guard receive `--commit` so the guard treats the pinned tree
+  as immutable instead of rejecting it for being behind a newer branch tip.
+  Owner prod/manual dispatch can pass `pinned_sha` too.
+- **VPS-wide deploy lock:** `deploy.sh` now uses one lock
+  `/home/askaraa/.aksaraa-vps-deploy.lock` shared by staging and prod, waits up
+  to 9 min for the lock (15s polls, 20min stale recovery), and serializes
+  syncing/restarts on the 2GB VPS. Workflow concurrency still groups per target
+  (`deploy-staging` / `deploy-prod`).
+- **Queue caveat + gateway guard:** GitHub Actions keeps only 1 running + 1
+  pending per target concurrency group; a third dispatch while two are queued
+  cancels the older pending run. Gateway `POST /api/deploy/staging` now returns
+  `409` with the active run URL while a gateway-started staging run is still
+  queued/in progress (KV key `staging:active_run`), so team retries instead of
+  cancelling someone's pending run. This does not track owner-dispatched
+  rehearsals or `gh`-dispatched runs — avoid dispatching a new staging deploy
+  while a rehearsal/prod deploy is queued.
+- **Gateway diagnostics:** `/api/deploy/status?run_id=` now returns job summary
+  (`jobs[]`), `failed_steps[]`, and a bounded `log_excerpt` for a failed job
+  (best-effort via GitHub App Actions permission); `agent.mjs status` and
+  `agent.mjs staging` print failed steps + log excerpt on failure. Diagnostics
+  are fetched only after the run completes. Verified against failed run
+  `52117241277` (showed `PREDEPLOY GUARD FAILED` + sync message).
+- **Not implemented (future):** failed deploys are still not written to
+  `releases/ledger.jsonl` (only successful staged/deployed + explicit
+  verified/picked entries exist); failure history currently lives in Actions
+  runs + email + gateway diagnostics.
+
+### Verification evidence already run
+- GitHub `verify.yml`: runs `52103123181`, `52104141519` success; staging
+  dry-runs `52103127968`, `52104145868` success.
+- Gateway `/health` returned `{"ok":true,...}`.
+- Owner device enrollment + `whoami` ✓; `changes` via GitHub App ✓.
+- Test team device (`e2etest`, temporary): enrollment, submit → PR #1, negative
+  checks (admin 401, `/api/deploy/prod` 404, protected path 403, foreign
+  namespace 403), PR closed/branch deleted, device revoked.
+- Gateway-triggered staging dry-run run `52108403758` — success.
+- Real team device (`tim`, `LAPTOP-1MH9R47N`):
+  - enrolled + `whoami` ✓; clean-device checks (S1 failed push, no `gh`, no
+    `~/.ssh`, no `.env`/credential files) ✓;
+  - v1 negative checks ✓ (admin 401, prod/merge 404, protected paths/namespace
+    403);
+  - submitted PR #2 via gateway bot → `Verify` succeeded; auto-merge workflow
+    run `52113067707` succeeded; PR #2 merged as `b575f0bf`;
+  - team-token staging dry-run runs `52111369978` (sha `61fea12`) and
+    `52113443951` (sha `f7ab141`) — success;
+  - team-token real staging deploy run `52113711308` — success; sha `f7ab141a`,
+    build ID `-qCAw1CH8Ic8mJ8mMSmlq`; ledger `staged` entry committed on `main`
+    as `010e06c0`; staging `/api/health` → `{"status":"ok","origin":"biznet","db":"ok"}`;
+    `/templates` 200, `/api/web-templates` 200.
+
+## What is next
+
+### Done: real team device staging E2E (2026-12-27)
+On `main` `f7ab141a`:
+- dry-run: run `52113443951` — success (build + guard only, no upload/restart);
+- real staging deploy: run `52113711308` — success; commit `f7ab141a`, build ID
+  `-qCAw1CH8Ic8mJ8mMSmlq`; built-in smoke passed;
+- ledger entry `staged` committed on `main` as `010e06c0`;
+- staging `/api/health` → `{"status":"ok","origin":"biznet","db":"ok"}`;
+  `/templates` → 200 (176 KB), `/api/web-templates` → 200;
+- evidence recorded in [testing.md](./testing.md) §7.
+
+### Historical: production releases (owner-only)
+- Scanner selfie reset `a1c44aec` released 2026-12-27 (prod `8109b124`, build
+  `4Dlrw0u09Z0dqNcA6AKaB`).
+- PR #5 + PR #6 released 2026-12-27 (prod `78391a3e`, build
+  `a0AYqakxq6eEQtHM6N3Jm`): PR #6 login fix `b5f2b215`, PR #5 scripts sync
+  `55d6058c`, rehearsal `52126334069`, prod run `52127060286`.
+For future releases follow `runbook.md` §6 (updated `93bb403e`): owner verifies
+staging on the `main` ledger, picks only product commits/runtime scripts to
+`prod` (not workflow/docs/team CLI), records the prod pick ledger, runs a
+mandatory pinned prod-branch rehearsal on staging, records `verified` on `main`,
+then dispatches prod from `--ref main` with `pinned_sha`, approves the `prod`
+environment, and verifies live + `deployed` ledger. Test prod data only on
+`rafi-novi`. Note `main` has other unreleased organizer/order-flow work — never
+deploy full `main` blindly; pick only intended commits. See `runbook.md` §6.0
+for the two-ledger split, PR-mixed file handling (PR #5 example), divergent-file
+cherry-pick guidance, and the Windows `^{commit}` script caveat; architecture
+§7c mirrors the summary.
+
+### Future gateway work (v2)
+- MCP server / remote tools + git smart-HTTP endpoint (current v1 uses CLI REST).
+- Owner step-up (passkey/TOTP) and owner-only merge/prod/rollback tools.
+- Audit log review endpoint (`audit:*` KV entries exist).
+- Optional AI review comment (non-blocking) if desired; CI Verify + auto-merge
+  is already the automatic gate for staging.
+
+## How a new session should start (team or owner device)
+
+1. Pull latest `main` (`git pull` / `git fetch origin main`; repo is public for
+   read). Helper CLI is `scripts/agent-release/agent.mjs`.
+2. Confirm OpenCode `/connect` is on the Console workspace `Aksaraa`.
+3. Prompt the agent:
+
+   > Baca `AGENTS.md` dan `docs/agent-release/STATUS.md`, lalu lanjutkan dari
+   > langkah yang belum selesai. Patuhi hard rules: di device tim jangan login
+   > GitHub, jangan buat/copy SSH key, jangan baca/simpan `.env` produksi, dan
+   > jangan deploy prod. Auto-merge aktif setelah Verify, jadi setelah submit
+   > tunggu PR merged ke main sebelum staging.
+
+4. On a **team device**, readiness check:
+   - `opencode --version` (V2 >= 2.4.6), `git --version`, `node --version`
+     (Node 22+; LAPTOP-1MH9R47N has Node v26.15.1 + Git 2.56.1 working),
+   - put Git + Node on PATH (recommended); otherwise invoke via full path
+     (`C:\Program Files\nodejs\node.exe`, `C:\Program Files\Git\cmd\git.exe`),
+   - no GitHub login (`gh auth status` fails / `gh` absent),
+   - no `~/.ssh` deploy key,
+   - no production/staging `.env*`.
+5. Device should already be enrolled; if not, owner issues a code and device runs
+   `node scripts/agent-release/agent.mjs enroll <code>`.
+
+6. Daily flow: branch `team/tim/<topic>` → commit locally → `submit` → wait for
+   Verify + auto-merge to `main` → `staging --dry-run`/`staging` → verify →
+   report. Owner handles prod-only steps.
+
+## Hard rules (repeat)
+
+- Team devices: no GitHub login, no SSH keys, no `.env` secrets, no prod deploy.
+- Owner/team don't put credentials in git, docs, chat, or logs.
+- Repo is public: assume everything committed and every Actions log is
+  world-readable; secrets live only in write-only Environment secrets.
+- Prod testing data restricted to profile `rafi-novi` (`AGENTS.md`).
+- Builds run on GitHub Actions runner, never on the VPS.
+- Gateway admin token and owner device token must never be copied to a team
+  device.
+- Auto-merge only applies to gateway-bot `team/*` PRs into `main` that passed
+  Verify and touch no protected paths; never bypass it or merge other branches.
