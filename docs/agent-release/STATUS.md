@@ -19,9 +19,11 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
 - Source code of the Worker is in private repo `Aksaraa01/release-gateway`.
 - Team-facing helper CLI: `scripts/agent-release/agent.mjs` in this repo
   (Node 22).
-- Team device has connected the OpenCode Console workspace `Aksaraa` (per owner
-  report) but is **not enrolled** yet on the real device. Generate a fresh
-  enrollment code on the owner device when ready (codes expire in 10 min).
+- Real team device is **enrolled** as member `tim` (role `team`, device id
+  `6d098eed-9fad-449b-9d25-29788766c9b3`, enrolled 2026-12-27T12:47Z). Clean-device
+  checks and v1 negative checks passed (see "What is next"). First team E2E PR
+  `#2` (`team/tim/fix-pertama`) opened via the gateway, awaiting owner
+  review/merge; team-token staging dry-run run `52111369978` succeeded.
 - Production deploys remain **owner-only** via local `gh`; v1 has no merge /
   prod / rollback gateway endpoint and no MCP/git smart-HTTP yet.
 
@@ -105,25 +107,40 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
 
 ## What is next
 
-### Immediate: enroll the real team device
-1. On the **owner device** (owner admin token must exist at
-   `~/.config/aksaraa/release-admin-token`), create a one-time code (10 min):
-   ```powershell
-   node scripts/agent-release/agent.mjs admin-enroll --member <name> --role team
-   ```
-   (Node 22 is currently available at
-   `C:\Users\User\AppData\Local\Temp\opencode\node22\node.exe` on this device;
-   on other devices use any Node 22.)
-2. On the **team device**, in the repo clone:
-   ```powershell
-   node scripts/agent-release/agent.mjs enroll <code>
-   node scripts/agent-release/agent.mjs whoami   # expect role: team
-   ```
-3. Run clean-device checks (`testing.md`): no `gh` auth, no `~/.ssh` keys, no
-   `.env*` prod/staging secrets.
-4. Follow [testing.md](./testing.md) §3 clean-device E2E: branch
-   `team/<member>/<topic>`, commit, `submit`, owner reviews/merges, team runs
-   `staging --dry-run` then `staging`.
+### Immediate: real team device E2E (in progress, 2026-12-27)
+Done on the real team device (`tim`, role `team`):
+1. Enrollment: `enroll` + `whoami` ✓ (member `tim`, role `team`, device
+   `6d098eed-9fad-449b-9d25-29788766c9b3`).
+2. Clean-device checks (`testing.md` §3/§4) ✓ (device `LAPTOP-1MH9R47N`,
+   Node v26.15.1, git 2.56.1, `node`/`git` not on default PATH so invoked via
+   full path / prepended PATH):
+   - `gh` absent; no `~/.ssh`; no `~/.git-credentials`/`.config/gh`;
+   - only `.env.example` in the repo; no GitHub/SSH/token env vars;
+   - no GitHub credential in Windows Credential Manager; helper `manager` but
+     empty;
+   - `git push origin main` and direct push of the team branch both fail with
+     "could not read Username" (S1).
+3. v1 negative checks with the team token ✓:
+   - `GET /api/admin/devices` → 401, `POST /api/admin/enroll-code` → 401;
+   - `POST /api/deploy/prod` → 404, `POST /api/merge` → 404;
+   - `POST /api/submit` protected paths (`.github/workflows/verify.yml`,
+     `scripts/deploy.sh`, `.env`) → 403;
+   - `POST /api/submit` foreign namespace `team/alice/*` and branch `main` → 403.
+4. First E2E change on branch `team/tim/fix-pertama` (this `STATUS.md` update)
+   committed locally and submitted via `agent.mjs submit` → **PR #2** opened by
+   the gateway bot (`aksaraa-release-gateway[bot]`), `verify` CI runs on it.
+5. Team-token staging dry-run ✓: `agent.mjs staging --dry-run` dispatched run
+   `52111369978` — **success**, sha `61fea12` (build + guard only, no upload or
+   restart).
+
+Remaining steps (need the owner device for the merge; team cannot merge):
+1. Owner reviews PR #2 (`agent.mjs changes 2` / `gh pr view 2 --diff`,
+   `gh pr checks 2`), approves and merges it into `main`.
+2. Team device runs `agent.mjs staging --dry-run` then `agent.mjs staging` on
+   `main` (after merge); confirm workflow success, `staged` ledger entry, and
+   `/api/health` → `origin: biznet`, `db: ok`.
+3. Fill in the exit-criteria evidence in [testing.md](./testing.md) §7 and
+   update this file (run IDs, commit SHA, build ID).
 
 ### Future gateway work (v2)
 - MCP server / remote tools + git smart-HTTP endpoint (current v1 uses the CLI
