@@ -28,8 +28,12 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   `main` as `b575f0bf` after Verify run `52113067707` succeeded.
 - Production deploys remain **owner-only** via local `gh`; v1 has no merge /
   prod / rollback gateway endpoint and no MCP/git smart-HTTP yet.
-- Next immediate step: team device syncs `main` and runs
-  `agent.mjs staging --dry-run` then `agent.mjs staging`.
+- Real team device staging E2E **done** (2026-12-27): dry-run run `52113443951`
+  and real staging deploy run `52113711308` (sha `f7ab141a`, build ID
+  `-qCAw1CH8Ic8mJ8mMSmlq`) both success; ledger `staged` entry committed on
+  `main`; staging `/api/health` `{"status":"ok","origin":"biznet","db":"ok"}`.
+- Next: owner-only production release flow (verify/pick/rehearsal/prod deploy,
+  see runbook §6) and future gateway v2 work.
 
 ## What is done
 
@@ -123,29 +127,26 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
     403);
   - submitted PR #2 via gateway bot → `Verify` succeeded; auto-merge workflow
     run `52113067707` succeeded; PR #2 merged as `b575f0bf`;
-  - team-token staging dry-run run `52111369978` — success (sha `61fea12`).
+  - team-token staging dry-run runs `52111369978` (sha `61fea12`) and
+    `52113443951` (sha `f7ab141`) — success;
+  - team-token real staging deploy run `52113711308` — success; sha `f7ab141a`,
+    build ID `-qCAw1CH8Ic8mJ8mMSmlq`; ledger `staged` entry committed on `main`
+    as `010e06c0`; staging `/api/health` → `{"status":"ok","origin":"biznet","db":"ok"}`;
+    `/templates` 200, `/api/web-templates` 200.
 
 ## What is next
 
-### Immediate: real team device staging E2E
-On the team device, after syncing `main`:
-1. `git fetch origin main` (and create a fresh `team/tim/<topic>` branch for the
-   next change when needed).
-2. Optional dry-run:
-   ```powershell
-   node scripts/agent-release/agent.mjs staging --dry-run
-   ```
-3. Real staging deploy:
-   ```powershell
-   node scripts/agent-release/agent.mjs staging
-   ```
-   (On the team device use the full Node path if `node` is not on PATH, e.g.
-   `C:\Program Files\nodejs\node.exe`.)
-4. Verify workflow success, `staged` ledger entry in `releases/ledger.jsonl`,
-   `/api/health` → `origin: biznet`, `db: ok`, and affected pages.
-5. Update `testing.md` §7 and this STATUS with the run ID / build ID / commit.
+### Done: real team device staging E2E (2026-12-27)
+On `main` `f7ab141a`:
+- dry-run: run `52113443951` — success (build + guard only, no upload/restart);
+- real staging deploy: run `52113711308` — success; commit `f7ab141a`, build ID
+  `-qCAw1CH8Ic8mJ8mMSmlq`; built-in smoke passed;
+- ledger entry `staged` committed on `main` as `010e06c0`;
+- staging `/api/health` → `{"status":"ok","origin":"biznet","db":"ok"}`;
+  `/templates` → 200 (176 KB), `/api/web-templates` → 200;
+- evidence recorded in [testing.md](./testing.md) §7.
 
-### Production release (owner-only)
+### Next: production release (owner-only)
 Follow `runbook.md` §6: owner verifies staging, picks to `prod`, rehearsal
 (`target=staging source_branch=prod`), then `gh workflow run deploy.yml -f
 target=prod` with `prod` environment reviewer approval; verify live and ledger.
