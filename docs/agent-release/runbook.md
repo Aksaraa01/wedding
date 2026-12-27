@@ -191,11 +191,13 @@ non-dry-run deploy (`if: always()`), including failures. Staging success emails
 names and job status; prod gets its own subject.
 
 Change context resolution walks first-parent history (up to 15 commits),
-skips `chore(release):*` ledger commits, and resolves a PR via GitHub API or
+skips `chore(release):*` ledger commits, and resolves a PR via GitHub API,
+the `(cherry picked from commit <sha>)` trailer of prod cherry-picks, or
 `Merge pull request #N` / `(#N)` commit subject. It includes PR title/link,
-author, up to 8 changed files, and a PR summary; unavailable fields are omitted
-(never `n/a`). Non-PR commits fall back to the commit subject. Email logs from
-the running job itself are not fetched; the gateway status API carries the log
+author (team member `(via gateway)` when submitted through the gateway), up to
+8 changed files, and a PR summary; unavailable fields are omitted (never
+`n/a`). Non-PR commits fall back to the commit subject. Email logs from the
+running job itself are not fetched; the gateway status API carries the log
 excerpt after completion.
 
 Required **Environment secrets** in both `staging` and `prod`:
@@ -235,14 +237,20 @@ branches and two ledgers; mixing them up is the usual cause of confusion.
   `pinned_sha`) are therefore active immediately for prod dispatches even
   though the `prod` branch has no `.github/workflows/deploy.yml`.
   Always pass `--ref main` to `gh workflow run`.
-- **The `prod` branch carries app + release scripts only.** It does not have
-  `.github/workflows/**`, `docs/agent-release/**`, or
-  `scripts/agent-release/**`; those are `main`-only. Do **not** cherry-pick
-  them to `prod`. If a main commit also changes prod runtime scripts
-  (`scripts/build-env.mjs`, `scripts/deploy.sh`, `scripts/predeploy-guard.mjs`,
-  `scripts/release-*.mjs`), sync only those files to `prod` in a separate
-  commit that references the source SHA (PR #5 did this in `55d6058c`), and
-  mention it in the ledger note.
+- **`prod` branch contents (corrected 2026-12-27):** `prod` carries app code
+  plus the complete release tooling/docs. PR #5 initially synced only its three
+  runtime scripts (`55d6058c`); after owner review flagged PR #5 as incomplete
+  on prod, the remaining files (`.github/workflows/deploy.yml`,
+  `docs/agent-release/**`, `scripts/agent-release/agent.mjs`) were synced in
+  `573eccff`. **Rule:** a release that claims PR X is on prod must include
+  every file PR X changed (or explicitly document why not). For PRs mixing
+  runtime scripts and repo-only tooling/docs, sync all changed files to `prod`
+  in separate commits referencing the source SHA, then confirm with
+  `git diff origin/main origin/prod -- <paths>` (for pure tooling/docs PRs the
+  result should be empty). Even though `prod` now contains a copy of
+  `deploy.yml`, **always dispatch with `--ref main`**: the workflow definition
+  used by GitHub is the one on the dispatch ref, and the job checks out
+  `prod` for the build.
 - **Two ledgers:**
   - `main:releases/ledger.jsonl` is the authoritative staging ledger
     (`staged`, `verified`, `rejected`) and also receives the runner's
