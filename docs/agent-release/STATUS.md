@@ -111,21 +111,20 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
 - Owner PR review is optional/asynchronous; production promotion remains
   owner-only.
 
-### Email notification (added 2026-12-27, awaiting Resend secrets)
-- `deploy.yml` now has a final `Notify by email (Resend)` step (`if: always()`,
+### Email notification (active, verified 2026-12-27)
+- `deploy.yml` has a final `Notify by email (Resend)` step (`if: always()`,
   non-dry-run only) that emails the owner:
   - staging success: `Staging deploy SUCCESS — ready for review` with commit,
     branch, workflow run URL;
   - staging/prod failure: failure subject + run URL; prod success: prod subject.
-- Required Environment secrets in **both** `staging` and `prod`:
-  `NOTIFY_RESEND_API_KEY`, `NOTIFY_EMAIL_TO`, optional `NOTIFY_EMAIL_FROM`
-  (default sender `onboarding@resend.dev`). Currently NOT set — step skips.
-- To activate: create a Resend API key (sending access) and set the secrets on
-  the owner device (see runbook §5b). Test by running a real staging deploy and
-  confirming the email arrives.
-- If no verified Resend domain yet, `onboarding@resend.dev` can only deliver to
-  the Resend account owner email; otherwise verify a domain and set
-  `NOTIFY_EMAIL_FROM`.
+- Environment secrets configured in **both** `staging` and `prod`:
+  `NOTIFY_RESEND_API_KEY`, `NOTIFY_EMAIL_TO` (`askaraa.mini@gmail.com`);
+  `NOTIFY_EMAIL_FROM` unset → defaults to `onboarding@resend.dev`.
+- Verified: direct Resend test email 200; staging deploy run `52115926694`
+  completed success with step `Notify by email (Resend)` ✓
+  (`Notification email sent to ***`). Staging health ok.
+- If later sending to more recipients / branding from a domain, verify a domain
+  in Resend and set `NOTIFY_EMAIL_FROM` + `NOTIFY_EMAIL_TO` env secrets.
 
 ### Verification evidence already run
 - GitHub `verify.yml`: runs `52103123181`, `52104141519` success; staging
