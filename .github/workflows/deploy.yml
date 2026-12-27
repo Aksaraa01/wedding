@@ -37,6 +37,8 @@ jobs:
     name: ${{ inputs.target }} ${{ inputs.dry_run && '(dry run)' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment:
+      name: ${{ inputs.target }}
     env:
       TARGET: ${{ inputs.target }}
       BRANCH: ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }}

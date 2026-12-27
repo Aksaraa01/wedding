@@ -1,5 +1,17 @@
 # Aksaraa Wedding — Agent Guide
 
+## Agent-driven release / team devices
+
+If you are on a team device or continuing the agent-driven development/release
+plan, read `docs/agent-release/STATUS.md` first, then
+`docs/agent-release/README.md`, `architecture.md`, `runbook.md`, and
+`testing.md`. Follow the next unfinished step recorded there and keep the status
+file updated when you complete one.
+
+Hard rules for team devices: do not log in to GitHub, do not create or copy SSH
+keys, do not read or store production/staging `.env` files, and never deploy to
+prod. The team uses OpenCode Console plus the Release Gateway only.
+
 ## Stack
 - **Framework:** Next.js 16.4.6 (Turbopack, standalone output), pinned exact in `package.json` for the security advisory fix — do not widen it back to a caret range
 - **Language:** TypeScript, React 19

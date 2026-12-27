@@ -1,0 +1,4 @@
+# Release / workflow / deploy logic changes require owner review.
+/.github/ @askaraamini
+/scripts/ @askaraamini
+/docs/agent-release/ @askaraamini
