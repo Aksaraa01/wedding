@@ -593,7 +593,7 @@ function DashboardInner({ id }: { id: string }) {
               </div>
               <button
                 onClick={() => (isGt ? setUpsell("undangan") : router.push(`/dashboard/${id}/reservation-automation`))}
-                className={`bg-white p-3 md:p-5 text-left hover:bg-[#faf6ee] active:scale-[0.99] transition-all cursor-pointer group/box ${isGt ? "opacity-60" : ""}`}
+                className={`rounded-none bg-white p-3 md:p-5 text-left hover:bg-[#faf6ee] active:scale-[0.99] transition-all cursor-pointer group/box ${isGt ? "opacity-60" : ""}`}
               >
                 <p className="text-[11px] uppercase tracking-wider text-on-surface-variant mb-1 flex items-center justify-between">
                   Reservasi Tamu
@@ -613,7 +613,7 @@ function DashboardInner({ id }: { id: string }) {
               {selections.qr_code_book ? (
                 <button
                   onClick={() => router.push(`/dashboard/${id}/qr-guestbook/live`)}
-                  className="bg-white p-3 md:p-5 text-left hover:bg-[#faf6ee] active:scale-[0.99] transition-all cursor-pointer group/box"
+                  className="rounded-none bg-white p-3 md:p-5 text-left hover:bg-[#faf6ee] active:scale-[0.99] transition-all cursor-pointer group/box"
                 >
                   <p className="text-[11px] uppercase tracking-wider text-on-surface-variant mb-1 flex items-center justify-between">
                     Checkin Tamu
@@ -628,7 +628,7 @@ function DashboardInner({ id }: { id: string }) {
               <button
                 onClick={() => setUpsell("dgbook")}
                 style={{ display: view.chrome.checkInTile ? undefined : "none" }}
-                className="bg-white p-3 md:p-5 text-left transition-all cursor-pointer hover:bg-[#faf6ee] active:scale-[0.99] group/box"
+                className="rounded-none bg-white p-3 md:p-5 text-left transition-all cursor-pointer hover:bg-[#faf6ee] active:scale-[0.99] group/box"
               >
                 <p className="text-[11px] uppercase tracking-wider text-on-surface-variant mb-1 flex items-center justify-between">
                   Checkin Tamu
@@ -643,7 +643,7 @@ function DashboardInner({ id }: { id: string }) {
             </div>
             <button
               onClick={() => (isGt ? setUpsell("undangan") : router.push(`/dashboard/${id}/guests`))}
-              className={`w-full py-3.5 md:py-5 bg-[#b85d3f] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#9d4c32] active:scale-[0.98] transition-colors ${isGt ? "opacity-80" : ""}`}
+              className={`w-full rounded-none py-3.5 md:py-5 bg-[#b85d3f] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#9d4c32] active:scale-[0.98] transition-colors ${isGt ? "opacity-80" : ""}`}
             >
               {view.chrome.tableLabel ? "Kelola Tamu & Meja" : "Kelola Tamu"}
               <span className="material-symbols-outlined text-[18px]">{isGt ? "lock" : "chevron_right"}</span>
