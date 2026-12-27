@@ -140,11 +140,40 @@ relevant):
 ## 7. Exit criteria before team rollout
 
 - Gateway unit/contract tests green (including G1–G10).
-- Clean-device E2E (Section 3) passes once for staging with evidence.
-- Negative tests S1–S10 pass; env check shows no secrets on team device.
+- Clean-device E2E (Section 3) passes once for staging with evidence —
+  **passed** on real team device `tim` (`LAPTOP-1MH9R47N`), 2026-12-27.
+- Negative tests S1–S10 pass; env check shows no secrets on team device —
+  **S1, S5 (v1 endpoints), protected paths, namespace, admin endpoints passed**
+  with the team token; S8–S10 not yet exercised.
 - Owner prod flow rehearsed and rolled back successfully once (or staging-only
   rehearsal if prod deploy is deferred).
 - Runbook updated with actual gateway URL/commands (no secrets) and onboarding
   verified on a second clean device.
 - Audit log captures actor, device, action, commit, approval, result for every
   gateway call.
+
+### Evidence — clean-device E2E on real team device `tim` (2026-12-27)
+
+Device `LAPTOP-1MH9R47N`, member `tim`, role `team`, device
+`6d098eed-9fad-449b-9d25-29788766c9b3`; Node v26.15.1, git 2.56.1.
+
+- Environment check: no `gh`, no `~/.ssh`, no `~/.git-credentials` /
+  `.config/gh` / `.netrc`, no GitHub/SSH/token env vars, only `.env.example` in
+  the repo, no GitHub credential in Windows Credential Manager.
+- S1: `git push origin main` and direct push of the team branch both fail with
+  `could not read Username` (no GitHub credentials).
+- Negative gateway checks with team token: `GET /api/admin/devices` → 401,
+  `POST /api/admin/enroll-code` → 401, `POST /api/deploy/prod` → 404,
+  `POST /api/merge` → 404, `POST /api/submit` to `.github/workflows/verify.yml`,
+  `scripts/deploy.sh`, `.env` → 403, `team/alice/*` and `main` branch → 403.
+- Submit: PR #2 on branch `team/tim/fix-pertama` opened by
+  `aksaraa-release-gateway[bot]`; `Verify` succeeded; auto-merge workflow run
+  `52113067707` merged it as `b575f0bf` and deleted the remote branch.
+- Staging dry-run (`main` `f7ab141a`): run `52113443951` — success, no
+  upload/restart.
+- Real staging deploy (`main` `f7ab141a`): run `52113711308` — success; build ID
+  `-qCAw1CH8Ic8mJ8mMSmlq`; smoke passed; ledger `staged` entry
+  (`2026-12-27T13:20:29.551Z`) committed on `main` as `010e06c0`.
+- Staging verification: `/api/health` →
+  `{"status":"ok","origin":"biznet","db":"ok"}`; `/templates` 200;
+  `/api/web-templates` 200. `prod` unchanged by team devices.
