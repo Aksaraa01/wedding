@@ -223,32 +223,142 @@ deploy. Dry-run deploys do not send email.
 
 ## 6. Production release (owner only)
 
-1. Owner asks agent: "prepare release for commit `<sha>`".
-   - Agent verifies commit was staged & verified.
-   - Owner picks commit(s) to `prod` with existing `release:pick` flow
-     (cherry-pick `-x`, ledger pick entry) from the owner device (v1 has no
-     gateway prod/pick tool).
-   - Mandatory rehearsal: `gh workflow run deploy.yml -f target=staging
-     -f source_branch=prod -f dry_run=false` (optionally pass
-     `-f pinned_sha=<prod tip SHA>`).
-   - Agent verifies rehearsal (health, affected pages, CSS/HTML checks).
-2. Owner asks: "deploy prod".
-   - Owner triggers `gh workflow run deploy.yml -f target=prod` (optionally
-     `-f pinned_sha=<prod SHA>`). Do not dispatch staging concurrently: the VPS
-     lock serializes syncs, and pushing ledger/verify to `main` while a main
-     staging deploy is syncing can abort that staging run (ledger/docs-only
-     upstream commits are now ignored by the guard, but avoid parallel pushes
-     during release).
-   - GitHub Environments `prod` requires reviewer approval (owner / future
-     release-approver).
-   - Runner builds prod from `prod`, deploys to VPS, smoke tests, writes
-     ledger `deployed`.
-3. Agent verifies prod:
-   - `RELEASE.json` / `/api/health/env` commit matches,
-   - `/api/health` ok,
-   - affected pages live,
-   - production test data only `rafi-novi` per `AGENTS.md`.
-4. If anything is wrong, use rollback (§7) and inform owner immediately.
+Read this whole section before dispatching anything. The release flow has two
+branches and two ledgers; mixing them up is the usual cause of confusion.
+
+### 6.0 Branch and ledger model (v1 reality)
+
+- **Workflow YAML comes from `main`.** `gh workflow run deploy.yml --ref main`
+  loads `.github/workflows/deploy.yml` from `main`; that YAML then checks out
+  the selected branch (`main` for staging, `prod` for prod) for the app code.
+  Workflow changes merged to `main` (email context, permissions, diagnostics,
+  `pinned_sha`) are therefore active immediately for prod dispatches even
+  though the `prod` branch has no `.github/workflows/deploy.yml`.
+  Always pass `--ref main` to `gh workflow run`.
+- **The `prod` branch carries app + release scripts only.** It does not have
+  `.github/workflows/**`, `docs/agent-release/**`, or
+  `scripts/agent-release/**`; those are `main`-only. Do **not** cherry-pick
+  them to `prod`. If a main commit also changes prod runtime scripts
+  (`scripts/build-env.mjs`, `scripts/deploy.sh`, `scripts/predeploy-guard.mjs`,
+  `scripts/release-*.mjs`), sync only those files to `prod` in a separate
+  commit that references the source SHA (PR #5 did this in `55d6058c`), and
+  mention it in the ledger note.
+- **Two ledgers:**
+  - `main:releases/ledger.jsonl` is the authoritative staging ledger
+    (`staged`, `verified`, `rejected`) and also receives the runner's
+    `deployed` entry for prod deploys.
+  - `prod:releases/ledger.jsonl` is the prod branch's historical ledger and
+    receives `picked` entries when promoting commits. It lags `main` and will
+    usually **not** contain the newest staging `verified` entry.
+  - `release-pick.mjs` run on `prod` checks the latest verified staging tip in
+    `prod`'s own ledger. If it rejects because that tip is stale, first confirm
+    the `verified` entry exists in `main:releases/ledger.jsonl`, then either
+    pass `--allow-unverified` deliberately from the owner device (never team)
+    or do the cherry-pick + `picked` ledger append manually, recording why in
+    the ledger note. Do not let the team bypass this gate.
+- **Prod diverges from `main`.** `main` contains unreleased features (e.g.
+  organizer/order work). Cherry-picking a product commit into `prod` can
+  auto-merge cleanly if the touched hunk is independent (PR #6 did), or can
+  conflict if the file differs. If a real conflict occurs, abort the pick and
+  tell the owner — do not hand-resolve prod conflicts silently.
+- **Windows caveat:** `release-verify.mjs` / `release-pick.mjs` call
+  `git rev-parse --verify <sha>^{commit}` through Node `execSync`; on Windows
+  `cmd.exe` treats `^` as an escape and may fail with
+  `fatal: Needed a single revision`. Run those scripts in WSL/Linux, or append
+  the ledger JSON line manually with the same fields. GitHub-hosted runners
+  are Linux and unaffected.
+
+### 6.1 Verify the change on staging (before picking)
+
+1. A real staging deploy of the exact `main` commit succeeded (run success,
+   `health/env` @ commit, smoke 55 templates OK) and the affected pages/API
+   were checked by owner or team.
+2. Record a `verified` entry in **`main`'s** ledger (commit + push to `main`):
+   ```bash
+   node scripts/release-verify.mjs --env staging --commit <main-sha> --note "<evidence: run id, smoke, health>"
+   ```
+   If the Windows script issue above applies, append the equivalent
+   `state:"verified"` JSON line to `releases/ledger.jsonl` and commit it.
+   A `staged` entry alone is not enough.
+
+### 6.2 Pick to `prod` (owner device)
+
+1. Work from the owner's clean `prod` checkout:
+   ```bash
+   git fetch origin
+   git switch prod && git pull --ff-only origin prod
+   ```
+   (Do not use the broken local checkout with unpushed `prod` commits; a fresh
+   clone/worktree is fine.)
+2. Cherry-pick the specific **product** commit(s), not merge commits:
+   ```bash
+   git cherry-pick -x <main-product-sha>
+   ```
+   Example: PR #6 merge `d64b45f5` contains product commit `6b086fae`.
+3. Sync only prod-relevant release scripts if the main commit changed them
+   (see §6.0); commit separately, e.g.
+   `chore(release): sync PR #5 deploy scripts to prod`.
+4. Record the pick in `prod`'s ledger (`state:"picked"`, `picks:[...]`,
+   `note:"..."`), commit it, and push:
+   ```bash
+   git push origin prod
+   ```
+5. Note the new prod tip SHA (`git rev-parse HEAD`).
+
+### 6.3 Mandatory rehearsal on staging from `prod`
+
+1. Ensure no staging deploy is running/queued (see §5 concurrency note).
+2. Dispatch from `main`, pinned to the prod tip:
+   ```bash
+   PROD_SHA=$(git rev-parse origin/prod)
+   gh workflow run deploy.yml --repo Aksaraa01/wedding --ref main \
+     -f target=staging -f source_branch=prod -f dry_run=false \
+     -f pinned_sha="$PROD_SHA"
+   ```
+   The runner builds `prod` code with **staging** env/secrets, deploys to
+   staging, and records a `staged` entry (`branch:"prod"`) on `main`.
+3. Verify rehearsal: run success, `health/env` says staging @ prod commit,
+   smoke 55 templates OK, affected pages/API checked (`/api/health`).
+4. Record `verified` on `main` for the **prod commit SHA**:
+   ```bash
+   # script path, or manual JSONL append on Windows
+   node scripts/release-verify.mjs --env staging --commit "$PROD_SHA" \
+     --note "prod-branch rehearsal on staging: run <id> success, smoke/health ok"
+   git add releases/ledger.jsonl && git commit -m "chore(release): verify <short> on staging (prod rehearsal)" && git push origin main
+   ```
+   The prod deploy guard reads `main`'s ledger and requires the prod manifest
+   commit to be an ancestor of the latest verified staging tip, so this entry
+   must exist before dispatching prod.
+
+### 6.4 Deploy production (owner only)
+
+1. Dispatch from `main`:
+   ```bash
+   PROD_SHA=$(git rev-parse origin/prod)
+   gh workflow run deploy.yml --repo Aksaraa01/wedding --ref main \
+     -f target=prod -f pinned_sha="$PROD_SHA"
+   ```
+   Do not dispatch staging concurrently: the shared VPS lock serializes
+   syncs/restarts, but avoid overlapping release pushes during a deploy.
+2. GitHub Environment `prod` requires reviewer approval. Approve the pending
+   deployment in GitHub UI (or via the Actions pending-deployments API) as
+   `askaraamini`; the runner then builds prod from `prod` at `pinned_sha`,
+   deploys to the VPS, smoke tests, records `deployed` on `main`, and emails
+   the owner (Resend).
+3. On failure: read failed steps + gateway `status <run_id>` log excerpt; the
+   deploy script rolls back automatically on smoke failure. Do not retry
+   blindly or promote another commit until the cause is understood.
+
+### 6.5 Verify live production
+
+1. `RELEASE.json` / `/api/health/env` commit matches the deployed prod SHA.
+2. `/api/health` returns `{"status":"ok","origin":"biznet","db":"ok"}`;
+   affected pages/APIs respond.
+3. Production test data only `rafi-novi` per `AGENTS.md`; no production data
+   changes unless explicitly requested.
+4. Record release evidence in `docs/agent-release/STATUS.md`; keep ledger
+   `deployed` entry on `main`.
+5. If anything is wrong, use rollback (§7) and inform the owner immediately.
 
 ## 7. Rollback production
 

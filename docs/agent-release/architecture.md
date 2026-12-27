@@ -244,6 +244,11 @@ model to reduce secret/data leakage.
 
 ### 5.6 Production release (owner only)
 
+> **Current v1 implementation:** there is no gateway prod/rehearsal/rollback
+> endpoint yet. The owner-only local `gh` flow, including the `main` vs `prod`
+> branch/workflow split and the two ledgers, is documented in
+> `runbook.md` §6. The steps below are the target gateway v2 design.
+
 1. Owner asks agent to prepare release for a commit/release.
 2. Agent runs existing flow through gateway:
    - verify commit was verified on staging,
@@ -323,6 +328,41 @@ endpoint described above are deferred):
   and rejects any PR touching protected paths (`.github/**`, deploy/ops scripts,
   `.env*`, keys). After merge it deletes the remote team branch. This removes
   owner PR review as a blocker for staging while production stays owner-gated.
+
+### 7c. Production branch and ledger reality (added 2026-12-27)
+
+These facts are easy to miss and caused confusion during the PR #5/#6 release;
+`runbook.md` §6 is the operational procedure.
+
+- **Workflow source vs build source:** `gh workflow run deploy.yml --ref main`
+  uses the workflow YAML on `main`, then checks out `prod` (for `target=prod`
+  or rehearsal `target=staging, source_branch=prod`) for the build. Therefore
+  `.github/workflows/deploy.yml` is intentionally absent on `prod`; workflow
+  changes merged to `main` already govern prod dispatches. Always dispatch with
+  `--ref main`.
+- **Main-only paths:** `docs/agent-release/**`, `scripts/agent-release/**`, and
+  `.github/workflows/**` live on `main` only. `prod` holds app code plus the
+  scripts used by the Actions runner (`scripts/build-env.mjs`,
+  `scripts/deploy.sh`, `scripts/predeploy-guard.mjs`, `scripts/release-*.mjs`).
+  When a main PR changes both app/runtime scripts and main-only files (as PR #5
+  did), cherry-pick/sync only the prod-relevant files; never force docs/CLI or
+  workflow files onto `prod`.
+- **Ledger split:** `main:releases/ledger.jsonl` holds staging `staged` /
+  `verified` / `rejected` entries and runner `deployed` entries. The `prod`
+  branch has its own historical `releases/ledger.jsonl` with `picked` entries;
+  it is not automatically updated with new main staging verifications, so
+  `release-pick.mjs` on `prod` can report a stale verified staging tip. Main's
+  ledger is authoritative for staging verification; see runbook §6.0/§6.2 for
+  the allowed workaround and recording rules.
+- **Divergent prod files:** `prod` omits unreleased `main` work (e.g. organizer
+  portal features that also touch `src/app/api/login/route.ts`). Cherry-picks
+  may auto-merge cleanly or conflict; the mandatory prod rehearsal on staging
+  is the safety net, and real conflicts must go back to the owner instead of
+  being hand-resolved on `prod`.
+- **Windows scripts:** `release-verify.mjs` / `release-pick.mjs` use
+  `git rev-parse ...^{commit}` via Node `execSync`; Windows `cmd.exe` can eat
+  `^` and fail with `Needed a single revision`. Use WSL/Linux or append the
+  ledger JSONL entry manually (see runbook §6.0/§6.1).
 
 ## 7. Open questions
 
