@@ -133,6 +133,8 @@ const commit = execSync("git rev-parse HEAD", { encoding: "utf8", env: gitEnv })
 const branchIdx = args.indexOf("--branch")
 const branchArg = branchIdx >= 0 ? args[branchIdx + 1] : null
 const branch = branchArg || execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8", env: gitEnv }).trim()
+const pinnedIdx = args.indexOf("--commit")
+const pinnedArg = pinnedIdx >= 0 ? args[pinnedIdx + 1] : null
 if (branchArg) {
   let upstream = ""
   try {
@@ -140,11 +142,34 @@ if (branchArg) {
   } catch {
     fail(`--branch ${branchArg}: origin/${branchArg} cannot be resolved`)
   }
-  if (upstream !== commit) {
-    fail(`--branch ${branchArg}: HEAD ${commit.slice(0, 7)} is not origin/${branchArg} ${upstream.slice(0, 7)}`)
+  if (pinnedArg) {
+    // Pinned builds run from an exact SHA chosen at dispatch time. It must be
+    // HEAD and must belong to the selected branch's history; newer commits may
+    // land on the branch while the build is queued without changing this build.
+    let pinned = ""
+    try {
+      pinned = execSync(`git rev-parse ${pinnedArg}^{commit}`, { encoding: "utf8", env: gitEnv }).trim()
+    } catch {
+      fail(`--commit ${pinnedArg}: commit cannot be resolved`)
+    }
+    if (pinned !== commit) {
+      fail(`--commit ${pinnedArg}: HEAD ${commit.slice(0, 7)} is not pinned commit ${pinned.slice(0, 7)}`)
+    }
+    try {
+      execSync(`git merge-base --is-ancestor ${pinned} ${upstream}`, { stdio: "ignore", env: gitEnv })
+    } catch {
+      fail(`--commit ${pinnedArg}: ${pinned.slice(0, 7)} is not on origin/${branchArg}`)
+    }
+    ok(`clean tree at pinned ${commit.slice(0, 7)} on origin/${branchArg}`)
+  } else {
+    if (upstream !== commit) {
+      fail(`--branch ${branchArg}: HEAD ${commit.slice(0, 7)} is not origin/${branchArg} ${upstream.slice(0, 7)}`)
+    }
+    ok(`clean tree at ${commit.slice(0, 7)} (${branch})`)
   }
+} else {
+  ok(`clean tree at ${commit.slice(0, 7)} (${branch})`)
 }
-ok(`clean tree at ${commit.slice(0, 7)} (${branch})`)
 
 // ---------- 4b. .env.local is a staging footgun ----------
 // Next loads .env.local for production builds too. In this repo it holds staging

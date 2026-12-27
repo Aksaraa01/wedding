@@ -32,8 +32,14 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   and real staging deploy run `52113711308` (sha `f7ab141a`, build ID
   `-qCAw1CH8Ic8mJ8mMSmlq`) both success; ledger `staged` entry committed on
   `main`; staging `/api/health` `{"status":"ok","origin":"biznet","db":"ok"}`.
-- Next: owner-only production release flow (verify/pick/rehearsal/prod deploy,
-  see runbook §6) and future gateway v2 work.
+- Production release of scanner selfie reset `a1c44aec` **done** (2026-12-27):
+  cherry-pick `ab960618` on `prod`, pick record `8109b124`; rehearsal staging
+  `52118252156`; prod deploy `52119667918` succeeded after owner approval; live
+  commit `8109b124`, build `4Dlrw0u09Z0dqNcA6AKaB`; `/api/health` ok; ledger
+  `deployed` recorded on `main` (`85bc9653`).
+- Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
+  (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
+  lock, richer email/gateway diagnostics — see below).
 
 ## What is done
 
@@ -114,17 +120,63 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
 ### Email notification (active, verified 2026-12-27)
 - `deploy.yml` has a final `Notify by email (Resend)` step (`if: always()`,
   non-dry-run only) that emails the owner:
-  - staging success: `Staging deploy SUCCESS — ready for review` with commit,
-    branch, workflow run URL;
-  - staging/prod failure: failure subject + run URL; prod success: prod subject.
+  - staging success: `Staging ready for review: <change>` plus target/branch/run;
+  - staging/prod failure: failure subject + failed steps + status + run URL;
+  - prod success: production subject.
+- **Change context resolution (2026-12-27):** walks first-parent history up to
+  15 commits, skipping `chore(release):*` ledger commits, resolves a PR via
+  GitHub API or `Merge pull request #N` / `(#N)` subject, and includes PR title,
+  link, author, up to 8 changed files, and a summary. Fields are omitted when
+  unavailable (no `n/a` placeholders); non-PR commits fall back to the commit
+  subject.
+- **Failure detail:** on failure, the email resolves failed step names from the
+  run's jobs API (`<job> / <step>`) and includes `Job status`; it never includes
+  logs from inside the still-running job. Workflow permissions include
+  `actions: read` and `pull-requests: read` so these lookups succeed with the
+  scoped workflow token. Gateway-submitted PRs show the submitting team member
+  (`tim (via gateway)`) instead of only the bot login.
 - Environment secrets configured in **both** `staging` and `prod`:
   `NOTIFY_RESEND_API_KEY`, `NOTIFY_EMAIL_TO` (`askaraa.mini@gmail.com`);
   `NOTIFY_EMAIL_FROM` unset → defaults to `onboarding@resend.dev`.
 - Verified: direct Resend test email 200; staging deploy run `52115926694`
-  completed success with step `Notify by email (Resend)` ✓
-  (`Notification email sent to ***`). Staging health ok.
+  completed success with step `Notify by email (Resend)` ✓. Success/failure
+  email context and failed-step resolution are validated on the next deploy.
 - If later sending to more recipients / branding from a domain, verify a domain
   in Resend and set `NOTIFY_EMAIL_FROM` + `NOTIFY_EMAIL_TO` env secrets.
+
+### Deploy resilience fixes (2026-12-27, after staging incident)
+Staging run `52117241277` was aborted by the sync guard because a verify-ledger
+push landed on `main` during sync (safe rollback; prod unaffected). Fixes:
+- **Guard ignores metadata-only upstream commits:** `predeploy-guard.mjs` now
+  allows `HEAD` to be behind `origin/<branch>` when the only upstream paths are
+  `releases/ledger.jsonl` and `docs/**`; any `src/`/app/script change still fails
+  with the list of blocking paths.
+- **Pinned SHA:** `Deploy` workflow has optional input `pinned_sha`; checkout
+  uses it (must be on the selected branch) and records `DEPLOYED_SHA` from HEAD.
+  Gateway `POST /api/deploy/staging` now resolves `main` SHA and passes it, so
+  a moving branch tip cannot change what gets built after dispatch. CLI prints
+  `dispatched at <sha>`. `scripts/build-env.mjs` accepts `--commit <sha>` for
+  pinned builds (proves HEAD is that SHA and the SHA is on `origin/<branch>`),
+  and `deploy.sh`/guard receive `--commit` so the guard treats the pinned tree
+  as immutable instead of rejecting it for being behind a newer branch tip.
+  Owner prod/manual dispatch can pass `pinned_sha` too.
+- **VPS-wide deploy lock:** `deploy.sh` now uses one lock
+  `/home/askaraa/.aksaraa-vps-deploy.lock` shared by staging and prod, waits up
+  to 9 min for the lock (15s polls, 20min stale recovery), and serializes
+  syncing/restarts on the 2GB VPS. Workflow concurrency still groups per target
+  (`deploy-staging` / `deploy-prod`).
+- **Queue caveat:** GitHub Actions keeps only 1 running + 1 pending per target
+  concurrency group; a third dispatch while two are queued cancels the older
+  pending run. Coordinate dispatches; avoid dispatching a new staging deploy
+  while a release rehearsal/prod deploy is queued.
+- **Gateway diagnostics:** `/api/deploy/status?run_id=` now returns job summary
+  (`jobs[]`), `failed_steps[]`, and a bounded `log_excerpt` for a failed job
+  (best-effort via GitHub App Actions permission); `agent.mjs status` and
+  `agent.mjs staging` print failed steps + log excerpt on failure.
+- **Not implemented (future):** failed deploys are still not written to
+  `releases/ledger.jsonl` (only successful staged/deployed + explicit
+  verified/picked entries exist); failure history currently lives in Actions
+  runs + email + gateway diagnostics.
 
 ### Verification evidence already run
 - GitHub `verify.yml`: runs `52103123181`, `52104141519` success; staging
@@ -161,11 +213,14 @@ On `main` `f7ab141a`:
   `/templates` → 200 (176 KB), `/api/web-templates` → 200;
 - evidence recorded in [testing.md](./testing.md) §7.
 
-### Next: production release (owner-only)
-Follow `runbook.md` §6: owner verifies staging, picks to `prod`, rehearsal
-(`target=staging source_branch=prod`), then `gh workflow run deploy.yml -f
-target=prod` with `prod` environment reviewer approval; verify live and ledger.
-Test prod data only on `rafi-novi`.
+### Historical: production release (owner-only)
+Scanner selfie reset `a1c44aec` was released 2026-12-27 as documented in TL;DR.
+For future releases follow `runbook.md` §6: owner verifies staging, picks to
+`prod`, rehearsal (`target=staging source_branch=prod`), then `gh workflow run
+deploy.yml -f target=prod` with `prod` environment reviewer approval; verify
+live and ledger. Test prod data only on `rafi-novi`. Note `main` has other
+unreleased organizer/order-flow work — never deploy full `main` blindly; pick
+only intended commits.
 
 ### Future gateway work (v2)
 - MCP server / remote tools + git smart-HTTP endpoint (current v1 uses CLI REST).
@@ -188,7 +243,10 @@ Test prod data only on `rafi-novi`.
    > tunggu PR merged ke main sebelum staging.
 
 4. On a **team device**, readiness check:
-   - `opencode --version` (V2 >= 2.4.6), `git --version`, `node --version` (22+),
+   - `opencode --version` (V2 >= 2.4.6), `git --version`, `node --version`
+     (Node 22+; LAPTOP-1MH9R47N has Node v26.15.1 + Git 2.56.1 working),
+   - put Git + Node on PATH (recommended); otherwise invoke via full path
+     (`C:\Program Files\nodejs\node.exe`, `C:\Program Files\Git\cmd\git.exe`),
    - no GitHub login (`gh auth status` fails / `gh` absent),
    - no `~/.ssh` deploy key,
    - no production/staging `.env*`.

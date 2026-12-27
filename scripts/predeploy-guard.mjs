@@ -171,21 +171,40 @@ if (!allowStale) {
       env: { ...process.env, DEVELOPER_DIR: "/Library/Developer/CommandLineTools" },
     }).trim()
     if (Number(behind) > 0) {
-      // "Behind" is an ancestry count, not a timeline: a cherry-picked branch
-      // always has commits the other line does not. Say that, with the numbers,
-      // and point at the fix instead of a misleading "git pull --rebase".
-      const hint =
-        expectBranch === "prod"
-          ? `  A prod deploy must be built from ${upstream}. Promote first:\n` +
-            `    - cherry-pick model: git switch prod && npm run release:pick -- <sha>\n` +
-            `    - trunk model: tag the verified main commit (npm run release:tag) and build that tag\n` +
-            `  Never build prod from main: NEXT_PUBLIC_* is baked per environment.`
-          : `  Run: git pull --rebase origin ${expectBranch}   (or pass --allow-stale if intentional)`
-      fail(
-        `HEAD is not ${upstream}.\n` +
-          `  diverged: HEAD-only ${ahead} commit(s), ${upstream}-only ${behind} commit(s).\n` +
-          `  "${behind} behind" means ${upstream} contains ${behind} commit(s) this build does not.\n` +
-          hint,
+      // Ledger/verify/docs commits can land on main while a build is syncing.
+      // They do not change the app bundle; only a code change should fail the
+      // sync guard (see incident 2026-12-27: a verify-ledger push aborted a
+      // staging deploy that was already mid-sync).
+      const behindFiles = execSync(`git log --format= --name-only HEAD..${upstream}`, {
+        encoding: "utf8",
+        env: { ...process.env, DEVELOPER_DIR: "/Library/Developer/CommandLineTools" },
+      })
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean)
+      const isMetadataPath = (p) => p === "releases/ledger.jsonl" || p.startsWith("docs/")
+      const codeBehind = behindFiles.filter((p) => !isMetadataPath(p))
+      if (codeBehind.length > 0) {
+        // "Behind" is an ancestry count, not a timeline: a cherry-picked branch
+        // always has commits the other line does not. Say that, with the numbers,
+        // and point at the fix instead of a misleading "git pull --rebase".
+        const hint =
+          expectBranch === "prod"
+            ? `  A prod deploy must be built from ${upstream}. Promote first:\n` +
+              `    - cherry-pick model: git switch prod && npm run release:pick -- <sha>\n` +
+              `    - trunk model: tag the verified main commit (npm run release:tag) and build that tag\n` +
+              `  Never build prod from main: NEXT_PUBLIC_* is baked per environment.`
+            : `  Run: git pull --rebase origin ${expectBranch}   (or pass --allow-stale if intentional)`
+        fail(
+          `HEAD is not ${upstream}.\n` +
+            `  diverged: HEAD-only ${ahead} commit(s), ${upstream}-only ${behind} commit(s).\n` +
+            `  "${behind} behind" means ${upstream} contains ${behind} commit(s) this build does not.\n` +
+            `  code paths changed upstream: ${codeBehind.slice(0, 12).join(", ")}${codeBehind.length > 12 ? " …" : ""}\n` +
+            hint,
+        )
+      }
+      console.warn(
+        `! ${upstream} has ${behind} metadata-only commit(s) ahead (ledger/docs); continuing — no app code changed`,
       )
     }
     if (!allowAhead && Number(ahead) > 0) {
