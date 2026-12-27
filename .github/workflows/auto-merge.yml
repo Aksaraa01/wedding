@@ -1,0 +1,60 @@
+name: Auto-merge gateway PR
+
+on:
+  workflow_run:
+    workflows: ["Verify"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+jobs:
+  auto-merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Merge verified gateway PR into main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          pr_number="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '.[0].number // empty')"
+          if [ -z "$pr_number" ]; then
+            echo "No PR found for $HEAD_SHA; nothing to auto-merge."
+            exit 0
+          fi
+          pr="$(gh api "repos/$REPO/pulls/$pr_number")"
+          author="$(printf '%s' "$pr" | jq -r '.user.login')"
+          state="$(printf '%s' "$pr" | jq -r '.state')"
+          merged="$(printf '%s' "$pr" | jq -r '.merged')"
+          draft="$(printf '%s' "$pr" | jq -r '.draft')"
+          base="$(printf '%s' "$pr" | jq -r '.base.ref')"
+          head_repo="$(printf '%s' "$pr" | jq -r '.head.repo.full_name')"
+          head_ref="$(printf '%s' "$pr" | jq -r '.head.ref')"
+          if [ "$state" != "open" ] || [ "$merged" = "true" ] || [ "$draft" = "true" ]; then
+            echo "PR #$pr_number is not open/ready; skipping."
+            exit 0
+          fi
+          if [ "$author" != "aksaraa-release-gateway[bot]" ] && [ "$author" != "app/aksaraa-release-gateway" ]; then
+            echo "PR #$pr_number author '$author' is not the gateway bot; skipping."
+            exit 0
+          fi
+          if [ "$base" != "main" ] || [ "$head_repo" != "$REPO" ] || [[ "$head_ref" != team/* ]]; then
+            echo "PR #$pr_number is not a team branch from this repo into main; skipping."
+            exit 0
+          fi
+          files="$(gh api "repos/$REPO/pulls/$pr_number/files?per_page=100" --paginate --jq '.[].filename')"
+          if printf '%s\n' "$files" | grep -Eq '^(\.github/|scripts/deploy\.sh$|scripts/ops/|scripts/predeploy-guard\.mjs$|scripts/build-env\.mjs$|(.*/)?\.env(\.|$)|.*\.(pem|key|p12|pfx)$)'; then
+            echo "PR #$pr_number touches a protected path; skipping auto-merge."
+            exit 0
+          fi
+          echo "Auto-merging PR #$pr_number ($head_ref) after Verify run $RUN_ID"
+          gh pr merge "$pr_number" --repo "$REPO" --merge
