@@ -292,6 +292,31 @@ deploys, smoke checks, ledger recorded. No team access.
 6. OpenCode configuration templates/snippets for remote MCP + gateway remote
    (no secrets), onboarding commands.
 
+## 7b. Gateway v1 implementation status (2026-12-27)
+
+A working **v1** is deployed; it covers team enrollment, PR submission and
+staging dispatch through a helper CLI + REST API (MCP server and git smart-HTTP
+endpoint described above are deferred):
+
+- Cloudflare Worker: `aksaraa-release-gateway` →
+  `https://aksaraa-release-gateway.aksaraa-gateway.workers.dev`
+  (KV binding `GATEWAY_KV`, id `a746decf6f344d5eae3537a7ecb191f3`).
+- Source code: private GitHub repo `Aksaraa01/release-gateway`.
+- GitHub App: `aksaraa-release-gateway`, id `6417263`, installation
+  `198085013` on `Aksaraa01` scoped to `Aksaraa01/wedding`; permissions
+  metadata/checks read; contents/pull_requests/actions write.
+- Worker secrets (names only): `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`,
+  `GITHUB_APP_PRIVATE_KEY` (PKCS#8 PEM), `ADMIN_TOKEN`.
+- Client helper CLI: `scripts/agent-release/agent.mjs` (Node 22). Device token
+  stored at `~/.config/aksaraa/release-device.json`; owner admin token at
+  `~/.config/aksaraa/release-admin-token` (owner device only).
+- v1 tools: `enroll`, `whoami`, `submit` (branch `team/<member>/*` → PR via
+  GitHub App), `staging [--dry-run]`, `status`, `changes`, plus owner-only
+  `admin-enroll` / `admin-devices` / `admin-revoke`.
+- Not in v1: MCP server/git smart-HTTP, merge endpoint, owner passkey step-up,
+  prod deploy/rollback endpoints, automatic ledger updates beyond the existing
+  workflow. Owner keeps prod via local `gh`.
+
 ## 7. Open questions
 
 - Confirm Cloudflare Workers vs small VM for the gateway.

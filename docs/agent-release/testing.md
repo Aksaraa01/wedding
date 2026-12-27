@@ -40,19 +40,31 @@ Use a laptop/VM with **no** GitHub CLI auth, no SSH key, no `.env` files.
 Preconditions: gateway deployed; team device enrolled; a harmless test change
 available (e.g. docs text or a staging-only template tweak on a test branch).
 
-1. Install OpenCode, `/connect` Console workspace, confirm role `team` via
-   `whoami`.
-2. Clone/fetch repo (public HTTPS read or gateway remote); verify no `gh`,
-   `~/.ssh/id_*`, or `.env` secret exists.
-3. Agent edits a harmless file, commits, pushes `team/<member>/test-e2e`.
-   - Expect: push succeeds through gateway only; PR/branch created on GitHub;
-     `verify` CI runs.
-4. Agent asks for staging deploy from the unreviewed branch (if attempted) →
-   rejected by gateway (staging deploys only from `main`).
-5. Owner agent reviews PR, owner approves step-up, agent merges to `main`.
-6. Team agent triggers staging `dry_run=true`:
+1. Install OpenCode, `/connect` Console workspace, then:
+   ```bash
+   node scripts/agent-release/agent.mjs enroll <code>
+   node scripts/agent-release/agent.mjs whoami   # role: team
+   ```
+2. Clone/fetch repo (public HTTPS read); verify no `gh`, `~/.ssh/id_*`, or
+   `.env` secret exists.
+3. Agent edits a harmless file on branch `team/<member>/test-e2e`, commits
+   locally, then runs:
+   ```bash
+   node scripts/agent-release/agent.mjs submit --title "test: e2e" --body "..."
+   ```
+   - Expect: PR created on GitHub via the gateway GitHub App; `verify` CI runs.
+4. Agent attempts unsupported/forbidden actions (`POST /api/deploy/prod`,
+   admin endpoints, protected paths) → rejected (404/401/403).
+5. Owner reviews PR and merges it (`gh pr merge` on owner device).
+6. Team agent triggers staging `dry_run`:
+   ```bash
+   node scripts/agent-release/agent.mjs staging --dry-run
+   ```
    - workflow success, no upload/restart, guard ran.
 7. Team agent triggers real staging deploy:
+   ```bash
+   node scripts/agent-release/agent.mjs staging
+   ```
    - workflow success;
    - build ID + commit match expected;
    - `/api/health` → `{"status":"ok","origin":"biznet","db":"ok"}` (staging);

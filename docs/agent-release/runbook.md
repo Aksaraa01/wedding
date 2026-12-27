@@ -79,21 +79,37 @@ From a team account/device test:
 - Triggering a workflow from a random team branch cannot access environment
   secrets.
 
-## 2. Team onboarding (per device)
+## 2. Team onboarding (per device) — v1 commands
 
 1. Install OpenCode on the device; sign in and `/connect` to the OpenCode
-   Console workspace `Aksaraa` (member role, spend limit set).
-2. Owner agent creates a one-time enrollment code in the gateway for member
-   `<name>`, role `team`, TTL minutes.
-3. In OpenCode, the agent configures:
-   - remote MCP `aksaraa-release` (gateway URL);
-   - git remote `gateway` pointing to gateway git endpoint;
-   - device token stored in OS keychain (via enrollment code exchange).
-4. Agent runs `whoami` → expects `role: team`, device id visible.
-5. Agent clones/fetches repo (public HTTPS read or gateway remote) and runs
-   safe local checks; pushes only via gateway.
+   Console workspace `Aksaraa` (member role, spend limit set). Node 22 + Git
+   required for the helper CLI.
+2. On the **owner device**, create a one-time enrollment code (10 min TTL):
+   ```bash
+   node scripts/agent-release/agent.mjs admin-enroll --member <name> --role team
+   ```
+3. On the **team device**, in the wedding repo clone:
+   ```bash
+   node scripts/agent-release/agent.mjs enroll <code>
+   node scripts/agent-release/agent.mjs whoami   # expect role: team
+   ```
+   The device token is stored at `~/.config/aksaraa/release-device.json`.
+4. Clone/fetch repo (public HTTPS read) and run safe local checks.
+5. The generic MCP/git-remote onboarding in section 3 is the future full
+   gateway; v1 uses the CLI endpoints.
 
 No GitHub login, no SSH key, no `.env` file on the device.
+
+## 2b. Enrollment code rotation / offboarding (v1)
+
+- Codes expire after 600 seconds; create a fresh one for each device.
+- Owner can list/revoke devices:
+  ```bash
+  node scripts/agent-release/agent.mjs admin-devices
+  node scripts/agent-release/agent.mjs admin-revoke <device-id>
+  ```
+- Admin token lives only on the owner device at
+  `~/.config/aksaraa/release-admin-token`; never copy it to a team device.
 
 ## 3. Daily development flow
 
@@ -103,20 +119,26 @@ No GitHub login, no SSH key, no `.env` file on the device.
 3. Optional: preview locally using local Supabase/seed data only — never
    production credentials.
 4. Ask agent: "submit this change".
-   - Agent commits and pushes to gateway remote.
-   - Gateway mirrors to GitHub branch namespace, opens PR as bot, runs
-     `verify` CI.
-   - Agent reports PR summary and checks.
+   - Agent commits locally on `team/<member>/<topic>` (clean tree, no secrets).
+   - Agent runs:
+     ```bash
+     node scripts/agent-release/agent.mjs submit --title "<title>" --body "<body>"
+     ```
+   - Gateway creates/updates the branch via GitHub App, opens/updates the PR
+     (bot author), and runs `verify` CI.
+   - Agent reports PR summary and checks. `agent.mjs changes [pr_number]` lists
+     or inspects open PRs.
 5. Team cannot merge or deploy prod. Wait for owner review.
 
 ## 4. Owner review and merge
 
-1. Owner asks agent: "summarize PR #N and its checks".
-   - Agent reads diff/checks via gateway; highlights risk and tests.
+1. Owner asks agent: "summarize PR #N and its checks". Owner can inspect with
+   `gh pr view N --diff` / `gh pr checks N` (owner device) or
+   `agent.mjs changes N`.
 2. Owner approves or requests changes.
-3. On approval, agent calls `merge_change`; gateway requires fresh owner
-   step-up bound to the PR/commit, then merges using the release-approver
-   identity.
+3. On approval, owner merges the PR (v1: `gh pr merge N`; the gateway merge
+   endpoint with owner step-up is future work). Never let a team branch merge
+   itself.
 4. Ledger/commit automation remains unchanged.
 
 ## 5. Staging deploy (team or owner)
@@ -124,12 +146,14 @@ No GitHub login, no SSH key, no `.env` file on the device.
 Precondition: change is already merged into `main`.
 
 1. Ask agent: "deploy staging" (or "dry run staging first").
-2. Agent calls `trigger_staging_deploy`:
-   - `dry_run=true` → build + predeploy guard only; no upload/restart.
-   - `dry_run=false` → `Deploy` workflow `target=staging`,
-     `source_branch=main`.
-3. Agent polls `get_deploy_status`; report run id, commit, build ID, smoke
-   result, ledger entry.
+2. Agent runs (team or owner device):
+   ```bash
+   node scripts/agent-release/agent.mjs staging --dry-run   # build + guard only
+   node scripts/agent-release/agent.mjs staging             # real staging deploy
+   ```
+   The CLI dispatches the `Deploy` workflow with `target=staging`,
+   `source_branch=main` and polls `/api/deploy/status`.
+3. Agent reports run id, commit, build ID, smoke result, ledger entry.
 4. Verify staging:
    - `/api/health` returns `origin: biznet`, `db: ok`;
    - `/api/health/env` (with health token via agent/runner-only path) or
@@ -144,15 +168,16 @@ Precondition: change is already merged into `main`.
 
 1. Owner asks agent: "prepare release for commit `<sha>`".
    - Agent verifies commit was staged & verified.
-   - Picks commit(s) to `prod` via gateway release flow
-     (`release:pick` semantics, cherry-pick `-x`, ledger pick entry).
-   - Mandatory rehearsal: `trigger_staging_deploy` with
-     `source_branch=prod`.
+   - Owner picks commit(s) to `prod` with existing `release:pick` flow
+     (cherry-pick `-x`, ledger pick entry) from the owner device (v1 has no
+     gateway prod/pick tool).
+   - Mandatory rehearsal: `gh workflow run deploy.yml -f target=staging
+     -f source_branch=prod -f dry_run=false`.
    - Agent verifies rehearsal (health, affected pages, CSS/HTML checks).
-   - Agent records `verify_release`.
 2. Owner asks: "deploy prod".
-   - Gateway requires fresh owner step-up bound to the commit SHA.
-   - GitHub Environments `prod` requires reviewer approval (second gate).
+   - Owner triggers `gh workflow run deploy.yml -f target=prod`.
+   - GitHub Environments `prod` requires reviewer approval (owner / future
+     release-approver).
    - Runner builds prod from `prod`, deploys to VPS, smoke tests, writes
      ledger `deployed`.
 3. Agent verifies prod:
@@ -165,10 +190,10 @@ Precondition: change is already merged into `main`.
 ## 7. Rollback production
 
 1. Owner asks agent: "rollback prod to `<previous verified sha>`".
-2. Gateway requires step-up + reason.
-3. Agent dispatches prod deploy for the target verified release (existing
-   rollback mechanism / `deploy.sh`), updates ledger/release record.
-4. Verify `/api/health`, `/api/health/env` commit matches, affected pages;
+2. On the owner device, trigger prod deploy for the target verified release
+   using the existing rollback mechanism; record reason/evidence (gateway
+   rollback tool with step-up is future work).
+3. Verify `/api/health`, `/api/health/env` commit matches, affected pages;
    record evidence in audit/ledger.
 
 ## 8. Device revocation and offboarding

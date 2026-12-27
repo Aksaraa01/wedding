@@ -10,101 +10,134 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
 ## TL;DR
 
 - GitHub bootstrap for Phase 1 is **done** (public repo + environment secrets +
-  environment branch policy + prod reviewer + verify workflow + Actions
-  hardening).
-- The Release Gateway is **not built or deployed yet**. Host is decided:
-  **Cloudflare Workers**. Blocked on owner Cloudflare credentials and GitHub App
-  creation/install.
-- A team device has connected to the OpenCode Console workspace but is **not
-  enrolled** in the gateway yet. Until the gateway is live, a team device may
-  clone the public repo (read-only), edit locally, and run no-secret checks only;
-  it must not push to GitHub or deploy.
-- Production deploys remain owner-only (`askaraamini` via `gh workflow run`
-  until the gateway exists).
+  environment branch policy + prod reviewer + verify workflow + public-repo
+  Actions hardening).
+- Release Gateway **v1 is deployed** on Cloudflare Workers:
+  `https://aksaraa-release-gateway.aksaraa-gateway.workers.dev`
+  (GitHub App `aksaraa-release-gateway` id `6417263`, installation `198085013`
+  installed on `Aksaraa01/wedding`).
+- Source code of the Worker is in private repo `Aksaraa01/release-gateway`.
+- Team-facing helper CLI: `scripts/agent-release/agent.mjs` in this repo
+  (Node 22).
+- Team device has connected the OpenCode Console workspace `Aksaraa` (per owner
+  report) but is **not enrolled** yet on the real device. Generate a fresh
+  enrollment code on the owner device when ready (codes expire in 10 min).
+- Production deploys remain **owner-only** via local `gh`; v1 has no merge /
+  prod / rollback gateway endpoint and no MCP/git smart-HTTP yet.
 
 ## What is done
 
 ### Documentation
-- Architecture, runbook, test plan, and threat model live in this directory and
-  are pushed to GitHub `main`.
-- `AGENTS.md` now points every new agent session to this directory and states
-  the team-device hard rules.
+- Architecture, runbook, testing, threat model, and this STATUS file are in
+  `docs/agent-release/` on GitHub `main`.
+- `AGENTS.md` points every new agent session here and states team-device hard
+  rules.
 
 ### GitHub hardening (2026-12-27)
-- Repository `Aksaraa01/wedding` is **public** on GitHub Free. This keeps
-  rulesets, environment required reviewers, and unmetered Actions available.
-  - Sole collaborator and org member: `askaraamini` (admin). No forks, no other
+- Repository `Aksaraa01/wedding` is **public** on GitHub Free so rulesets,
+  environment required reviewers, and unmetered Actions stay available.
+  - Sole collaborator/org member: `askaraamini` (admin). No forks, no other
     invitations.
-  - Public exposure accepted: source, docs, ledger, workflow YAML, and Actions
-    logs are world-readable. **Never** commit secrets/customer data or print
-    secrets/PII in logs.
-- **Secrets:** migrated from repository-level secrets to **Environment secrets**
-  (repository-level list is now empty):
+  - Public exposure: source, docs, ledger, workflow YAML, Actions logs are
+    world-readable. **Never** commit secrets/customer data or print secrets/PII
+    in logs.
+- Secrets live only in **Environment secrets** (repo-level secrets empty):
   - `staging`: `ENV_BUILD_STAGING`, `ENV_RUNTIME_STAGING`, `VPS_SSH_KEY`,
     `VPS_KNOWN_HOSTS`
   - `prod`: `ENV_BUILD_PROD`, `ENV_RUNTIME_PROD`, `VPS_SSH_KEY`,
     `VPS_KNOWN_HOSTS`
-  - `PROD_DB_PASSWORD` is not set; the workflow uses its existing schema-gate
-    fallback.
-- **Environments:**
-  - `staging`: deployment branch policy `main` only; no required reviewer.
-  - `prod`: deployment branch policy `main` only; required reviewer =
-    `askaraamini` (`prevent_self_review: false`).
-  - `deploy.yml` deploy job now declares `environment: ${{ inputs.target }}`.
-- **Workflows/ownership:** added `.github/workflows/verify.yml` (typecheck, unit
-  tests, tree doctor; no secrets, `contents: read`) and `.github/CODEOWNERS`
-  (`.github/`, `scripts/`, `docs/agent-release/` -> `@askaraamini`).
-- **Protected rulesets restored/active:** `main` (deletion, non-fast-forward) and
-  `prod` (deletion, non-fast-forward, linear history). Direct pushes remain
-  allowed for the sole owner account so the release train works; team devices
-  never get GitHub credentials.
-- **Public-repo Actions hardening:**
-  - default workflow token permissions: read-only; `can_approve_pull_request_reviews: false`
-  - fork PR contributor approval: `all_external_contributors`
-  - secret scanning + push protection: enabled
-  - never introduce `pull_request_target`
+  - `PROD_DB_PASSWORD` is unset; workflow uses its existing schema-gate fallback.
+- Environments: `staging` and `prod` deployment branch policy = `main` only;
+  `prod` required reviewer = `askaraamini` (`prevent_self_review: false`).
+- `deploy.yml` deploy job uses `environment: ${{ inputs.target }}`.
+- Added `verify.yml` (typecheck, unit tests, tree doctor; no secrets, read-only
+  token), `CODEOWNERS` (`.github/`, `scripts/`, `docs/agent-release/` →
+  `@askaraamini`).
+- Rulesets active: `main` (deletion, non-fast-forward), `prod` (deletion,
+  non-fast-forward, linear history). Direct owner pushes allowed for release
+  train; team never has GitHub credentials.
+- Public Actions hardening: default workflow token read-only; fork PR approval =
+  `all_external_contributors`; secret scanning + push protection enabled.
 
-### Verification already run
-- `verify.yml` run `52103123181` — success (typecheck + unit tests + tree
-  doctor).
-- staging `Deploy` **dry-run** run `52103127968` — success (environment secrets
-  worked after repo-level secrets were removed; build + predeploy guard only, no
-  upload/restart).
-- After restoring repo visibility to **public** (rulesets + `prod` reviewer came
-  back), both were re-run on `c971cbec` and succeeded:
-  - Verify run `52104141519` — success
-  - staging dry-run run `52104145868` — success
+### Release Gateway v1 (Cloudflare Worker)
+- Worker: `aksaraa-release-gateway` at
+  `https://aksaraa-release-gateway.aksaraa-gateway.workers.dev`
+  (health endpoint `/health`).
+- Cloudflare account: `askaraa.mini@gmail.com`
+  (`b375188e5f56e7ac92108a9d29c6e2ef`); `workers.dev` subdomain
+  `aksaraa-gateway`; KV namespace `GATEWAY_KV` id
+  `a746decf6f344d5eae3537a7ecb191f3`.
+- Worker secrets (names only): `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`,
+  `GITHUB_APP_PRIVATE_KEY` (PKCS#8), `ADMIN_TOKEN`.
+- GitHub App: `aksaraa-release-gateway` (id `6417263`, installation `198085013`,
+  org `Aksaraa01`, selected repo `Aksaraa01/wedding`; permissions: metadata
+  read, checks read, contents write, pull_requests write, actions write;
+  events none).
+- Source repo: private `Aksaraa01/release-gateway` (`main` = initial v1).
+- Helper CLI: `scripts/agent-release/agent.mjs` (Node 22). Device token stored
+  at `~/.config/aksaraa/release-device.json`; owner admin token stored at
+  `~/.config/aksaraa/release-admin-token` on the owner device only.
+- v1 capabilities:
+  - `enroll <code>`, `whoami`, `changes [pr]`
+  - `submit --title ... [--body ...] [--branch team/<member>/<topic>]` → commits
+    changed files via GitHub App, pushes `team/<member>/*` branch, opens/updates
+    PR; team role blocked from `.github/**`, deploy/ops scripts, `.env*`, keys.
+  - `staging [--dry-run] [--no-wait]`, `status [run_id]` → dispatch `Deploy`
+    target `staging` from `main` and poll run status.
+  - Owner admin: `admin-enroll --member <name> --role team|owner`,
+    `admin-devices`, `admin-revoke <device-id>`.
+  - No prod deploy, merge, rollback endpoint; owner uses `gh` locally.
+  - No MCP server or git smart-HTTP endpoint yet (future v2).
 
-## What is NOT done yet / blocked
+### Verification evidence already run
+- GitHub `verify.yml` run `52103123181` — success; staging dry-run `52103127968`
+  — success. Re-verified after restoring public visibility: Verify
+  `52104141519`, staging dry-run `52104145868` — both success.
+- Gateway `/health` returned `{"ok":true,...}`.
+- Owner device enrollment + `whoami` ✓; `changes` via GitHub App ✓.
+- Test team device (`e2etest`, temporary): enrollment ✓; `submit` created
+  PR #1 (`test(gateway): smoke test PR (do not merge)`, commit `888c42d0`)
+  ✓; PR closed and branch `team/e2etest/gateway-smoke` deleted; test device
+  revoked.
+- Negative checks with team token: `GET /api/admin/devices` → 401;
+  `POST /api/deploy/prod` → 404.
+- Gateway-triggered staging dry-run: run `52108403758` (check final status in
+  GitHub; it uses the same workflow that passed above).
 
-1. **Cloudflare Worker Release Gateway** — not created/deployed.
-   - Need owner to authenticate Cloudflare on this owner device (for example
-     `wrangler login` or an API token stored outside git; never paste secrets
-     into chat) and confirm the Cloudflare account/domain for the worker.
-   - Then: scaffold the gateway (recommended separate repo, e.g.
-     `Aksaraa01/release-gateway` on Cloudflare Workers), implement device
-     enrollment + role policy + audit + MCP/git surface, and deploy.
-2. **GitHub App** — not created yet. Needs owner browser/manifest authorization
-   in GitHub (owner logged in as `askaraamini`/org admin); store App ID +
-   private key only in the Cloudflare Worker secret store. Permissions per
-   `architecture.md` §1.3 (no Secrets, no Administration).
-3. **Ruleset PR/reviewer tightening for gateway** — after the GitHub App exists,
-   decide bypass actors/review requirements for `main`/`prod` and `prod`
-   environment reviewer identity (current reviewer is `askaraamini`; plan
-   proposed a dedicated release-approver identity).
-4. **Team device enrollment** — after gateway deployment, owner creates a
-   one-time enrollment code; team device exchanges it for a device token stored
-   in the OS keychain, configures remote MCP `aksaraa-release` and gateway git
-   remote.
-5. **Clean-device E2E testing** — run `testing.md` §3–§7 once gateway is live.
-6. **Cloudflare Worker secrets** — set GitHub App key/ID, owner step-up secret,
-   audit storage binding, etc. (never in git).
+## What is next
 
-## How a new session should start (team device or owner device)
+### Immediate: enroll the real team device
+1. On the **owner device** (owner admin token must exist at
+   `~/.config/aksaraa/release-admin-token`), create a one-time code (10 min):
+   ```powershell
+   node scripts/agent-release/agent.mjs admin-enroll --member <name> --role team
+   ```
+   (Node 22 is currently available at
+   `C:\Users\User\AppData\Local\Temp\opencode\node22\node.exe` on this device;
+   on other devices use any Node 22.)
+2. On the **team device**, in the repo clone:
+   ```powershell
+   node scripts/agent-release/agent.mjs enroll <code>
+   node scripts/agent-release/agent.mjs whoami   # expect role: team
+   ```
+3. Run clean-device checks (`testing.md`): no `gh` auth, no `~/.ssh` keys, no
+   `.env*` prod/staging secrets.
+4. Follow [testing.md](./testing.md) §3 clean-device E2E: branch
+   `team/<member>/<topic>`, commit, `submit`, owner reviews/merges, team runs
+   `staging --dry-run` then `staging`.
 
-1. Pull latest `main` (`git pull`; repo is public for read).
-2. Confirm OpenCode `/connect` is on the Console workspace `Aksaraa`
-   (member role on team device; owner on owner device).
+### Future gateway work (v2)
+- MCP server / remote tools + git smart-HTTP endpoint (current v1 uses the CLI
+  and REST).
+- Owner step-up (passkey/TOTP) and owner-only merge/prod/rollback tools.
+- Automatic audit log review endpoint (`audit:*` KV entries exist).
+- Update `docs/agent-release/` runbook/testing/architecture as features land.
+
+## How a new session should start (team or owner device)
+
+1. Pull latest `main` (`git pull`; repo is public for read). On team device the
+   helper CLI is `scripts/agent-release/agent.mjs`.
+2. Confirm OpenCode `/connect` is on the Console workspace `Aksaraa`.
 3. Prompt the agent:
 
    > Baca `AGENTS.md` dan `docs/agent-release/STATUS.md`, lalu lanjutkan dari
@@ -112,34 +145,24 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
    > GitHub, jangan buat/copy SSH key, jangan baca/simpan `.env` produksi, dan
    > jangan deploy prod.
 
-4. On a **team device**, run the readiness check before doing anything:
-   - `opencode --version` (needs V2 >= 2.4.6 for remote pairing/policies),
-   - `git --version`, optional `node --version`,
-   - no GitHub login (`gh auth status` fails or `gh` absent),
+4. On a **team device**, readiness check before work:
+   - `opencode --version` (V2 >= 2.4.6), `git --version`, `node --version` (22),
+   - no GitHub login (`gh auth status` fails / `gh` absent),
    - no `~/.ssh` deploy key,
    - no production/staging `.env*`.
-5. While the gateway is not yet live: team device only reads/edits a local clone
-   and runs no-secret local checks (typecheck/unit tests/local Supabase if set
-   up). **Do not push to GitHub or deploy.** Wait for the owner enrollment code.
-
-## Next owner-side steps (in order)
-
-1. Authenticate Cloudflare for Workers on the owner device (secure/local
-   credential only, never in git/chat).
-2. Create the GitHub App (manifest flow) and install it on `Aksaraa01/wedding`;
-   store App credentials in the gateway secret store.
-3. Build + deploy the Cloudflare Worker gateway with a non-secret base URL.
-4. Update this STATUS.md with: gateway URL, enrollment command, MCP/git remote
-   config steps, GitHub App ID (not the key), and the test run IDs.
-5. Generate a one-time enrollment code for the team device and run
-   `testing.md` clean-device E2E.
+5. If not enrolled yet: wait for the owner's enrollment code, then run
+   `node scripts/agent-release/agent.mjs enroll <code>`.
+6. While v1 is the only gateway: team can clone/fetch public repo, edit on
+   `team/<member>/<topic>`, commit, `submit` to open a PR, and trigger staging
+   after merge. No prod, no merge, no protected paths.
 
 ## Hard rules (repeat)
 
 - Team devices: no GitHub login, no SSH keys, no `.env` secrets, no prod deploy.
-- Owner/team do not put credentials in git, docs, chat, or logs.
+- Owner/team don't put credentials in git, docs, chat, or logs.
 - Repo is public: assume everything committed and every Actions log is
   world-readable; secrets live only in write-only Environment secrets.
-- Prod testing data is restricted to profile `rafi-novi` (`AGENTS.md`).
-- Builds run on GitHub Actions runner, never on the VPS. Never run
-  `next build` on the VPS.
+- Prod testing data restricted to profile `rafi-novi` (`AGENTS.md`).
+- Builds run on GitHub Actions runner, never on the VPS.
+- Gateway admin token and owner device token must never be copied to a team
+  device.

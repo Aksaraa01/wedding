@@ -1,7 +1,9 @@
 # Agent-Driven Development & Release Architecture
 
-Status: **Phase 1 owner-side GitHub bootstrap complete; Release Gateway next** (last updated 2026-12-27)
+Status: **Gateway v1 deployed on Cloudflare Workers; team-device enrollment/E2E next** (last updated 2026-12-27)
 Live handoff state for the next agent session: [STATUS.md](./STATUS.md)
+Gateway URL: `https://aksaraa-release-gateway.aksaraa-gateway.workers.dev`
+Agent helper CLI: `node scripts/agent-release/agent.mjs <command>`
 Owner: Aksaraa engineering
 Applies to: `Aksaraa01/wedding`
 
@@ -116,12 +118,12 @@ OpenCode (local) + Console workspace      OpenCode (local) + Console workspace
 | Repo/CI | Public `Aksaraa01/wedding`; `Deploy` workflow with `target`/`source_branch`/`dry_run` + `environment: inputs.target`; ledger on `main`; `verify.yml`; CODEOWNERS; rulesets active; secret scanning + push protection enabled; default workflow token read-only; fork PRs require approval | Same workflow + Release Gateway orchestration |
 | Deploy secrets | Environment secrets `staging`/`prod` (`ENV_BUILD_*`, `ENV_RUNTIME_*`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`); repo-level secrets empty | Same |
 | Environment protection | Both environments restricted to `main`; `prod` required reviewer `askaraamini` | `prod` reviewer becomes release-approver/gateway-gated |
-| Deploy trigger | Owner runs `gh workflow run` (verified: Verify + staging dry-run green) | Agent calls Release Gateway; owner confirms prod via step-up |
-| Team access | Team device connected to OpenCode Console workspace `Aksaraa`; not yet gateway-enrolled | OpenCode locally + Gateway device token + gateway git remote |
+| Deploy trigger | Owner runs `gh workflow run`; team/owner can trigger staging via gateway CLI after enrollment (verified dry-run); prod remains owner `gh` only | Agent calls Release Gateway for staging; owner confirms prod via step-up |
+| Team access | Team device connected to OpenCode Console workspace `Aksaraa`; gateway v1 + enrollment ready, not yet enrolled | OpenCode locally + Gateway device token + CLI |
 | GitHub credentials | Owner device `gh`/git auth (sole admin/collaborator); no team accounts | Only Gateway holds GitHub App credentials; owner break-glass only |
 | SSH | Actions runner secret for CI; owner local break-glass key | Actions runner secret only; no device keys |
 | Build | GitHub Actions runner (current workflow) | Unchanged |
-| Gateway | Not built/deployed yet; host decided: Cloudflare Workers; blocked on Cloudflare credentials + GitHub App creation | Cloudflare Worker service (separate repo recommended) |
+| Gateway | **v1 deployed** at `https://aksaraa-release-gateway.aksaraa-gateway.workers.dev` (Cloudflare Worker + `GATEWAY_KV`; GitHub App `aksaraa-release-gateway` id 6417263 / installation 198085013; source in private repo `Aksaraa01/release-gateway`). REST API + helper CLI; MCP/git smart HTTP + owner step-up/prod tools deferred. | Full gateway with MCP/git endpoint + owner prod step-up |
 | Docs | This directory + live STATUS.md | Kept in sync as implementation lands |
 
 ## Implementation phases
@@ -132,11 +134,14 @@ OpenCode (local) + Console workspace      OpenCode (local) + Console workspace
    CODEOWNERS, rulesets active, `prod` required reviewer restored, public-repo
    Actions hardening + secret scanning/push protection enabled. Verified:
    Verify run `52103123181` and staging dry-run `52103127968` green.
-3. **Release Gateway** — host decided: Cloudflare Workers. Code/repo, GitHub App
-   and deployment are next; currently blocked on Cloudflare credentials and
-   GitHub App creation.
-4. **Agent integration** — remote MCP config + git remote setup for OpenCode;
-   onboarding/offboarding commands.
-5. **Rollout** — run the test plan in [testing.md](./testing.md), then switch
-   day-to-day work to the gateway and retire owner-device GitHub login from
-   normal operation.
+3. **Release Gateway** — **v1 deployed** (Cloudflare Worker + KV; GitHub App
+   installed; Cloudflare secrets set; helper CLI in
+   `scripts/agent-release/agent.mjs`). Verified: health, owner enrollment, GitHub
+   App PR submit (test PR closed), staging dry-run dispatch, team role denial.
+   MCP server, git smart-HTTP endpoint, owner step-up and prod/rollback tools
+   remain future work. Source repo: `Aksaraa01/release-gateway` (private).
+4. **Agent integration** — v1 via helper CLI; MCP/git remote setup remains for
+   the full architecture.
+5. **Rollout** — enroll the real team device now (owner issues one-time code),
+   run the clean-device E2E in [testing.md](./testing.md), then continue the
+   full gateway features while keeping prod owner-only.
