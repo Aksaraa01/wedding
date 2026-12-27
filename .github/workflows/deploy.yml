@@ -176,3 +176,59 @@ jobs:
             sleep 5
           done
           echo "::warning::could not push ledger entry to main"
+
+      - name: Notify by email (Resend)
+        if: ${{ always() && !inputs.dry_run }}
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.NOTIFY_RESEND_API_KEY }}
+          NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
+          NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
+          JOB_STATUS: ${{ job.status }}
+          TARGET: ${{ inputs.target }}
+          BRANCH: ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+          DEPLOYED_SHORT: ${{ env.DEPLOYED_SHA_SHORT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RESEND_API_KEY:-}" ] || [ -z "${NOTIFY_EMAIL_TO:-}" ]; then
+            echo "Email notification secrets are not configured; skipping."
+            exit 0
+          fi
+          from="${NOTIFY_EMAIL_FROM:-onboarding@resend.dev}"
+          if [ "$TARGET" = "staging" ]; then
+            if [ "$JOB_STATUS" = "success" ]; then
+              headline="Staging deploy SUCCESS — ready for review"
+            else
+              headline="Staging deploy FAILED ($JOB_STATUS)"
+            fi
+          else
+            if [ "$JOB_STATUS" = "success" ]; then
+              headline="Production deploy SUCCESS"
+            else
+              headline="Production deploy FAILED ($JOB_STATUS)"
+            fi
+          fi
+          short="${DEPLOYED_SHORT:-${COMMIT_SHA:0:7}}"
+          subject="[Aksaraa] ${headline} (${short})"
+          text="$(printf '%s\n' \
+            "${headline}" \
+            "" \
+            "Target: ${TARGET}" \
+            "Branch: ${BRANCH}" \
+            "Commit: ${COMMIT_SHA}" \
+            "Workflow run: ${RUN_URL}" \
+            "" \
+            "Verify staging, then promote to production from the owner device if everything looks good.")"
+          payload="$(jq -n \
+            --arg from "$from" \
+            --arg to "$NOTIFY_EMAIL_TO" \
+            --arg subject "$subject" \
+            --arg text "$text" \
+            '{from:$from,to:($to | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))),subject:$subject,text:$text}')"
+          curl -sS --fail-with-body -X POST "https://api.resend.com/emails" \
+            -H "Authorization: Bearer ${RESEND_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "$payload" > /dev/null
+          echo "Notification email sent to ${NOTIFY_EMAIL_TO}"

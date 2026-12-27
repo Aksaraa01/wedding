@@ -168,6 +168,36 @@ Precondition: change is already merged into `main`.
 5. On failure: agent returns workflow error excerpt (bounded); no prod action.
    Fix on a new branch/PR.
 
+## 5b. Email notification for staging review (Resend)
+
+`deploy.yml` has a final `Notify by email (Resend)` step that runs on every
+non-dry-run deploy (`if: always()`), including failures. For `target=staging`
+success it emails `"Staging deploy SUCCESS — ready for review"` with the commit,
+branch, and Actions run URL; prod and failures get matching subjects.
+
+Required **Environment secrets** in both `staging` and `prod`:
+
+- `NOTIFY_RESEND_API_KEY` — Resend API key with sending access (only the
+  workflow runner sees it)
+- `NOTIFY_EMAIL_TO` — owner recipient address (comma-separated allowed)
+- `NOTIFY_EMAIL_FROM` — optional verified sender, default
+  `onboarding@resend.dev` (Resend's test sender only delivers to the account
+  owner's address unless a domain is verified, e.g. `notify@aksaraa.com`)
+
+Set them (never paste values into chat or commit):
+
+```bash
+gh secret set NOTIFY_RESEND_API_KEY --env staging --repo Aksaraa01/wedding
+gh secret set NOTIFY_RESEND_API_KEY --env prod --repo Aksaraa01/wedding
+gh secret set NOTIFY_EMAIL_TO --env staging --repo Aksaraa01/wedding
+gh secret set NOTIFY_EMAIL_TO --env prod --repo Aksaraa01/wedding
+gh secret set NOTIFY_EMAIL_FROM --env staging --repo Aksaraa01/wedding
+gh secret set NOTIFY_EMAIL_FROM --env prod --repo Aksaraa01/wedding
+```
+
+If the Resend secrets are absent the step logs `skipping` and never fails the
+deploy. Dry-run deploys do not send email.
+
 ## 6. Production release (owner only)
 
 1. Owner asks agent: "prepare release for commit `<sha>`".
