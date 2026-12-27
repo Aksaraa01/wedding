@@ -85,17 +85,32 @@ SNAP="$REMOTE/.next/.deploy-snapshot"
 
 step() { printf "\n\033[1m▸ %s\033[0m\n" "$1"; }
 
-# Serialize deploys across agents. Stale locks expire after 20 minutes.
-LOCK="$REMOTE/.deploy.lock"
+# Serialize deploys across agents AND across targets: staging and prod share
+# the same VPS (2 GB RAM + one network link), so prod and staging must never
+# sync/restart at the same time. Wait for the shared lock (stale after 20 min).
+LOCK="/home/askaraa/.aksaraa-vps-deploy.lock"
 step "Acquire deploy lock"
-if ! ssh "${SSH_OPTS[@]}" "$SERVER" "mkdir '$LOCK' 2>/dev/null"; then
-  if ssh "${SSH_OPTS[@]}" "$SERVER" "find '$LOCK' -maxdepth 0 -mmin +20 2>/dev/null | grep -q ."; then
-    ssh "${SSH_OPTS[@]}" "$SERVER" "rmdir '$LOCK' && mkdir '$LOCK'"
-  else
-    echo "✗ Another deploy is in progress (lock: $LOCK). Wait for it to finish."
+lock_wait=0
+until ssh "${SSH_OPTS[@]}" "$SERVER" "mkdir '$LOCK' 2>/dev/null"; do
+  # If the lock path does not exist, mkdir failed for a real reason (SSH or
+  # permissions), not contention — fail fast instead of waiting 9 minutes.
+  if ssh "${SSH_OPTS[@]}" "$SERVER" "test ! -e '$LOCK'" 2>/dev/null; then
+    echo "✗ Could not acquire deploy lock (SSH or permission failure on $LOCK)."
     exit 1
   fi
-fi
+  if ssh "${SSH_OPTS[@]}" "$SERVER" "find '$LOCK' -maxdepth 0 -mmin +20 2>/dev/null | grep -q ."; then
+    if ssh "${SSH_OPTS[@]}" "$SERVER" "rmdir '$LOCK' && mkdir '$LOCK'"; then
+      break
+    fi
+  fi
+  if [ "$lock_wait" -ge 540 ]; then
+    echo "✗ Another deploy is still in progress (lock: $LOCK). Waited ${lock_wait}s; giving up."
+    exit 1
+  fi
+  echo "  another deploy (staging or prod) holds the VPS lock; waiting 15s… (${lock_wait}s elapsed)"
+  sleep 15
+  lock_wait=$((lock_wait + 15))
+done
 cleanup_lock() { ssh "${SSH_OPTS[@]}" "$SERVER" "rmdir '$LOCK' 2>/dev/null" || true; }
 trap cleanup_lock EXIT
 
@@ -334,7 +349,7 @@ fi
 # makes this build stale. Re-check under the lock before switching the server over.
 step "Re-verify origin/${GUARD_BRANCH} did not move during the sync"
 if ! node scripts/predeploy-guard.mjs --sync-only --branch "$GUARD_BRANCH" ${GUARD_COMMIT:+--commit "$GUARD_COMMIT"}; then
-  echo "✗ Another agent pushed to origin/main while this build was syncing."
+  echo "✗ Another agent pushed code to origin/${GUARD_BRANCH} while this build was syncing."
   echo "  This build is stale — restoring the previous bundle instead of switching to it."
   rollback
   exit 1
