@@ -37,21 +37,35 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   `52118252156`; prod deploy `52119667918` succeeded after owner approval; live
   commit `8109b124`, build `4Dlrw0u09Z0dqNcA6AKaB`; `/api/health` ok; ledger
   `deployed` recorded on `main` (`85bc9653`).
-- Production release of **PR #5 + PR #6** **done** (2026-12-27): PR #6 product
-  commit `6b086fae` cherry-picked on `prod` as `b5f2b215`; PR #5's
-  prod-relevant release scripts (`build-env.mjs`, `deploy.sh`,
-  `predeploy-guard.mjs`) synced as `55d6058c` (workflow/docs/agent CLI stay on
-  `main`); pick ledger + prod tip `78391a3e`. Staging verified `d64b45f5`
-  (run `52122765446`); prod-branch rehearsal run `52126334069` success at
-  `78391a3e`; prod deploy run `52127060286` owner-approved and success; live
-  commit `78391a3e`, build `a0AYqakxq6eEQtHM6N3Jm`; `/api/health` ok;
-  `deployed` ledger on `main` (`a96ef24e`).
+- Production release of **PR #5 + PR #6** **done** (2026-12-27), corrected
+  after owner review caught PR #5 incomplete on prod:
+  - PR #6: `6b086fae` cherry-picked to `prod` as `b5f2b215`.
+  - PR #5: initial release synced only the three runtime scripts (`55d6058c`);
+    owner flagged PR #5 missing. Remaining files (`.github/workflows/deploy.yml`,
+    `docs/agent-release/**`, `scripts/agent-release/agent.mjs`) synced in
+    `573eccff`/`f6c86474`, plus cherry-pick-aware email PR lookup (`ca4a8b3e`);
+    final prod tip `86fd4048` matches `main` for all PR #5 paths.
+  - Rehearsal `52130373069` success at `86fd4048` (build
+    `uoeHtAikQ8nlR_2Wyg__Q`); earlier rehearsal `52129449583` failed on external
+    `wp.aksaraa.com` timeout and auto-rolled back. Prod deploy `52131119617`
+    owner-approved + success; live commit `86fd4048`, build
+    `N6T12K7hU5Hr3IOis3e23`; `/api/health` ok; ledger `deployed` on `main`
+    (`8b81463b`). The earlier `78391a3e` deploy was incomplete for PR #5 and is
+    superseded.
+- **Production login regression PASSED** (2026-12-27, using owner-provided
+  Supabase prod access): on live prod, wrong PIN → 401 no cookie; normal login
+  `rafi-novi` → 200, redirect `/dashboard/<profile-id>`, cookie
+  `aksaraa_session` (HttpOnly, Secure, Path=/), dashboard with cookie 200;
+  orphan re-link path temporarily set `rafi-novi.user_id=null`, login → 200,
+  profile re-linked to original user, `user_id` restored. Only `rafi-novi` was
+  touched; `REGRESSION_PASS: true`.
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
-  below). Runbook §6 / architecture §7c (commit `93bb403e`) now spell out the
-  `main` vs `prod` workflow split, the two ledgers, PR-mixed file handling, and
-  Windows release-script caveats.
+  below). Runbook §6 / architecture §7c (commits `93bb403e`, `a56021dc`) spell
+  out the `main` vs `prod` workflow split, the two ledgers, the rule that a
+  claimed PR must be complete on `prod`, cherry-pick email lookup, and Windows
+  release-script caveats.
 
 ## What is done
 
@@ -137,10 +151,11 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   - prod success: production subject.
 - **Change context resolution (2026-12-27):** walks first-parent history up to
   15 commits, skipping `chore(release):*` ledger commits, resolves a PR via
-  GitHub API or `Merge pull request #N` / `(#N)` subject, and includes PR title,
-  link, author, up to 8 changed files, and a summary. Fields are omitted when
-  unavailable (no `n/a` placeholders); non-PR commits fall back to the commit
-  subject.
+  GitHub API, the `(cherry picked from commit <sha>)` trailer of prod
+  cherry-picks (`ca4a8b3e`), or `Merge pull request #N` / `(#N)` subject, and
+  includes PR title, link, author, up to 8 changed files, and a summary. Fields
+  are omitted when unavailable (no `n/a` placeholders); non-PR commits fall
+  back to the commit subject.
 - **Failure detail:** on failure, the email resolves failed step names from the
   run's jobs API (`<job> / <step>`) and includes `Job status`; it never includes
   logs from inside the still-running job. Workflow permissions include
@@ -152,10 +167,11 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   `NOTIFY_EMAIL_FROM` unset → defaults to `onboarding@resend.dev`.
 - Verified: direct Resend test email 200; `Notify by email (Resend)` step
   succeeded on staging runs `52115926694`, `52122671446`, `52122765446`,
-  prod-branch rehearsal `52126334069`, and prod deploy `52127060286` (email
-  sent). Success/failure context resolution now walks past ledger commits and
-  omits unavailable fields; failure-step lookup requires `actions: read`, now
-  present in workflow permissions.
+  prod-branch rehearsals `52126334069`/`52130373069`, and prod deploys
+  `52127060286`/`52131119617` (email sent). Success/failure context resolution
+  walks past ledger commits, follows prod cherry-pick trailers, and omits
+  unavailable fields; failure-step lookup requires `actions: read`, now present
+  in workflow permissions.
 - If later sending to more recipients / branding from a domain, verify a domain
   in Resend and set `NOTIFY_EMAIL_FROM` + `NOTIFY_EMAIL_TO` env secrets.
 
@@ -237,9 +253,12 @@ On `main` `f7ab141a`:
 ### Historical: production releases (owner-only)
 - Scanner selfie reset `a1c44aec` released 2026-12-27 (prod `8109b124`, build
   `4Dlrw0u09Z0dqNcA6AKaB`).
-- PR #5 + PR #6 released 2026-12-27 (prod `78391a3e`, build
-  `a0AYqakxq6eEQtHM6N3Jm`): PR #6 login fix `b5f2b215`, PR #5 scripts sync
-  `55d6058c`, rehearsal `52126334069`, prod run `52127060286`.
+- PR #5 + PR #6 released 2026-12-27: first prod `78391a3e` (PR #6 + PR #5
+  scripts only) was superseded by prod `86fd4048` (build
+  `N6T12K7hU5Hr3IOis3e23`, run `52131119617`), which includes complete PR #5
+  (`573eccff`/`f6c86474`) + cherry-pick-aware email (`ca4a8b3e`) + PR #6 login
+  fix (`b5f2b215`). Prod login regression passed (normal + orphan re-link,
+  `rafi-novi` only).
 For future releases follow `runbook.md` §6 (updated `93bb403e`): owner verifies
 staging on the `main` ledger, picks only product commits/runtime scripts to
 `prod` (not workflow/docs/team CLI), records the prod pick ledger, runs a
