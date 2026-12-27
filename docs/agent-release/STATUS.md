@@ -101,8 +101,7 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   revoked.
 - Negative checks with team token: `GET /api/admin/devices` → 401;
   `POST /api/deploy/prod` → 404.
-- Gateway-triggered staging dry-run: run `52108403758` (check final status in
-  GitHub; it uses the same workflow that passed above).
+- Gateway-triggered staging dry-run: run `52108403758` — **success**.
 
 ## What is next
 
