@@ -54,6 +54,7 @@ jobs:
           git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
           echo "HEAD $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-ref HEAD) (target=$TARGET branch=$BRANCH)"
           echo "DEPLOYED_SHA_SHORT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "DEPLOYED_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Setup Node 22
         uses: actions/setup-node@v4
@@ -184,11 +185,14 @@ jobs:
           RESEND_API_KEY: ${{ secrets.NOTIFY_RESEND_API_KEY }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
           NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           JOB_STATUS: ${{ job.status }}
           TARGET: ${{ inputs.target }}
           BRANCH: ${{ inputs.target == 'prod' && 'prod' || inputs.source_branch }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           COMMIT_SHA: ${{ github.sha }}
+          DEPLOYED_SHA: ${{ env.DEPLOYED_SHA }}
           DEPLOYED_SHORT: ${{ env.DEPLOYED_SHA_SHORT }}
         run: |
           set -euo pipefail
@@ -197,27 +201,62 @@ jobs:
             exit 0
           fi
           from="${NOTIFY_EMAIL_FROM:-onboarding@resend.dev}"
+          sha="${DEPLOYED_SHA:-$COMMIT_SHA}"
+          short="${DEPLOYED_SHORT:-${sha:0:7}}"
+          # Resolve the change under test so the email states what feature/bug
+          # is being deployed, not just a commit hash.
+          change_title=""
+          change_body=""
+          change_url=""
+          change_author=""
+          change_files=""
+          if [ -n "${GH_TOKEN:-}" ] && [ -n "$sha" ]; then
+            pr_json="$(gh api -H "Accept: application/vnd.github+json" "repos/${REPO}/commits/${sha}/pulls" 2>/dev/null || echo '[]')"
+            pr_number="$(printf '%s' "$pr_json" | jq -r '.[0].number // empty' 2>/dev/null || true)"
+            if [ -n "$pr_number" ]; then
+              pr_obj="$(gh api "repos/${REPO}/pulls/${pr_number}" 2>/dev/null || echo '{}')"
+              change_title="$(printf '%s' "$pr_obj" | jq -r '.title // empty' 2>/dev/null | head -c 160 || true)"
+              change_body="$(printf '%s' "$pr_obj" | jq -r '.body // empty' 2>/dev/null | head -c 1200 || true)"
+              change_url="$(printf '%s' "$pr_obj" | jq -r '.html_url // empty' 2>/dev/null || true)"
+              change_author="$(printf '%s' "$pr_obj" | jq -r '.user.login // empty' 2>/dev/null || true)"
+              files="$(gh api "repos/${REPO}/pulls/${pr_number}/files?per_page=100" --jq '.[].filename' 2>/dev/null | head -n 8 | paste -sd ', ' - || true)"
+              if [ -n "$files" ]; then change_files="$files"; fi
+            fi
+          fi
+          if [ -n "$change_title" ]; then
+            change_label="${change_title} (#${pr_number:-?})"
+          else
+            commit_subject="$(git show -s --format=%s "$sha" 2>/dev/null | head -c 160 || true)"
+            change_label="${commit_subject:-$short}"
+          fi
           if [ "$TARGET" = "staging" ]; then
             if [ "$JOB_STATUS" = "success" ]; then
-              headline="Staging deploy SUCCESS — ready for review"
+              headline="Staging ready for review: ${change_label}"
             else
-              headline="Staging deploy FAILED ($JOB_STATUS)"
+              headline="Staging deploy FAILED (${JOB_STATUS}): ${change_label}"
             fi
           else
             if [ "$JOB_STATUS" = "success" ]; then
-              headline="Production deploy SUCCESS"
+              headline="Production deploy SUCCESS: ${change_label}"
             else
-              headline="Production deploy FAILED ($JOB_STATUS)"
+              headline="Production deploy FAILED (${JOB_STATUS}): ${change_label}"
             fi
           fi
-          short="${DEPLOYED_SHORT:-${COMMIT_SHA:0:7}}"
-          subject="[Aksaraa] ${headline} (${short})"
+          subject="[Aksaraa] ${headline}"
           text="$(printf '%s\n' \
             "${headline}" \
             "" \
+            "Change: ${change_label}" \
+            "PR: ${change_url:-n/a}" \
+            "PR author: ${change_author:-n/a}" \
+            "Files: ${change_files:-n/a}" \
+            "" \
+            "PR summary:" \
+            "${change_body:-n/a}" \
+            "" \
             "Target: ${TARGET}" \
             "Branch: ${BRANCH}" \
-            "Commit: ${COMMIT_SHA}" \
+            "Commit: ${sha}" \
             "Workflow run: ${RUN_URL}" \
             "" \
             "Verify staging, then promote to production from the owner device if everything looks good.")"
