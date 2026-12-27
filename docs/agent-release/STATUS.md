@@ -59,6 +59,17 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   orphan re-link path temporarily set `rafi-novi.user_id=null`, login → 200,
   profile re-linked to original user, `user_id` restored. Only `rafi-novi` was
   touched; `REGRESSION_PASS: true`.
+- **PR #4 Master Guest Hub released to prod** (2026-12-27, explicit owner
+  request): product commit `33849309` cherry-picked as `da0c1b23` (4
+  `rounded-none` class changes in `src/app/dashboard/[id]/page.tsx`); pick
+  ledger + prod tip `3d772c1b`. Rehearsal `52132472728` success (build
+  `7Ce3EHaJKopTByaPAbmu6`); prod deploy `52133177168` owner-approved + success;
+  live commit `3d772c1b`, build `osOybIOQRt6Zz35NkIc6p`; `/api/health` ok;
+  ledger `deployed` on `main` (`efd12d20`). **Prod UI regression PASSED:**
+  `rafi-novi` login 200, dashboard HTML 200, `/api/dashboard/<id>` 200, deployed
+  client chunk `1mdhz-j25ivm6.js` contains `rounded-none` classes for Reservasi
+  Tamu, Checkin Tamu, and Kelola Tamu buttons while the old rounded class is
+  gone (`PR4_REGRESSION_PASS: true`).
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
@@ -259,17 +270,23 @@ On `main` `f7ab141a`:
   (`573eccff`/`f6c86474`) + cherry-pick-aware email (`ca4a8b3e`) + PR #6 login
   fix (`b5f2b215`). Prod login regression passed (normal + orphan re-link,
   `rafi-novi` only).
-For future releases follow `runbook.md` §6 (updated `93bb403e`): owner verifies
-staging on the `main` ledger, picks only product commits/runtime scripts to
-`prod` (not workflow/docs/team CLI), records the prod pick ledger, runs a
-mandatory pinned prod-branch rehearsal on staging, records `verified` on `main`,
-then dispatches prod from `--ref main` with `pinned_sha`, approves the `prod`
-environment, and verifies live + `deployed` ledger. Test prod data only on
-`rafi-novi`. Note `main` has other unreleased organizer/order-flow work — never
-deploy full `main` blindly; pick only intended commits. See `runbook.md` §6.0
-for the two-ledger split, PR-mixed file handling (PR #5 example), divergent-file
-cherry-pick guidance, and the Windows `^{commit}` script caveat; architecture
-§7c mirrors the summary.
+- PR #4 Master Guest Hub released 2026-12-27: prod `3d772c1b` (build
+  `osOybIOQRt6Zz35NkIc6p`, run `52133177168`) = PR #5 + PR #6 baseline +
+  `da0c1b23` (`33849309`) dashboard cell `rounded-none` fix. Prod login +
+  dashboard/client-chunk regression passed (`rafi-novi` only). Current prod tip
+  is `3d772c1b`; later `main`-only docs/STATUS commits do not move it.
+For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
+owner verifies staging on the `main` ledger, picks product commits and all
+files of any claimed release-tooling PR to `prod` (complete PR, not partial),
+records the prod pick ledger, runs a mandatory pinned prod-branch rehearsal on
+staging, records `verified` on `main`, then dispatches prod from `--ref main`
+with `pinned_sha`, approves the `prod` environment, verifies live + `deployed`
+ledger, and runs post-deploy regression on affected flows (`rafi-novi` only).
+Test prod data only on `rafi-novi`. Note `main` has other unreleased
+organizer/order-flow work — never deploy full `main` blindly; pick only intended
+commits. See `runbook.md` §6.0 for the two-ledger split, complete-PR file rule,
+divergent-file cherry-pick guidance, cherry-pick email lookup, and the Windows
+`^{commit}` script caveat; architecture §7c mirrors the summary.
 
 ### Future gateway work (v2)
 - MCP server / remote tools + git smart-HTTP endpoint (current v1 uses CLI REST).
