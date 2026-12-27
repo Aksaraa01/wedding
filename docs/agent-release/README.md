@@ -119,7 +119,7 @@ OpenCode (local) + Console workspace      OpenCode (local) + Console workspace
 | Deploy secrets | Environment secrets `staging`/`prod` (`ENV_BUILD_*`, `ENV_RUNTIME_*`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`); repo-level secrets empty | Same |
 | Environment protection | Both environments restricted to `main`; `prod` required reviewer `askaraamini` | `prod` reviewer becomes release-approver/gateway-gated |
 | Deploy trigger | Owner runs `gh workflow run`; team/owner can trigger staging via gateway CLI after enrollment (verified dry-run); prod remains owner `gh` only | Agent calls Release Gateway for staging; owner confirms prod via step-up |
-| Team access | Team device connected to OpenCode Console workspace `Aksaraa`; gateway v1 + enrollment ready, not yet enrolled | OpenCode locally + Gateway device token + CLI |
+| Team access | Team device `tim` enrolled (role `team`, 2026-12-27); clean-device + v1 negative checks passed; first E2E PR awaiting owner review/merge | OpenCode locally + Gateway device token + CLI |
 | GitHub credentials | Owner device `gh`/git auth (sole admin/collaborator); no team accounts | Only Gateway holds GitHub App credentials; owner break-glass only |
 | SSH | Actions runner secret for CI; owner local break-glass key | Actions runner secret only; no device keys |
 | Build | GitHub Actions runner (current workflow) | Unchanged |
