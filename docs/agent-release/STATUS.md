@@ -1,6 +1,6 @@
 # STATUS — Agent-Driven Development & Release
 
-Last updated: **2026-12-27**
+Last updated: **2026-12-29**
 Owner device used for bootstrap: `DESKTOP-S7J1RLK` (Windows), GitHub account
 `askaraamini` (org/repo admin).
 This file is the living handoff. **Read this first in any new agent session**,
@@ -70,6 +70,14 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   client chunk `1mdhz-j25ivm6.js` contains `rounded-none` classes for Reservasi
   Tamu, Checkin Tamu, and Kelola Tamu buttons while the old rounded class is
   gone (`PR4_REGRESSION_PASS: true`).
+- **Lace fixes PRs #7-#18 released to prod** (2026-12-29): 12 product commits
+  cherry-picked onto `prod` (`3d772c1b` -> `a541da97`), including PR #18
+  measured gift-lead fit (2 lines inside the padded panel at 390px). Staging
+  `main` review at `a31d6aed` (run `52523764036`, build
+  `gzWv93-uRiT6QPE5KJALO`) passed; prod-branch rehearsal run `52525512662`
+  success (build `h6bIUIqy8IKUxLOv-XDzy`); prod deploy run `52526659451`
+  owner-approved + success, live `a541da9` build `OUBJz69VG1ACXESm3LMzV`,
+  `/api/health` ok and live Lace preview renders the gift lead on two lines.
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
@@ -275,6 +283,14 @@ On `main` `f7ab141a`:
   `da0c1b23` (`33849309`) dashboard cell `rounded-none` fix. Prod login +
   dashboard/client-chunk regression passed (`rafi-novi` only). Current prod tip
   is `3d772c1b`; later `main`-only docs/STATUS commits do not move it.
+- Lace PRs #7-#18 released 2026-12-29: prod `a541da97` (build
+  `OUBJz69VG1ACXESm3LMzV`, run `52526659451`, owner-approved) = `3d772c1b` +
+  12 Lace product commits (`PR #7-#17` + `PR #18` measured gift-lead fit).
+  Staging `main` verified at `a31d6aed` (run `52523764036`, build
+  `gzWv93-uRiT6QPE5KJALO`); staging prod rehearsal run `52525512662` success
+  (build `h6bIUIqy8IKUxLOv-XDzy`). Live prod Lace preview verified at 390px:
+  gift lead exactly two lines, title/couple/story fit, gallery aspect ratio,
+  countdown and closing strip intact. Prod health ok.
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),
