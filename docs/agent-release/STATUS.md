@@ -1,6 +1,6 @@
 # STATUS — Agent-Driven Development & Release
 
-Last updated: **2026-12-29**
+Last updated: **2026-12-30**
 Owner device used for bootstrap: `DESKTOP-S7J1RLK` (Windows), GitHub account
 `askaraamini` (org/repo admin).
 This file is the living handoff. **Read this first in any new agent session**,
@@ -86,6 +86,13 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   `52557931293` owner-approved + success, live `abdc4f4` build
   `BtlqwcGGdHBz-PWdLXp_F`, `/api/health` ok and live Lace preview verified at
   390px.
+- **Lace PR #21 released to prod** (2026-12-30): centred orphan gallery tiles
+  with flex-wrap (no more left-aligned single portrait hole) and let the
+  opening title start at full size so measured fit uses the full padded width
+  (couple `drh…-drh…` title grew from 12.5px to 16.8px, one line). Prod
+  `abdc4f45` -> `9ffe797e`, build `fX7cavos5y033kXaOI4V5`, prod deploy run
+  `52571668319` owner-approved + success, live `/api/health` ok; verified on
+  the couple page at 390px.
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
@@ -308,6 +315,14 @@ On `main` `f7ab141a`:
   (build `iwBDWZpzCSACfxVtRLltG`). Live prod Lace preview verified at 390px:
   welcome title left/right inset 8px, landscape gallery tiles 328px full width
   at 1.5 ratio with object-fit contain, gift lead still two lines. Prod health ok.
+- Lace PR #21 released 2026-12-30: prod `9ffe797e` (build
+  `fX7cavos5y033kXaOI4V5`, run `52571668319`, owner-approved) = `abdc4f45` +
+  centred flex-wrap gallery (orphan half-width tiles centre instead of leaving
+  a blank half-row) + full-size starting welcome title with measured fit
+  (44-char salam now fills the padded line at 16.8px instead of 12.5px).
+  Staging verified at `f2c92d75` (run `52568793342`, build
+  `HpK6xaMGE7h622g6IxGcy`); staging prod rehearsal run `52570177757` success
+  (build `70eVZcPoa-sBTnMf9M_qr`). Live prod couple page checked at 390px.
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),
