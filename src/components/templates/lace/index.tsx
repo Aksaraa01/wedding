@@ -152,7 +152,15 @@ function splitGiftLead(text: string): [string, string] {
   if (authored.length >= 2) return [authored[0], authored.slice(1).join(" ")]
   const flat = text.replace(/\s+/g, " ").trim()
   const words = flat.split(" ").filter(Boolean)
-  if (words.length < 2) return [flat, ""]
+  if (words.length < 2) {
+    // One very long word has no break point to balance on; halve it so the
+    // two-line shape survives instead of spilling out of the panel.
+    if (flat.length > 52) {
+      const mid = Math.ceil(flat.length / 2)
+      return [flat.slice(0, mid), flat.slice(mid)]
+    }
+    return [flat, ""]
+  }
   let best = 1
   let bestDiff = Number.POSITIVE_INFINITY
   let leftLen = 0

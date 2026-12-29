@@ -1444,21 +1444,26 @@
 
 .lc-gift__lead {
   margin: 0 auto;
-  max-width: 360px;
-  font-size: clamp(22px, 6.2vw, 30px);
+  max-width: 100%;
+  /* Breathing room inside the lace panel: even a long lead entered in the
+     editor stays within the frame and centred instead of touching it. */
+  padding-inline: 20px;
+  font-size: clamp(21px, 5.8vw, 28px);
   line-height: 1.28;
   color: #5f3540;
+  text-align: center;
 }
 
-/* Exactly two lines, each unbreakable; a long lead steps down in size. */
+/* Two balanced lines; a line that still exceeds the padded width wraps
+   inside the frame rather than overflowing it. */
 .lc-gift__lead span {
   display: block;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
-.lc-gift__lead.is-fit-1 { font-size: clamp(19px, 5.4vw, 26px); }
-.lc-gift__lead.is-fit-2 { font-size: clamp(16px, 4.6vw, 22px); }
-.lc-gift__lead.is-fit-3 { font-size: clamp(14px, 4vw, 19px); }
+.lc-gift__lead.is-fit-1 { font-size: clamp(18px, 5vw, 24px); }
+.lc-gift__lead.is-fit-2 { font-size: clamp(15px, 4.3vw, 21px); }
+.lc-gift__lead.is-fit-3 { font-size: clamp(13px, 3.8vw, 18px); }
 
 .lc-gift__intro {
   max-width: 32ch;
