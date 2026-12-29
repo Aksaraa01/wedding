@@ -541,11 +541,14 @@
   text-align: center;
 }
 
-/* A long opening title (a full salam) is forced onto one centred line. */
+/* A long opening title (a full salam) stays on one centred line, padded
+   inside the wrap: if the custom title is longer still, it wraps within
+   the padding instead of spilling past the edges. */
 .lc-welcome__title--single {
-  max-width: none;
-  white-space: nowrap;
-  font-size: clamp(14px, 4.2vw, 23px);
+  max-width: 100%;
+  padding-inline: 20px;
+  overflow-wrap: anywhere;
+  font-size: clamp(13px, 3.9vw, 22px);
 }
 
 .lc-welcome__message {
