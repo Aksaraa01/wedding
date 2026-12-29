@@ -705,6 +705,7 @@
 
 .lc-person__name {
   margin: 20px 0 0;
+  padding-inline: 10px;
   font-size: clamp(34px, 10vw, 46px);
   line-height: 1.06;
   color: #5f3540;
