@@ -1445,12 +1445,20 @@
 .lc-gift__lead {
   margin: 0 auto;
   max-width: 360px;
-  font-size: clamp(24px, 6.8vw, 33px);
+  font-size: clamp(22px, 6.2vw, 30px);
   line-height: 1.28;
   color: #5f3540;
-  /* The lead is typed as two deliberate lines; keep its breaks and spacing. */
-  white-space: pre-wrap;
 }
+
+/* Exactly two lines, each unbreakable; a long lead steps down in size. */
+.lc-gift__lead span {
+  display: block;
+  white-space: nowrap;
+}
+
+.lc-gift__lead.is-fit-1 { font-size: clamp(19px, 5.4vw, 26px); }
+.lc-gift__lead.is-fit-2 { font-size: clamp(16px, 4.6vw, 22px); }
+.lc-gift__lead.is-fit-3 { font-size: clamp(14px, 4vw, 19px); }
 
 .lc-gift__intro {
   max-width: 32ch;
