@@ -93,6 +93,12 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   `abdc4f45` -> `9ffe797e`, build `fX7cavos5y033kXaOI4V5`, prod deploy run
   `52571668319` owner-approved + success, live `/api/health` ok; verified on
   the couple page at 390px.
+- **Lace PR #22 released to prod** (2026-12-30): gallery now renders every
+  photo full width, one per row (portrait, square and landscape) in editor
+  order, preserving each image's aspect ratio; orientation detection removed.
+  Prod `9ffe797e` -> `41cffd75`, build `HmM3ILa-rq4wrFlBKrFlB`, prod deploy
+  run `52577323629` owner-approved + success, live couple page verified at
+  390px (all tiles 328px wide; portrait 0.668 ratio, landscape 1.498).
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
@@ -323,6 +329,15 @@ On `main` `f7ab141a`:
   Staging verified at `f2c92d75` (run `52568793342`, build
   `HpK6xaMGE7h622g6IxGcy`); staging prod rehearsal run `52570177757` success
   (build `70eVZcPoa-sBTnMf9M_qr`). Live prod couple page checked at 390px.
+- Lace PR #22 released 2026-12-30: prod `41cffd75` (build
+  `HmM3ILa-rq4wrFlBKrFlB`, run `52577323629`, owner-approved) = `9ffe797e` +
+  one gallery photo per full-width row for all orientations (editor order and
+  original ratios preserved; GalleryTile orientation state removed). Staging
+  verified at `f890c5b9` (run `52574471648`, build `dQowpKSUe7sYC1HUD25t5`);
+  staging prod rehearsal run `52575703584` success (build
+  `B6kH5LC7Vh0MkYkGvr6oI`). Live prod couple page verified at 390px: all 11
+  gallery tiles 328px wide, portrait 328×491 (0.668) and landscape 328×219
+  (1.498), object-fit contain. Prod health ok.
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),
