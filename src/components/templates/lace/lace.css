@@ -1251,8 +1251,17 @@
 
 .lc-story__chapter {
   display: grid;
+  /* The single column is capped at the wrap width: a nowrap chapter title
+     must not blow the chapter (and the whole page) wider than the screen —
+     the title's measured autofit needs the true available width. */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 18px;
+}
+
+.lc-story__text {
+  width: 100%;
+  min-width: 0;
 }
 
 /* Hairline · dot · hairline — the seam the couple block draws between the two
