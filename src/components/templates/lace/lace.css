@@ -519,6 +519,13 @@
   text-align: center;
 }
 
+/* The opening block sits 8px from the column edges: this section overrides
+   the shared .lc-wrap gutter (26px), and its children add no padding of
+   their own, so the measured inset stays at exactly 8px on each side. */
+.lc-welcome .lc-welcome__body {
+  padding-inline: 8px;
+}
+
 .lc-welcome .lc-band--lead {
   position: absolute;
   top: 0;
@@ -541,12 +548,12 @@
   text-align: center;
 }
 
-/* Every opening title is forced onto one centred line with 10px of
-   breathing room on each side; longer titles step down in size per length
-   tier and are measured to fit the padded line. */
+/* Every opening title is forced onto one centred line; longer titles step
+   down in size per length tier and are measured to fit the padded line.
+   No padding here: the welcome body's 8px gutter is the only inset. */
 .lc-welcome__title--single {
   max-width: 100%;
-  padding-inline: 10px;
+  padding-inline: 0;
   white-space: nowrap;
   font-size: clamp(24px, 6.8vw, 36px);
 }
@@ -557,7 +564,10 @@
 
 .lc-welcome__message {
   margin: 22px auto 0;
-  max-width: 34ch;
+  /* Full width inside the 8px welcome gutter (no padding of its own), so
+     the opening paragraph spans to the same inset as the title. */
+  max-width: none;
+  padding-inline: 0;
   /* "Kalimat pembuka" is often typed as several short lines (salam, doa) with
      deliberate spacing, so honour the author's whitespace instead of
      collapsing it. */
