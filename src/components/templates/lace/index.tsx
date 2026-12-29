@@ -174,6 +174,38 @@ function splitGiftLead(text: string): [string, string] {
   return [words.slice(0, best).join(" "), words.slice(best).join(" ")]
 }
 
+// A chapter title must stay on one line inside its narrow text column (on
+// desktop it sits beside the photo), so after mount it is shrunk — just
+// enough — to fit that column. The CSS length tiers cover most titles; this
+// measured fit is the guarantee for longer ones.
+function StoryTitle({ title }: { title: string }) {
+  const ref = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fit = () => {
+      el.style.fontSize = ""
+      const base = parseFloat(getComputedStyle(el).fontSize)
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const textWidth = range.getBoundingClientRect().width
+      const avail = el.clientWidth
+      if (textWidth > avail && avail > 0) {
+        el.style.fontSize = `${Math.max(9, (base * avail) / textWidth)}px`
+      }
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [title])
+  return (
+    <h3 ref={ref} className={`lc-display lc-story__title${fitTier(title, [16, 24, 32])}`}>
+      {preserveSpaces(title)}
+    </h3>
+  )
+}
+
 // Wax-seal plaque drawn over the monogram baked into the cover artwork. The
 // bake is not a DOM element, so it can only be covered — this sits on the
 // measured footprint of the reference seal (24% × 17%, centred 50.2/50.9) and
@@ -951,7 +983,7 @@ export default function Lace(profile: TemplateProps) {
                     )}
                     <div className="lc-story__text">
                       <p className="lc-story__label">{label}</p>
-                      {story.title && <h3 className={`lc-display lc-story__title${fitTier(story.title, [16, 24, 32])}`}>{preserveSpaces(story.title)}</h3>}
+                      {story.title && <StoryTitle title={story.title} />}
                       {story.description && <p className="lc-body lc-story__desc">{story.description}</p>}
                     </div>
                   </li>
