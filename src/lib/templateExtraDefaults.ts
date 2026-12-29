@@ -2150,6 +2150,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Together with their families",
       "id": "Bersama keluarga kami"
     },
+    "gift_lead": {
+      "en": "Your presence is our greatest gift.",
+      "id": "Kehadiran Anda adalah\nhadiah terindah bagi kami."
+    },
     "cover_kicker": {
       "en": "The Wedding of",
       "id": "Pernikahan"
@@ -2181,10 +2185,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     "gift_intro_title": {
       "en": "Wedding Gift",
       "id": "Tanda Kasih"
-    },
-    "gift_lead": {
-      "en": "Your presence is our greatest gift.",
-      "id": "Kehadiran Anda adalah\nhadiah terindah bagi kami."
     },
     "gift_intro_description": {
       "en": "Should you wish to give a gift, you may do so in cash or by bank transfer.",
