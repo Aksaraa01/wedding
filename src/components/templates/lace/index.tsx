@@ -127,6 +127,22 @@ function CountdownClock({ iso, sessions, lang }: { iso?: string; sessions?: Temp
   )
 }
 
+// Runs of spaces the couple typed collapse in HTML (and under `nowrap`), so
+// on the elements that must stay on one line the extra spaces are rendered as
+// non-breaking spaces: the gap survives without offering a break point.
+function preserveSpaces(text: string): string {
+  return text.replace(/ {2,}/g, (run) => ` ${"\u00A0".repeat(run.length - 1)}`)
+}
+
+// Font-size tier for a forced-single-line heading, by rendered length.
+function fitTier(text: string, bands: [number, number, number]): "" | " is-fit-1" | " is-fit-2" | " is-fit-3" {
+  const len = text.trim().length
+  if (len <= bands[0]) return ""
+  if (len <= bands[1]) return " is-fit-1"
+  if (len <= bands[2]) return " is-fit-2"
+  return " is-fit-3"
+}
+
 // Wax-seal plaque drawn over the monogram baked into the cover artwork. The
 // bake is not a DOM element, so it can only be covered — this sits on the
 // measured footprint of the reference seal (24% × 17%, centred 50.2/50.9) and
@@ -171,7 +187,7 @@ function SealPlaque({ text }: { text: string }) {
         fontSize={text.length > 5 ? 38 : 47}
         fontWeight={400}
         letterSpacing="2"
-        fill="#a8917a"
+        fill="#5f3540"
       >
         {text}
       </text>
@@ -272,12 +288,9 @@ export default function Lace(profile: TemplateProps) {
   const groomFull = profile.groom_full_name || groom
   const brideFull = profile.bride_full_name || bride
   const coupleLabel = [groom, bride].join(" & ")
-  // Closing: two cover slots. The first is the section backdrop, the second
-  // slides across it as a strip. A single filled slot is used for both, so the
-  // design still works when only one photo is uploaded.
+  // Closing backdrop: the first cover slot. The sliding strip below is fed by
+  // the gallery instead, so it follows the couple's own gallery photos.
   const closingCovers = useMemo(() => flattenPhotos(profile.cover_photos), [profile.cover_photos])
-  const closingBackdrop = closingCovers[0] || closingCovers[1] || ""
-  const closingStrip = closingCovers[1] || closingCovers[0] || ""
   // The wax stamp carries "Singkatan Pasangan" when the couple set it, and the
   // initials derived from their names otherwise.
   const initials = initialsOf(profile.groom_name, profile.bride_name)
@@ -290,6 +303,8 @@ export default function Lace(profile: TemplateProps) {
   // remain the fallback so invitations authored before this mapping keep copy.
   const welcomeTitle =
     (profile.opening_title || "").trim() || tc.welcome_invite || (lang === "en" ? "Together with their families" : "Bersama keluarga kami")
+  // A long opening title (a full salam, say) stays on one centred line.
+  const welcomeTitleSingle = welcomeTitle.trim().length > 24
   const welcomeMessage = (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Kami sangat bahagia dapat merayakan hari ini bersama Anda, dikelilingi orang-orang yang paling kami cintai.")
 
   // The lead tile spans both columns, so an even number of photos leaves the
@@ -298,6 +313,15 @@ export default function Lace(profile: TemplateProps) {
   const galleryPhotos = useMemo(() => {
     const all = flattenPhotos(profile.gallery_photos)
     return all.length > 1 && all.length % 2 === 0 ? all.slice(0, -1) : all
+  }, [profile.gallery_photos])
+  const closingBackdrop = closingCovers[0] || closingCovers[1] || galleryPhotos[0] || ""
+  // One strip set: the gallery itself, repeated only until it is wide enough
+  // to loop (the track renders the set twice and slides by half its width).
+  const closingStripPhotos = useMemo(() => {
+    const photos = flattenPhotos(profile.gallery_photos)
+    if (photos.length === 0) return []
+    const reps = Math.max(1, Math.ceil(6 / photos.length))
+    return Array.from({ length: reps }, () => photos).flat()
   }, [profile.gallery_photos])
   const film = videoSource(profile.video_url)
   const hasFilm =
@@ -645,7 +669,7 @@ export default function Lace(profile: TemplateProps) {
           <span className="lc-band lc-band--lead" style={bandStyle(ART_BAND)} aria-hidden="true" />
           <div className="lc-wrap lc-welcome__body" data-lc-reveal>
             <img className="lc-welcome__art" src={STEP_CORE[0]} alt="" aria-hidden="true" loading="lazy" />
-            <h2 className="lc-display lc-welcome__title">{welcomeTitle}</h2>
+            <h2 className={`lc-display lc-welcome__title${welcomeTitleSingle ? " lc-welcome__title--single" : ""}`}>{welcomeTitleSingle ? preserveSpaces(welcomeTitle) : welcomeTitle}</h2>
             <p className="lc-body lc-welcome__message">{welcomeMessage}</p>
           </div>
         </section>
@@ -662,7 +686,7 @@ export default function Lace(profile: TemplateProps) {
               <figure className="lc-person__photo">
                 <img src={groomPhoto(profile.groom_photo_url)} alt={groomFull} loading="lazy" />
               </figure>
-              <h3 className="lc-script lc-person__name">{groomFull}</h3>
+              <h3 className={`lc-script lc-person__name${fitTier(groomFull, [14, 22, 30])}`}>{preserveSpaces(groomFull)}</h3>
               {profile.groom_parents && (
                 <p className="lc-body lc-person__parents">{profile.groom_parents}</p>
               )}
@@ -691,7 +715,7 @@ export default function Lace(profile: TemplateProps) {
               <figure className="lc-person__photo">
                 <img src={bridePhoto(profile.bride_photo_url)} alt={brideFull} loading="lazy" />
               </figure>
-              <h3 className="lc-script lc-person__name">{brideFull}</h3>
+              <h3 className={`lc-script lc-person__name${fitTier(brideFull, [14, 22, 30])}`}>{preserveSpaces(brideFull)}</h3>
               {profile.bride_parents && (
                 <p className="lc-body lc-person__parents">{profile.bride_parents}</p>
               )}
@@ -893,7 +917,7 @@ export default function Lace(profile: TemplateProps) {
                     )}
                     <div className="lc-story__text">
                       <p className="lc-story__label">{label}</p>
-                      {story.title && <h3 className="lc-display lc-story__title">{story.title}</h3>}
+                      {story.title && <h3 className={`lc-display lc-story__title${fitTier(story.title, [16, 24, 32])}`}>{preserveSpaces(story.title)}</h3>}
                       {story.description && <p className="lc-body lc-story__desc">{story.description}</p>}
                     </div>
                   </li>
@@ -965,7 +989,7 @@ export default function Lace(profile: TemplateProps) {
               <div className="lc-gift__panel">
                 <span className="lc-gift__lace" style={bandStyle(ART_PANEL)} aria-hidden="true" />
                 <div className="lc-gift__inner">
-                  <p className="lc-display lc-gift__lead">{lang === "en" ? "Your presence is our greatest gift." : "Kehadiran Anda adalah hadiah terindah bagi kami."}</p>
+                  <p className="lc-display lc-gift__lead">{tc.gift_lead || (lang === "en" ? "Your presence is our greatest gift." : "Kehadiran Anda adalah\nhadiah terindah bagi kami.")}</p>
                   <p className="lc-body lc-gift__intro">
                     {tc.gift_intro_description ||
                       (lang === "en" ? "Should you wish to give a gift, you may do so in cash or by bank transfer." : "Jika Anda ingin memberi hadiah, dapat melalui tunai atau transfer bank.")}
@@ -1066,11 +1090,11 @@ export default function Lace(profile: TemplateProps) {
             <p className="lc-display lc-closing__lead">We cannot wait to celebrate with you.</p>
             <p className="lc-script lc-closing__names">{coupleLabel}</p>
 
-            {closingStrip && (
+            {closingStripPhotos.length > 0 && (
               <div className="lc-closing__strip" aria-hidden="true">
                 <div className="lc-closing__track">
-                  {Array.from({ length: 8 }).map((_, index) => (
-                    <img key={index} src={closingStrip} alt="" loading="lazy" draggable={false} />
+                  {[...closingStripPhotos, ...closingStripPhotos].map((url, index) => (
+                    <img key={index} src={url} alt="" loading="lazy" draggable={false} />
                   ))}
                 </div>
               </div>

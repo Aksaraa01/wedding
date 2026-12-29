@@ -774,6 +774,17 @@ export const TEMPLATE_EXTRA_FIELDS: TemplateExtraField[] = [
     templates: ["silver-gelatin", "boarding-pass", "cinnabar-seal", "iris", "teatro", "love-line", "romano"],
   },
   {
+    key: "gift_lead",
+    label: "Kalimat Pembuka Tanda Kasih",
+    labelEn: "Gift Lead Line",
+    section: "gift",
+    multiline: true,
+    rows: 2,
+    placeholders: { lace: "Kehadiran Anda adalah\nhadiah terindah bagi kami." },
+    placeholdersEn: { lace: "Your presence is our greatest gift." },
+    templates: ["lace"],
+  },
+  {
     key: "gift_intro_description",
     label: "Deskripsi Bagian Hadiah",
     multiline: true,

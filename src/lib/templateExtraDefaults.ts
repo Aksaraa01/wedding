@@ -2182,6 +2182,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Wedding Gift",
       "id": "Tanda Kasih"
     },
+    "gift_lead": {
+      "en": "Your presence is our greatest gift.",
+      "id": "Kehadiran Anda adalah\nhadiah terindah bagi kami."
+    },
     "gift_intro_description": {
       "en": "Should you wish to give a gift, you may do so in cash or by bank transfer.",
       "id": "Jika Anda ingin memberi hadiah, dapat melalui tunai atau transfer bank."
