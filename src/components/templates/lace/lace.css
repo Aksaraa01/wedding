@@ -1389,15 +1389,21 @@
 }
 
 /* The uploaded file's own ratio drives the height: no cropping, stretching
-   or forced frame — portrait stays portrait, landscape stays landscape. */
+   or forced frame — portrait stays portrait, landscape stays landscape.
+   The two-column grid (minmax(0, 1fr) tracks, border-box tiles) keeps the
+   gap consistent at every width and cannot overflow horizontally. */
 .lc-gallery__tile img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
+  object-fit: contain;
 }
 
-/* The first photo opens the section as a single wide frame. */
-.lc-gallery__tile:first-child {
+/* Orientation layout: landscape photos span both columns (100% of the
+   container width); portrait and square photos occupy one 50% column each.
+   GalleryTile adds .is-landscape from the image's natural dimensions. */
+.lc-gallery__tile.is-landscape {
   grid-column: span 2;
 }
 
