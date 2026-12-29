@@ -206,13 +206,14 @@ function StoryTitle({ title }: { title: string }) {
   )
 }
 
-// The opening title is forced onto one line when long; like chapter titles,
-// it is shrunk just enough after mount to fit that line inside its padding.
-function WelcomeTitle({ title, single }: { title: string; single: boolean }) {
+// Every opening title — short greeting or full salam alike — is forced onto
+// one line; like chapter titles, it is shrunk just enough after mount to fit
+// that line inside its padding.
+function WelcomeTitle({ title }: { title: string }) {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const el = ref.current
-    if (!el || !single) return
+    if (!el) return
     const fit = () => {
       el.style.fontSize = ""
       const base = parseFloat(getComputedStyle(el).fontSize)
@@ -229,10 +230,10 @@ function WelcomeTitle({ title, single }: { title: string; single: boolean }) {
     const ro = new ResizeObserver(fit)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [title, single])
+  }, [title])
   return (
-    <h2 ref={ref} className={`lc-display lc-welcome__title${single ? ` lc-welcome__title--single${fitTier(title, [42, 56, 72])}` : ""}`}>
-      {single ? preserveSpaces(title) : title}
+    <h2 ref={ref} className={`lc-display lc-welcome__title lc-welcome__title--single${fitTier(title, [20, 42, 56])}`}>
+      {preserveSpaces(title)}
     </h2>
   )
 }
@@ -397,8 +398,6 @@ export default function Lace(profile: TemplateProps) {
   // remain the fallback so invitations authored before this mapping keep copy.
   const welcomeTitle =
     (profile.opening_title || "").trim() || tc.welcome_invite || (lang === "en" ? "Together with their families" : "Bersama keluarga kami")
-  // A long opening title (a full salam, say) stays on one centred line.
-  const welcomeTitleSingle = welcomeTitle.trim().length > 24
   const giftLeadRaw = tc.gift_lead || (lang === "en" ? "Your presence is our greatest gift." : "Kehadiran Anda adalah\nhadiah terindah bagi kami.")
   const giftLeadLines = useMemo(() => splitGiftLead(giftLeadRaw), [giftLeadRaw])
   const giftLeadTier = fitTier(giftLeadLines[0].length >= giftLeadLines[1].length ? giftLeadLines[0] : giftLeadLines[1], [26, 34, 44])
@@ -766,7 +765,7 @@ export default function Lace(profile: TemplateProps) {
           <span className="lc-band lc-band--lead" style={bandStyle(ART_BAND)} aria-hidden="true" />
           <div className="lc-wrap lc-welcome__body" data-lc-reveal>
             <img className="lc-welcome__art" src={STEP_CORE[0]} alt="" aria-hidden="true" loading="lazy" />
-            <WelcomeTitle title={welcomeTitle} single={welcomeTitleSingle} />
+            <WelcomeTitle title={welcomeTitle} />
             <p className="lc-body lc-welcome__message">{welcomeMessage}</p>
           </div>
         </section>
