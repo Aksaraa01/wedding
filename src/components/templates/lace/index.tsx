@@ -238,6 +238,46 @@ function WelcomeTitle({ title }: { title: string }) {
   )
 }
 
+// The two-line gift lead is shrunk just enough for its longest line to sit on
+// one line inside the padded panel. The CSS length tiers handle most copy;
+// this measured fit guarantees the two-line shape on narrow phones too.
+function GiftLead({ lines, tier }: { lines: [string, string]; tier: string }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fit = () => {
+      el.style.fontSize = ""
+      const base = parseFloat(getComputedStyle(el).fontSize)
+      const cs = getComputedStyle(el)
+      const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      if (!(avail > 0)) return
+      let widest = 0
+      for (const span of Array.from(el.querySelectorAll<HTMLSpanElement>("span"))) {
+        const prev = span.style.whiteSpace
+        span.style.whiteSpace = "nowrap"
+        const range = document.createRange()
+        range.selectNodeContents(span)
+        widest = Math.max(widest, range.getBoundingClientRect().width)
+        span.style.whiteSpace = prev
+      }
+      if (widest > avail) {
+        el.style.fontSize = `${Math.max(9, (base * avail) / widest)}px`
+      }
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [lines[0], lines[1]])
+  return (
+    <p ref={ref} className={`lc-display lc-gift__lead${tier}`}>
+      <span>{preserveSpaces(lines[0])}</span>
+      {lines[1] && <span>{preserveSpaces(lines[1])}</span>}
+    </p>
+  )
+}
+
 // Wax-seal plaque drawn over the monogram baked into the cover artwork. The
 // bake is not a DOM element, so it can only be covered — this sits on the
 // measured footprint of the reference seal (24% × 17%, centred 50.2/50.9) and
@@ -1085,10 +1125,7 @@ export default function Lace(profile: TemplateProps) {
               <div className="lc-gift__panel">
                 <span className="lc-gift__lace" style={bandStyle(ART_PANEL)} aria-hidden="true" />
                 <div className="lc-gift__inner">
-                  <p className={`lc-display lc-gift__lead${giftLeadTier}`}>
-                    <span>{preserveSpaces(giftLeadLines[0])}</span>
-                    {giftLeadLines[1] && <span>{preserveSpaces(giftLeadLines[1])}</span>}
-                  </p>
+                  <GiftLead lines={giftLeadLines} tier={giftLeadTier} />
                   <p className="lc-body lc-gift__intro">
                     {tc.gift_intro_description ||
                       (lang === "en" ? "Should you wish to give a gift, you may do so in cash or by bank transfer." : "Jika Anda ingin memberi hadiah, dapat melalui tunai atau transfer bank.")}
