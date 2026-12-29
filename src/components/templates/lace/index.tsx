@@ -207,6 +207,37 @@ function StoryTitle({ title }: { title: string }) {
   )
 }
 
+// The opening title is forced onto one line when long; like chapter titles,
+// it is shrunk just enough after mount to fit that line inside its padding.
+function WelcomeTitle({ title, single }: { title: string; single: boolean }) {
+  const ref = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !single) return
+    const fit = () => {
+      el.style.fontSize = ""
+      const base = parseFloat(getComputedStyle(el).fontSize)
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const textWidth = range.getBoundingClientRect().width
+      const cs = getComputedStyle(el)
+      const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      if (textWidth > avail && avail > 0) {
+        el.style.fontSize = `${Math.max(9, (base * avail) / textWidth)}px`
+      }
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [title, single])
+  return (
+    <h2 ref={ref} className={`lc-display lc-welcome__title${single ? ` lc-welcome__title--single${fitTier(title, [42, 56, 72])}` : ""}`}>
+      {single ? preserveSpaces(title) : title}
+    </h2>
+  )
+}
+
 // Wax-seal plaque drawn over the monogram baked into the cover artwork. The
 // bake is not a DOM element, so it can only be covered — this sits on the
 // measured footprint of the reference seal (24% × 17%, centred 50.2/50.9) and
@@ -736,7 +767,7 @@ export default function Lace(profile: TemplateProps) {
           <span className="lc-band lc-band--lead" style={bandStyle(ART_BAND)} aria-hidden="true" />
           <div className="lc-wrap lc-welcome__body" data-lc-reveal>
             <img className="lc-welcome__art" src={STEP_CORE[0]} alt="" aria-hidden="true" loading="lazy" />
-            <h2 className={`lc-display lc-welcome__title${welcomeTitleSingle ? ` lc-welcome__title--single${fitTier(welcomeTitle, [42, 56, 72])}` : ""}`}>{welcomeTitleSingle ? preserveSpaces(welcomeTitle) : welcomeTitle}</h2>
+            <WelcomeTitle title={welcomeTitle} single={welcomeTitleSingle} />
             <p className="lc-body lc-welcome__message">{welcomeMessage}</p>
           </div>
         </section>
