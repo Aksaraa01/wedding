@@ -1370,12 +1370,8 @@
 .lc-gallery__grid {
   --lc-gallery-gap: 11px;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  /* Tiles keep their own height: a row is as tall as its tallest photo and
-     shorter photos are not stretched to match it. Centring the row keeps an
-     odd portrait/or square tile balanced instead of leaving a hole on one side. */
-  align-items: flex-start;
+  flex-direction: column;
+  /* Every photo is its own full-width row; the gap stays consistent. */
   gap: var(--lc-gallery-gap);
   margin-top: 32px;
   padding-bottom: 8px;
@@ -1385,7 +1381,7 @@
    hairline, so a phone snapshot and a studio frame both read as keepsakes. */
 .lc-gallery__tile {
   position: relative;
-  flex: 0 0 calc((100% - var(--lc-gallery-gap)) / 2);
+  width: 100%;
   min-width: 0;
   margin: 0;
   padding: 5px;
@@ -1395,21 +1391,14 @@
 
 /* The uploaded file's own ratio drives the height: no cropping, stretching
    or forced frame — portrait stays portrait, landscape stays landscape.
-   Half-width tiles and the flex gap keep the spacing consistent at every
-   width and cannot overflow horizontally. */
+   Full-width tiles keep the spacing consistent at every width and cannot
+   overflow horizontally. */
 .lc-gallery__tile img {
   display: block;
   width: 100%;
   max-width: 100%;
   height: auto;
   object-fit: contain;
-}
-
-/* Orientation layout: landscape photos take the full container width;
-   portrait and square photos are half-width tiles. GalleryTile adds
-   .is-landscape from the image's natural dimensions. */
-.lc-gallery__tile.is-landscape {
-  flex-basis: 100%;
 }
 
 /* ── Wedding film ────────────────────────────────────────────── */

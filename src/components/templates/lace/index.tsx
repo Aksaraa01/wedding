@@ -280,25 +280,13 @@ function GiftLead({ lines, tier }: { lines: [string, string]; tier: string }) {
   )
 }
 
-// One gallery photo. Its span follows the file's own orientation: a
-// landscape image (naturalWidth > naturalHeight) is detected on load and
-// marked .is-landscape so CSS stretches it across both columns (100% of
-// the container); portrait and square photos stay in one column of the same
-// two-column grid. The key at the call site includes the index, so adding,
-// removing, replacing or reordering photos remounts tiles and re-detects.
+// One gallery photo per row, in editor order. The file's own ratio drives its
+// height (CSS uses width:100%, height:auto), so portrait, square and landscape
+// photos all render full width without cropping or stretching.
 function GalleryTile({ url }: { url: string }) {
-  const [isLandscape, setIsLandscape] = useState(false)
   return (
-    <figure className={`lc-gallery__tile${isLandscape ? " is-landscape" : ""}`} data-lc-reveal>
-      <img
-        src={url}
-        alt=""
-        loading="lazy"
-        onLoad={(event) => {
-          const img = event.currentTarget
-          setIsLandscape(img.naturalWidth > img.naturalHeight)
-        }}
-      />
+    <figure className="lc-gallery__tile" data-lc-reveal>
+      <img src={url} alt="" loading="lazy" />
     </figure>
   )
 }
@@ -468,9 +456,8 @@ export default function Lace(profile: TemplateProps) {
   const giftLeadTier = fitTier(giftLeadLines[0].length >= giftLeadLines[1].length ? giftLeadLines[0] : giftLeadLines[1], [26, 34, 44])
   const welcomeMessage = (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Kami sangat bahagia dapat merayakan hari ini bersama Anda, dikelilingi orang-orang yang paling kami cintai.")
 
-  // Every uploaded photo renders, in editor order; each tile's span is
-  // decided by its own orientation (see GalleryTile), so no photo is dropped
-  // to balance the grid.
+  // Every uploaded photo renders, one per row in editor order; no photo is
+  // dropped to balance a grid.
   const galleryPhotos = useMemo(() => flattenPhotos(profile.gallery_photos), [profile.gallery_photos])
   const closingBackdrop = closingCovers[0] || closingCovers[1] || galleryPhotos[0] || ""
   // One strip set: the gallery itself, repeated only until it is wide enough
