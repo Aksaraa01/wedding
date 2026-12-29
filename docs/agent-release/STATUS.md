@@ -78,6 +78,14 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   success (build `h6bIUIqy8IKUxLOv-XDzy`); prod deploy run `52526659451`
   owner-approved + success, live `a541da9` build `OUBJz69VG1ACXESm3LMzV`,
   `/api/health` ok and live Lace preview renders the gift lead on two lines.
+- **Lace PRs #19-#20 released to prod** (2026-12-29): welcome 8px total side
+  inset and orientation-aware gallery layout cherry-picked onto `prod`
+  (`a541da97` -> `abdc4f45`). Staging `main` review at `074315ea` (run
+  `52552784934`, build `wQRzGNa6nE4bIAFYZKXKp`) passed; prod-branch rehearsal
+  run `52556766932` success (build `iwBDWZpzCSACfxVtRLltG`); prod deploy run
+  `52557931293` owner-approved + success, live `abdc4f4` build
+  `BtlqwcGGdHBz-PWdLXp_F`, `/api/health` ok and live Lace preview verified at
+  390px.
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
@@ -291,6 +299,15 @@ On `main` `f7ab141a`:
   (build `h6bIUIqy8IKUxLOv-XDzy`). Live prod Lace preview verified at 390px:
   gift lead exactly two lines, title/couple/story fit, gallery aspect ratio,
   countdown and closing strip intact. Prod health ok.
+- Lace PRs #19-#20 released 2026-12-29: prod `abdc4f45` (build
+  `BtlqwcGGdHBz-PWdLXp_F`, run `52557931293`, owner-approved) = `a541da97` +
+  PR #19 (welcome 8px total side inset) + PR #20 (orientation-aware gallery:
+  landscape spans both columns, portrait/square stay single-column with ratio
+  preserved). Staging `main` verified at `074315ea` (run `52552784934`, build
+  `wQRzGNa6nE4bIAFYZKXKp`); staging prod rehearsal run `52556766932` success
+  (build `iwBDWZpzCSACfxVtRLltG`). Live prod Lace preview verified at 390px:
+  welcome title left/right inset 8px, landscape gallery tiles 328px full width
+  at 1.5 ratio with object-fit contain, gift lead still two lines. Prod health ok.
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),
