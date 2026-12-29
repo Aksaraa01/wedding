@@ -1368,12 +1368,15 @@
 }
 
 .lc-gallery__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --lc-gallery-gap: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   /* Tiles keep their own height: a row is as tall as its tallest photo and
-     shorter photos are not stretched to match it. */
-  align-items: start;
-  gap: 11px;
+     shorter photos are not stretched to match it. Centring the row keeps an
+     odd portrait/or square tile balanced instead of leaving a hole on one side. */
+  align-items: flex-start;
+  gap: var(--lc-gallery-gap);
   margin-top: 32px;
   padding-bottom: 8px;
 }
@@ -1382,6 +1385,8 @@
    hairline, so a phone snapshot and a studio frame both read as keepsakes. */
 .lc-gallery__tile {
   position: relative;
+  flex: 0 0 calc((100% - var(--lc-gallery-gap)) / 2);
+  min-width: 0;
   margin: 0;
   padding: 5px;
   background: #fdfbf8;
@@ -1390,8 +1395,8 @@
 
 /* The uploaded file's own ratio drives the height: no cropping, stretching
    or forced frame — portrait stays portrait, landscape stays landscape.
-   The two-column grid (minmax(0, 1fr) tracks, border-box tiles) keeps the
-   gap consistent at every width and cannot overflow horizontally. */
+   Half-width tiles and the flex gap keep the spacing consistent at every
+   width and cannot overflow horizontally. */
 .lc-gallery__tile img {
   display: block;
   width: 100%;
@@ -1400,11 +1405,11 @@
   object-fit: contain;
 }
 
-/* Orientation layout: landscape photos span both columns (100% of the
-   container width); portrait and square photos occupy one 50% column each.
-   GalleryTile adds .is-landscape from the image's natural dimensions. */
+/* Orientation layout: landscape photos take the full container width;
+   portrait and square photos are half-width tiles. GalleryTile adds
+   .is-landscape from the image's natural dimensions. */
 .lc-gallery__tile.is-landscape {
-  grid-column: span 2;
+  flex-basis: 100%;
 }
 
 /* ── Wedding film ────────────────────────────────────────────── */
@@ -2163,7 +2168,7 @@
   }
 
   .lc-gallery__grid {
-    gap: 14px;
+    --lc-gallery-gap: 14px;
     margin-top: 40px;
   }
 
