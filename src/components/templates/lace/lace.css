@@ -541,19 +541,19 @@
   text-align: center;
 }
 
-/* A long opening title (a full salam) is forced onto one centred line with
-   10px of breathing room on each side; longer titles step down in size and
-   are measured to fit the padded line. */
+/* Every opening title is forced onto one centred line with 10px of
+   breathing room on each side; longer titles step down in size per length
+   tier and are measured to fit the padded line. */
 .lc-welcome__title--single {
   max-width: 100%;
   padding-inline: 10px;
   white-space: nowrap;
-  font-size: clamp(13px, 3.9vw, 22px);
+  font-size: clamp(24px, 6.8vw, 36px);
 }
 
-.lc-welcome__title--single.is-fit-1 { font-size: clamp(11px, 3.2vw, 18px); }
-.lc-welcome__title--single.is-fit-2 { font-size: clamp(10px, 2.8vw, 15px); }
-.lc-welcome__title--single.is-fit-3 { font-size: clamp(9px, 2.4vw, 13px); }
+.lc-welcome__title--single.is-fit-1 { font-size: clamp(13px, 3.9vw, 22px); }
+.lc-welcome__title--single.is-fit-2 { font-size: clamp(11px, 3.2vw, 18px); }
+.lc-welcome__title--single.is-fit-3 { font-size: clamp(10px, 2.8vw, 15px); }
 
 .lc-welcome__message {
   margin: 22px auto 0;
@@ -2084,12 +2084,12 @@
   }
 
   .lc-welcome__title--single {
-    font-size: 30px;
+    font-size: 38px;
   }
 
-  .lc-welcome__title--single.is-fit-1 { font-size: 24px; }
-  .lc-welcome__title--single.is-fit-2 { font-size: 20px; }
-  .lc-welcome__title--single.is-fit-3 { font-size: 16px; }
+  .lc-welcome__title--single.is-fit-1 { font-size: 30px; }
+  .lc-welcome__title--single.is-fit-2 { font-size: 24px; }
+  .lc-welcome__title--single.is-fit-3 { font-size: 20px; }
 
   .lc-story {
     padding-top: 250px;
