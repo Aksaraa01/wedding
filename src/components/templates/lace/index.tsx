@@ -704,7 +704,7 @@ export default function Lace(profile: TemplateProps) {
           <span className="lc-band lc-band--lead" style={bandStyle(ART_BAND)} aria-hidden="true" />
           <div className="lc-wrap lc-welcome__body" data-lc-reveal>
             <img className="lc-welcome__art" src={STEP_CORE[0]} alt="" aria-hidden="true" loading="lazy" />
-            <h2 className={`lc-display lc-welcome__title${welcomeTitleSingle ? " lc-welcome__title--single" : ""}`}>{welcomeTitleSingle ? preserveSpaces(welcomeTitle) : welcomeTitle}</h2>
+            <h2 className={`lc-display lc-welcome__title${welcomeTitleSingle ? ` lc-welcome__title--single${fitTier(welcomeTitle, [42, 56, 72])}` : ""}`}>{welcomeTitleSingle ? preserveSpaces(welcomeTitle) : welcomeTitle}</h2>
             <p className="lc-body lc-welcome__message">{welcomeMessage}</p>
           </div>
         </section>
