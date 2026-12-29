@@ -207,8 +207,9 @@ function StoryTitle({ title }: { title: string }) {
 }
 
 // Every opening title — short greeting or full salam alike — is forced onto
-// one line; like chapter titles, it is shrunk just enough after mount to fit
-// that line inside its padding.
+// one line. It starts from the full title size and is shrunk just enough after
+// mount to fit that line inside its padding, so it uses the available width
+// instead of staying at a small length tier.
 function WelcomeTitle({ title }: { title: string }) {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -232,7 +233,7 @@ function WelcomeTitle({ title }: { title: string }) {
     return () => ro.disconnect()
   }, [title])
   return (
-    <h2 ref={ref} className={`lc-display lc-welcome__title lc-welcome__title--single${fitTier(title, [20, 42, 56])}`}>
+    <h2 ref={ref} className="lc-display lc-welcome__title lc-welcome__title--single">
       {preserveSpaces(title)}
     </h2>
   )
