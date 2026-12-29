@@ -279,6 +279,29 @@ function GiftLead({ lines, tier }: { lines: [string, string]; tier: string }) {
   )
 }
 
+// One gallery photo. Its span follows the file's own orientation: a
+// landscape image (naturalWidth > naturalHeight) is detected on load and
+// marked .is-landscape so CSS stretches it across both columns (100% of
+// the container); portrait and square photos stay in one column of the same
+// two-column grid. The key at the call site includes the index, so adding,
+// removing, replacing or reordering photos remounts tiles and re-detects.
+function GalleryTile({ url }: { url: string }) {
+  const [isLandscape, setIsLandscape] = useState(false)
+  return (
+    <figure className={`lc-gallery__tile${isLandscape ? " is-landscape" : ""}`} data-lc-reveal>
+      <img
+        src={url}
+        alt=""
+        loading="lazy"
+        onLoad={(event) => {
+          const img = event.currentTarget
+          setIsLandscape(img.naturalWidth > img.naturalHeight)
+        }}
+      />
+    </figure>
+  )
+}
+
 // Wax-seal plaque drawn over the monogram baked into the cover artwork. The
 // bake is not a DOM element, so it can only be covered — this sits on the
 // measured footprint of the reference seal (24% × 17%, centred 50.2/50.9) and
@@ -444,13 +467,10 @@ export default function Lace(profile: TemplateProps) {
   const giftLeadTier = fitTier(giftLeadLines[0].length >= giftLeadLines[1].length ? giftLeadLines[0] : giftLeadLines[1], [26, 34, 44])
   const welcomeMessage = (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Kami sangat bahagia dapat merayakan hari ini bersama Anda, dikelilingi orang-orang yang paling kami cintai.")
 
-  // The lead tile spans both columns, so an even number of photos leaves the
-  // grid with a single orphan on the last row. Drop the last photo instead of
-  // shipping a ragged edge.
-  const galleryPhotos = useMemo(() => {
-    const all = flattenPhotos(profile.gallery_photos)
-    return all.length > 1 && all.length % 2 === 0 ? all.slice(0, -1) : all
-  }, [profile.gallery_photos])
+  // Every uploaded photo renders, in editor order; each tile's span is
+  // decided by its own orientation (see GalleryTile), so no photo is dropped
+  // to balance the grid.
+  const galleryPhotos = useMemo(() => flattenPhotos(profile.gallery_photos), [profile.gallery_photos])
   const closingBackdrop = closingCovers[0] || closingCovers[1] || galleryPhotos[0] || ""
   // One strip set: the gallery itself, repeated only until it is wide enough
   // to loop (the track renders the set twice and slides by half its width).
@@ -1074,9 +1094,7 @@ export default function Lace(profile: TemplateProps) {
             </div>
             <div className="lc-wrap lc-gallery__grid">
               {galleryPhotos.map((url, index) => (
-                <figure className="lc-gallery__tile" key={`${url}-${index}`} data-lc-reveal>
-                  <img src={url} alt="" loading="lazy" />
-                </figure>
+                <GalleryTile key={`${url}-${index}`} url={url} />
               ))}
             </div>
           </section>
