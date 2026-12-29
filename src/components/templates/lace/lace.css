@@ -1343,6 +1343,9 @@
 .lc-gallery__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Tiles keep their own height: a row is as tall as its tallest photo and
+     shorter photos are not stretched to match it. */
+  align-items: start;
   gap: 11px;
   margin-top: 32px;
   padding-bottom: 8px;
@@ -1358,20 +1361,17 @@
   box-shadow: 0 0 0 1px rgba(179, 153, 122, 0.38);
 }
 
+/* The uploaded file's own ratio drives the height: no cropping, stretching
+   or forced frame — portrait stays portrait, landscape stays landscape. */
 .lc-gallery__tile img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
+  height: auto;
 }
 
 /* The first photo opens the section as a single wide frame. */
 .lc-gallery__tile:first-child {
   grid-column: span 2;
-}
-
-.lc-gallery__tile:first-child img {
-  aspect-ratio: 16 / 10;
 }
 
 /* ── Wedding film ────────────────────────────────────────────── */
