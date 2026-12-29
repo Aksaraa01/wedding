@@ -144,6 +144,29 @@ function fitTier(text: string, bands: [number, number, number]): "" | " is-fit-1
   return " is-fit-3"
 }
 
+// The gift lead is always exactly two lines: an authored break wins (extra
+// lines fold into the second), otherwise the words are balanced onto two
+// lines at the midpoint so neither line carries the whole sentence.
+function splitGiftLead(text: string): [string, string] {
+  const authored = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+  if (authored.length >= 2) return [authored[0], authored.slice(1).join(" ")]
+  const flat = text.replace(/\s+/g, " ").trim()
+  const words = flat.split(" ").filter(Boolean)
+  if (words.length < 2) return [flat, ""]
+  let best = 1
+  let bestDiff = Number.POSITIVE_INFINITY
+  let leftLen = 0
+  for (let i = 0; i < words.length - 1; i++) {
+    leftLen += words[i].length + (i > 0 ? 1 : 0)
+    const diff = Math.abs(flat.length - leftLen * 2)
+    if (diff < bestDiff) {
+      bestDiff = diff
+      best = i + 1
+    }
+  }
+  return [words.slice(0, best).join(" "), words.slice(best).join(" ")]
+}
+
 // Wax-seal plaque drawn over the monogram baked into the cover artwork. The
 // bake is not a DOM element, so it can only be covered — this sits on the
 // measured footprint of the reference seal (24% × 17%, centred 50.2/50.9) and
@@ -306,6 +329,9 @@ export default function Lace(profile: TemplateProps) {
     (profile.opening_title || "").trim() || tc.welcome_invite || (lang === "en" ? "Together with their families" : "Bersama keluarga kami")
   // A long opening title (a full salam, say) stays on one centred line.
   const welcomeTitleSingle = welcomeTitle.trim().length > 24
+  const giftLeadRaw = tc.gift_lead || (lang === "en" ? "Your presence is our greatest gift." : "Kehadiran Anda adalah\nhadiah terindah bagi kami.")
+  const giftLeadLines = useMemo(() => splitGiftLead(giftLeadRaw), [giftLeadRaw])
+  const giftLeadTier = fitTier(giftLeadLines[0].length >= giftLeadLines[1].length ? giftLeadLines[0] : giftLeadLines[1], [26, 34, 44])
   const welcomeMessage = (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Kami sangat bahagia dapat merayakan hari ini bersama Anda, dikelilingi orang-orang yang paling kami cintai.")
 
   // The lead tile spans both columns, so an even number of photos leaves the
@@ -990,7 +1016,10 @@ export default function Lace(profile: TemplateProps) {
               <div className="lc-gift__panel">
                 <span className="lc-gift__lace" style={bandStyle(ART_PANEL)} aria-hidden="true" />
                 <div className="lc-gift__inner">
-                  <p className="lc-display lc-gift__lead">{tc.gift_lead || (lang === "en" ? "Your presence is our greatest gift." : "Kehadiran Anda adalah\nhadiah terindah bagi kami.")}</p>
+                  <p className={`lc-display lc-gift__lead${giftLeadTier}`}>
+                    <span>{preserveSpaces(giftLeadLines[0])}</span>
+                    {giftLeadLines[1] && <span>{preserveSpaces(giftLeadLines[1])}</span>}
+                  </p>
                   <p className="lc-body lc-gift__intro">
                     {tc.gift_intro_description ||
                       (lang === "en" ? "Should you wish to give a gift, you may do so in cash or by bank transfer." : "Jika Anda ingin memberi hadiah, dapat melalui tunai atau transfer bank.")}
