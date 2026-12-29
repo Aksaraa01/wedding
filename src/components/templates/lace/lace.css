@@ -55,6 +55,8 @@
   line-height: 1.9;
   letter-spacing: 0.005em;
   color: var(--lc-body);
+  /* Editor-entered copy keeps the author's spacing and line breaks. */
+  white-space: pre-wrap;
 }
 
 .lc-kicker {
@@ -536,14 +538,23 @@
   font-size: clamp(27px, 7.4vw, 38px);
   line-height: 1.2;
   color: #5f3540;
+  text-align: center;
+}
+
+/* A long opening title (a full salam) is forced onto one centred line. */
+.lc-welcome__title--single {
+  max-width: none;
+  white-space: nowrap;
+  font-size: clamp(14px, 4.2vw, 23px);
 }
 
 .lc-welcome__message {
   margin: 22px auto 0;
   max-width: 34ch;
-  /* "Kalimat pembuka" is often typed as several short lines (salam, doa), so
-     honour the author's line breaks instead of collapsing them. */
-  white-space: pre-line;
+  /* "Kalimat pembuka" is often typed as several short lines (salam, doa) with
+     deliberate spacing, so honour the author's whitespace instead of
+     collapsing it. */
+  white-space: pre-wrap;
 }
 
 /* ── Burgundy panels ─────────────────────────────────────────── */
@@ -601,8 +612,14 @@
   pointer-events: none;
 }
 
+/* Equal padding above and below puts the title + clock + link group on the
+   panel's vertical centre, concentric with the bow frame. */
 .lc-countdown .lc-panel__body {
-  padding-block: 128px 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: 139px;
 }
 
 .lc-clock {
@@ -684,7 +701,14 @@
   font-size: clamp(34px, 10vw, 46px);
   line-height: 1.06;
   color: #5f3540;
+  /* A long name is forced onto one line; the tier shrinks the script to fit. */
+  white-space: nowrap;
+  width: 100%;
 }
+
+.lc-person__name.is-fit-1 { font-size: clamp(27px, 8vw, 38px); }
+.lc-person__name.is-fit-2 { font-size: clamp(22px, 6.4vw, 31px); }
+.lc-person__name.is-fit-3 { font-size: clamp(18px, 5.2vw, 26px); }
 
 .lc-person__parents {
   margin: 12px auto 0;
@@ -835,6 +859,7 @@
   font-size: clamp(27px, 7.4vw, 34px);
   line-height: 1.14;
   color: var(--lc-wine);
+  white-space: pre-wrap;
 }
 
 .lc-event__when {
@@ -866,6 +891,7 @@
   margin: 18px 0 0;
   font-size: clamp(19px, 5.2vw, 24px);
   color: var(--lc-wine);
+  white-space: pre-wrap;
 }
 
 .lc-event__address {
@@ -875,6 +901,7 @@
   font-size: 13.5px;
   line-height: 1.8;
   color: #714751;
+  white-space: pre-wrap;
 }
 
 /* The reference's card CTA is a wide outlined pill, not a small chip. */
@@ -1279,12 +1306,19 @@
   font-size: clamp(24px, 6.6vw, 31px);
   line-height: 1.18;
   color: #5f3540;
+  /* A long chapter title is forced onto one line; the tier shrinks it to fit. */
+  white-space: nowrap;
+  width: 100%;
 }
+
+.lc-story__title.is-fit-1 { font-size: clamp(20px, 5.6vw, 27px); }
+.lc-story__title.is-fit-2 { font-size: clamp(17px, 4.8vw, 23px); }
+.lc-story__title.is-fit-3 { font-size: clamp(15px, 4.2vw, 20px); }
 
 .lc-story__desc {
   margin: 10px auto 0;
   max-width: 34ch;
-  white-space: pre-line;
+  white-space: pre-wrap;
 }
 
 /* ── Gallery ─────────────────────────────────────────────────── */
@@ -1376,6 +1410,7 @@
   text-indent: 0.24em;
   text-transform: uppercase;
   color: rgba(250, 244, 240, 0.55);
+  white-space: pre-wrap;
 }
 
 /* ── Gift ────────────────────────────────────────────────────── */
@@ -1409,16 +1444,19 @@
 
 .lc-gift__lead {
   margin: 0 auto;
-  max-width: 12ch;
-  font-size: clamp(26px, 7.4vw, 36px);
+  max-width: 360px;
+  font-size: clamp(24px, 6.8vw, 33px);
   line-height: 1.28;
   color: #5f3540;
+  /* The lead is typed as two deliberate lines; keep its breaks and spacing. */
+  white-space: pre-wrap;
 }
 
 .lc-gift__intro {
   max-width: 32ch;
   margin: 16px auto 0;
   font-size: 13.5px;
+  white-space: pre-wrap;
 }
 
 .lc-accounts {
@@ -1522,6 +1560,7 @@
   font-weight: 300;
   line-height: 1.8;
   color: var(--lc-body);
+  white-space: pre-wrap;
 }
 
 .lc-address .lc-link {
@@ -2014,6 +2053,10 @@
     width: 152px;
   }
 
+  .lc-welcome__title--single {
+    font-size: 30px;
+  }
+
   .lc-story {
     padding-top: 250px;
   }
@@ -2087,7 +2130,7 @@
   }
 
   .lc-countdown .lc-panel__body {
-    padding-block: 246px 280px;
+    padding-block: 263px;
   }
 
   .lc-clock {
@@ -2110,6 +2153,10 @@
   .lc-person__name {
     font-size: 38px;
   }
+
+  .lc-person__name.is-fit-1 { font-size: 31px; }
+  .lc-person__name.is-fit-2 { font-size: 26px; }
+  .lc-person__name.is-fit-3 { font-size: 22px; }
 
   .lc-person__photo {
     width: min(78%, 220px);
