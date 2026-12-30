@@ -1349,7 +1349,10 @@
 }
 
 /* ── Gallery ─────────────────────────────────────────────────── */
+/* Two marquee rows in opposite directions (Jazz Vintage format); the lace
+   skin is the printed-photo mat. Section is the cqw container for the rows. */
 .lc-gallery {
+  container-type: inline-size;
   padding-top: 150px;
   text-align: center;
 }
@@ -1367,38 +1370,147 @@
   max-width: 34ch;
 }
 
-.lc-gallery__grid {
-  --lc-gallery-gap: 11px;
+.lc-gallery__rows {
+  margin: 8px 0 10px;
+}
+
+.lc-gallery__row {
+  overflow: hidden;
+  margin: 0 -8.2cqw;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.lc-gallery__row + .lc-gallery__row {
+  margin-top: 3.1cqw;
+}
+
+.lc-gallery__track {
   display: flex;
-  flex-direction: column;
-  /* Every photo is its own full-width row; the gap stays consistent. */
-  gap: var(--lc-gallery-gap);
-  margin-top: 32px;
-  padding-bottom: 8px;
+  width: max-content;
+  animation: lc-marquee var(--dur, 48s) linear infinite;
+}
+
+.lc-gallery__row--rev .lc-gallery__track {
+  animation-direction: reverse;
 }
 
 /* Printed-photo treatment: each tile sits in a slim ivory mat with a gold
    hairline, so a phone snapshot and a studio frame both read as keepsakes. */
 .lc-gallery__tile {
   position: relative;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
+  flex: 0 0 auto;
+  width: 32.8cqw;
+  height: 43.6cqw;
+  margin: 0 1.3cqw;
   padding: 5px;
+  border: 0;
   background: #fdfbf8;
-  box-shadow: 0 0 0 1px rgba(179, 153, 122, 0.38);
+  box-shadow: 0 0 0 1px rgba(179, 153, 122, 0.38), 0 8px 18px rgba(78, 30, 41, 0.14);
+  cursor: zoom-in;
 }
 
-/* The uploaded file's own ratio drives the height: no cropping, stretching
-   or forced frame — portrait stays portrait, landscape stays landscape.
-   Full-width tiles keep the spacing consistent at every width and cannot
-   overflow horizontally. */
 .lc-gallery__tile img {
   display: block;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes lc-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.lc-gallery__quote {
+  max-width: 38ch;
+  margin: 6.5cqw auto;
+  font-family: var(--lc-display);
+  font-style: italic;
+  font-size: clamp(14px, 4cqw, 18px);
+  line-height: 1.8;
+  color: var(--lc-body);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-gallery__track {
+    animation: none;
+  }
+}
+
+/* ── Gallery lightbox ────────────────────────────────────────── */
+.lc-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(24, 8, 12, 0.93);
+  backdrop-filter: blur(2px);
+}
+
+.lc-lightbox img {
   max-width: 100%;
-  height: auto;
+  max-height: 86svh;
   object-fit: contain;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.lc-lightbox__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(242, 230, 210, 0.4);
+  border-radius: 50%;
+  background: transparent;
+  color: #f7f5f3;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lc-lightbox__nav {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #f7f5f3;
+  font-size: 38px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.lc-lightbox__nav:hover {
+  opacity: 1;
+}
+
+.lc-lightbox__nav--prev {
+  left: 8px;
+}
+
+.lc-lightbox__nav--next {
+  right: 8px;
+}
+
+.lc-lightbox__count {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--lc-sans);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: rgba(242, 230, 210, 0.8);
 }
 
 /* ── Wedding film ────────────────────────────────────────────── */
@@ -2156,8 +2268,7 @@
     padding-top: 250px;
   }
 
-  .lc-gallery__grid {
-    --lc-gallery-gap: 14px;
+  .lc-gallery__rows {
     margin-top: 40px;
   }
 
