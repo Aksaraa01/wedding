@@ -312,16 +312,7 @@ function GiftLead({ lines, tier }: { lines: [string, string]; tier: string }) {
   )
 }
 
-// One gallery photo per row, in editor order. The file's own ratio drives its
-// height (CSS uses width:100%, height:auto), so portrait, square and landscape
-// photos all render full width without cropping or stretching.
-function GalleryTile({ url }: { url: string }) {
-  return (
-    <figure className="lc-gallery__tile" data-lc-reveal>
-      <img src={url} alt="" loading="lazy" />
-    </figure>
-  )
-}
+type Viewer = { photos: string[]; index: number } | null
 
 // Wax-seal plaque drawn over the monogram baked into the cover artwork. The
 // bake is not a DOM element, so it can only be covered — this sits on the
@@ -429,6 +420,7 @@ export default function Lace(profile: TemplateProps) {
   const [buffering, setBuffering] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [openAccount, setOpenAccount] = useState(-1)
+  const [viewer, setViewer] = useState<Viewer>(null)
   const [toast, setToast] = useState("")
 
   const tc = profile.template_content || {}
@@ -488,9 +480,16 @@ export default function Lace(profile: TemplateProps) {
   const giftLeadTier = fitTier(giftLeadLines[0].length >= giftLeadLines[1].length ? giftLeadLines[0] : giftLeadLines[1], [26, 34, 44])
   const welcomeMessage = (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Kami sangat bahagia dapat merayakan hari ini bersama Anda, dikelilingi orang-orang yang paling kami cintai.")
 
-  // Every uploaded photo renders, one per row in editor order; no photo is
-  // dropped to balance a grid.
-  const galleryPhotos = useMemo(() => flattenPhotos(profile.gallery_photos), [profile.gallery_photos])
+  // Every uploaded photo renders in editor order, in the two marquee rows
+  // (Jazz Vintage format, Lace skin). The set is repeated until it is wide
+  // enough to loop, then rendered twice so the track can slide by -50%.
+  const galleryPhotos = useMemo(() => flattenPhotos(profile.gallery_photos).filter(Boolean), [profile.gallery_photos])
+  const galleryLoop = useMemo(() => {
+    if (galleryPhotos.length === 0) return []
+    const reps = Math.max(1, Math.ceil(6 / galleryPhotos.length))
+    const set = Array.from({ length: reps }, () => galleryPhotos).flat()
+    return [...set, ...set]
+  }, [galleryPhotos])
   const closingBackdrop = closingCovers[0] || closingCovers[1] || galleryPhotos[0] || ""
   // One strip set: the gallery itself, repeated only until it is wide enough
   // to loop (the track renders the set twice and slides by half its width).
@@ -512,10 +511,30 @@ export default function Lace(profile: TemplateProps) {
   const musicEnd =
     tc.music_end_seconds == null || tc.music_end_seconds === "" ? null : Number(tc.music_end_seconds)
 
+  const stepViewer = useCallback((direction: number) => {
+    setViewer((current) => {
+      if (!current) return current
+      const total = current.photos.length
+      return total ? { ...current, index: (current.index + direction + total) % total } : current
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!viewer) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setViewer(null)
+      if (event.key === "ArrowLeft") stepViewer(-1)
+      if (event.key === "ArrowRight") stepViewer(1)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [viewer, stepViewer])
+
   const showGuestDock =
     !profile.preview_mode &&
     !profile.template_demo &&
     opened &&
+    !viewer &&
     (!!profile.guest_id || (profile.guest_link_strict === false && !!profile.guest_slug)) &&
     !!profile.wedding_profile_id
 
@@ -1112,9 +1131,33 @@ export default function Lace(profile: TemplateProps) {
               <h2 className="lc-display lc-heading">{tc.gallery_title || t("secGallery", lang)}</h2>
               {tc.gallery_intro && <p className="lc-body lc-gallery__intro">{tc.gallery_intro}</p>}
             </div>
-            <div className="lc-wrap lc-gallery__grid">
-              {galleryPhotos.map((url, index) => (
-                <GalleryTile key={`${url}-${index}`} url={url} />
+            <div className="lc-gallery__rows" data-lc-reveal>
+              {[false, true].map((reverse, rowIndex) => (
+                <div className="lc-gallery__rowwrap" key={reverse ? "rev" : "fwd"}>
+                  {rowIndex === 1 && (
+                    <p className="lc-gallery__quote">
+                      {tc.gallery_quote || tc.gallery_intro || (lang === "en" ? "Every moment is a memory we keep." : "Setiap momen adalah kenangan yang kami simpan.")}
+                    </p>
+                  )}
+                  <div className={`lc-gallery__row${reverse ? " lc-gallery__row--rev" : ""}`}>
+                    <div
+                      className="lc-gallery__track"
+                      style={{ "--dur": `${Math.max(36, galleryPhotos.length * 8)}s` } as CSSProperties}
+                    >
+                      {galleryLoop.map((photo, index) => (
+                        <button
+                          type="button"
+                          className="lc-gallery__tile"
+                          key={`${reverse ? "r" : "f"}-${photo}-${index}`}
+                          onClick={() => setViewer({ photos: galleryPhotos, index: index % galleryPhotos.length })}
+                          aria-label={t("viewPhoto", lang).replace("{n}", String((index % galleryPhotos.length) + 1))}
+                        >
+                          <img src={photo} alt="" loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           </section>
@@ -1372,6 +1415,59 @@ export default function Lace(profile: TemplateProps) {
           bottom={88}
                   language={profile.language}
         />
+      )}
+
+      {viewer && viewer.photos[viewer.index] && (
+        <div
+          className="lc-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("photoViewer", lang)}
+          onClick={() => setViewer(null)}
+        >
+          <button
+            type="button"
+            className="lc-lightbox__close"
+            aria-label={t("close", lang)}
+            onClick={() => setViewer(null)}
+          >
+            ×
+          </button>
+          {viewer.photos.length > 1 && (
+            <button
+              type="button"
+              className="lc-lightbox__nav lc-lightbox__nav--prev"
+              aria-label={t("previousPhoto", lang)}
+              onClick={(event) => {
+                event.stopPropagation()
+                stepViewer(-1)
+              }}
+            >
+              ‹
+            </button>
+          )}
+          <img
+            src={viewer.photos[viewer.index]}
+            alt=""
+            onClick={(event) => event.stopPropagation()}
+          />
+          {viewer.photos.length > 1 && (
+            <button
+              type="button"
+              className="lc-lightbox__nav lc-lightbox__nav--next"
+              aria-label={t("nextPhoto", lang)}
+              onClick={(event) => {
+                event.stopPropagation()
+                stepViewer(1)
+              }}
+            >
+              ›
+            </button>
+          )}
+          <span className="lc-lightbox__count" aria-hidden="true">
+            {viewer.index + 1} / {viewer.photos.length}
+          </span>
+        </div>
       )}
 
       {toast && (
