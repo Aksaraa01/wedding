@@ -55,6 +55,7 @@ import Ayyara from "./ayyara"
 import Florea from "./florea"
 import Romano from "./romano"
 import JazzVintage from "./jazz-vintage"
+import AdatMandailing from "./adat-mandailing"
 export type { TemplateProps } from "@/types/template"
 
 const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
@@ -113,6 +114,7 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   ayyara: Ayyara,
   romano: Romano,
   florea: Florea,
+  "adat-mandailing": AdatMandailing,
 }
 
 export const TEMPLATE_CONFIGS: TemplateConfig[] = [
@@ -2410,6 +2412,49 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
         gift: true,
         dresscode: true,
         livestream: true,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "adat-mandailing",
+    name: "Mandailing Memories",
+    description:
+      "Undangan adat Mandailing bernuansa merah bulang dan gading — ornamen sirih, payung dan bulang, bingkai merah-emas, hitung mundur bertata kalender, cerita cinta, galeri berbingkai, dan ucapan.",
+    theme: {
+      fonts: { display: "Baloo 2", script: "Baloo 2", body: "Nunito Sans" },
+      colors: {
+        surface: "#F3E7D1",
+        text: "#2E1A14",
+        accent: "#A3211C",
+        accentMuted: "#F2DDCE",
+        overlay: "#FFF9EF",
+        dark: "#7D1511",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "arch" },
+      motion: { enabled: true, duration: 1.2, stagger: 0.08 },
+    },
+    content: {
+      cover_slots: 3,
+      cover_slot_labels: ["Sampul", "Kutipan", "Closing"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: false,
+      sections: {
+        opening_description: true,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: false,
         rundown: true,
         contacts: false,
       },
