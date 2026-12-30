@@ -1,0 +1,221 @@
+# REA — UndangYuk "Mandailing" → Aksaraa **Mandailing Memories** (`adat-mandailing`)
+
+Reference: `https://undangyuk.id/template/mandailing` (the preview it embeds).
+The owner confirmed the reference artwork may be vendored as-is ("Semua Aset
+boleh, Vendor all") and that the design must stay 100% faithful — no redraw.
+The port keeps the reference layout, inline styles, artwork and animation
+mechanism; it only replaces the data layer with `TemplateProps`, adds the
+Aksaraa gates/wishes/dock/footer, and reorders the bands to the brief's
+mandatory section order.
+
+- Component: `src/components/templates/adat-mandailing/` (`index.tsx`,
+  `Wishes.tsx`, `styles.ts`, `assets.ts`, `adat-mandailing.css`)
+- Artwork: `public/templates/adat-mandailing/` (24 files, **1.22 MB**
+  including `thumbnail.webp`); every ornament is served locally
+- Fonts (all OFL, vendored through `scripts/fetch-fonts.js`):
+  - `Baloo 2` 600 — display/script (`--f-script` in the reference)
+  - `Nunito Sans` 400/500/600/700/800 — body/UI (`--f-body`)
+  - `Roboto Mono` 400/500/700 — account numbers (`--f-mono`)
+- Row: `web_templates.code = 'adat-mandailing'`, name `Mandailing Memories`,
+  tier `Baru`, category `Adat/Tradisional`, `sort_order` **1**, eligibility
+  copied from `olan` (all packages incl. `gt`), `is_active = true`
+  (staging needs the row selectable for the `fikri-diana` test; production
+  publication remains an owner decision).
+- Migration: `supabase/migrations/20261230000000_adat_mandailing.sql`
+- Demo: `DEMO_PROPS_BY_CODE["adat-mandailing"]` — Aksaraa's own sample couple,
+  venues, stories and photos (Albarn & Faye, `/images/dark-elegance/*`); never
+  the reference couple's names, photos, quotes, stories, venues or bank data.
+
+---
+
+## 1. What the reference is
+
+A single-column mobile invitation (390×870 reference frame, `.inv-body`
+max-width 620 px) on a textured ivory/blush paper (`paper.webp` tiled 450px)
+with:
+
+- **Palette** — `ivory #F3E7D1`, `blush #F2DDCE`, `card #FFF9EF`,
+  `red #A3211C`, `redDeep #7D1511`, `gold #C8962F`, `goldSoft #E9C877`,
+  `ink #2E1A14`, `inkSoft #5A3B31`, `redInk #951C17`, `creamInk #FBEFD9`.
+- **Ornament vocabulary** — `cover-top` / `cover-foot` red-gold ulos-style
+  borders, `paper`, `plaque` (cartouche for the cover kicker), `frame-strip`
+  (songket strip under framed photos), `songket-tab` (washi-like tape),
+  `betel-divider` (sirih divider), `betel-spray` (corner spray),
+  `umbrella` (hanging payung), `bulang` (gading headdress), `ampu` (gold
+  shoulder ornament), `bagas` (Mandailing house vignette), `gordang` (drum),
+  `calendar` (frame for the countdown date), `corner-flower`, `flower`,
+  `gift`, `thanks` (house footer), `tortor` (dancing figure), plus the
+  `bride` / `groom` / `couple` illustration fallbacks.
+- **Motion mechanism (ported 1:1, scoped under `.adat-mandailing-root`)** —
+  `inv-settle` entrance + `.inv-enter[data-delay]` on the cover; reveal system
+  with IntersectionObserver (`data-seen`, staggered `--reveal-delay` every
+  200 ms for up to 10 elements) and CSS scroll-timeline animations
+  (`@supports (animation-timeline: view())` → `md-in`, `md-ink`, `md-edge`,
+  `md-scene-in`, `md-scroll-*`, `md-turn`); ornament loops `md-sway`,
+  `md-bob`/`md-float`, `md-hang`, `md-beat` (drum), `md-step` (dancer),
+  `md-twinkle`; tape/draw/write effects (`md-tape`, `md-write`, `md-draw`);
+  splash opening choreography (`md-open-drop/rise/pop/write`, steps
+  `md-o1..o7`/`md-n1..n3`) triggered when the gate opens; story dots use
+  `[data-story-dot][data-story-passed]` styling.
+- **Cover gate** — static full-height gate (no opening film), whole-surface
+  tap opens; body scroll locked until open; music starts on that tap.
+
+## 2. Section order — brief order (authoritative)
+
+The brief's order overrides the playbook §0.5 order. The reference's band
+pairings/tones stay identical; only the order and the alternating band tone
+of a few bands changed (both documented below).
+
+| # | Section | data-band | Reference equivalent | Tone in our flow |
+|---|---|---|---|---|
+| 1 | Cover (gate) | — (`md-gate`) | `md-gate` | ivory art |
+| 2 | Opening video | — | reference has no opening film → **not rendered** | — |
+| 3 | Welcome | `splash` | splash band (bulang, plaque, names, date/venue card) | ivory |
+| 4 | Kalimat pembuka (+ kutipan) | `quote` | quote band (framed photo + quote card) | blush |
+| 5 | Mempelai | `couple` | couple band (two framed portraits + amp) | ivory |
+| 6 | Event | `events` | events band (bagas + red-framed event cards) | **blush** (ref ivory) |
+| 7 | Countdown | `countdown` | red band: calendar, live timer, drum, calendar button | red (ref) |
+| 8 | Love story | `story` | story band: zig-zag route + alternating slap cards | ivory (ref) |
+| 9 | Rundown | `rundown` | **ADDED** in the reference card language | **blush** |
+| 10 | Gallery | `gallery` | gallery band: rows of 3 with arch/round tiles, lightbox | **ivory** (ref blush) |
+| 11 | Video | `video` | **ADDED** in the reference print-frame + play medallion language | **blush** |
+| 12 | Wedding gift | `gift` | gift band: gift art, bank cards + copy, address slap card, note | ivory (ref) |
+| 13 | Dress code | `dressCode` | dress band: bulang + ampu, colour swatches | blush (ref) |
+| 14 | Wishes | `rsvp` | RSVP & Ucapan band → wishes card + tortor + paginated feed | **ivory** (ref blush) |
+| 15 | Turut mengundang | `family` | "Keluarga Kami" band → family slap card | blush (ref) |
+| 16 | Closing | `closing` | closing band: framed photo, thanks, names, hashtag, `thanks` footer | ivory (ref) |
+| — | Footer | — | Aksaraa badge via `BrandFooterMark` (required) | ivory |
+
+Tone note: the reference tones assumed its own order
+(`splash ivory → quote blush → couple ivory → countdown red → events ivory →
+dressCode blush → liveStream ivory → gallery blush → story ivory → family
+blush → gift ivory → rsvp blush → closing ivory`). Moving bands into the
+brief order puts three blush bands in a row (dressCode → wishes → family) and
+two ivory bands together (couple → events). The tone is a parameter of the same
+band component (same paper, card, ornaments); we alternated it
+(events/gallery/wishes/rundown/video) to keep the reference's ivory↔blush
+rhythm. No artwork, card or ornament was redrawn.
+
+## 3. Per-section contract
+
+| # | Section | Renders from | Gate + toggle | Count / variant branch | Copy source | Motion |
+|---|---|---|---|---|---|---|
+| 1 | Cover | `cover_photos[0]`, bride/groom nicknames, `estimated_wedding_date`/first session date, `guest_name` | always | photo absent ⇒ `couple.webp` illustration; 0 dates ⇒ date row hides | `tc.cover_kicker`, `tc.cover_guest_label`, `tc.open_button`; guest fallback `t("honoredGuest")` | `inv-settle` + `.inv-enter[data-delay 1..6]` (0.25–1.55 s) |
+| 2 | Opening video | — | **omitted** (reference not opened by film) | — | — | — |
+| 3 | Welcome | names, event date, `sessions[0].venue`, city derived from `sessions[0].address` | always (part of the opened invitation) | missing venue/city each hide cleanly | `tc.cover_kicker`; plaque + date/venue from profile | splash `md-float` + `md-open-drop/rise/write/pop` choreography on open + `md-sway` spray |
+| 4 | Kalimat pembuka | `opening_title`, `opening_description`, `quote_text`, `quote_source`, `cover_photos[1]` (fallback gallery[0]) | `hasQuote` = any copy or photo | no copy/photo ⇒ section hidden; photo absent ⇒ tighter card padding | profile columns | `md-print`/`md-card` reveal + corner flowers (`md-flower`) |
+| 5 | Mempelai | `bride_*` / `groom_*` names, parents, Instagram, photos | always when any name/photo exists | photo absent ⇒ `bride.webp`/`groom.webp` illustration figure; 1 portrait still shows the `&` row; IG hides when empty | profile columns; `tc.mempelai_title`, `tc.mempelai_intro` | `md-print` left/right + `md-amp`; figure `md-figure` sway |
+| 6 | Event | `sessions[]` (name, date, time, venue, address, maps_url) | always; hides when no sessions | 1 event ⇒ one centred card, no stretched pair; missing time/maps hides row/button | profile `sessions`; `tc.events_title`, `tc.maps_label` | `md-head` write/draw + alternating `md-card` left/right; floating corner flowers |
+| 7 | Countdown | `estimated_wedding_date` or first session date; `calendar.webp` | hides when no date | date passed ⇒ `overText` replaces the 4 cells; live timer ticks 1 s, SSR shows `–` | profile date; `tc.countdown_kicker/title/days/hours/minutes/seconds/save_date_note/save_date_label` | red band `md-print` corners + `md-ink` calendar + `md-cell` 3D turn + `md-drum` beat + hanging umbrella |
+| 8 | Love story | `stories[]` (title, description, image_url, optional year) | `feature_gates.story !== false` **and** `story_visible !== false`; empty ⇒ hidden | row 1 photo left / row 2 right; text-only row keeps full width; pill = `year` else `01…` | profile stories; `tc.love_story_title` | step route SVG drawn on view via IntersectionObserver + `.md-print`/`.md-slap` reveals; dot active state |
+| 9 | Rundown | `rundown[]` (time, description) | `rundown_visible !== false`; empty ⇒ hidden | any number of rows, dashed separators between | profile rundown; `tc.rundown_title` | `md-card` + tape + per-row reveal stagger |
+| 10 | Gallery | `gallery_photos[]` | empty ⇒ hidden | rows of 3: 1 remaining ⇒ centred 56% tile; 2 remaining ⇒ 48% pair; last row of 1 ⇒ one full print; lightbox handles 1 photo (no arrows) | profile gallery; `tc.gallery_title`, `tc.gallery_intro`; hashtag from `display_name` | `md-print`/`md-tile` reveals (perspective turn), flower corner sway; lightbox Esc/←/→ |
+| 11 | Video | `video_url` (YouTube/Vimeo embed or direct file) | `feature_gates.video !== false` **and** `video_section_visible !== false` **and** URL non-empty | YouTube ⇒ poster `i.ytimg.com/vi/{id}/hqdefault.jpg`; direct file ⇒ quote/cover poster; modal renders iframe vs `<video controls>` | profile `video_url`; `tc.video_title`, `tc.video_intro`; aria `t("playFilm")` | `md-print` corners + play medallion; modal overlay |
+| 12 | Wedding gift | `gift_accounts[]`, `gift_address`, `gift_address_name` | `gift_section_visible !== false`; address additionally needs `feature_gates.gift_address !== false`; empty ⇒ hidden | accounts only ⇒ no address card; address only ⇒ no account cards; any count of accounts | profile columns; `tc.gift_intro_title`, `tc.gift_intro_description`, `tc.gift_address_title`, `tc.copy_account_button`, `tc.gift_note` | `md-ink` gift art + alternating `md-card` reveals; copy label flips to `t("copied")` 2.2 s via `copyPlainText` |
+| 13 | Dress code | `dresscode.title/description/colors[]` | `dresscode_visible !== false` and (title/description/colors non-empty) | 0 colors ⇒ no swatch card; colours accept `{hex}` objects or string hex | profile dresscode (falls back to `tc.dresscode_title`, `tc.dresscode_intro`) | `md-pair` bulang + ampu floats; `md-swatches` slide-in |
+| 14 | Wishes | `/api/wishes` approved feed; name + message form | `wish_section_visible !== false` (always when data absent) | demo id ⇒ 12 sample wishes, no POST; 0 wishes ⇒ empty copy; 10/page with prev/next; 409 ⇒ already-sent feedback | `tc.wishes_title/intro/name_label/name_placeholder/message_label/message_placeholder/submit/empty/prev/next/loading`; `wishNameState` name prefill/lock | `Wishes.tsx`: `md-card` tape, `md-dance` tortor, `md-slap` feed cards, reveal observer |
+| 15 | Turut mengundang | `inviting_families[]` | `feature_gates.inviting_families !== false` **and** `inviting_families_visible !== false`; empty ⇒ hidden | any number of families, gold diamond separator between | profile `inviting_families`; `tc.inviting_title` | `md-slap` card + tape + reveal |
+| 16 | Closing | `cover_photos[2]` (fallback gallery last, else `couple.webp`), names, hashtag, event date, `tc.closing_message`, `thanks.webp` | always (default message when empty) | no photo ⇒ `couple.webp` figure; no hashtag/date ⇒ lines hide | profile columns; `tc.closing_title`, `tc.closing_message`; `footerCredit` (organizer brand aware), `t("allRightsReserved")` | `md-print` reveal, `md-draw` divider, `md-foot` circle-reveal thanks, hanging umbrella |
+| — | Dock | `InvitationOverlay` | `!preview_mode && !template_demo && opened && lightbox===null && !videoOpen && (guest_id || flexible guest_slug) && wedding_profile_id` | anchor `center` (music button is bottom-right); QR only by `qr_code_book` gate | overlay component | overlay transition |
+| — | Viewer | gallery photos / video | only while open | 1 photo ⇒ no arrows; closed on Esc/backdrop | aria `t("photoViewer"|"close"|"previousPhoto"|"nextPhoto")` | CSS fade-free, fixed overlay |
+
+## 4. Deliberate deviations (approved in plan)
+
+1. **Livestream omitted** — the reference has a `liveStream` band, which is
+   outside the brief's 16-section list. The owner chose "Omit, 16 section
+   saja"; `TEMPLATE_CONFIGS.content.sections.livestream = false` so the editor
+   and ops console hide the live-stream accordion. The stored `livestream`
+   column is untouched.
+2. **Opening video omitted** — the reference does not open with a film, and
+   the brief allows the opening video only when the design opens with one. The
+   single `video_url` is rendered once, in section 11 (Video).
+3. **Section order** — follows the brief, not the reference/playbook order;
+   band pairings kept (see §2).
+4. **Band tone alternation** — four existing bands swap ivory↔blush to keep
+   the reference's paper rhythm after reordering (see §2 note).
+5. **Quote inside Kalimat pembuka** — `quote_text`/`quote_source` are part of
+   the opening band's quote card (a single section, #4) so the couple's verse
+   remains visible without adding a 17th section.
+6. **Cover slots are semantic** — 3 slots: `Sampul` (`cover_photos[0]`),
+   `Kutipan` (`cover_photos[1]`, reused by the countdown print like the
+   reference reuses its `image-3`), `Closing` (`cover_photos[2]`). Fallbacks:
+   quote → `gallery[0]`, countdown → quote/cover/gallery[0], closing →
+   `gallery[last]` → `couple.webp`.
+7. **RSVP is the shared dock only** — the reference's inline RSVP form
+   (attendance, phone, pax) is replaced by the shared `InvitationOverlay`
+   (rendered by the template, suppressed in `preview_mode`/`template_demo`).
+   The wishes half is `Wishes.tsx` with pagination (10/page).
+8. **Music** — reference autoplays its own track at `startAt: 7`; Aksaraa
+   invariants win: `profile.track_url` only (demo falls back to
+   `ASSETS.defaultMusic`), `<audio preload="metadata" data-warm-audio>`
+   activated on the open tap, with a fixed red-gold music button (same design
+   language). No reference MP3 is vendored.
+9. **Reference data never shipped** — names, parents, venues, addresses,
+   stories, gallery photos, bank accounts, phone numbers and quotes in the
+   reference payload are replaced by `profile` fields; demo uses Aksaraa's
+   Albarn & Faye content.
+10. **Reference chrome removed** — no UndangYuk footer/theme switcher/preview
+    shell; footer is the Aksaraa badge (`BrandFooterMark`). A tiny baked-in
+    "© UndangYuk.id" watermark exists in the supplied artwork
+    (`plaque.webp`, `bride/groom/couple.webp`, `thanks.webp`) — the assets were
+    vendored byte-for-byte per the owner's "vendor apa adanya" decision; see §6.
+11. **Fonts self-hosted** — Baloo 2 / Nunito Sans / Roboto Mono are OFL Google
+    Fonts; no request to the reference host.
+12. **`is_active = true` in the migration** — staging needs the row selectable
+    so the couple test can use it; `olan` shipped `false` until the owner
+    opened it. Publishing to production is the owner's release decision.
+
+## 5. Files touched
+
+- `src/components/templates/adat-mandailing/{index.tsx, Wishes.tsx, styles.ts, assets.ts, adat-mandailing.css}`
+- `public/templates/adat-mandailing/*` (23 reference ornaments + `thumbnail.webp`)
+- `public/fonts/{manifest.json,baloo2-600.woff2,nunitosans-400/500/600/700/800.woff2,robotomono-400/500/700.woff2}`
+- `src/app/fonts.css` (regenerated), `scripts/fetch-fonts.js`, `scripts/gen-font-css.js`
+- `src/components/templates/index.ts` (import + `TEMPLATE_MAP` + `TEMPLATE_CONFIGS`)
+- `src/components/templates/demoProps.ts` (`DEMO_PROPS_BY_CODE["adat-mandailing"]`)
+- `src/lib/templateExtras.ts` (42 `adat-mandailing` extras, bilingual, own block)
+- `src/lib/templateExtraDefaults.ts` (regenerated)
+- `src/app/templates/[code]/preview/page.tsx` (`keepDemoIds` + `#F3E7D1` host)
+- `supabase/migrations/20261230000000_adat_mandailing.sql`
+- `docs/REA_ADAT_MANDAILING.md`
+
+## 6. Asset audit & licensing
+
+| Asset | Bytes | Role |
+|---|---:|---|
+| `cover-top.webp` | 46 560 | cover/welcome top ulos border |
+| `cover-foot.webp` | 116 570 | cover bottom band |
+| `paper.webp` | 12 810 | tiled paper texture |
+| `red-band.webp` | 110 248 | countdown border-image |
+| `frame-strip.webp` | 23 334 | strip under framed photos |
+| `bulang.webp` | 100 008 | welcome / dresscode headdress |
+| `ampu.webp` | 39 644 | dresscode shoulder ornament |
+| `bagas.webp` | 96 512 | events house vignette |
+| `betel-spray.webp` | 40 246 | corner spray |
+| `gordang.webp` | 56 838 | countdown drum |
+| `plaque.webp` | 12 330 | cover kicker cartouche |
+| `calendar.webp` | 102 504 | countdown date frame |
+| `corner-flower.webp` | 12 232 | card corner flower |
+| `flower.webp` | 7 464 | story route tip |
+| `gift.webp` | 63 244 | gift illustration |
+| `songket-tab.webp` | 18 942 | tape |
+| `betel-divider.webp` | 18 066 | sirih divider |
+| `thanks.webp` | 60 594 | closing house footer |
+| `umbrella.webp` | 27 766 | hanging payung |
+| `tortor.webp` | 52 912 | dancing figure |
+| `bride.webp` | 38 522 | bride illustration fallback |
+| `groom.webp` | 34 362 | groom illustration fallback |
+| `couple.webp` | 85 646 | couple illustration fallback |
+| `thumbnail.webp` | 46 486 | 390×824 gallery card (rendered from our own demo gate) |
+
+Total art: 1 177 354 B + thumbnail 46 486 B ≈ **1.22 MB** (webp only; no
+video, no MP3). All 23 reference ornaments were vendored byte-for-byte from
+`https://undangyuk.id/templates/mandailing/*.webp`; the owner confirmed the
+asset permission for this port. Tiny provider watermarks baked into the
+artwork are noted above; they are intentionally not retouched (no redraw).
+No reference couple data, gallery photos, MP3 or platform branding is shipped.
+
+## 7. Verification evidence
+
+_(filled in after the staging deploy — state matrix, 390×844 / 1440×900,
+`scrollWidth === innerWidth`, console, language scan, couple fikri-diana.)_

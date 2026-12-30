@@ -85,6 +85,11 @@ const FAMILIES = [
   // old-style text serif (both OFL, served by Google Fonts).
   { name: "Playwrite US Trad", weights: ["400"], styles: ["normal"] },
   { name: "Ibarra Real Nova", weights: ["400", "600"], styles: ["normal", "italic"] },
+  // Adat Mandailing (Mandailing Memories): rounded script display, humanist
+  // body sans and mono account numbers (all OFL, served by Google Fonts).
+  { name: "Baloo 2", weights: ["600"], styles: ["normal"] },
+  { name: "Nunito Sans", weights: ["400", "500", "600", "700", "800"], styles: ["normal"] },
+  { name: "Roboto Mono", weights: ["400", "500", "700"], styles: ["normal"] },
 ];
 
 function cssUrl(f) {
