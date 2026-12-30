@@ -215,7 +215,62 @@ asset permission for this port. Tiny provider watermarks baked into the
 artwork are noted above; they are intentionally not retouched (no redraw).
 No reference couple data, gallery photos, MP3 or platform branding is shipped.
 
-## 7. Verification evidence
+## 7. Verification evidence (staging — wedding-stg.aksaraa.com)
 
-_(filled in after the staging deploy — state matrix, 390×844 / 1440×900,
-`scrollWidth === innerWidth`, console, language scan, couple fikri-diana.)_
+Migration `20261230000000_adat_mandailing` was applied to staging (`jclolnjkjhyjilvymagr`)
+via the Supabase Management API (owner-authorised token; row `web_templates.code='adat-mandailing'`
+present, `schema_migrations` version recorded, `public /api/web-templates` lists it —
+58 templates). Staging deploy run `52705690861` (commit `f3cba36`, PR #24 code +
+PR #25 artwork/fonts) succeeded; follow-up no-JS/SSR fix PR #27 deployed in run
+`52708903047` (commit `097788d`).
+
+Staging test couple created for this session: `fikri-diana`
+(profile `8d71725b-2197-4336-803d-7d4308decd2a`, Fikri & Diana, language `id`,
+package `dgb_pro` so all gates + QR are on, sample Aksaraa photos/copy, guest
+`Budi & Ani` via `?to=`). Existing staging profiles had no fikri/diana, so the
+couple was seeded from Aksaraa's own sample data (never reference data).
+
+### Automated render QA (Chrome headless via CDP, 390×844 and 1440×900)
+
+| Check | Result |
+|---|---|
+| Preview `/templates/adat-mandailing/preview` | 200; cover, open gate, body renders |
+| Real couple `/w/fikri-diana?to=Budi%20%26%20Ani` | 200; guest name "Budi & Ani"; dock RSVP appears (`Konfirmasi Kehadiran`); audio plays on open |
+| Editor preview `/preview/<id>` | 200 (preview_mode; dock suppressed) |
+| Section order (after open) | `welcome → opening → couple → events → countdown → story → rundown → gallery → video → gift → dresscode → wishes → inviting → closing` (+ cover = 15 rendered sections; #2 opening video intentionally omitted, see §4) |
+| Horizontal overflow | `scrollWidth === innerWidth` at 390 (390) and 1440 (1440); no overflow on any state tested |
+| Gate scroll lock | `body overflow hidden` before open, released (`visible`) after open; `.is-locked` removed |
+| Fonts | Baloo 2 600, Nunito Sans 400/700/800 loaded from `/fonts/*.woff2` |
+| Images | 95 images on demo, all `naturalWidth > 0` (0 broken); footer logo loaded |
+| Reveals | 79 `[data-reveal]` targets, 0 unseen after full scroll; story route drawn (`stroke-dashoffset: 0`) |
+| Countdown | live cells populated (e.g. `170 DAYS / 09 HOURS / 05 MINUTES / 00 SECONDS`), date card day/date/month locale-correct |
+| Lightbox | opens from gallery (`1 / 7`), photo loaded, 2 nav buttons, closes on `Escape` |
+| Video modal | opens YouTube embed (`youtube.com/embed/-ARVwU58l7A?...`), closes via close button/backdrop |
+| Gift copy | `copyPlainText` writes plain `7297648165` to clipboard (verified with clipboardReadWrite permission + focus); label flips to `Copied` |
+| Wishes demo | 12 sample wishes, 10 cards page 1, pager `1 / 2`, submit disabled while empty, demo submit shows preview notice (no POST) |
+| Wishes real couple | name prefilled `Budi & Ani` editable (flexible link); POST creates pending wish, feedback shown; approved wish renders in GET `/api/wishes?status=approved`; duplicate POST returns 409 handled as already-sent |
+| Console / network | 0 exceptions, 0 console errors, 0 failed requests, 0 HTTP 4xx/5xx on demo and real couple (mobile + desktop) |
+| No-JS / reduced-motion | SSR HTML contains the full body (`Warmest Greetings`, all headings) because the body is not gated behind client state. Real no-JS run (`Emulation.setScriptExecutionDisabled`): `(scripting: none)` matches, body/html overflow `visible` (scrollable past the cover), **79/79** reveal targets at opacity 1, body copy readable. `prefers-reduced-motion: reduce`: all 79 reveals visible immediately, ornament animations `none`. With JS enabled the cover still locks scroll (`body overflow hidden`), gate unmounts on open and releases lock (`visible`) |
+
+### State matrix (staging couple `fikri-diana`, 390×844, CDP)
+
+| State | Observed |
+|---|---|
+| All gates on (dgb_pro, all toggles on, id) | 14 DOM sections + cover, all copy Indonesian; 2 event cards, 2 gift accounts + 1 address card, 6 gallery buttons; 0 console errors |
+| Language `en` | Cover `THE WEDDING OF / DEAR, / Open Invitation`; headings `Our Beloved Couple`, `The Celebration`, `Until the Big Day`, `Our Story`, `Order of Events`, `Gallery of Memories`, `Our Footage`, `Wedding Gift`, `Wishes & Prayers`, `Our Family`, `Thank You`; couple-typed `Salam Hangat` / `Busana Acara` / verse stay as typed (never translated) |
+| All gates off (`package_type=essential`: story/video/gift_address/inviting) | `story`, `video`, `inviting` sections absent; gift shows 2 account cards and **0** address card; no empty shells; no overflow |
+| All toggles off (`story/inviting/gift/video/rundown/dresscode/wishes`) | Sections collapse to `welcome, opening, couple, events, countdown, gallery, closing`; no empty headings |
+| 1 event, 0 stories, 1 gallery photo, address-only gift | `events` renders 1 centred card; `story` absent; gallery renders 1 full print (1 button); gift renders address card only (0 account cards); no overflow |
+| Restored full data | 14 DOM sections + cover again; accounts 2 / address 1 / events 2 / gallery 6; 0 errors |
+
+### Not run (team-device limits)
+
+`node scripts/scan-template-language.mjs --strict` needs the staging Supabase
+**service-role** key (to temporarily switch `selected_template_id` for every
+template), which this team device does not hold. Bilingual output for this
+template was instead verified in the browser at both languages by switching
+`wedding_profiles.language` for the staging test profile and reading the
+rendered invitation (see state matrix above): every chrome/heading string is
+in the active language, and only couple-typed content keeps its typed
+language. Production was not touched, deployed, or data-changed in this
+session.
