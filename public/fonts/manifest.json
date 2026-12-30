@@ -1024,5 +1024,59 @@
     "weight": "600",
     "style": "normal",
     "bytes": 28036
+  },
+  "baloo2-600.woff2": {
+    "family": "Baloo 2",
+    "weight": "600",
+    "style": "normal",
+    "bytes": 19496
+  },
+  "nunitosans-400.woff2": {
+    "family": "Nunito Sans",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 30948
+  },
+  "nunitosans-500.woff2": {
+    "family": "Nunito Sans",
+    "weight": "500",
+    "style": "normal",
+    "bytes": 30948
+  },
+  "nunitosans-600.woff2": {
+    "family": "Nunito Sans",
+    "weight": "600",
+    "style": "normal",
+    "bytes": 30948
+  },
+  "nunitosans-700.woff2": {
+    "family": "Nunito Sans",
+    "weight": "700",
+    "style": "normal",
+    "bytes": 30948
+  },
+  "nunitosans-800.woff2": {
+    "family": "Nunito Sans",
+    "weight": "800",
+    "style": "normal",
+    "bytes": 30948
+  },
+  "robotomono-400.woff2": {
+    "family": "Roboto Mono",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 32752
+  },
+  "robotomono-500.woff2": {
+    "family": "Roboto Mono",
+    "weight": "500",
+    "style": "normal",
+    "bytes": 32752
+  },
+  "robotomono-700.woff2": {
+    "family": "Roboto Mono",
+    "weight": "700",
+    "style": "normal",
+    "bytes": 32752
   }
 }

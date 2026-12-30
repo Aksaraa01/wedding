@@ -47,6 +47,9 @@
   --font-ibarrarealnova: 'Ibarra Real Nova', serif;
   --font-ptsansnarrow: 'PT Sans Narrow', sans-serif;
   --font-redhatdisplay: 'Red Hat Display', sans-serif;
+  --font-baloo2: 'Baloo 2', sans-serif;
+  --font-nunitosans: 'Nunito Sans', sans-serif;
+  --font-robotomono: 'Roboto Mono', sans-serif;
 }
 @font-face {
   font-family: 'Inter';
@@ -1246,51 +1249,65 @@
   src: url('/fonts/ibarrarealnova-600.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Cormorant Unicase';
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url('/fonts/cormorantunicase-300.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Cormorant Unicase';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/cormorantunicase-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Cormorant Unicase';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/cormorantunicase-500.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Cormorant Unicase';
+  font-family: 'Baloo 2';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/cormorantunicase-600.woff2') format('woff2');
+  src: url('/fonts/baloo2-600.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Cormorant Unicase';
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/nunitosans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/nunitosans-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/nunitosans-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Sans';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/cormorantunicase-700.woff2') format('woff2');
+  src: url('/fonts/nunitosans-700.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 400;
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 800;
   font-display: swap;
-  src: url('/fonts/newsreader-400-italic.woff2') format('woff2');
+  src: url('/fonts/nunitosans-800.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Newsreader';
+  font-family: 'Roboto Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/newsreader-400.woff2') format('woff2');
+  src: url('/fonts/robotomono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Roboto Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/robotomono-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Roboto Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/robotomono-700.woff2') format('woff2');
 }
