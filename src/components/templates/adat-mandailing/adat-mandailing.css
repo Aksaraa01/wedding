@@ -12,9 +12,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html:has(.adat-mandailing-root.is-locked),
-body:has(.adat-mandailing-root.is-locked) {
-  overflow: hidden;
+/* Scroll lock only while scripting is available: with JS disabled the guest
+   can still scroll past the cover into the (revealed) invitation body. */
+@media (scripting: enabled) {
+  html:has(.adat-mandailing-root.is-locked),
+  body:has(.adat-mandailing-root.is-locked) {
+    overflow: hidden;
+  }
 }
 
 .adat-mandailing-root .am-body { max-width: 620px; margin: 0 auto; }

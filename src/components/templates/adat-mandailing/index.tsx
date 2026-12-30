@@ -1257,8 +1257,7 @@ export default function AdatMandailing(profile: TemplateProps) {
         </section>
       )}
 
-      {opened && (
-        <div className="am-body">
+      <div className="am-body" aria-hidden={!opened}>
           {/* 3 — Welcome */}
           <Band
             band="splash"
@@ -2048,8 +2047,7 @@ export default function AdatMandailing(profile: TemplateProps) {
               </p>
             </footer>
           </Band>
-        </div>
-      )}
+      </div>
 
       {showGuestDock && (
         <InvitationOverlay
