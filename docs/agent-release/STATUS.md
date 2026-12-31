@@ -115,6 +115,56 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   health/env prod @ `6a92ab7`, smoke 55 templates OK. Live prod Lace preview
   verified at 390×844 and 1280×900 (same metrics; prod chunks
   `3d47ij577832d.js` + `2iq3dgkeawl9u.css` carry the fix); `/api/health` ok.
+- **All remaining Lace staging PRs released to prod** (2026-12-31, explicit
+  owner request that no Lace PR be left behind): PR #26 `b69a62ff` (gallery
+  marquee rows with lightbox), PR #29 `7563aa89` (responsive gallery grid by
+  native ratio), PR #30 `a07610c5` (welcome 15px/25px padding), PR #32
+  `99c921d1` (countdown group down 20px), PR #33 `1ffa636d` ("Kirim Hadiah"
+  label above recipient), PR #34 `60f59a68` (story photos keep uploaded aspect
+  ratio), PR #35 `276a3258` (fresh chunk hashes + story photo warm
+  placeholder/async decode), PR #36 `0d19ee3a` (cover names shifted 10px
+  left). All 8 cherry-picked cleanly onto `prod` `6a92ab7d` as `fda19592`,
+  `6d6d10d5`, `c290ff5a`, `feca538a`, `f8e24a76`, `d8bde3ad`, `36d22c1b`,
+  `c38882b9`; pick ledger `975f8f89` on `prod` (prod tip `975f8f89`).
+  Rehearsal run `52922671035` success (build `qFjaFdcvcQsR4jj25TKjK`, 55
+  templates, health/env ok); prod deploy run `52923976222` owner-approved +
+  success, build `fU1fTyCtVpAZAGdjRZbal`, live health ok, deployed ledger
+  `8d625d74` on `main`. Live prod Lace preview at 390×844 and 1280×900
+  (after PR #46, prod `2ee80a8c`): welcome 15px/25px, countdown
+  159px/119px mobile and 283px/243px desktop, story photos native 1536×1024
+  ratio 1.5 shown 211.08×140.72 mobile / 224×149.33 desktop with
+  `object-fit:contain`, warm placeholder `#ece5da`, `decoding=async`; gallery
+  grid 2 columns with landscape tiles spanning both columns (338×228.66
+  mobile / 640×430 desktop, ratio 1.5 preserved); short names 39px mobile /
+  38px desktop at 10/10 padding, centre offset 0, no overflow; served CSS
+  `2elh9o-_re789.css` and JS `0ztwg5pf5y9--.js` carry the fixes. Live prod
+  couple page `drhrifqinaufalhariansyah-drhazkarefaanggayuputri.aksaraa.com`
+  at 390×844 and 1280×900: story photos native 800×534 shown
+  211.08×140.89 mobile (ratio 1.5 = natural, previously cropped to portrait),
+  gallery landscape 338×228.94 / portrait 163.5×239.67 with ratios preserved,
+  long names 10/20 padding + 10px text-indent autofit 22.4/21.67px, no
+  viewport overflow, zero console errors. Note: PR #34 removed the
+  `.lc-gift__send` CSS added by PR #33, so the "Kirim Hadiah" label renders
+  unstyled on `main`, staging and prod (matches staging).
+- **Lace PR #46 released to prod** (2026-12-31, owner request on prod cover
+  `Albarn & Faye`): keep `&` centred and shift only the couple names 10px
+  left. CSS-only: move `translateX(-10px)` from `.lc-cover__names` onto its
+  direct `> span` name children. PR #46 merged as `2f820cbd`; staging deploy
+  run `52925568233` success at `2f820cbd` (build `B0_Q7sIYIiqORklKA1qtV`, 56
+  templates); staging UI verified at 390×844 and 1280×900 (`&` centre offset
+  0.00px mobile / -0.01px desktop, names `Albarn`/`Faye` visual offset -10px,
+  `docScrollWidth` == viewport). Cherry-picked to `prod` as `8281f7d7`, pick
+  ledger `2ee80a8c`; rehearsal run `52926664229` success (build
+  `4jLFAgA95YaQFNEx5R5O8`, 55 templates, health/env ok); prod deploy run
+  `52927469455` owner-approved + success, build `0y7a0d6BDdoRr-1ICjb1F`,
+  health/env ok prod @ `2ee80a8`, smoke 55 templates OK, deployed ledger
+  `1e72aceb` on `main`. Live prod verification on Lace preview and the real
+  couple page: `&` centred (195 vs 195 mobile; 639.99 vs 640 desktop; couple
+  194.98 vs 195, offset ≤0.02px), names `Albarn`/`Faye` and
+  `Naufal`/`Azka` keep `matrix(1,0,0,1,-10,0)` (visual offset -10px),
+  `docScrollWidth` == viewport, zero console errors on the couple page; served
+  CSS `2elh9o-_re789.css` has `.lc-cover__names>span{transform:translate(-10px)}`
+  with `.lc-cover__names` carrying no transform.
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
@@ -364,6 +414,23 @@ On `main` `f7ab141a`:
   preview verified at 390x844 and 1280x900: short names unchanged, long
   tier names centred on card centre (0.00px offset) with no clipping; prod
   health ok.
+- All remaining Lace staging PRs released 2026-12-31: prod `975f8f89` (build
+  `fU1fTyCtVpAZAGdjRZbal`, run `52923976222`, owner-approved) = `6a92ab7d` +
+  PR #26, #29, #30, #32, #33, #34, #35, #36 (8 product commits, pick ledger
+  `975f8f89` on `prod`). Rehearsal run `52922671035` success (build
+  `qFjaFdcvcQsR4jj25TKjK`); deployed ledger `8d625d74` on `main`. Live prod
+  verified on Lace preview and the real couple page at 390x844 and 1280x900:
+  story photos keep native upload ratio, dynamic 2-column gallery with
+  landscape tiles spanning both columns, welcome 15/25 padding, countdown
+  down 20px, long names autofit centred; prod health ok.
+- Lace PR #46 released 2026-12-31: prod `2ee80a8c` (build
+  `0y7a0d6BDdoRr-1ICjb1F`, run `52927469455`, owner-approved) = `975f8f89` +
+  `8281f7d7` (cover `&` centred, only names shifted 10px left; CSS-only in
+  `lace.css`). Staging verified at `2f820cbd` (run `52925568233`, build
+  `B0_Q7sIYIiqORklKA1qtV`); rehearsal run `52926664229` success (build
+  `4jLFAgA95YaQFNEx5R5O8`); deployed ledger `1e72aceb` on `main`. Live prod
+  Lace preview and couple page verified at 390x844 and 1280x900 (`&` on the
+  centre line ≤0.02px, names offset -10px, no overflow); prod health ok.
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),
