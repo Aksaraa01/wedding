@@ -631,14 +631,16 @@
   pointer-events: none;
 }
 
-/* Equal padding above and below puts the title + clock + link group on the
-   panel's vertical centre, concentric with the bow frame. */
+/* The title + clock + link group sits 20px below the panel's vertical
+   centre, concentric with the bow frame: top padding carries the extra
+   20px and the bottom padding gives it back, so the panel height (and the
+   bow frame's centre) is unchanged. */
 .lc-countdown .lc-panel__body {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-block: 139px;
+  padding-block: 159px 119px;
 }
 
 .lc-clock {
@@ -2276,7 +2278,7 @@
   }
 
   .lc-countdown .lc-panel__body {
-    padding-block: 263px;
+    padding-block: 283px 243px;
   }
 
   .lc-clock {
