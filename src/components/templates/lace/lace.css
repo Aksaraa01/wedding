@@ -481,6 +481,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Nudged 10px left of centre so the script names sit optically centred
+     in the frame (script capitals carry more visual weight on the right). */
+  transform: translateX(-10px);
   margin: 3cqw 0 0;
   font-family: var(--lc-script);
   font-weight: 400;
