@@ -165,6 +165,24 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   `docScrollWidth` == viewport, zero console errors on the couple page; served
   CSS `2elh9o-_re789.css` has `.lc-cover__names>span{transform:translate(-10px)}`
   with `.lc-cover__names` carrying no transform.
+- **Lace mempelai full-name font released to prod** (2026-12-31, owner review
+  of comparison screenshots): `.lc-person__name` in the Mempelai section now
+  uses **Parisienne** (normal 400, letter-spacing .01em) instead of the slanted
+  WindSong script; cover, closing and the `&` keep WindSong; `PersonName`
+  autofit and 10/20 centring unchanged. PR #47 (interim Cormorant italic) was
+  replaced by PR #48 (Parisienne, merged `8e81ac91`); staging deploy run
+  `52944409122` at `2f7ee52` (build `bf7jKy1F-fJigDtCLUXio`, 56 templates)
+  verified. Both commits cherry-picked to `prod` as `bb9893a9` + `362f32cf`,
+  pick ledger `a419187c`; rehearsal run `52952447063` success (build
+  `7OgzlkmH_BT8tFUfNlwyJ`, 55 templates); prod deploy run `52953626458`
+  owner-approved + success, build `bdQeuQsqnKhTgBa032Wcv`, health/env ok prod @
+  `a419187`, smoke 55 templates OK, deployed ledger `d2c101d8` on `main`.
+  Live prod preview + real couple page verified at 390×844 and 1280×900:
+  served `3_7no9-euvxyx.css` has `font-family:Parisienne,Allura,cursive;
+  font-style:normal;font-weight:400;letter-spacing:.01em` (no Cormorant rule),
+  long names autofit 24.87/22.79px mobile (21.94/21.24 on couple) and 26px
+  desktop, centre offset 0/-0.01px, 1 line, text within card, no overflow,
+  zero console errors. Screenshots `screenshots/lace-person-font/`.
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
@@ -431,6 +449,16 @@ On `main` `f7ab141a`:
   `4jLFAgA95YaQFNEx5R5O8`); deployed ledger `1e72aceb` on `main`. Live prod
   Lace preview and couple page verified at 390x844 and 1280x900 (`&` on the
   centre line ≤0.02px, names offset -10px, no overflow); prod health ok.
+- Lace mempelai full-name font released 2026-12-31: prod `a419187c` (build
+  `bdQeuQsqnKhTgBa032Wcv`, run `52953626458`, owner-approved) = `2ee80a8c` +
+  `bb9893a9` (PR #47 interim Cormorant italic) + `362f32cf` (PR #48 final
+  Parisienne); net effect `.lc-person__name` uses Parisienne instead of
+  WindSong, cover/closing/`&` unchanged. Staging verified at `2f7ee52` (run
+  `52944409122`, build `bf7jKy1F-fJigDtCLUXio`); rehearsal run `52952447063`
+  success (build `7OgzlkmH_BT8tFUfNlwyJ`); deployed ledger `d2c101d8` on
+  `main`. Live prod preview and real couple page verified at 390x844 and
+  1280x900: computed Parisienne normal 400, long names one line centred with
+  no overflow, zero console errors; prod health ok.
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),
