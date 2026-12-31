@@ -239,6 +239,39 @@ function WelcomeTitle({ title }: { title: string }) {
   )
 }
 
+// A couple's full name is forced onto one line in the profile section. The
+// CSS length tiers (and the 10px/20px tier padding) cover most names; this
+// measured fit is the guarantee for very long ones — it shrinks the script
+// just enough to fit the padded width, so a long name is never clipped.
+function PersonName({ name }: { name: string }) {
+  const ref = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fit = () => {
+      el.style.fontSize = ""
+      const base = parseFloat(getComputedStyle(el).fontSize)
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const textWidth = range.getBoundingClientRect().width
+      const cs = getComputedStyle(el)
+      const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.textIndent || "0")
+      if (textWidth > avail && avail > 0) {
+        el.style.fontSize = `${Math.max(9, (base * avail) / textWidth)}px`
+      }
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [name])
+  return (
+    <h3 ref={ref} className={`lc-script lc-person__name${fitTier(name, [14, 22, 30])}`}>
+      {preserveSpaces(name)}
+    </h3>
+  )
+}
+
 // The two-line gift lead is shrunk just enough for its longest line to sit on
 // one line inside the padded panel. The CSS length tiers handle most copy;
 // this measured fit guarantees the two-line shape on narrow phones too.
@@ -830,7 +863,7 @@ export default function Lace(profile: TemplateProps) {
               <figure className="lc-person__photo">
                 <img src={groomPhoto(profile.groom_photo_url)} alt={groomFull} loading="lazy" />
               </figure>
-              <h3 className={`lc-script lc-person__name${fitTier(groomFull, [14, 22, 30])}`}>{preserveSpaces(groomFull)}</h3>
+              <PersonName name={groomFull} />
               {profile.groom_parents && (
                 <p className="lc-body lc-person__parents">{profile.groom_parents}</p>
               )}
@@ -859,7 +892,7 @@ export default function Lace(profile: TemplateProps) {
               <figure className="lc-person__photo">
                 <img src={bridePhoto(profile.bride_photo_url)} alt={brideFull} loading="lazy" />
               </figure>
-              <h3 className={`lc-script lc-person__name${fitTier(brideFull, [14, 22, 30])}`}>{preserveSpaces(brideFull)}</h3>
+              <PersonName name={brideFull} />
               {profile.bride_parents && (
                 <p className="lc-body lc-person__parents">{profile.bride_parents}</p>
               )}
