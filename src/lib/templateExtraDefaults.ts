@@ -2178,14 +2178,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Gallery",
       "id": "Galeri"
     },
-    "gallery_quote": {
-      "en": "Every moment is a memory we keep.",
-      "id": "Setiap momen adalah kenangan yang kami simpan."
-    },
-    "gallery_intro": {
-      "en": "Every moment is a memory we keep.",
-      "id": "Setiap momen adalah kenangan yang kami simpan."
-    },
     "video_title": {
       "en": "Video",
       "id": "Video"

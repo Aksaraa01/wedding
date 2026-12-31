@@ -1362,10 +1362,10 @@
 }
 
 /* ── Gallery ─────────────────────────────────────────────────── */
-/* Two marquee rows in opposite directions (Jazz Vintage format); the lace
-   skin is the printed-photo mat. Section is the cqw container for the rows. */
+/* Dynamic responsive grid: the span of each tile follows the photo's own
+   orientation (see GalleryTile), so the layout adapts to whatever the
+   couple uploads without cropping or stretching anything. */
 .lc-gallery {
-  container-type: inline-size;
   padding-top: 150px;
   text-align: center;
 }
@@ -1383,39 +1383,25 @@
   max-width: 34ch;
 }
 
-.lc-gallery__rows {
-  margin: 8px 0 10px;
-}
-
-.lc-gallery__row {
-  overflow: hidden;
-  margin: 0 -8.2cqw;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-}
-
-.lc-gallery__row + .lc-gallery__row {
-  margin-top: 3.1cqw;
-}
-
-.lc-gallery__track {
-  display: flex;
-  width: max-content;
-  animation: lc-marquee var(--dur, 48s) linear infinite;
-}
-
-.lc-gallery__row--rev .lc-gallery__track {
-  animation-direction: reverse;
+.lc-gallery__grid {
+  --lc-gallery-gap: 11px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Tiles keep their own height: a row is as tall as its tallest photo and
+     shorter photos are not stretched to match it. */
+  align-items: start;
+  gap: var(--lc-gallery-gap);
+  margin-top: 32px;
+  padding-bottom: 8px;
 }
 
 /* Printed-photo treatment: each tile sits in a slim ivory mat with a gold
    hairline, so a phone snapshot and a studio frame both read as keepsakes. */
 .lc-gallery__tile {
   position: relative;
-  flex: 0 0 auto;
-  width: 32.8cqw;
-  height: 43.6cqw;
-  margin: 0 1.3cqw;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
   padding: 5px;
   border: 0;
   background: #fdfbf8;
@@ -1423,34 +1409,23 @@
   cursor: zoom-in;
 }
 
+/* The uploaded file's own ratio drives the height: no cropping, stretching
+   or forced frame — portrait stays portrait, landscape stays landscape.
+   Full-width tiles keep the spacing consistent at every width and cannot
+   overflow horizontally. */
 .lc-gallery__tile img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
-@keyframes lc-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.lc-gallery__quote {
-  max-width: 38ch;
-  margin: 6.5cqw auto;
-  font-family: var(--lc-display);
-  font-style: italic;
-  font-size: clamp(14px, 4cqw, 18px);
-  line-height: 1.8;
-  color: var(--lc-body);
-  text-align: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lc-gallery__track {
-    animation: none;
-  }
+/* Orientation layout: landscape photos span both columns (100% of the
+   container width); portrait and square photos occupy one 50% column each.
+   GalleryTile adds .is-landscape from the image's natural dimensions. */
+.lc-gallery__tile.is-landscape {
+  grid-column: span 2;
 }
 
 /* ── Gallery lightbox ────────────────────────────────────────── */
@@ -2281,7 +2256,8 @@
     padding-top: 250px;
   }
 
-  .lc-gallery__rows {
+  .lc-gallery__grid {
+    --lc-gallery-gap: 14px;
     margin-top: 40px;
   }
 

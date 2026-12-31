@@ -314,6 +314,43 @@ function GiftLead({ lines, tier }: { lines: [string, string]; tier: string }) {
 
 type Viewer = { photos: string[]; index: number } | null
 
+// One gallery photo in the dynamic responsive grid. Its span follows the
+// file's own orientation, detected from naturalWidth/naturalHeight: a
+// landscape photo spans both columns (full container width); portrait and
+// square photos stay in one column of the same two-column grid. CSS keeps
+// the native ratio (width 100%, height auto) — no cropping, stretching or
+// fixed height. The key at the call site includes the index, so adding,
+// removing, replacing or reordering photos remounts tiles and re-detects.
+function GalleryTile({ url, label, onOpen }: { url: string; label: string; onOpen: () => void }) {
+  const imgRef = useRef<HTMLImageElement | null>(null)
+  const [isLandscape, setIsLandscape] = useState(false)
+  useEffect(() => {
+    const img = imgRef.current
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsLandscape(img.naturalWidth > img.naturalHeight)
+    }
+  }, [url])
+  return (
+    <button
+      type="button"
+      className={`lc-gallery__tile${isLandscape ? " is-landscape" : ""}`}
+      onClick={onOpen}
+      aria-label={label}
+    >
+      <img
+        ref={imgRef}
+        src={url}
+        alt=""
+        loading="lazy"
+        onLoad={(event) => {
+          const img = event.currentTarget
+          setIsLandscape(img.naturalWidth > img.naturalHeight)
+        }}
+      />
+    </button>
+  )
+}
+
 // Wax-seal plaque drawn over the monogram baked into the cover artwork. The
 // bake is not a DOM element, so it can only be covered — this sits on the
 // measured footprint of the reference seal (24% × 17%, centred 50.2/50.9) and
@@ -480,16 +517,10 @@ export default function Lace(profile: TemplateProps) {
   const giftLeadTier = fitTier(giftLeadLines[0].length >= giftLeadLines[1].length ? giftLeadLines[0] : giftLeadLines[1], [26, 34, 44])
   const welcomeMessage = (profile.opening_description || "").trim() || tc.welcome_message || (lang === "en" ? DEFAULT_WELCOME : "Kami sangat bahagia dapat merayakan hari ini bersama Anda, dikelilingi orang-orang yang paling kami cintai.")
 
-  // Every uploaded photo renders in editor order, in the two marquee rows
-  // (Jazz Vintage format, Lace skin). The set is repeated until it is wide
-  // enough to loop, then rendered twice so the track can slide by -50%.
+  // Every uploaded photo renders in editor order in the dynamic responsive
+  // grid; each tile's span is decided by its own orientation (see
+  // GalleryTile), so no photo is dropped or reordered.
   const galleryPhotos = useMemo(() => flattenPhotos(profile.gallery_photos).filter(Boolean), [profile.gallery_photos])
-  const galleryLoop = useMemo(() => {
-    if (galleryPhotos.length === 0) return []
-    const reps = Math.max(1, Math.ceil(6 / galleryPhotos.length))
-    const set = Array.from({ length: reps }, () => galleryPhotos).flat()
-    return [...set, ...set]
-  }, [galleryPhotos])
   const closingBackdrop = closingCovers[0] || closingCovers[1] || galleryPhotos[0] || ""
   // One strip set: the gallery itself, repeated only until it is wide enough
   // to loop (the track renders the set twice and slides by half its width).
@@ -1131,33 +1162,14 @@ export default function Lace(profile: TemplateProps) {
               <h2 className="lc-display lc-heading">{tc.gallery_title || t("secGallery", lang)}</h2>
               {tc.gallery_intro && <p className="lc-body lc-gallery__intro">{tc.gallery_intro}</p>}
             </div>
-            <div className="lc-gallery__rows" data-lc-reveal>
-              {[false, true].map((reverse, rowIndex) => (
-                <div className="lc-gallery__rowwrap" key={reverse ? "rev" : "fwd"}>
-                  {rowIndex === 1 && (
-                    <p className="lc-gallery__quote">
-                      {tc.gallery_quote || tc.gallery_intro || (lang === "en" ? "Every moment is a memory we keep." : "Setiap momen adalah kenangan yang kami simpan.")}
-                    </p>
-                  )}
-                  <div className={`lc-gallery__row${reverse ? " lc-gallery__row--rev" : ""}`}>
-                    <div
-                      className="lc-gallery__track"
-                      style={{ "--dur": `${Math.max(36, galleryPhotos.length * 8)}s` } as CSSProperties}
-                    >
-                      {galleryLoop.map((photo, index) => (
-                        <button
-                          type="button"
-                          className="lc-gallery__tile"
-                          key={`${reverse ? "r" : "f"}-${photo}-${index}`}
-                          onClick={() => setViewer({ photos: galleryPhotos, index: index % galleryPhotos.length })}
-                          aria-label={t("viewPhoto", lang).replace("{n}", String((index % galleryPhotos.length) + 1))}
-                        >
-                          <img src={photo} alt="" loading="lazy" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+            <div className="lc-wrap lc-gallery__grid" data-lc-reveal>
+              {galleryPhotos.map((url, index) => (
+                <GalleryTile
+                  key={`${url}-${index}`}
+                  url={url}
+                  label={t("viewPhoto", lang).replace("{n}", String(index + 1))}
+                  onOpen={() => setViewer({ photos: galleryPhotos, index })}
+                />
               ))}
             </div>
           </section>
