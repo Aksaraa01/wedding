@@ -5,6 +5,7 @@ import type { TemplateProps } from "@/types/template"
 import { ASSETS } from "@/lib/assets"
 import InvitationOverlay from "@/components/InvitationOverlay"
 import BrandFooterMark from "@/components/templates/shared/BrandFooterMark"
+import AutoplayYouTube from "@/components/templates/shared/AutoplayYouTube"
 import { copyPlainText } from "@/lib/clipboard"
 import { flattenPhotos, gcalLink, videoSource } from "../shared/lib"
 import { formatDate, formatIdDate } from "@/lib/formatDate"
@@ -69,6 +70,112 @@ function monthYear(value: string | undefined, lang: Lang): string {
   const iso = toIsoDate(value)
   if (!iso) return ""
   return formatIdDate(iso, lang).split(" ").slice(1).join(" ")
+}
+
+const MONTHS: Record<Lang, string[]> = {
+  id: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+}
+
+// The reference prints the milestone month ("FEBRUARI 2020"); our profile
+// stores an optional `stories[].year` string (plain "2024" or "2024-02").
+function storyWhenLabel(value: string, lang: Lang): string {
+  const raw = (value || "").trim()
+  const m = raw.match(/^(\d{4})-(\d{2})$/)
+  if (!m) return raw
+  const month = MONTHS[lang][Number(m[2]) - 1]
+  return month ? `${month} ${m[1]}` : raw
+}
+
+function youtubeIdOf(src?: string): string {
+  const m = (src || "").match(/youtube\.com\/embed\/([A-Za-z0-9_-]{11})/)
+  return m ? m[1] : ""
+}
+
+// Inline film: muted autoplay once the frame is actually in the viewport.
+// YouTube goes through the shared IFrame-API player (playOnView mutes, plays on
+// enter and pauses on leave); a direct upload plays/pauses on the same
+// intersection; any other embed mounts only when it comes into view.
+function InlineFilm({ src, kind, poster, title, youtubeId }: { src: string; kind: "file" | "embed"; poster?: string; title: string; youtubeId?: string }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const hostRef = useRef<HTMLDivElement | null>(null)
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    if (kind === "embed" && youtubeId) return
+    const node = kind === "file" ? videoRef.current : hostRef.current
+    if (!node || typeof IntersectionObserver === "undefined") {
+      if (node) {
+        setInView(true)
+        if (node instanceof HTMLVideoElement) {
+          node.muted = true
+          void node.play().catch(() => {})
+        }
+      }
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setInView(entry.isIntersecting)
+          if (node instanceof HTMLVideoElement) {
+            try {
+              if (entry.isIntersecting) {
+                node.muted = true
+                void node.play().catch(() => {})
+              } else {
+                node.pause()
+              }
+            } catch {
+              /* ignore */
+            }
+          }
+        }
+      },
+      { threshold: 0.35 }
+    )
+    io.observe(node)
+    return () => io.disconnect()
+  }, [kind, youtubeId])
+
+  if (kind === "embed" && youtubeId) {
+    return (
+      <div className="am-film">
+        <AutoplayYouTube videoId={youtubeId} title={title} controls autoplay playOnView />
+      </div>
+    )
+  }
+  if (kind === "file") {
+    return (
+      <div className="am-film">
+        <video
+          ref={videoRef}
+          src={src}
+          poster={poster || undefined}
+          controls
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", background: "#000" }}
+        />
+      </div>
+    )
+  }
+  return (
+    <div ref={hostRef} className="am-film">
+      {inView ? (
+        <iframe
+          src={src}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      ) : (
+        poster && <img src={poster} alt="" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      )}
+    </div>
+  )
 }
 
 // The location line under the welcome venue: the reference prints a city, our
@@ -672,12 +779,24 @@ const GALLERY_TILES: { shape: "arch" | "round"; ratio: string; tilt: number }[] 
   { shape: "arch", ratio: "4 / 5", tilt: 1.5 },
 ]
 
-// Vertical step route connecting the story dots, drawn on view. Mirrors the
-// reference route geometry (continuous step path through each diamond dot).
+// Vertical step route connecting the story dots, mirroring the reference:
+// a dotted gold base, a red ink line drawn progressively from the viewport
+// centre while scrolling, a flower riding the ink tip, and diamonds turning
+// solid once the ink passes them.
+type StoryGeo = {
+  w: number
+  h: number
+  d: string
+  len: number
+  maxY: number[]
+  dotLens: number[]
+}
+
 function StoryRoute() {
   const wrapRef = useRef<HTMLDivElement | null>(null)
-  const [geo, setGeo] = useState<{ w: number; h: number; d: string; len: number; tipX: number; tipY: number } | null>(null)
-  const [drawn, setDrawn] = useState(false)
+  const inkRef = useRef<SVGPathElement | null>(null)
+  const tipRef = useRef<SVGGElement | null>(null)
+  const [geo, setGeo] = useState<StoryGeo | null>(null)
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -717,12 +836,32 @@ function StoryRoute() {
         setGeo(null)
         return
       }
-      const svgNS = "http://www.w3.org/2000/svg"
-      const probe = document.createElementNS(svgNS, "path")
+      const probe = document.createElementNS("http://www.w3.org/2000/svg", "path")
       probe.setAttribute("d", d)
       const len = probe.getTotalLength()
-      const last = rows[rows.length - 1]
-      setGeo({ w: Math.round(box.width), h: Math.round(box.height), d, len, tipX: last.x, tipY: last.y })
+      if (!Number.isFinite(len) || len <= 0) {
+        setGeo(null)
+        return
+      }
+      const maxY: number[] = []
+      for (let t = 0; t <= 240; t += 1) {
+        const y = probe.getPointAtLength((len * t) / 240).y
+        maxY.push(t ? Math.max(maxY[t - 1], y) : y)
+      }
+      const dotLens = rows.map((dot) => {
+        let best = 0
+        let bestDist = Infinity
+        for (let c = 0; c <= 600; c += 1) {
+          const p = probe.getPointAtLength((len * c) / 600)
+          const dist = (p.x - dot.x) ** 2 + (p.y - dot.y) ** 2
+          if (dist < bestDist) {
+            bestDist = dist
+            best = (len * c) / 600
+          }
+        }
+        return best
+      })
+      setGeo({ w: Math.round(box.width), h: Math.round(box.height), d, len, maxY, dotLens })
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -737,61 +876,100 @@ function StoryRoute() {
   }, [])
 
   useEffect(() => {
-    const story = wrapRef.current?.parentElement
-    if (!story) return
+    if (!geo) return
+    const wrap = wrapRef.current
+    const story = wrap?.parentElement
+    const ink = inkRef.current
+    const tip = tipRef.current
+    if (!wrap || !story || !ink || !tip) return
+    const dots = Array.from(story.querySelectorAll<HTMLElement>("[data-story-dot]"))
+    const showTip = (length: number) => {
+      const point = ink.getPointAtLength(length)
+      tip.setAttribute("transform", `translate(${point.x} ${point.y})`)
+      tip.style.opacity = "1"
+    }
     const reduced =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduced || typeof IntersectionObserver === "undefined") {
-      setDrawn(true)
+    if (reduced) {
+      ink.style.strokeDashoffset = "0"
+      showTip(geo.len)
       return
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setDrawn(true)
-            io.disconnect()
-          }
+    let raf = 0
+    const tick = () => {
+      raf = 0
+      const box = story.getBoundingClientRect()
+      let scroller: { top: number; height: number } | null = null
+      for (let node = story.parentElement; node && node !== document.body; node = node.parentElement) {
+        const overflowY = getComputedStyle(node).overflowY
+        if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight + 4) {
+          const rect = node.getBoundingClientRect()
+          scroller = { top: rect.top, height: rect.height }
+          break
         }
-      },
-      { threshold: 0.15 }
-    )
-    io.observe(story)
-    return () => io.disconnect()
-  }, [])
+      }
+      const view = scroller || { top: 0, height: window.innerHeight }
+      const targetY = (view.top + 0.5 * view.height - box.top) / 0.82
+      let u = 0
+      if (targetY <= geo.maxY[0]) u = 0
+      else if (targetY >= geo.maxY[geo.maxY.length - 1]) u = geo.len
+      else {
+        let lo = 0
+        let hi = geo.maxY.length - 1
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1
+          if (geo.maxY[mid] <= targetY) lo = mid
+          else hi = mid
+        }
+        const span = geo.maxY[hi] - geo.maxY[lo]
+        const frac = span > 0 ? (targetY - geo.maxY[lo]) / span : 0
+        u = (geo.len * (lo + frac)) / (geo.maxY.length - 1)
+      }
+      ink.style.strokeDashoffset = String(Math.max(0, geo.len - u))
+      dots.forEach((dot, index) => {
+        const nearest = geo.dotLens[index]
+        dot.toggleAttribute("data-story-passed", nearest != null && u >= nearest - 1)
+      })
+      const progress = geo.len > 0 ? u / geo.len : 0
+      if (progress <= 0.01) tip.style.opacity = "0"
+      else showTip(u)
+    }
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(tick)
+    }
+    tick()
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true })
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      window.cancelAnimationFrame(raf)
+      document.removeEventListener("scroll", onScroll, { capture: true })
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [geo])
 
   return (
-    <div ref={wrapRef} className="am-route" aria-hidden="true">
+    <div ref={wrapRef} className="am-route" aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none" }}>
       {geo && (
-        <>
-          <svg width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`}>
-            <path
-              className="am-route__route"
-              d={geo.d}
-              style={{
-                strokeDasharray: geo.len,
-                strokeDashoffset: drawn ? 0 : geo.len,
-                transition: drawn ? "stroke-dashoffset 1.4s cubic-bezier(.3,.1,.3,1)" : undefined,
-              }}
-            />
-            <path
-              className="am-route__ink"
-              d={geo.d}
-              style={{
-                strokeDasharray: geo.len,
-                strokeDashoffset: drawn ? 0 : geo.len,
-                transition: drawn ? "stroke-dashoffset 1.4s cubic-bezier(.3,.1,.3,1)" : undefined,
-              }}
-            />
-          </svg>
-          <img
-            src={AM_ART.flower}
-            alt=""
-            className="am-route__tip"
-            style={{ left: geo.tipX - 15, top: geo.tipY - 34 }}
+        <svg width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} style={{ overflow: "visible" }}>
+          <path d={geo.d} fill="none" stroke={AM.gold} strokeWidth={2} strokeDasharray="2 6" strokeLinecap="round" />
+          <path d={geo.d} fill="none" stroke="none" />
+          <path
+            ref={inkRef}
+            className="am-route__ink"
+            d={geo.d}
+            fill="none"
+            stroke={AM.red}
+            strokeWidth={2.4}
+            strokeLinecap="round"
+            style={{ strokeDasharray: geo.len, strokeDashoffset: geo.len }}
           />
-        </>
+          <g ref={tipRef} style={{ opacity: 0, transition: "transform .22s linear" }}>
+            <image href={AM_ART.flower} x={-15} y={-15} width={30} height={30} preserveAspectRatio="xMidYMid meet" />
+          </g>
+        </svg>
       )}
     </div>
   )
@@ -805,7 +983,6 @@ export default function AdatMandailing(profile: TemplateProps) {
 
   const [opened, setOpened] = useState(false)
   const [lightbox, setLightbox] = useState<number | null>(null)
-  const [videoOpen, setVideoOpen] = useState(false)
   const [copiedValue, setCopiedValue] = useState<string | null>(null)
   const [playing, setPlaying] = useState(false)
 
@@ -1025,7 +1202,6 @@ export default function AdatMandailing(profile: TemplateProps) {
     !profile.template_demo &&
     opened &&
     lightbox === null &&
-    !videoOpen &&
     (!!profile.guest_id || (profile.guest_link_strict === false && !!profile.guest_slug)) &&
     !!profile.wedding_profile_id
 
@@ -1082,18 +1258,15 @@ export default function AdatMandailing(profile: TemplateProps) {
   useReveal(opened, rootRef)
 
   useEffect(() => {
-    if (lightbox === null && !videoOpen) return
+    if (lightbox === null) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setLightbox(null)
-        setVideoOpen(false)
-      }
-      if (lightbox !== null && event.key === "ArrowRight") stepLightbox(1)
-      if (lightbox !== null && event.key === "ArrowLeft") stepLightbox(-1)
+      if (event.key === "Escape") setLightbox(null)
+      if (event.key === "ArrowRight") stepLightbox(1)
+      if (event.key === "ArrowLeft") stepLightbox(-1)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [lightbox, videoOpen, stepLightbox])
+  }, [lightbox, stepLightbox])
 
   const people = [
     {
@@ -1199,7 +1372,7 @@ export default function AdatMandailing(profile: TemplateProps) {
             <Orn kind="hang" src={AM_ART.umbrella} origin="50% 0%" loop="md-hang 9s" style={{ left: -26, bottom: 96, width: 92, opacity: 0.92 }} />
             <Orn kind="sway" src={AM_ART.betelSpray} origin="0% 100%" loop="md-sway 12s" rotate={-10} style={{ right: -70, bottom: 74, width: 190 }} />
           </Scene>
-          <div style={{ position: "relative", zIndex: 2, padding: "84px 24px 78px" }}>
+          <div style={{ position: "relative", zIndex: 2, padding: "44px 24px 118px" }}>
             <div className="inv-enter" data-delay="1">
               <Plaque width={226}>
                 <span style={{ ...amCaps(10.5, 0.24, AM.redInk), whiteSpace: "nowrap" }}>{coverKicker}</span>
@@ -1588,7 +1761,7 @@ export default function AdatMandailing(profile: TemplateProps) {
                   {stories.map((story, index) => {
                     const right = index % 2 === 1
                     const hasPhoto = !!story.imageUrl
-                    const pill = story.year || pad2(index + 1)
+                    const pill = storyWhenLabel(story.year, lang) || pad2(index + 1)
                     return (
                       <div key={`${story.title || "story"}-${index}`} data-story-row style={{ position: "relative", [right ? "paddingLeft" : "paddingRight"]: 50 }}>
                         <span
@@ -1809,38 +1982,15 @@ export default function AdatMandailing(profile: TemplateProps) {
               </div>
               <div data-reveal className="md-print" style={{ marginTop: 26 }}>
                 <PrintFrame width="100%" tilt={-1} hold="corners" lip={9}>
-                  <button
-                    type="button"
-                    onClick={() => setVideoOpen(true)}
-                    aria-label={t("playFilm", lang)}
-                    style={{ position: "relative", display: "block", width: "100%", aspectRatio: "16 / 10", padding: 0, border: "none", background: "none", cursor: "pointer" }}
-                  >
-                    <Photo src={videoPoster} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-                    <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "rgba(46,26,20,.18)" }} />
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        position: "absolute",
-                        left: "50%",
-                        top: "50%",
-                        width: 62,
-                        height: 62,
-                        marginLeft: -31,
-                        marginTop: -31,
-                        borderRadius: 999,
-                        background: "rgba(255,249,239,.96)",
-                        border: `2px solid ${AM.red}`,
-                        boxShadow: "0 4px 14px rgba(46,26,20,.28)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <svg viewBox="0 0 24 24" width="24" height="24" fill={AM.red}>
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
-                    </span>
-                  </button>
+                  <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 10", overflow: "clip", background: "#000" }}>
+                    <InlineFilm
+                      src={film.src}
+                      kind={film.kind}
+                      poster={videoPoster}
+                      title={videoTitle}
+                      youtubeId={youtubeIdOf(film.src)}
+                    />
+                  </div>
                 </PrintFrame>
               </div>
             </Band>
@@ -2102,35 +2252,6 @@ export default function AdatMandailing(profile: TemplateProps) {
         </div>
       )}
 
-      {videoOpen && film && (
-        <div
-          className="am-viewer"
-          role="dialog"
-          aria-modal="true"
-          aria-label={videoTitle}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setVideoOpen(false)
-          }}
-        >
-          <div className="am-viewer__player">
-            {film.kind === "file" ? (
-              <video src={film.src} controls autoPlay playsInline />
-            ) : (
-              <iframe
-                src={film.src}
-                title={videoTitle}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            )}
-          </div>
-          <button type="button" className="am-viewer__close" onClick={() => setVideoOpen(false)} aria-label={t("close", lang)}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </div>
-      )}
     </div>
   )
 }
