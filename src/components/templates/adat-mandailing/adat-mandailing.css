@@ -121,28 +121,41 @@
   letter-spacing: .08em;
 }
 
-/* ── Music toggle ────────────────────────────────────────────────── */
-.adat-mandailing-root .am-music {
-  position: fixed;
-  right: 16px;
-  bottom: 18px;
-  z-index: 70;
+/* ── Music toggle (reference: sticky top-right dark circle, equalizer bars) ── */
+.adat-mandailing-root .am-music-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border-radius: 999px;
-  border: 2px solid #A3211C;
-  background: #FFF9EF;
-  color: #951C17;
-  box-shadow: inset 0 0 0 2px #FFF9EF, inset 0 0 0 3.2px #E9C877, 0 4px 14px rgba(46, 26, 20, .28);
+  border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(0, 0, 0, .45);
+  color: #fff;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: background-color .2s ease;
   cursor: pointer;
 }
-.adat-mandailing-root .am-music__disc { display: block; animation: md-spin 4.5s linear infinite; animation-play-state: paused; }
-.adat-mandailing-root .am-music.is-playing .am-music__disc { animation-play-state: running; }
-@keyframes md-spin { to { transform: rotate(360deg); } }
+.adat-mandailing-root .am-music-btn:hover { background: rgba(0, 0, 0, .6); }
+.adat-mandailing-root .am-eq {
+  display: block;
+  width: 3px;
+  height: 13px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: am-eq-bounce .9s ease-in-out infinite;
+}
+.adat-mandailing-root .am-eq-2 { animation-delay: .18s; }
+.adat-mandailing-root .am-eq-3 { animation-delay: .36s; }
+@keyframes am-eq-bounce {
+  0%, to { transform: scaleY(.35); }
+  50% { transform: scaleY(1); }
+}
 
 /* ── Footer (Aksaraa badge + legal line) ─────────────────────────── */
 .adat-mandailing-root .am-footer {
@@ -233,6 +246,6 @@
     clip-path: none !important;
     transition: none !important;
   }
-  .adat-mandailing-root .am-music__disc { animation: none !important; }
+  .adat-mandailing-root .am-eq { animation: none !important; transform: scaleY(.7); }
   .adat-mandailing-root .am-route path { stroke-dashoffset: 0 !important; }
 }
