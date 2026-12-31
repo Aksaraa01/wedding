@@ -77,8 +77,9 @@ of a few bands changed (both documented below).
 | 7 | Countdown | `countdown` | red band: calendar, live timer, drum, calendar button | red (ref) |
 | 8 | Love story | `story` | story band: zig-zag route + alternating slap cards | ivory (ref) |
 | 9 | Rundown | `rundown` | **ADDED** in the reference card language | **blush** |
-| 10 | Gallery | `gallery` | gallery band: rows of 3 with arch/round tiles, lightbox | **ivory** (ref blush) |
-| 11 | Video | `video` | **ADDED** in the reference print-frame + play medallion language | **blush** |
+| 10 | Gallery | `gallery` | gallery band: rows of 3 with arch/round tiles, lightbox; landscape photos keep natural ratio (fit contain) | **ivory** (ref blush) |
+| 10b | Kutipan (moved below Galeri) | `kutipan` | reference quote band (framed photo + quote card) — moved out of Kalimat Pembuka on review | blush |
+| 11 | Video | `video` | **ADDED** in the reference print-frame language; inline autoplay on view | **blush** |
 | 12 | Wedding gift | `gift` | gift band: gift art, bank cards + copy, address slap card, note | ivory (ref) |
 | 13 | Dress code | `dressCode` | dress band: bulang + ampu, colour swatches | blush (ref) |
 | 14 | Wishes | `rsvp` | RSVP & Ucapan band → wishes card + tortor + paginated feed | **ivory** (ref blush) |
@@ -103,13 +104,14 @@ rhythm. No artwork, card or ornament was redrawn.
 | 1 | Cover | `cover_photos[0]`, bride/groom nicknames, `estimated_wedding_date`/first session date, `guest_name` | always | photo absent ⇒ `couple.webp` illustration; 0 dates ⇒ date row hides | `tc.cover_kicker`, `tc.cover_guest_label`, `tc.open_button`; guest fallback `t("honoredGuest")` | `inv-settle` + `.inv-enter[data-delay 1..6]` (0.25–1.55 s); content block raised 40px (padding 44px top / 118px bottom) per review |
 | 2 | Opening video | — | **omitted** (reference not opened by film) | — | — | — |
 | 3 | Welcome | names, event date, `sessions[0].venue`, city derived from `sessions[0].address` | always (part of the opened invitation) | missing venue/city each hide cleanly | `tc.cover_kicker`; plaque + date/venue from profile | splash `md-float` + `md-open-drop/rise/write/pop` choreography on open + `md-sway` spray |
-| 4 | Kalimat pembuka | `opening_title`, `opening_description`, `quote_text`, `quote_source`, `cover_photos[1]` (fallback gallery[0]) | `hasQuote` = any copy or photo | no copy/photo ⇒ section hidden; photo absent ⇒ tighter card padding | profile columns | `md-print`/`md-card` reveal + corner flowers (`md-flower`) |
+| 4 | Kalimat pembuka | `opening_title`, `opening_description` | `hasOpening` = any copy | empty ⇒ section hidden | profile columns | `md-card` reveal + corner flowers (`md-flower`) |
 | 5 | Mempelai | `bride_*` / `groom_*` names, parents, Instagram, photos | always when any name/photo exists | photo absent ⇒ `bride.webp`/`groom.webp` illustration figure; 1 portrait still shows the `&` row; IG hides when empty | profile columns; `tc.mempelai_title`, `tc.mempelai_intro` | `md-print` left/right + `md-amp`; figure `md-figure` sway |
 | 6 | Event | `sessions[]` (name, date, time, venue, address, maps_url) | always; hides when no sessions | 1 event ⇒ one centred card, no stretched pair; missing time/maps hides row/button | profile `sessions`; `tc.events_title`, `tc.maps_label` | `md-head` write/draw + alternating `md-card` left/right; floating corner flowers |
 | 7 | Countdown | `estimated_wedding_date` or first session date; `calendar.webp` | hides when no date | date passed ⇒ `overText` replaces the 4 cells; live timer ticks 1 s, SSR shows `–` | profile date; `tc.countdown_kicker/title/days/hours/minutes/seconds/save_date_note/save_date_label` | red band `md-print` corners + `md-ink` calendar + `md-cell` 3D turn + `md-drum` beat + hanging umbrella |
 | 8 | Love story | `stories[]` (title, description, image_url, optional year) | `feature_gates.story !== false` **and** `story_visible !== false`; empty ⇒ hidden | row 1 photo left / row 2 right; text-only row keeps full width; pill = `year` (YYYY-MM formatted to month-year, else as typed) else `01…` | profile stories; `tc.love_story_title` | reference route: dotted gold step path (`stroke-dasharray: 2 6`), red ink drawn progressively from viewport centre while scrolling, flower tip rides the ink via `getPointAtLength`, diamonds get `data-story-passed` once ink passes; `.md-print`/`.md-slap` reveals |
 | 9 | Rundown | `rundown[]` (time, description) | `rundown_visible !== false`; empty ⇒ hidden | any number of rows, dashed separators between | profile rundown; `tc.rundown_title` | `md-card` + tape + per-row reveal stagger |
-| 10 | Gallery | `gallery_photos[]` | empty ⇒ hidden | rows of 3: 1 remaining ⇒ centred 56% tile; 2 remaining ⇒ 48% pair; last row of 1 ⇒ one full print; lightbox handles 1 photo (no arrows) | profile gallery; `tc.gallery_title`, `tc.gallery_intro`; hashtag from `display_name` | `md-print`/`md-tile` reveals (perspective turn), flower corner sway; lightbox Esc/←/→ |
+| 10 | Gallery | `gallery_photos[]` | empty ⇒ hidden | rows of 3: 1 remaining ⇒ centred 56% tile; 2 remaining ⇒ 48% pair; last row of 1 ⇒ one full print; **landscape photo (naturalWidth > naturalHeight) ⇒ natural aspect ratio + `object-fit: contain` on its print/tile (rounded tile instead of arch) so it is never cropped**; lightbox handles 1 photo (no arrows) | profile gallery; `tc.gallery_title`, `tc.gallery_intro`; hashtag from `display_name` | `md-print`/`md-tile` reveals (perspective turn), flower corner sway; lightbox Esc/←/→ |
+| 10b | Kutipan | `quote_text`, `quote_source`, `cover_photos[1]` (fallback gallery[0]) | `hasKutipan` = quote text or source | no quote copy ⇒ hidden; photo absent ⇒ tighter card padding | profile columns | `md-print`/`md-card` reveal + corner flowers (`md-flower`) |
 | 11 | Video | `video_url` (YouTube/Vimeo embed or direct file) | `feature_gates.video !== false` **and** `video_section_visible !== false` **and** URL non-empty | YouTube ⇒ shared `AutoplayYouTube` (poster until mounted); direct file ⇒ `<video controls muted loop playsInline>` with quote/cover poster; other embed ⇒ lazy iframe after in view | profile `video_url`; `tc.video_title`, `tc.video_intro` | inline autoplay muted when the frame enters the viewport, pause when it leaves (`playOnView` for YouTube, IntersectionObserver 0.35 for file/embed); no click-to-open modal |
 | 12 | Wedding gift | `gift_accounts[]`, `gift_address`, `gift_address_name` | `gift_section_visible !== false`; address additionally needs `feature_gates.gift_address !== false`; empty ⇒ hidden | accounts only ⇒ no address card; address only ⇒ no account cards; any count of accounts | profile columns; `tc.gift_intro_title`, `tc.gift_intro_description`, `tc.gift_address_title`, `tc.copy_account_button`, `tc.gift_note` | `md-ink` gift art + alternating `md-card` reveals; copy label flips to `t("copied")` 2.2 s via `copyPlainText` |
 | 13 | Dress code | `dresscode.title/description/colors[]` | `dresscode_visible !== false` and (title/description/colors non-empty) | 0 colors ⇒ no swatch card; colours accept `{hex}` objects or string hex | profile dresscode (falls back to `tc.dresscode_title`, `tc.dresscode_intro`) | `md-pair` bulang + ampu floats; `md-swatches` slide-in |
@@ -133,9 +135,10 @@ rhythm. No artwork, card or ornament was redrawn.
    band pairings kept (see §2).
 4. **Band tone alternation** — four existing bands swap ivory↔blush to keep
    the reference's paper rhythm after reordering (see §2 note).
-5. **Quote inside Kalimat pembuka** — `quote_text`/`quote_source` are part of
-   the opening band's quote card (a single section, #4) so the couple's verse
-   remains visible without adding a 17th section.
+5. **Kutipan is its own band below Galeri** — review on 31 Dec 2026 asked to
+   move the quote below the gallery. `quote_text`/`quote_source` + the Kutipan
+   cover photo now render in a `kutipan` band immediately after Gallery (before
+   Video); Kalimat Pembuka (#4) keeps only `opening_title`/`opening_description`.
 6. **Cover slots are semantic** — 3 slots: `Sampul` (`cover_photos[0]`),
    `Kutipan` (`cover_photos[1]`, reused by the countdown print like the
    reference reuses its `image-3`), `Closing` (`cover_photos[2]`). Fallbacks:
@@ -145,11 +148,18 @@ rhythm. No artwork, card or ornament was redrawn.
    (attendance, phone, pax) is replaced by the shared `InvitationOverlay`
    (rendered by the template, suppressed in `preview_mode`/`template_demo`).
    The wishes half is `Wishes.tsx` with pagination (10/page).
-8. **Music** — reference autoplays its own track at `startAt: 7`; Aksaraa
-   invariants win: `profile.track_url` only (demo falls back to
-   `ASSETS.defaultMusic`), `<audio preload="metadata" data-warm-audio>`
-   activated on the open tap, with a fixed red-gold music button (same design
-   language). No reference MP3 is vendored.
+8. **Music — same track + player as the reference** — the reference track
+   (`Dua Sejoli Sipaingot Pernikahan`, 409 s, 192 kbps, 9.8 MB, with 7.25 s of
+   leading silence that the reference's `startAt: 7` skips) is vendored
+   locally as `/templates/adat-mandailing/music.m4a` (leading silence trimmed,
+   27 kbps AAC mono, 402 s, 1.41 MB — gateway/repo size budget). The template
+   default uses that track whenever the profile has no own track (or passes
+   the platform fallback `ASSETS.defaultMusic`); a couple's own `track_url`
+   still wins. Player matches the reference: sticky top-right 40px dark circle
+   (`rgba(0,0,0,.45)`), 3 animated equalizer bars while playing, music-note SVG
+   when paused, aria Putar/Jeda musik, `loop`, starts on the open tap with
+   `preload="metadata" data-warm-audio` (Aksaraa performance invariant).
+   The RSVP dock uses `anchor="bottom"` since the music button is top-right.
 9. **Reference data never shipped** — names, parents, venues, addresses,
    stories, gallery photos, bank accounts, phone numbers and quotes in the
    reference payload are replaced by `profile` fields; demo uses Aksaraa's
@@ -312,3 +322,41 @@ headless (390×844) on the demo preview and the `fikri-diana` couple link:
   player playing (pause icon + red progress bar). Real couple `/w/fikri-diana`
   also mounts the iframe. No console errors, no failed requests, section
   order and all other sections unchanged, no horizontal overflow.
+
+## 9. Review revision 2 — 31 Dec 2026
+
+PRs #42 (`quote below gallery, landscape fit, single-line titles`), #43
+(`reference music player and track default`) and #44 (`vendor reference music
+track`) merged; staging deploy run `52920549619` (commit `ceb576e`) succeeded
+and was re-tested with Chrome headless at 390×844 on the demo preview and the
+`fikri-diana` couple link:
+
+- **Kutipan below Galeri:** section order is now
+  `welcome → opening → couple → events → countdown → story → rundown → gallery
+  → quote → video → gift → dresscode → wishes → inviting → closing` (+ cover);
+  opening band no longer contains the verse (`openingHasVerse: false`), quote
+  band contains `quote_text` + `QS. Ar-Rum: 21` (`quoteHasVerse: true`) and
+  sits immediately after gallery (verified on demo and real couple).
+- **Landscape gallery uncropped:** gallery photos are 1536×1024 (3:2). After
+  natural-size probe, every gallery photo renders with
+  `object-fit: contain`, box ratio **1.47** vs natural **1.50** (photo print
+  268 wide + rounded tiles; no arch clip on landscape); portrait/square keep
+  the original reference treatment (4:5 / 1:1 cover). Screenshot QA confirms
+  the whole 3:2 photo is visible inside the red frame and rounded tiles.
+- **Single-line headings:** new `FitLine` auto-fits the font size to keep one
+  line. Verified all section `h2` have `lines: 1` on demo EN and real couple
+  ID: `Mempelai Berbahagia` (38→35px), `Menuju Hari Bahagia` (38→34px), all
+  others unchanged 36–38px; mempelai short/full names also 1 line. Long intro
+  paragraph and parent lines remain normal wrapping copy.
+- **Music reference match:** vendored `public/templates/adat-mandailing/music.m4a`
+  (`audio/mp4`, 1,414,034 B, 402 s, 27 kbps AAC mono, leading 7.25 s silence
+  trimmed = reference `startAt: 7`). Demo and real couple both load
+  `/templates/adat-mandailing/music.m4a`, `loop: true`, `preload: metadata`,
+  autoplay on the open tap (`paused: false`, `currentTime` advances,
+  duration 402 s). Button is a sticky top-right 40×40 dark circle
+  (`rgba(0,0,0,.45)`, radius 999px) at `[338,12]`, with 3 `.am-eq` bars while
+  playing; clicking pauses (`paused: true`, equalizer removed, music-note SVG,
+  aria `Play music`), clicking again resumes (`paused: false`, 3 bars, aria
+  `Pause music`). After full scroll the button stays pinned at `y: 12`.
+  RSVP dock now sits at the bottom (`y: 772` of 844). No console errors, no
+  failed requests, no horizontal overflow.
