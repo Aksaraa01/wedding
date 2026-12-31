@@ -28,6 +28,13 @@ export const AM_ART = {
   couple: `${base}/couple.webp`,
 } as const
 
+// Same track as the reference invitation ("Dua Sejoli Sipaingot Pernikahan").
+// The original 6:49 MP3 has 7.25s of leading silence (the reference's
+// `startAt: 7` skips it); our vendored copy trims that silence and is encoded
+// as 27 kbps AAC mono (1.41 MB) so it fits the repo/gateway media budget.
+// Couples who pick their own Aksaraa track keep their own track_url.
+export const AM_MUSIC = `${base}/music.m4a`
+
 // Intrinsic ratios used to reserve boxes (prevents layout shift and keeps the
 // proportion of the frame/plaque art at every width).
 export const AM_RATIO = {

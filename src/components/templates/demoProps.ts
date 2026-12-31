@@ -4685,6 +4685,7 @@ DEMO_PROPS_BY_CODE["adat-mandailing"] = {
   ],
   gallery_photos: [...DE_GALLERY],
   video_url: "https://youtu.be/-ARVwU58l7A",
+  track_url: "/templates/adat-mandailing/music.m4a",
   dresscode: {
     title: "Dress Code",
     description: "We would be delighted if you dressed in shades of red, gold or ivory.",
