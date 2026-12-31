@@ -1330,6 +1330,8 @@
   width: 100%;
   height: auto;
   object-fit: contain;
+  /* Warm placeholder under the mat while a lazy photo is still loading. */
+  background: #ece5da;
 }
 
 .lc-story__label {

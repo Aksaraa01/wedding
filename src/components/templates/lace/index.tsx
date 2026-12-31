@@ -1107,7 +1107,7 @@ export default function Lace(profile: TemplateProps) {
                     )}
                     {story.image_url && (
                       <figure className="lc-story__photo">
-                        <img src={story.image_url} alt="" loading="lazy" />
+                        <img src={story.image_url} alt="" loading="lazy" decoding="async" />
                       </figure>
                     )}
                     <div className="lc-story__text">
