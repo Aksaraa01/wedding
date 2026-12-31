@@ -1327,11 +1327,13 @@
     0 16px 34px rgba(81, 31, 43, 0.07);
 }
 
+/* Native ratio from the editor upload: a landscape photo renders landscape
+   and a portrait photo renders portrait — no forced frame or cropping. */
 .lc-story__photo img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
 }
 
 .lc-story__label {
@@ -1673,20 +1675,6 @@
   font-size: 15px;
   letter-spacing: 0.08em;
   color: var(--lc-ink);
-}
-
-/* Small caps lead-in directly above the recipient name. */
-.lc-gift__send {
-  margin: 0 0 2px;
-  font-family: var(--lc-sans);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--lc-muted);
-}
-
-.lc-account__inner .lc-gift__send {
-  margin-top: 10px;
 }
 
 .lc-account__name {
