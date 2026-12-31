@@ -736,12 +736,16 @@
 .lc-person__name.is-fit-3 { font-size: clamp(18px, 5.2vw, 26px); }
 
 /* Long names (fit tiers) sit 10px from the left edge and 20px from the
-   right, asymmetric against the base 10px/10px inset. */
+   right, asymmetric against the base 10px/10px inset. The asymmetric
+   padding alone would centre the text 5px left of the card centre, so a
+   10px text-indent (half-shifted by centre alignment) puts the single-line
+   name back exactly in the middle while the padding stays 10/20. */
 .lc-person__name.is-fit-1,
 .lc-person__name.is-fit-2,
 .lc-person__name.is-fit-3 {
   padding-left: 10px;
   padding-right: 20px;
+  text-indent: 10px;
 }
 
 .lc-person__parents {
