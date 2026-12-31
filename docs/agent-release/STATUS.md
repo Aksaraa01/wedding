@@ -99,22 +99,22 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   Prod `9ffe797e` -> `41cffd75`, build `HmM3ILa-rq4wrFlBKrFlB`, prod deploy
   run `52577323629` owner-approved + success, live couple page verified at
   390px (all tiles 328px wide; portrait 0.668 ratio, landscape 1.498).
-- **Lace PR #39 staging verified** (2026-12-31, **staging only — not released
-  to prod**): fit-tier long couple names centred at their 10px/20px padding
-  (10px text-indent compensation) with measured autofit (`PersonName`).
-  Staging deploy run `52912836384` success at `14b56a8` (build
-  `RnzuyBAYbQ6AmmuRmyb33`), health/env ok and smoke 56 templates OK; current
-  staging tip `28419a7` (run `52914395807`, build `NPN8wgTT-FSMJx3C_O0Jm`)
-  includes PR #39 plus PR #40. Owner UI review on live staging Lace preview
-  (`wedding-stg.aksaraa.com/templates/lace/preview`) at 390×844 and 1280×900:
-  short names unchanged (39px, base 10/10 padding, centre offset 0px);
-  tier1/2/3 long names (17/28/38 chars) get 10/20 padding + 10px text-indent,
-  measured autofit font-size (mobile 31.2/18.92/13.92px, desktop 31/22px),
-  text centre exactly on card centre (offset 0.00px), text within card with
-  equal 20px gaps, `scrollWidth == clientWidth`, `docScrollWidth` 390, no
-  viewport overflow, zero console errors; served staging chunk
-  `2cuq-tok3c03q.js` contains the `lc-person__name` fit + `ResizeObserver`
-  logic. `verified` entries recorded on `main` for `14b56a8` and `28419a7`.
+- **Lace PR #39 released to prod** (2026-12-31): fit-tier long couple names
+  centred at their 10px/20px padding (10px text-indent compensation) with
+  measured autofit (`PersonName`); CSS prerequisites PRs #31/#37/#38 picked
+  alongside PR #39 (4 product commits, applied cleanly). Staging deploy run
+  `52912836384` success at `14b56a8` (build `RnzuyBAYbQ6AmmuRmyb33`); staging
+  UI verified at 390×844 and 1280×900 (short names unchanged 39px 10/10,
+  centre offset 0px; tier1/2/3 names get 10/20 padding + 10px text-indent,
+  autofit mobile 31.2/18.92/13.92px desktop 31/22px, text centre exactly on
+  card centre 0.00px, no clipping/overflow, zero console errors). Pick ledger
+  on `prod`, prod branch tip `6a92ab7d`; staging prod-branch rehearsal run
+  `52918340480` success (build `2u58oxFTIvRlMsnE0rSNq`, health/env staging @
+  `6a92ab7`, smoke 55 templates OK); prod deploy run `52919554918`
+  owner-approved + success, live `6a92ab7` build `ibkzEUvXSeUPYkPpKiPhi`,
+  health/env prod @ `6a92ab7`, smoke 55 templates OK. Live prod Lace preview
+  verified at 390×844 and 1280×900 (same metrics; prod chunks
+  `3d47ij577832d.js` + `2iq3dgkeawl9u.css` carry the fix); `/api/health` ok.
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
@@ -354,6 +354,16 @@ On `main` `f7ab141a`:
   `B6kH5LC7Vh0MkYkGvr6oI`). Live prod couple page verified at 390px: all 11
   gallery tiles 328px wide, portrait 328×491 (0.668) and landscape 328×219
   (1.498), object-fit contain. Prod health ok.
+- Lace PR #39 released 2026-12-31: prod `6a92ab7d` (build
+  `ibkzEUvXSeUPYkPpKiPhi`, run `52919554918`, owner-approved) = `41cffd75` +
+  PR #31 (fit-tier padding), PR #37 (10px/20px padding), PR #38 (10px
+  text-indent centring) and PR #39 (`PersonName` measured autofit); pick
+  ledger on `prod`. Staging verified at `14b56a8` (run `52912836384`, build
+  `RnzuyBAYbQ6AmmuRmyb33`) and `28419a7`; staging prod rehearsal run
+  `52918340480` success (build `2u58oxFTIvRlMsnE0rSNq`). Live prod Lace
+  preview verified at 390x844 and 1280x900: short names unchanged, long
+  tier names centred on card centre (0.00px offset) with no clipping; prod
+  health ok.
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),
