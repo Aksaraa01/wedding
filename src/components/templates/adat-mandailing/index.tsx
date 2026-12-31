@@ -491,6 +491,85 @@ function Divider({ width = 210, style, className }: { width?: number; style?: CS
   )
 }
 
+// Single-line title: keeps the reference typeface but shrinks the font only as
+// far as needed to keep the whole heading on one line at any viewport width.
+function FitLine({
+  as = "span",
+  text,
+  size,
+  color = AM.ink,
+  weight = 600,
+  lh = 1.1,
+  className,
+  style,
+  wrapStyle,
+}: {
+  as?: "h2" | "p" | "span"
+  text: string
+  size: number
+  color?: string
+  weight?: number
+  lh?: number
+  className?: string
+  style?: CSSProperties
+  wrapStyle?: CSSProperties
+}) {
+  const wrapRef = useRef<HTMLSpanElement | null>(null)
+  const probeRef = useRef<HTMLSpanElement | null>(null)
+  const [fs, setFs] = useState(size)
+
+  useEffect(() => {
+    const wrap = wrapRef.current
+    const probe = probeRef.current
+    if (!wrap || !probe) return
+    let cancelled = false
+    const measure = () => {
+      if (cancelled) return
+      const avail = wrap.clientWidth
+      const natural = probe.getBoundingClientRect().width
+      if (!avail || !natural) return
+      const fit = Math.min(1, avail / natural)
+      const next = Math.max(Math.floor(size * 0.55), Math.min(size, Math.floor(size * fit)))
+      setFs((current) => (current === next ? current : next))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(wrap)
+    document.fonts?.ready.then(measure).catch(() => {})
+    window.addEventListener("resize", measure)
+    return () => {
+      cancelled = true
+      ro.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [text, size, weight])
+
+  const Tag = as
+  return (
+    <span ref={wrapRef} style={{ display: "block", position: "relative", width: "100%", ...wrapStyle }}>
+      <span
+        ref={probeRef}
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          display: "inline-block",
+          visibility: "hidden",
+          pointerEvents: "none",
+          whiteSpace: "nowrap",
+          ...amScript(size, color, weight, lh),
+        }}
+      >
+        {text}
+      </span>
+      <Tag className={className} style={{ margin: 0, whiteSpace: "nowrap", ...amScript(fs, color, weight, lh), ...style }}>
+        {text}
+      </Tag>
+    </span>
+  )
+}
+
 function Heading({
   value,
   intro,
@@ -530,12 +609,7 @@ function Heading({
             }}
           />
         )}
-        <h2
-          className="md-write"
-          style={{ margin: 0, ...amScript(size, onRed ? AM.creamInk : AM.ink), textWrap: "balance" }}
-        >
-          {value}
-        </h2>
+        <FitLine as="h2" className="md-write" text={value} size={size} color={onRed ? AM.creamInk : AM.ink} lh={1.1} />
         <Divider className="md-draw" />
       </div>
       {intro && (
@@ -561,11 +635,13 @@ function Photo({
   style,
   alt,
   eager,
+  fit = "cover",
 }: {
   src?: string
   style?: CSSProperties
   alt?: string
   eager?: boolean
+  fit?: "cover" | "contain"
 }) {
   if (!src) return <div style={{ ...style, background: AM.placeholder }} />
   return (
@@ -575,7 +651,7 @@ function Photo({
         alt={alt || ""}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        style={{ display: "block", width: "100%", height: "100%", maxWidth: "none", objectFit: "cover" }}
+        style={{ display: "block", width: "100%", height: "100%", maxWidth: "none", objectFit: fit }}
       />
     </div>
   )
@@ -778,6 +854,18 @@ const GALLERY_TILES: { shape: "arch" | "round"; ratio: string; tilt: number }[] 
   { shape: "round", ratio: "1 / 1", tilt: -1.5 },
   { shape: "arch", ratio: "4 / 5", tilt: 1.5 },
 ]
+
+type NaturalSizes = Record<string, { w: number; h: number }>
+
+function isLandscapePhoto(url: string, sizes: NaturalSizes): boolean {
+  const s = sizes[url]
+  return !!s && s.w > s.h
+}
+
+function naturalAspect(url: string, sizes: NaturalSizes): string | undefined {
+  const s = sizes[url]
+  return s ? `${s.w} / ${s.h}` : undefined
+}
 
 // Vertical step route connecting the story dots, mirroring the reference:
 // a dotted gold base, a red ink line drawn progressively from the viewport
@@ -1087,6 +1175,31 @@ export default function AdatMandailing(profile: TemplateProps) {
   const quoteSlot = slots[1] || ""
   const closingSlot = slots[2] || ""
   const gallery = useMemo(() => flattenPhotos(profile.gallery_photos), [profile.gallery_photos])
+  // Natural dimensions drive the gallery orientation branch: landscape photos
+  // are shown whole (natural ratio, contain) instead of being cropped to 4:5.
+  const [naturalSizes, setNaturalSizes] = useState<NaturalSizes>({})
+  useEffect(() => {
+    let cancelled = false
+    const probes: HTMLImageElement[] = []
+    for (const url of gallery) {
+      if (!url) continue
+      const img = new window.Image()
+      img.onload = () => {
+        if (cancelled || !img.naturalWidth || !img.naturalHeight) return
+        setNaturalSizes((prev) => {
+          const cur = prev[url]
+          if (cur && cur.w === img.naturalWidth && cur.h === img.naturalHeight) return prev
+          return { ...prev, [url]: { w: img.naturalWidth, h: img.naturalHeight } }
+        })
+      }
+      img.src = url
+      probes.push(img)
+    }
+    return () => {
+      cancelled = true
+      for (const img of probes) img.onload = null
+    }
+  }, [gallery])
   const quotePhoto = quoteSlot || gallery[0] || ""
   const countdownPhoto = quoteSlot || coverSlot || gallery[0] || ""
   const closingPhoto = closingSlot || gallery[gallery.length - 1] || ""
@@ -1165,7 +1278,8 @@ export default function AdatMandailing(profile: TemplateProps) {
   const film = videoSource(profile.video_url)
   const hasVideo = !!film && gates.video !== false && profile.video_section_visible !== false
 
-  const hasQuote = !!(openingTitle || openingDescription || quoteText || quoteSource || quotePhoto)
+  const hasOpening = !!(openingTitle || openingDescription)
+  const hasKutipan = !!(quoteText || quoteSource)
   const hasCouple = !!(brideFallback || groomFallback || bridePhoto || groomPhoto)
   const hasEvents = events.length > 0
   const hasStory = stories.length > 0
@@ -1476,20 +1590,13 @@ export default function AdatMandailing(profile: TemplateProps) {
             </div>
           </Band>
 
-          {/* 4 — Kalimat pembuka (+ kutipan) */}
-          {hasQuote && (
+          {/* 4 — Kalimat pembuka */}
+          {hasOpening && (
             <Band band="quote" section="opening" tone="blush" n={1} style={{ textAlign: "center" }} scene={<Twinkle side="right" top="56%" n={2} />}>
-              {quotePhoto && (
-                <div data-reveal className="md-print" style={{ position: "relative", zIndex: 2, marginBottom: -30 }}>
-                  <PrintFrame width={212} tilt={2} hold="top">
-                    <Photo src={quotePhoto} style={{ width: "100%", aspectRatio: "1 / 1" }} />
-                  </PrintFrame>
-                </div>
-              )}
               <div
                 data-reveal
                 className="md-card"
-                style={{ position: "relative", ...AM_CARD, padding: quotePhoto ? "58px 24px 40px" : "50px 24px 40px" }}
+                style={{ position: "relative", ...AM_CARD, padding: "50px 24px 40px" }}
               >
                 <span aria-hidden="true" style={{ position: "absolute", left: -14, bottom: -14, width: 56, pointerEvents: "none" }}>
                   <img src={AM_ART.cornerFlower} alt="" draggable={false} className="md-flower" style={{ display: "block", width: "100%", maxWidth: "none", height: "auto" }} />
@@ -1498,21 +1605,17 @@ export default function AdatMandailing(profile: TemplateProps) {
                   <img src={AM_ART.cornerFlower} alt="" draggable={false} className="md-flower" style={{ display: "block", width: "100%", maxWidth: "none", height: "auto" }} />
                 </span>
                 {openingTitle && (
-                  <h2 style={{ margin: quoteText ? "0 0 10px" : "0 0 6px", ...amScript(28, AM.redInk, 600, 1.15), textWrap: "balance" }}>{openingTitle}</h2>
+                  <FitLine
+                    as="h2"
+                    text={openingTitle}
+                    size={28}
+                    color={AM.redInk}
+                    lh={1.15}
+                    wrapStyle={{ marginBottom: openingDescription ? 10 : 0 }}
+                  />
                 )}
                 {openingDescription && (
                   <p style={{ margin: "0 auto", maxWidth: 280, ...amBody(15, AM.inkSoft, 1.75), textWrap: "pretty" }}>{openingDescription}</p>
-                )}
-                {quoteText && (
-                  <>
-                    {(openingTitle || openingDescription) && (
-                      <div style={{ display: "flex", justifyContent: "center", margin: "16px 0 12px" }}>
-                        <DiaGroup />
-                      </div>
-                    )}
-                    <p style={{ margin: "0 auto", maxWidth: 280, ...amBody(15, AM.inkSoft, 1.75), textWrap: "pretty" }}>{quoteText}</p>
-                    {quoteSource && <p style={{ margin: "14px 0 0", ...amScript(24, AM.redInk, 600, 1.1) }}>{quoteSource}</p>}
-                  </>
                 )}
               </div>
             </Band>
@@ -1556,10 +1659,17 @@ export default function AdatMandailing(profile: TemplateProps) {
                   )}
                   <div data-reveal>
                     {person.shortName && (
-                      <p style={{ margin: "14px 0 0", ...amScript(46, AM.ink, 600, 1.05), textWrap: "balance" }}>{person.shortName}</p>
+                      <FitLine as="p" text={person.shortName} size={46} color={AM.ink} lh={1.05} wrapStyle={{ marginTop: 14 }} />
                     )}
                     {person.fullName && (
-                      <p style={{ margin: person.shortName ? "4px 0 0" : "14px 0 0", ...amScript(22, AM.redInk, 600, 1.2), textWrap: "balance" }}>{person.fullName}</p>
+                      <FitLine
+                        as="p"
+                        text={person.fullName}
+                        size={22}
+                        color={AM.redInk}
+                        lh={1.2}
+                        wrapStyle={{ marginTop: person.shortName ? 4 : 14 }}
+                      />
                     )}
                     {person.parents && (
                       <p style={{ margin: "8px auto 0", maxWidth: 300, ...amBody(14.5, AM.inkSoft, 1.65), whiteSpace: "pre-line" }}>{person.parents}</p>
@@ -1886,6 +1996,8 @@ export default function AdatMandailing(profile: TemplateProps) {
               <Heading value={galleryTitle} n={7} />
               {galleryRows.map((row, rowIndex) => {
                 const [first, ...rest] = row
+                const firstLandscape = isLandscapePhoto(first.img, naturalSizes)
+                const firstRatio = firstLandscape ? naturalAspect(first.img, naturalSizes) || "3 / 2" : "4 / 5"
                 return (
                   <div key={rowIndex} style={{ marginTop: rowIndex === 0 ? 30 : 38 }}>
                     <button
@@ -1897,7 +2009,11 @@ export default function AdatMandailing(profile: TemplateProps) {
                       style={{ display: "block", width: "100%", padding: 0, border: "none", background: "none", cursor: "zoom-in" }}
                     >
                       <PrintFrame width={268} tilt={rowIndex % 2 ? 1.5 : -1.5} hold="top" flower>
-                        <Photo src={first.img} style={{ width: "100%", aspectRatio: "4 / 5" }} />
+                        <Photo
+                          src={first.img}
+                          style={{ width: "100%", aspectRatio: firstRatio }}
+                          fit={firstLandscape ? "contain" : "cover"}
+                        />
                       </PrintFrame>
                     </button>
                     {rowIndex === 0 && galleryIntro && (
@@ -1921,7 +2037,13 @@ export default function AdatMandailing(profile: TemplateProps) {
                         }}
                       >
                         {rest.map((cell, cellIndex) => {
-                          const spec = GALLERY_TILES[(rowIndex % 2) * 2 + cellIndex]
+                          const baseSpec = GALLERY_TILES[(rowIndex % 2) * 2 + cellIndex]
+                          const cellLandscape = isLandscapePhoto(cell.img, naturalSizes)
+                          // Landscape tiles keep their natural ratio and use the
+                          // rounded shape (an arch would clip the top corners).
+                          const spec = cellLandscape
+                            ? { shape: "round" as const, ratio: naturalAspect(cell.img, naturalSizes) || "3 / 2", tilt: baseSpec.tilt }
+                            : baseSpec
                           return (
                             <button
                               key={cell.i}
@@ -1953,7 +2075,11 @@ export default function AdatMandailing(profile: TemplateProps) {
                                   boxShadow: `inset 0 0 0 3.6px ${AM.card}, inset 0 0 0 5px ${AM.gold}, 0 8px 18px rgba(46,26,20,.18)`,
                                 }}
                               >
-                                <Photo src={cell.img} style={{ width: "100%", aspectRatio: spec.ratio, borderRadius: GALLERY_SHAPES[spec.shape].inner }} />
+                                <Photo
+                                  src={cell.img}
+                                  style={{ width: "100%", aspectRatio: spec.ratio, borderRadius: GALLERY_SHAPES[spec.shape].inner }}
+                                  fit={cellLandscape ? "contain" : "cover"}
+                                />
                               </span>
                             </button>
                           )
@@ -1970,6 +2096,35 @@ export default function AdatMandailing(profile: TemplateProps) {
                   <DiaGroup />
                 </div>
               )}
+            </Band>
+          )}
+
+          {/* Kutipan — moved below the gallery */}
+          {hasKutipan && (
+            <Band band="kutipan" section="quote" tone="blush" n={8} style={{ textAlign: "center" }} scene={<Twinkle side="right" top="56%" n={3} />}>
+              {quotePhoto && (
+                <div data-reveal className="md-print" style={{ position: "relative", zIndex: 2, marginBottom: -30 }}>
+                  <PrintFrame width={212} tilt={2} hold="top">
+                    <Photo src={quotePhoto} style={{ width: "100%", aspectRatio: "1 / 1" }} />
+                  </PrintFrame>
+                </div>
+              )}
+              <div
+                data-reveal
+                className="md-card"
+                style={{ position: "relative", ...AM_CARD, padding: quotePhoto ? "58px 24px 40px" : "50px 24px 40px" }}
+              >
+                <span aria-hidden="true" style={{ position: "absolute", left: -14, bottom: -14, width: 56, pointerEvents: "none" }}>
+                  <img src={AM_ART.cornerFlower} alt="" draggable={false} className="md-flower" style={{ display: "block", width: "100%", maxWidth: "none", height: "auto" }} />
+                </span>
+                <span aria-hidden="true" style={{ position: "absolute", right: -14, top: -14, width: 56, pointerEvents: "none", rotate: "180deg" }}>
+                  <img src={AM_ART.cornerFlower} alt="" draggable={false} className="md-flower" style={{ display: "block", width: "100%", maxWidth: "none", height: "auto" }} />
+                </span>
+                {quoteText && (
+                  <p style={{ margin: "0 auto", maxWidth: 280, ...amBody(15, AM.inkSoft, 1.75), textWrap: "pretty" }}>{quoteText}</p>
+                )}
+                {quoteSource && <p style={{ margin: "14px 0 0", ...amScript(24, AM.redInk, 600, 1.1) }}>{quoteSource}</p>}
+              </div>
             </Band>
           )}
 
@@ -2157,7 +2312,7 @@ export default function AdatMandailing(profile: TemplateProps) {
               </div>
             )}
             <div data-reveal>
-              <p style={{ margin: "20px 0 0", ...amScript(38, AM.ink, 600, 1.1) }}>{closingTitle}</p>
+              <FitLine as="p" text={closingTitle} size={38} color={AM.ink} lh={1.1} wrapStyle={{ marginTop: 20 }} />
             </div>
             <div data-reveal>
               <p style={{ margin: "12px auto 0", maxWidth: 310, ...amBody(15, AM.inkSoft, 1.7), textWrap: "pretty" }}>{closingMessage}</p>
