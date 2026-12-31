@@ -4654,21 +4654,21 @@ DEMO_PROPS_BY_CODE["adat-mandailing"] = {
   ],
   stories: [
     {
-      year: "2024",
+      year: "2024-02",
       title: "A First Hello",
       description:
         "It began with a borrowed umbrella and a conversation that ran long past the rain. Nothing dramatic — just the quiet feeling that we had met before.",
       image_url: `${DE}/cover-1.webp`,
     },
     {
-      year: "2025",
+      year: "2025-09",
       title: "The Ordinary Days",
       description:
         "Coffee, long walks, and the small rituals that slowly became ours. We learned each other's silences before we ever spoke about forever.",
       image_url: `${DE}/cover-2.webp`,
     },
     {
-      year: "2026",
+      year: "2026-08",
       title: "The Promise",
       description:
         "On a hillside at golden hour, one question and one answer. The rest, we are glad to say, is the day you are here to celebrate with us.",
