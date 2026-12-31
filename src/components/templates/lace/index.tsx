@@ -1247,7 +1247,12 @@ export default function Lace(profile: TemplateProps) {
                                 {account.account_number && (
                                   <p className="lc-account__number">{account.account_number}</p>
                                 )}
-                                {account.account_name && <p className="lc-account__name">{account.account_name}</p>}
+                                {account.account_name && (
+                                  <>
+                                    <p className="lc-gift__send">{t("sendAGift", lang)}</p>
+                                    <p className="lc-account__name">{account.account_name}</p>
+                                  </>
+                                )}
                                 {account.account_number && (
                                   <button
                                     type="button"
@@ -1267,7 +1272,12 @@ export default function Lace(profile: TemplateProps) {
 
                   {giftAddress && (
                     <div className="lc-address">
-                      {profile.gift_address_name && <p className="lc-address__name">{profile.gift_address_name}</p>}
+                      {profile.gift_address_name && (
+                        <>
+                          <p className="lc-gift__send">{t("sendAGift", lang)}</p>
+                          <p className="lc-address__name">{profile.gift_address_name}</p>
+                        </>
+                      )}
                       <p className="lc-address__text">{giftAddress}</p>
                       <button type="button" className="lc-link" onClick={() => copyText(giftAddress)}>
                         Copy address
