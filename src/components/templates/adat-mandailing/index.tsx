@@ -15,6 +15,7 @@ import Wishes, { type WishesCopy } from "./Wishes"
 import {
   AM_ART,
   AM_CALENDAR_INNER,
+  AM_MUSIC,
   AM_PLAQUE_INNER,
   AM_RATIO,
   AM_RED_BAND_SLICE,
@@ -1302,7 +1303,11 @@ export default function AdatMandailing(profile: TemplateProps) {
     return quotePhoto || coverSlot || ""
   }, [film, quotePhoto, coverSlot])
 
-  const trackUrl = profile.track_url || (profile.template_demo ? ASSETS.defaultMusic : "")
+  // Reference track as the template default: used whenever the profile has no
+  // own track (or the platform default fallback). A couple's own track_url
+  // always wins.
+  const rawTrack = (profile.track_url || "").trim()
+  const trackUrl = !rawTrack || rawTrack === ASSETS.defaultMusic ? AM_MUSIC : rawTrack
   const hasTrack = !!trackUrl
 
   const waHref = `https://wa.me/${brandWhatsapp(profile)}?text=${encodeURIComponent(
@@ -1431,22 +1436,6 @@ export default function AdatMandailing(profile: TemplateProps) {
         />
       )}
 
-      {hasTrack && opened && (
-        <button
-          type="button"
-          className={`am-music${playing ? " is-playing" : ""}`}
-          onClick={toggleMusic}
-          aria-label={playing ? t("pauseMusic", lang) : t("playMusic", lang)}
-          aria-pressed={playing}
-        >
-          <svg className="am-music__disc" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
-            <path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21" strokeLinecap="round" />
-          </svg>
-        </button>
-      )}
-
       {/* 1 — Cover gate */}
       {!opened && (
         <section
@@ -1545,6 +1534,33 @@ export default function AdatMandailing(profile: TemplateProps) {
       )}
 
       <div className="am-body" aria-hidden={!opened}>
+          {opened && hasTrack && (
+            <div style={{ position: "sticky", top: 0, zIndex: 30, height: 0 }}>
+              <div style={{ display: "flex", justifyContent: "flex-end", padding: "12px 12px 0" }}>
+                <button
+                  type="button"
+                  className="am-music-btn"
+                  onClick={toggleMusic}
+                  aria-label={playing ? t("pauseMusic", lang) : t("playMusic", lang)}
+                  aria-pressed={playing}
+                >
+                  {playing ? (
+                    <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "flex-end", gap: 3 }}>
+                      <i className="am-eq am-eq-1" />
+                      <i className="am-eq am-eq-2" />
+                      <i className="am-eq am-eq-3" />
+                    </span>
+                  ) : (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M9 18V5l10-2v13" />
+                      <circle cx="6" cy="18" r="3" />
+                      <circle cx="16" cy="16" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
           {/* 3 — Welcome */}
           <Band
             band="splash"
@@ -2368,7 +2384,7 @@ export default function AdatMandailing(profile: TemplateProps) {
           guestRsvpMessage={profile.guest_rsvp_message || undefined}
           rsvpMaxPax={profile.rsvp_max_pax ?? 2}
           qrEnabled={profile.feature_gates?.qr_code_book === true}
-          anchor="center"
+          anchor="bottom"
           language={profile.language}
         />
       )}
