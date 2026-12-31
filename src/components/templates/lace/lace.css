@@ -519,11 +519,13 @@
   text-align: center;
 }
 
-/* The opening block sits 8px from the column edges: this section overrides
-   the shared .lc-wrap gutter (26px), and its children add no padding of
-   their own, so the measured inset stays at exactly 8px on each side. */
+/* The opening block sits 15px from the left column edge and 25px from the
+   right: this section overrides the shared .lc-wrap gutter (26px), and its
+   children add no padding of their own, so the measured insets stay at
+   exactly 15px left / 25px right. */
 .lc-welcome .lc-welcome__body {
-  padding-inline: 8px;
+  padding-left: 15px;
+  padding-right: 25px;
 }
 
 .lc-welcome .lc-band--lead {
@@ -550,7 +552,7 @@
 
 /* Every opening title is forced onto one centred line; longer titles step
    down in size per length tier and are measured to fit the padded line.
-   No padding here: the welcome body's 8px gutter is the only inset. */
+   No padding here: the welcome body's 15px/25px gutter is the only inset. */
 .lc-welcome__title--single {
   max-width: 100%;
   padding-inline: 0;
@@ -564,7 +566,7 @@
 
 .lc-welcome__message {
   margin: 22px auto 0;
-  /* Full width inside the 8px welcome gutter (no padding of its own), so
+  /* Full width inside the welcome gutter (no padding of its own), so
      the opening paragraph spans to the same inset as the title. */
   max-width: none;
   padding-inline: 0;
