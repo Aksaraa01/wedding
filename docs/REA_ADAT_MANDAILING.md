@@ -100,24 +100,24 @@ rhythm. No artwork, card or ornament was redrawn.
 
 | # | Section | Renders from | Gate + toggle | Count / variant branch | Copy source | Motion |
 |---|---|---|---|---|---|---|
-| 1 | Cover | `cover_photos[0]`, bride/groom nicknames, `estimated_wedding_date`/first session date, `guest_name` | always | photo absent ⇒ `couple.webp` illustration; 0 dates ⇒ date row hides | `tc.cover_kicker`, `tc.cover_guest_label`, `tc.open_button`; guest fallback `t("honoredGuest")` | `inv-settle` + `.inv-enter[data-delay 1..6]` (0.25–1.55 s) |
+| 1 | Cover | `cover_photos[0]`, bride/groom nicknames, `estimated_wedding_date`/first session date, `guest_name` | always | photo absent ⇒ `couple.webp` illustration; 0 dates ⇒ date row hides | `tc.cover_kicker`, `tc.cover_guest_label`, `tc.open_button`; guest fallback `t("honoredGuest")` | `inv-settle` + `.inv-enter[data-delay 1..6]` (0.25–1.55 s); content block raised 40px (padding 44px top / 118px bottom) per review |
 | 2 | Opening video | — | **omitted** (reference not opened by film) | — | — | — |
 | 3 | Welcome | names, event date, `sessions[0].venue`, city derived from `sessions[0].address` | always (part of the opened invitation) | missing venue/city each hide cleanly | `tc.cover_kicker`; plaque + date/venue from profile | splash `md-float` + `md-open-drop/rise/write/pop` choreography on open + `md-sway` spray |
 | 4 | Kalimat pembuka | `opening_title`, `opening_description`, `quote_text`, `quote_source`, `cover_photos[1]` (fallback gallery[0]) | `hasQuote` = any copy or photo | no copy/photo ⇒ section hidden; photo absent ⇒ tighter card padding | profile columns | `md-print`/`md-card` reveal + corner flowers (`md-flower`) |
 | 5 | Mempelai | `bride_*` / `groom_*` names, parents, Instagram, photos | always when any name/photo exists | photo absent ⇒ `bride.webp`/`groom.webp` illustration figure; 1 portrait still shows the `&` row; IG hides when empty | profile columns; `tc.mempelai_title`, `tc.mempelai_intro` | `md-print` left/right + `md-amp`; figure `md-figure` sway |
 | 6 | Event | `sessions[]` (name, date, time, venue, address, maps_url) | always; hides when no sessions | 1 event ⇒ one centred card, no stretched pair; missing time/maps hides row/button | profile `sessions`; `tc.events_title`, `tc.maps_label` | `md-head` write/draw + alternating `md-card` left/right; floating corner flowers |
 | 7 | Countdown | `estimated_wedding_date` or first session date; `calendar.webp` | hides when no date | date passed ⇒ `overText` replaces the 4 cells; live timer ticks 1 s, SSR shows `–` | profile date; `tc.countdown_kicker/title/days/hours/minutes/seconds/save_date_note/save_date_label` | red band `md-print` corners + `md-ink` calendar + `md-cell` 3D turn + `md-drum` beat + hanging umbrella |
-| 8 | Love story | `stories[]` (title, description, image_url, optional year) | `feature_gates.story !== false` **and** `story_visible !== false`; empty ⇒ hidden | row 1 photo left / row 2 right; text-only row keeps full width; pill = `year` else `01…` | profile stories; `tc.love_story_title` | step route SVG drawn on view via IntersectionObserver + `.md-print`/`.md-slap` reveals; dot active state |
+| 8 | Love story | `stories[]` (title, description, image_url, optional year) | `feature_gates.story !== false` **and** `story_visible !== false`; empty ⇒ hidden | row 1 photo left / row 2 right; text-only row keeps full width; pill = `year` (YYYY-MM formatted to month-year, else as typed) else `01…` | profile stories; `tc.love_story_title` | reference route: dotted gold step path (`stroke-dasharray: 2 6`), red ink drawn progressively from viewport centre while scrolling, flower tip rides the ink via `getPointAtLength`, diamonds get `data-story-passed` once ink passes; `.md-print`/`.md-slap` reveals |
 | 9 | Rundown | `rundown[]` (time, description) | `rundown_visible !== false`; empty ⇒ hidden | any number of rows, dashed separators between | profile rundown; `tc.rundown_title` | `md-card` + tape + per-row reveal stagger |
 | 10 | Gallery | `gallery_photos[]` | empty ⇒ hidden | rows of 3: 1 remaining ⇒ centred 56% tile; 2 remaining ⇒ 48% pair; last row of 1 ⇒ one full print; lightbox handles 1 photo (no arrows) | profile gallery; `tc.gallery_title`, `tc.gallery_intro`; hashtag from `display_name` | `md-print`/`md-tile` reveals (perspective turn), flower corner sway; lightbox Esc/←/→ |
-| 11 | Video | `video_url` (YouTube/Vimeo embed or direct file) | `feature_gates.video !== false` **and** `video_section_visible !== false` **and** URL non-empty | YouTube ⇒ poster `i.ytimg.com/vi/{id}/hqdefault.jpg`; direct file ⇒ quote/cover poster; modal renders iframe vs `<video controls>` | profile `video_url`; `tc.video_title`, `tc.video_intro`; aria `t("playFilm")` | `md-print` corners + play medallion; modal overlay |
+| 11 | Video | `video_url` (YouTube/Vimeo embed or direct file) | `feature_gates.video !== false` **and** `video_section_visible !== false` **and** URL non-empty | YouTube ⇒ shared `AutoplayYouTube` (poster until mounted); direct file ⇒ `<video controls muted loop playsInline>` with quote/cover poster; other embed ⇒ lazy iframe after in view | profile `video_url`; `tc.video_title`, `tc.video_intro` | inline autoplay muted when the frame enters the viewport, pause when it leaves (`playOnView` for YouTube, IntersectionObserver 0.35 for file/embed); no click-to-open modal |
 | 12 | Wedding gift | `gift_accounts[]`, `gift_address`, `gift_address_name` | `gift_section_visible !== false`; address additionally needs `feature_gates.gift_address !== false`; empty ⇒ hidden | accounts only ⇒ no address card; address only ⇒ no account cards; any count of accounts | profile columns; `tc.gift_intro_title`, `tc.gift_intro_description`, `tc.gift_address_title`, `tc.copy_account_button`, `tc.gift_note` | `md-ink` gift art + alternating `md-card` reveals; copy label flips to `t("copied")` 2.2 s via `copyPlainText` |
 | 13 | Dress code | `dresscode.title/description/colors[]` | `dresscode_visible !== false` and (title/description/colors non-empty) | 0 colors ⇒ no swatch card; colours accept `{hex}` objects or string hex | profile dresscode (falls back to `tc.dresscode_title`, `tc.dresscode_intro`) | `md-pair` bulang + ampu floats; `md-swatches` slide-in |
 | 14 | Wishes | `/api/wishes` approved feed; name + message form | `wish_section_visible !== false` (always when data absent) | demo id ⇒ 12 sample wishes, no POST; 0 wishes ⇒ empty copy; 10/page with prev/next; 409 ⇒ already-sent feedback | `tc.wishes_title/intro/name_label/name_placeholder/message_label/message_placeholder/submit/empty/prev/next/loading`; `wishNameState` name prefill/lock | `Wishes.tsx`: `md-card` tape, `md-dance` tortor, `md-slap` feed cards, reveal observer |
 | 15 | Turut mengundang | `inviting_families[]` | `feature_gates.inviting_families !== false` **and** `inviting_families_visible !== false`; empty ⇒ hidden | any number of families, gold diamond separator between | profile `inviting_families`; `tc.inviting_title` | `md-slap` card + tape + reveal |
 | 16 | Closing | `cover_photos[2]` (fallback gallery last, else `couple.webp`), names, hashtag, event date, `tc.closing_message`, `thanks.webp` | always (default message when empty) | no photo ⇒ `couple.webp` figure; no hashtag/date ⇒ lines hide | profile columns; `tc.closing_title`, `tc.closing_message`; `footerCredit` (organizer brand aware), `t("allRightsReserved")` | `md-print` reveal, `md-draw` divider, `md-foot` circle-reveal thanks, hanging umbrella |
 | — | Dock | `InvitationOverlay` | `!preview_mode && !template_demo && opened && lightbox===null && !videoOpen && (guest_id || flexible guest_slug) && wedding_profile_id` | anchor `center` (music button is bottom-right); QR only by `qr_code_book` gate | overlay component | overlay transition |
-| — | Viewer | gallery photos / video | only while open | 1 photo ⇒ no arrows; closed on Esc/backdrop | aria `t("photoViewer"|"close"|"previousPhoto"|"nextPhoto")` | CSS fade-free, fixed overlay |
+| — | Viewer | gallery photos (lightbox only) | only while lightbox open | 1 photo ⇒ no arrows; closed on Esc/backdrop | aria `t("photoViewer"|"close"|"previousPhoto"|"nextPhoto")` | fixed overlay |
 
 ## 4. Deliberate deviations (approved in plan)
 
@@ -164,6 +164,20 @@ rhythm. No artwork, card or ornament was redrawn.
 12. **`is_active = true` in the migration** — staging needs the row selectable
     so the couple test can use it; `olan` shipped `false` until the owner
     opened it. Publishing to production is the owner's release decision.
+13. **Cover block raised 40px** — review asked for the gate content to sit
+    ~40px higher/centred; the inner padding is now `44px 24px 118px` (was
+    `84px 24px 78px`). Total height is unchanged (no clipping at 390×844).
+14. **Video autoplays inline on view** — review asked for the film to start by
+    itself once its frame is visible; the click-to-open modal was removed.
+    YouTube uses the shared `AutoplayYouTube` with `controls autoplay
+    playOnView` (muted, starts on enter, pauses on leave); direct uploads play
+    and pause on the same intersection; other embeds mount when visible.
+15. **Love story route matches the reference** — dotted gold base line
+    (`stroke-dasharray: 2 6`), red ink progressively drawn from the viewport
+    centre while scrolling, flower tip on `getPointAtLength`, and
+    `data-story-passed` diamonds (solid red + gold border + scale 1.2); the
+    milestone pill also formats `YYYY-MM` to month-year (e.g. `FEBRUARY 2024`)
+    like the reference's `storyWhen`.
 
 ## 5. Files touched
 
@@ -274,3 +288,27 @@ rendered invitation (see state matrix above): every chrome/heading string is
 in the active language, and only couple-typed content keeps its typed
 language. Production was not touched, deployed, or data-changed in this
 session.
+
+## 8. Review revision — 31 Dec 2026
+
+PR #40 (`fix(adat-mandailing): cover center, story route, autoplay video`,
+merged `28419a70`) addressed three review notes; staging deploy run
+`52914395807` (commit `28419a7`) succeeded and was re-tested with Chrome
+headless (390×844) on the demo preview and the `fikri-diana` couple link:
+
+- **Cover centred:** inner padding 84/78 → **44/118**; content moved up 40px
+  (inner box 38..806 in an 844 viewport, button 638..688, no scroll/clipping,
+  `overflowX` false).
+- **Love story:** base route computed `stroke: rgb(200,150,47)` with dotted
+  `stroke-dasharray: 2 6`; red ink offset progressed with scroll
+  `1538.99 → 655.18 → 0`; flower tip transform followed the ink
+  (`translate(335 65) → translate(23 650) → translate(335 1007)`); passed
+  diamonds `1 → 2 → 3`; EN pills render `FEBRUARY 2024 / SEPTEMBER 2025 /
+  AUGUST 2026` (ID couple data updated to `2024-02 / 2025-09 / 2026-08` so the
+  couple link shows `FEBRUARI 2024` etc.).
+- **Video:** frame mounts inline when scrolled into view; YouTube iframe
+  `315×200`, `opacity: 1`, src `youtube.com/embed/-ARVwU58l7A?...autoplay=0&
+  mute=1&loop=1&controls=1...` (IFrame API playOnView); screenshot shows the
+  player playing (pause icon + red progress bar). Real couple `/w/fikri-diana`
+  also mounts the iframe. No console errors, no failed requests, section
+  order and all other sections unchanged, no horizontal overflow.
