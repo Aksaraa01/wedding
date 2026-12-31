@@ -732,13 +732,13 @@
 .lc-person__name.is-fit-2 { font-size: clamp(22px, 6.4vw, 31px); }
 .lc-person__name.is-fit-3 { font-size: clamp(18px, 5.2vw, 26px); }
 
-/* Long names (fit tiers) sit 10px from the left edge and 15px from the
+/* Long names (fit tiers) sit 10px from the left edge and 20px from the
    right, asymmetric against the base 10px/10px inset. */
 .lc-person__name.is-fit-1,
 .lc-person__name.is-fit-2,
 .lc-person__name.is-fit-3 {
   padding-left: 10px;
-  padding-right: 15px;
+  padding-right: 20px;
 }
 
 .lc-person__parents {
