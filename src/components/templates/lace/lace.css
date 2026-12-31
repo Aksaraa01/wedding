@@ -1671,6 +1671,20 @@
   color: var(--lc-ink);
 }
 
+/* Small caps lead-in directly above the recipient name. */
+.lc-gift__send {
+  margin: 0 0 2px;
+  font-family: var(--lc-sans);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lc-muted);
+}
+
+.lc-account__inner .lc-gift__send {
+  margin-top: 10px;
+}
+
 .lc-account__name {
   margin: 5px 0 0;
   font-family: var(--lc-sans);
