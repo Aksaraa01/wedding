@@ -481,15 +481,19 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* Nudged 10px left of centre so the script names sit optically centred
-     in the frame (script capitals carry more visual weight on the right). */
-  transform: translateX(-10px);
   margin: 3cqw 0 0;
   font-family: var(--lc-script);
   font-weight: 400;
   font-size: 15.5cqw;
   line-height: 0.98;
   color: var(--lc-ink);
+}
+
+/* Only the script names are nudged 10px left so they sit optically centred in
+   the frame (script capitals carry more visual weight on the right); the
+   ampersand stays on the frame's centre line. */
+.lc-cover__names > span {
+  transform: translateX(-10px);
 }
 
 .lc-cover__names em {
