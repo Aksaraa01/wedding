@@ -213,6 +213,14 @@ closed-cover intro, not from idle oscillation alone. Both layers are ported:
       broken images, opening-video streams on open, wishes feed loaded, guest
       `?to=Budi%20%26%20Ani` resolved and RSVP dock rendered (QR chip hidden
       because `qr_code_book` gate is false on this profile)
+- [x] reference alignment round 2 (PR #66, staging deploy run `53295779483`
+      success at `11e222a`): cover staggered entrance, auto-playing #11 video
+      (two embed iframes with autoplay=1&mute=1), Welcome quote move with
+      "Dengan penuh rasa syukur" gone from the staging page, Kalimat Pembuka
+      title/description only, dresscode reference palette + single "Busana
+      Acara" heading, both events Grand Ballroom Hotel Majapahit / 09.00-11.00
+      & 19.00-22.00 WIB, closing centered medallion seam + floral ring + footer
+      after the bottom bouquet; zero console errors/broken images/overflow
 - [ ] `npm run check:bilingual` on staging couple with staging env/profile
       (not run on team device; local ID default state and staging couple ID
       copy were checked separately)
