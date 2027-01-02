@@ -52,6 +52,9 @@
   --font-robotomono: 'Roboto Mono', sans-serif;
   --font-prata: 'Prata', serif;
   --font-quicksand: 'Quicksand', sans-serif;
+  --font-montecarlo: 'MonteCarlo', cursive;
+  --font-caudex: 'Caudex', serif;
+  --font-amiri: 'Amiri', serif;
 }
 @font-face {
   font-family: 'Inter';
@@ -1354,4 +1357,53 @@
   font-weight: 700;
   font-display: swap;
   src: url('/fonts/quicksand-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'MonteCarlo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/montecarlo-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caudex';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/caudex-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caudex';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/caudex-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caudex';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/caudex-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caudex';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/caudex-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/amiri-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/amiri-700.woff2') format('woff2');
 }

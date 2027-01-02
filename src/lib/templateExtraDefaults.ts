@@ -3677,6 +3677,236 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Ucapan & Doa"
     }
   },
+  "pink-velvet": {
+    "cover_kicker": {
+      "en": "The Wedding of",
+      "id": "Pernikahan Kami"
+    },
+    "cover_guest_label": {
+      "en": "Dear,",
+      "id": "Kepada Yth."
+    },
+    "open_button": {
+      "en": "Open Invitation",
+      "id": "Buka Undangan"
+    },
+    "opening_video_kicker": {
+      "en": "Opening Film",
+      "id": "Film Pembuka"
+    },
+    "opening_video_title": {
+      "en": "A Glimpse of Us",
+      "id": "Sepenggal Cerita"
+    },
+    "welcome_invite": {
+      "en": "Our Wedding",
+      "id": "Pernikahan Kami"
+    },
+    "welcome_message": {
+      "en": "With hearts full of gratitude, we invite you to share in our happy day.",
+      "id": "Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami."
+    },
+    "opening_kicker": {
+      "en": "A Word of Welcome",
+      "id": "Kalimat Pembuka"
+    },
+    "mempelai_title": {
+      "en": "We Are Getting Married!",
+      "id": "Kami Akan Menikah!"
+    },
+    "mempelai_intro": {
+      "en": "Peace be upon you. By the grace and mercy of God, we invite you to share in the blessing of our wedding:",
+      "id": "Assalamualaikum Warahmatullahi Wabarakatuh. Maha Suci Allah yang telah menciptakan makhluk-Nya berpasang-pasangan. Ya Allah semoga ridho-Mu tercurah mengiringi pernikahan kami:"
+    },
+    "events_intro": {
+      "en": "By the grace and mercy of God, we invite you to attend the celebration of our wedding:",
+      "id": "Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:"
+    },
+    "event_date_label": {
+      "en": "God willing, it will be held on:",
+      "id": "Insya Allah akan dilaksanakan pada:"
+    },
+    "maps_label": {
+      "en": "View Maps",
+      "id": "Lihat Lokasi"
+    },
+    "countdown_title": {
+      "en": "Save the Date",
+      "id": "Simpan Tanggal"
+    },
+    "countdown_days": {
+      "en": "Days",
+      "id": "Hari"
+    },
+    "countdown_hours": {
+      "en": "Hours",
+      "id": "Jam"
+    },
+    "countdown_minutes": {
+      "en": "Minutes",
+      "id": "Menit"
+    },
+    "countdown_seconds": {
+      "en": "Seconds",
+      "id": "Detik"
+    },
+    "save_date_label": {
+      "en": "Add to Calendar",
+      "id": "Tambah ke Kalender"
+    },
+    "prayer_title": {
+      "en": "Prayer for the Couple",
+      "id": "Doa Pengantin"
+    },
+    "prayer_arabic": {
+      "en": "بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+      "id": "بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ"
+    },
+    "prayer_translation": {
+      "en": "May Allah bless you, bless what is entrusted to you, and bring you both together in goodness.",
+      "id": "Semoga Allah memberkahimu dan memberkahi apa yang menjadi tanggung jawabmu, serta menyatukan kalian berdua dalam kebaikan."
+    },
+    "prayer_source": {
+      "en": "(HR. Abu Dawud no. 2130)",
+      "id": "(HR. Abu Dawud no. 2130)"
+    },
+    "love_story_title": {
+      "en": "Love Story",
+      "id": "Cerita Cinta"
+    },
+    "rundown_title": {
+      "en": "Rundown",
+      "id": "Susunan Acara"
+    },
+    "rundown_intro": {
+      "en": "Here is the order of our celebration.",
+      "id": "Berikut urutan acara di hari bahagia kami."
+    },
+    "gallery_title": {
+      "en": "Our Gallery",
+      "id": "Galeri Kenangan"
+    },
+    "video_title": {
+      "en": "Our Film",
+      "id": "Film Kami"
+    },
+    "video_caption": {
+      "en": "Moments we keep forever.",
+      "id": "Momen yang kami simpan selamanya."
+    },
+    "video_cta": {
+      "en": "Watch the Film",
+      "id": "Tonton Film"
+    },
+    "gift_intro_title": {
+      "en": "Wedding Gift",
+      "id": "Hadiah Pernikahan"
+    },
+    "gift_intro_description": {
+      "en": "Your blessing and presence are a gift to us. If giving is how you express your kindness, we will gladly receive it to complete our happiness.",
+      "id": "Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, kami akan senang hati menerimanya yang tentu akan semakin melengkapi kebahagiaan kami."
+    },
+    "gift_show_accounts": {
+      "en": "View Accounts",
+      "id": "Lihat Rekening"
+    },
+    "gift_hide_accounts": {
+      "en": "Close",
+      "id": "Tutup"
+    },
+    "gift_account_label": {
+      "en": "Account Number",
+      "id": "Nomor Rekening"
+    },
+    "gift_holder_label": {
+      "en": "a.n.",
+      "id": "a.n."
+    },
+    "gift_address_title": {
+      "en": "Send a Gift:",
+      "id": "Kirim Kado:"
+    },
+    "copy_account_button": {
+      "en": "Copy Account Number",
+      "id": "Salin Nomor Rekening"
+    },
+    "copy_address_button": {
+      "en": "Copy Address",
+      "id": "Salin Alamat"
+    },
+    "gift_thanks": {
+      "en": "Thank You",
+      "id": "Terima Kasih"
+    },
+    "dresscode_title": {
+      "en": "Dress Code",
+      "id": "Kode Busana"
+    },
+    "dresscode_intro": {
+      "en": "We would be delighted if you dressed in the following shades.",
+      "id": "Kami akan berbahagia bila Bapak/Ibu berkenan mengenakan busana dengan nuansa berikut."
+    },
+    "wishes_title": {
+      "en": "Wishes",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_intro": {
+      "en": "Share your congratulations and kindest wishes as we begin our new chapter.",
+      "id": "Sampaikan ucapan selamat dan doa terbaik Anda sebagai pengiring langkah baru kami."
+    },
+    "inviting_title": {
+      "en": "With Honor",
+      "id": "Turut Mengundang"
+    },
+    "inviting_intro": {
+      "en": "We also thank the families who extend this invitation alongside us.",
+      "id": "Kami juga menyampaikan terima kasih kepada keluarga yang turut mengundang."
+    },
+    "closing_kicker": {
+      "en": "With Joy,",
+      "id": "Kami Yang Berbahagia,"
+    },
+    "closing_message": {
+      "en": "It is our joy and honour to have you with us. Thank you for your presence, your prayers, and your blessings.",
+      "id": "Merupakan suatu kebahagiaan dan kehormatan bagi kami, apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kami. Atas kehadiran serta doa restu, kami ucapkan terima kasih."
+    },
+    "wishes_name_label": {
+      "en": "Name",
+      "id": "Nama"
+    },
+    "wishes_name_placeholder": {
+      "en": "Your name",
+      "id": "Nama Anda"
+    },
+    "wishes_message_label": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_message_placeholder": {
+      "en": "Write your kindest wishes",
+      "id": "Tulis ucapan terbaik Anda"
+    },
+    "wishes_submit": {
+      "en": "Send",
+      "id": "Kirim"
+    },
+    "wishes_empty": {
+      "en": "No wishes yet. Be the first to leave one.",
+      "id": "Belum ada ucapan. Jadilah yang pertama."
+    },
+    "wishes_loading": {
+      "en": "Loading wishes...",
+      "id": "Memuat ucapan..."
+    },
+    "wishes_prev": {
+      "en": "Previous",
+      "id": "Sebelumnya"
+    },
+    "wishes_next": {
+      "en": "Next",
+      "id": "Berikutnya"
+    }
+  },
   "pixel-paradise": {
     "dresscode_title": {
       "en": "Dress Code",

@@ -4947,3 +4947,166 @@ DEMO_PROPS_BY_CODE["moonlight-sapphire"] = {
       "For the presence and blessing of family and friends, we thank you most sincerely.",
   },
 }
+
+DEMO_PROPS_BY_CODE["pink-velvet"] = {
+  ...DEMO_PROPS_BY_CODE["sandhya"],
+  slug: "demo",
+  language: "en",
+  groom_name: "Albarn",
+  bride_name: "Faye",
+  groom_full_name: "David Albarn",
+  bride_full_name: "Faye Reed",
+  couple_initials: "AF",
+  display_name: "#AlbarnFaye2027",
+  estimated_wedding_date: "2027-06-19",
+  guest_name: "Our Beloved Guest",
+  cover_photos: [`${DE}/cover-1.webp`, `${DE}/cover-3.webp`],
+  groom_photo_url: [`${DE}/groom.webp`],
+  bride_photo_url: [`${DE}/bride.webp`],
+  groom_parents: "Mr. & Mrs. Albarn",
+  bride_parents: "Mr. & Mrs. Reed",
+  groom_instagram: "@wedding.aksaraa",
+  bride_instagram: "@wedding.aksaraa",
+  opening_title: "With All Our Love",
+  opening_description:
+    "With great joy and gratitude, we invite you to share in the beginning of our forever. Your presence and blessings would mean the world to us.",
+  quote_text:
+    "And over all these virtues put on love, which binds them all together in perfect unity.",
+  quote_source: "Colossians 3 : 14",
+  sessions: [
+    {
+      name: "Holy Matrimony",
+      date: "2027-06-19",
+      time: "09.00 - 10.30 WIB",
+      venue: "The Gherkin Hall",
+      address: "Jl. Gatot Subroto No. 59A, Kuningan Timur, Setiabudi, Jakarta Selatan 12950",
+      maps_url: "https://maps.app.goo.gl/9bRvrJZZ1xcZSoqa6",
+    },
+    {
+      name: "Reception",
+      date: "2027-06-19",
+      time: "17.00 - 20.00 WIB",
+      venue: "The Gherkin Hall",
+      address: "Jl. Gatot Subroto No. 59A, Kuningan Timur, Setiabudi, Jakarta Selatan 12950",
+      maps_url: "https://maps.app.goo.gl/UPxWi9HU1w4A9R1j6",
+    },
+  ],
+  stories: [
+    {
+      title: "First Hello",
+      description:
+        "A quiet afternoon in Jakarta, a borrowed umbrella, and a conversation that somehow lasted until the rain stopped.",
+    },
+    {
+      title: "The Proposal",
+      description:
+        "Our families met in Bandung, talked for hours, and chose a good day. Then one very ordinary dinner turned into a promise.",
+    },
+    {
+      title: "Married",
+      description:
+        "Before our families and dearest friends, we begin a new chapter, grateful for every hand that helped write it.",
+    },
+  ],
+  rundown_visible: true,
+  rundown: [
+    { time: "08.30", description: "Guests arrive" },
+    { time: "09.00", description: "Holy matrimony" },
+    { time: "10.30", description: "Family photographs" },
+    { time: "12.00", description: "Lunch and speeches" },
+    { time: "14.00", description: "Farewell and thank you" },
+  ],
+  gallery_photos: [...DE_GALLERY],
+  video_url: "https://youtu.be/-ARVwU58l7A",
+  dresscode: {
+    title: "Blush & Ivory",
+    description:
+      "We would be delighted if you dressed in shades of blush, dusty rose, ivory, or soft sage.",
+    colors: [
+      { hex: "#EBA8B9", name: "Dusty Rose" },
+      { hex: "#FFE3E2", name: "Blush" },
+      { hex: "#F7EDEA", name: "Ivory" },
+      { hex: "#A9B49A", name: "Sage" },
+    ],
+  },
+  gift_accounts: [
+    { provider_name: "Bank Central Asia (BCA)", account_number: "1234567890", account_name: "Faye Reed", type: "bank" },
+    { provider_name: "Bank Mandiri", account_number: "9876543210", account_name: "David Albarn", type: "bank" },
+  ],
+  gift_address: "Jl. Gatot Subroto No. 59A, Kuningan Timur, Setiabudi, Jakarta Selatan 12950",
+  gift_address_name: "David Albarn & Faye Reed",
+  inviting_families: [
+    "The Family of Mr. & Mrs. Albarn",
+    "The Family of Mr. & Mrs. Reed",
+    "The Extended Families of the Bride and Groom",
+  ],
+  feature_gates: { story: true, gift_address: true, inviting_families: true, video: true, qr_code_book: true },
+  template_content: {
+    cover_kicker: "The Wedding of",
+    cover_guest_label: "Dear,",
+    open_button: "Open Invitation",
+    opening_video_kicker: "Opening Film",
+    opening_video_title: "A Glimpse of Us",
+    welcome_invite: "Our Wedding",
+    welcome_message:
+      "With hearts full of gratitude, we invite you to share in our happy day.",
+    opening_kicker: "A Word of Welcome",
+    mempelai_title: "We Are Getting Married!",
+    mempelai_intro:
+      "Peace be upon you. By the grace and mercy of God, we invite you to share in the blessing of our wedding:",
+    events_intro:
+      "By the grace and mercy of God, we invite you to attend the celebration of our wedding:",
+    event_date_label: "God willing, it will be held on:",
+    maps_label: "View Maps",
+    countdown_title: "Save the Date",
+    countdown_days: "Days",
+    countdown_hours: "Hours",
+    countdown_minutes: "Minutes",
+    countdown_seconds: "Seconds",
+    save_date_label: "Add to Calendar",
+    prayer_title: "Prayer for the Couple",
+    prayer_arabic: "بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+    prayer_translation:
+      "May Allah bless you, bless what is entrusted to you, and bring you both together in goodness.",
+    prayer_source: "(HR. Abu Dawud no. 2130)",
+    love_story_title: "Love Story",
+    rundown_title: "Rundown",
+    rundown_intro: "Here is the order of our celebration.",
+    gallery_title: "Our Gallery",
+    video_title: "Our Film",
+    video_caption: "Moments we keep forever.",
+    video_cta: "Watch the Film",
+    gift_intro_title: "Wedding Gift",
+    gift_intro_description:
+      "Your blessing and presence are a gift to us. If giving is how you express your kindness, we will gladly receive it to complete our happiness.",
+    gift_show_accounts: "View Accounts",
+    gift_hide_accounts: "Close",
+    gift_account_label: "Account Number",
+    gift_holder_label: "a.n.",
+    gift_address_title: "Send a Gift:",
+    copy_account_button: "Copy Account Number",
+    copy_address_button: "Copy Address",
+    gift_thanks: "Thank You",
+    dresscode_title: "Dress Code",
+    dresscode_intro:
+      "We would be delighted if you dressed in the following shades.",
+    wishes_title: "Wishes",
+    wishes_intro:
+      "Share your congratulations and kindest wishes as we begin our new chapter.",
+    wishes_name_label: "Name",
+    wishes_name_placeholder: "Your name",
+    wishes_message_label: "Wishes & Prayers",
+    wishes_message_placeholder: "Write your kindest wishes",
+    wishes_submit: "Send",
+    wishes_empty: "No wishes yet. Be the first to leave one.",
+    wishes_loading: "Loading wishes...",
+    wishes_prev: "Previous",
+    wishes_next: "Next",
+    inviting_title: "With Honor",
+    inviting_intro:
+      "We also thank the families who extend this invitation alongside us.",
+    closing_kicker: "With Joy,",
+    closing_message:
+      "It is our joy and honour to have you with us. Thank you for your presence, your prayers, and your blessings.",
+  },
+}
