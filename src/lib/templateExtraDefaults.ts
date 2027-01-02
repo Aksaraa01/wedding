@@ -372,10 +372,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Our Beloved Couple",
       "id": "Mempelai Berbahagia"
     },
-    "mempelai_intro": {
-      "en": "By the grace of God, we cordially invite you to celebrate and bless our wedding day.",
-      "id": "Dengan memohon rahmat Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberi restu pada hari bahagia kami."
-    },
     "countdown_kicker": {
       "en": "Save the Date",
       "id": "Simpan Tanggalnya"

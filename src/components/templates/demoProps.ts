@@ -4728,7 +4728,6 @@ DEMO_PROPS_BY_CODE["adat-mandailing"] = {
     cover_guest_label: "Dear,",
     open_button: "Open Invitation",
     mempelai_title: "Our Beloved Couple",
-    mempelai_intro: "By the grace of God, we cordially invite you to celebrate and bless our wedding day.",
     countdown_kicker: "Save the Date",
     countdown_title: "Until the Big Day",
     countdown_days: "Days",
