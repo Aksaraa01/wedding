@@ -31,12 +31,12 @@ reorder is deliberate):
 | 8 | Love story | `story` | Moon-phase milestone list; optional story photo shows a circular portrait instead of the moon. Gated by `feature_gates.story` and `story_visible`. |
 | 9 | Rundown | `rundown` | Timeline cards in the same glass language; hidden when no rows or `rundown_visible === false`. |
 | 10 | Gallery | `gallery` | Staggered circular tiles inside a `container-type: inline-size` grid (`cqw` rows); single-photo branch centres the tile. Lightbox with Escape/arrow keys. |
-| 11 | Video | `video` | Reference live-stream screen surface: fringe, 16:9 gold-bordered screen (poster + play circle, mounts the same `video_url` on tap), hashtag, gold CTA. Hidden with the same gate as #2. |
+| 11 | Video | `video` | Reference live-stream screen surface: fringe, 16:9 gold-bordered screen that **auto-plays** the same `video_url` inline (muted/looping) as soon as the invitation opens, hashtag, gold CTA. Hidden with the same gate as #2. |
 | 12 | Wedding gift | `gift` | Account cards with mini crescent tabs and copy-number buttons, address card with copy-address button, note. Hidden when no accounts and no address; address additionally needs `feature_gates.gift_address`. |
 | 13 | Dress code | `dresscode` | Swatch tray with dotted arc and alternating float translate; portrait fallback copy. Hidden with no colours or `dresscode_visible === false`. |
 | 14 | Wishes | `wishes` | Local `Wishes.tsx`: name, optional WhatsApp, attendance pills, guest stepper, message (1000 chars), approved feed (5/page), pager. Gated by `wish_section_visible`. |
 | 15 | Turut mengundang | `inviting` | Family list with gold diamond separators. Gated by `feature_gates.inviting_families` and `inviting_families_visible`. |
-| 16 | Closing | `closing` | Circular portrait with halo + ring ornament, closing message, kicker, moon rule, names, hashtag, Aksaraa footer. Always renders. |
+| 16 | Closing | `closing` | Reference close: centered seam with medallion bloom + drawing lines, circular portrait with halo + blue floral ring/laurel, closing message, kicker, moon rule, names, hashtag, bottom floral bouquet (`horizon` + `bowl` + `bank`); the Aksaraa footer follows the bouquet outside the band. Always renders. |
 
 RSVP/QR is not a section: the shared `InvitationOverlay` bottom dock renders only
 outside preview/demo, after open, with no lightbox open, and with a guest id (or
@@ -58,7 +58,13 @@ true` in the ContentSpec keep both groups editable. Dress code title fallback
 is now explicitly "Busana Acara" / "Dress Code" (not the i18n `secDresscode`
 key "Tema Busana"), so the band matches the reference single heading; staging
 `fikri-diana` dresscode data was aligned to the reference palette (Biru Malam,
-Biru Porselen, Pasir, Putih Gading) and reference description. `video_url` is the single source for #2 and #11.
+Biru Porselen, Pasir, Putih Gading) and reference description. Further review
+(2027-01-02): cover gained the reference staggered `inv-gate` entrance; #11
+video auto-plays inline on open (no click-to-play poster); closing gained the
+centered medallion seam + floral ring and moved the Aksaraa footer after the
+closing bouquet; staging `fikri-diana` events were aligned to the reference
+(Grand Ballroom Hotel Majapahit, Jl. Tunjungan No. 65, Akad 09.00–11.00 WIB,
+Resepsi 19.00–22.00 WIB). `video_url` is the single source for #2 and #11.
 `display_name` supplies the hashtag when present; otherwise it is derived from
 the couple's names.
 
@@ -90,9 +96,13 @@ closed-cover intro, not from idle oscillation alone. Both layers are ported:
 - **Closed cover (gate)**: matches the reference `inv-cover-box` layout and
   motion — strand-a + lantern swing (10s/12s), halo breathe (14s), photo glow
   breathe (16s), photo scale breathe (22s), bank/sprig sway (14s/12s), petal
-  drifts (24/27/29s), twinkling stars. On tap the gate fades/scales out
-  (`ms-gate-out`, 2.2s cubic-bezier(.33,0,.2,1), 0–22% hold) while the main
-  invitation mounts behind it; `data-phase` moves `shut → opening → open`.
+  drifts (24/27/29s), twinkling stars. **Entrance** follows the reference
+  `inv-gate` settle animation: each element fades in with `translateY(26px)`
+  + `scale(.975)` over 1.5s cubic-bezier(.22,.61,.36,1), staggered kicker 0s,
+  photo .2s, names .4s, date .6s, guest .8s, button 1s (signature 1.1s). On
+  tap the gate fades/scales out (`ms-gate-out`, 2.2s
+  cubic-bezier(.33,0,.2,1), 0–22% hold) while the main invitation mounts
+  behind it; `data-phase` moves `shut → opening → open`.
 - **After open (Welcome splash)**: renders the reference splash band with
   staged timings: moon rises 3s, bank/sprig straighten 2.2s at 0.4s, halo fades
   at 2.2s, eyebrow at 2.6s, name 1 at 3.3s, `&` at 4.1s, name 2 at 4.8s, date

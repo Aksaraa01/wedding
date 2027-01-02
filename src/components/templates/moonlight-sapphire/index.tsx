@@ -551,7 +551,6 @@ export default function MoonlightSapphire(profile: TemplateProps) {
   const mainVisible = phase !== "shut"
   const [playing, setPlaying] = useState(false)
   const [lightbox, setLightbox] = useState<{ photos: string[]; index: number } | null>(null)
-  const [videoPlaying, setVideoPlaying] = useState(false)
   const [toast, setToast] = useState("")
 
   const tc = profile.template_content || {}
@@ -1508,9 +1507,9 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                 />
               </div>
               <div className="ms-screen ms-reveal ms-reveal--screen" data-ms-reveal>
-                {mainVisible && videoPlaying && film ? (
-                  <div className="ms-screen__player">
-                    {film.kind === "file" ? (
+                <div className="ms-screen__player">
+                  {mainVisible && film ? (
+                    film.kind === "file" ? (
                       <video
                         src={film.src}
                         autoPlay
@@ -1528,21 +1527,11 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowFullScreen
                       />
-                    )}
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    className="ms-screen__poster"
-                    onClick={() => setVideoPlaying(true)}
-                    aria-label={t("playFilm", lang)}
-                  >
+                    )
+                  ) : (
                     <img src={cover} alt="" aria-hidden="true" loading="lazy" />
-                    <span className="ms-screen__play" aria-hidden="true">
-                      <span className="ms-screen__triangle" />
-                    </span>
-                  </button>
-                )}
+                  )}
+                </div>
               </div>
               {hashtag && (
                 <p className="ms-kicker ms-film__tag ms-reveal" data-ms-reveal>
@@ -1704,6 +1693,17 @@ export default function MoonlightSapphire(profile: TemplateProps) {
         {/* 16 — Closing */}
         <Section section="closing" className="ms-closing" ariaLabel={closingKicker}>
           <BandOrnaments variant="closing" />
+          <span className="ms-closing__seam" aria-hidden="true">
+            <span className="ms-closing__seamline" />
+            <Orn
+              name="medallion.webp"
+              motion="float"
+              scrollOrn="bloom"
+              style={{ width: 100, left: 0, top: -1.9 }}
+              opacity={1}
+            />
+            <span className="ms-closing__seamline ms-closing__seamline--right" />
+          </span>
           <div className="ms-band__inner">
             <div className="ms-closing__photoWrap ms-reveal" data-ms-reveal>
               <div className="ms-closing__photo">
@@ -1713,23 +1713,15 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                     src={ART.ring}
                     alt=""
                     aria-hidden="true"
-                    loading="lazy"
+                    loading="eager"
                     width={720}
                     height={800}
                   />
                 </span>
-                <Orn
-                  name="medallion.webp"
-                  motion="float"
-                  scrollOrn="bloom"
-                  className="ms-closing__bloom"
-                  style={{ width: 100, left: 0, top: -1.9 }}
-                  opacity={1}
-                />
                 <div className="ms-closing__circleWrap">
                   <span className="ms-closing__glow" aria-hidden="true" />
                   <div className="ms-circle ms-circle--gold">
-                    <img src={closingPhoto} alt={coupleLabel} loading="lazy" />
+                    <img src={closingPhoto} alt={coupleLabel} loading="eager" />
                   </div>
                 </div>
               </div>
@@ -1745,7 +1737,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                 src={ART.moonRule}
                 alt=""
                 aria-hidden="true"
-                loading="lazy"
+                loading="eager"
                 width={460}
                 height={91}
               />
@@ -1760,30 +1752,31 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                 {hashtag}
               </p>
             )}
-            <footer className="tpl-footer ms-footer ms-reveal" data-ms-reveal>
-              <a
-                className="tpl-footer__link ms-footer__link"
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("contactWhatsapp", lang)}
-              >
-                <BrandFooterMark
-                  profile={profile}
-                  fallbackLogo={ASSETS.galeriEnvelope.aksaraaLogo}
-                  badgeClassName="tpl-footer__badge ms-footer__badge"
-                  logoClassName="tpl-footer__logo ms-footer__logo"
-                  ctaClassName="tpl-footer__cta ms-footer__cta"
-                >
-                  {footerCredit}
-                </BrandFooterMark>
-              </a>
-              <p className="tpl-footer__text ms-footer__text">
-                {`© ${new Date().getFullYear()} ${coupleLabel}. ${t("allRightsReserved", lang)}`}
-              </p>
-            </footer>
           </div>
         </Section>
+
+        <footer className="tpl-footer ms-footer ms-reveal" data-ms-reveal>
+          <a
+            className="tpl-footer__link ms-footer__link"
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("contactWhatsapp", lang)}
+          >
+            <BrandFooterMark
+              profile={profile}
+              fallbackLogo={ASSETS.galeriEnvelope.aksaraaLogo}
+              badgeClassName="tpl-footer__badge ms-footer__badge"
+              logoClassName="tpl-footer__logo ms-footer__logo"
+              ctaClassName="tpl-footer__cta ms-footer__cta"
+            >
+              {footerCredit}
+            </BrandFooterMark>
+          </a>
+          <p className="tpl-footer__text ms-footer__text">
+            {`© ${new Date().getFullYear()} ${coupleLabel}. ${t("allRightsReserved", lang)}`}
+          </p>
+        </footer>
       </main>
 
       {lightbox !== null && lightbox.photos[lightbox.index] && (
