@@ -1653,7 +1653,7 @@ export default function AdatMandailing(profile: TemplateProps) {
                   <img src={AM_ART.cornerFlower} alt="" draggable={false} className="md-flower" style={{ display: "block", width: "100%", maxWidth: "none", height: "auto" }} />
                 </span>
                 {openingTitle && (
-                  <div style={{ padding: "0 10px" }}>
+                  <div style={{ padding: "0 5px" }}>
                     <FitLine
                       as="h2"
                       text={openingTitle}
