@@ -2437,8 +2437,8 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       motion: { enabled: true, duration: 1.2, stagger: 0.08 },
     },
     content: {
-      cover_slots: 3,
-      cover_slot_labels: ["Sampul", "Kutipan", "Closing"],
+      cover_slots: 4,
+      cover_slot_labels: ["Sampul", "Kutipan", "Closing", "Simpan Tanggal"],
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,
