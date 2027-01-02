@@ -94,6 +94,12 @@ const FAMILIES = [
   // body (Quicksand), both OFL, served by Google Fonts.
   { name: "Prata", weights: ["400"], styles: ["normal"] },
   { name: "Quicksand", weights: ["300", "400", "500", "600", "700"], styles: ["normal"] },
+  // Pink Velvet: reference script display (MonteCarlo) + date serif (Caudex)
+  // + Arabic prayer face (Amiri), all OFL, served by Google Fonts.
+  { name: "MonteCarlo", weights: ["400"], styles: ["normal"] },
+  { name: "Caudex", weights: ["400", "700"], styles: ["normal", "italic"] },
+  // Amiri is only used for the Arabic prayer card, so vendor the Arabic subset.
+  { name: "Amiri", weights: ["400", "700"], styles: ["normal"], subsets: ["arabic"] },
 ];
 
 function cssUrl(f) {
@@ -116,7 +122,8 @@ async function main() {
       const subset = (b.match(/\/\* ([a-z-]+) \*\//) || [])[1];
       // Most families expose a "latin" block; a few (e.g. Playwrite scripts)
       // only ship the single "fallback" block, which is the latin subset.
-      if (subset !== "latin" && subset !== "fallback") continue;
+      const wanted = f.subsets || ["latin", "fallback"];
+      if (!wanted.includes(subset)) continue;
       const url = (b.match(/url\((https:[^)]+\.woff2)\)/) || [])[1];
       const styleM = b.match(/font-style:\s*(\w+)/);
       const weightM = b.match(/font-weight:\s*(\d+)/);

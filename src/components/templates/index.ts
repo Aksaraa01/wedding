@@ -57,6 +57,7 @@ import Romano from "./romano"
 import JazzVintage from "./jazz-vintage"
 import AdatMandailing from "./adat-mandailing"
 import MoonlightSapphire from "./moonlight-sapphire"
+import PinkVelvet from "./pink-velvet"
 export type { TemplateProps } from "@/types/template"
 
 const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
@@ -117,6 +118,7 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   florea: Florea,
   "adat-mandailing": AdatMandailing,
   "moonlight-sapphire": MoonlightSapphire,
+  "pink-velvet": PinkVelvet,
 }
 
 export const TEMPLATE_CONFIGS: TemplateConfig[] = [
@@ -2489,6 +2491,49 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
       person_photos: true,
       story_photo: true,
       initials: false,
+      sections: {
+        opening_description: true,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: false,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "pink-velvet",
+    name: "Pink Velvet",
+    description:
+      "Undangan blush floral: panel bunga blush di sampul, kartu putih berbingkai mawar, tipografi MonteCarlo, hitung mundur bertata lengkung, galeri dua kolom, cerita cinta, hadiah, ucapan, dan turut mengundang.",
+    theme: {
+      fonts: { display: "MonteCarlo", script: "MonteCarlo", body: "Lora" },
+      colors: {
+        surface: "#F7EDEA",
+        text: "#1A1416",
+        accent: "#EBA8B9",
+        accentMuted: "#FFE3E2",
+        overlay: "#E1AEB3",
+        dark: "#3D3235",
+      },
+      ornaments: { divider: "floral", border: "ornate", frame: "arch" },
+      motion: { enabled: true, duration: 0.8, stagger: 0.06 },
+    },
+    content: {
+      cover_slots: 2,
+      cover_slot_labels: ["Foto Sampul", "Foto Penutup"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: false,
+      initials: true,
       sections: {
         opening_description: true,
         quote: true,
