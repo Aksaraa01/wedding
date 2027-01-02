@@ -2965,6 +2965,244 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "id": "Terima Kasih"
     }
   },
+  "moonlight-sapphire": {
+    "cover_kicker": {
+      "en": "Toward Our Happy Day",
+      "id": "Menuju Hari Bahagia"
+    },
+    "cover_guest_label": {
+      "en": "Dear,",
+      "id": "Kepada Yth."
+    },
+    "open_button": {
+      "en": "Open Invitation",
+      "id": "Buka Undangan"
+    },
+    "opening_video_kicker": {
+      "en": "Opening Film",
+      "id": "Film Pembuka"
+    },
+    "opening_video_title": {
+      "en": "A Glimpse of Us",
+      "id": "Sepenggal Cerita"
+    },
+    "welcome_invite": {
+      "en": "Our Wedding",
+      "id": "Pernikahan Kami"
+    },
+    "welcome_message": {
+      "en": "With hearts full of gratitude, we invite you to share in our happy day.",
+      "id": "Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami."
+    },
+    "opening_kicker": {
+      "en": "A Word of Welcome",
+      "id": "Kalimat Pembuka"
+    },
+    "mempelai_title": {
+      "en": "Our Beloved Couple",
+      "id": "Mempelai Berbahagia"
+    },
+    "mempelai_intro": {
+      "en": "By the grace of God, we cordially invite you to celebrate and bless our wedding day.",
+      "id": "Dengan memohon rahmat Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberi restu pada hari bahagia kami."
+    },
+    "events_kicker": {
+      "en": "Where We Celebrate",
+      "id": "Tempat Kami Merayakan"
+    },
+    "events_title": {
+      "en": "The Celebration",
+      "id": "Rangkaian Acara"
+    },
+    "maps_label": {
+      "en": "View Location",
+      "id": "Lihat Lokasi"
+    },
+    "countdown_kicker": {
+      "en": "Save the Date",
+      "id": "Simpan Tanggalnya"
+    },
+    "countdown_title": {
+      "en": "Counting Down",
+      "id": "Menuju Hari Bahagia"
+    },
+    "countdown_days": {
+      "en": "Days",
+      "id": "Hari"
+    },
+    "countdown_hours": {
+      "en": "Hours",
+      "id": "Jam"
+    },
+    "countdown_minutes": {
+      "en": "Minutes",
+      "id": "Menit"
+    },
+    "countdown_seconds": {
+      "en": "Seconds",
+      "id": "Detik"
+    },
+    "save_date_label": {
+      "en": "Add to Calendar",
+      "id": "Simpan ke Kalender"
+    },
+    "save_date_note": {
+      "en": "It is an honour for us if you can be present on our special day.",
+      "id": "Merupakan kehormatan bagi kami apabila Bapak/Ibu berkenan hadir."
+    },
+    "story_kicker": {
+      "en": "From Two Tables Apart",
+      "id": "Dari dua meja berseberangan"
+    },
+    "love_story_title": {
+      "en": "Our Journey",
+      "id": "Perjalanan Kami"
+    },
+    "rundown_kicker": {
+      "en": "The Day's Flow",
+      "id": "Alur Hari Bahagia"
+    },
+    "rundown_title": {
+      "en": "Order of Events",
+      "id": "Susunan Acara"
+    },
+    "rundown_intro": {
+      "en": "Here is the order of our celebration.",
+      "id": "Berikut susunan acara di hari bahagia kami."
+    },
+    "gallery_kicker": {
+      "en": "A glimpse of our story",
+      "id": "Sepenggal cerita kami"
+    },
+    "gallery_title": {
+      "en": "Gallery of Memories",
+      "id": "Galeri Kenangan"
+    },
+    "video_title": {
+      "en": "Our Film",
+      "id": "Siaran Langsung"
+    },
+    "video_intro": {
+      "en": "A glimpse of the days before our big day.",
+      "id": "Momen menjelang hari bahagia kami."
+    },
+    "video_cta": {
+      "en": "Watch the Film",
+      "id": "Tonton Siaran"
+    },
+    "gift_intro_title": {
+      "en": "Wedding Gift",
+      "id": "Tanda Kasih"
+    },
+    "gift_intro_description": {
+      "en": "Your prayers and presence are more than enough for us. Should you wish to send a token of love, here are the details.",
+      "id": "Doa dan kehadiran Bapak/Ibu sudah lebih dari cukup bagi kami. Bila berkenan memberi tanda kasih, kami sediakan pilihan berikut."
+    },
+    "gift_address_title": {
+      "en": "Send a Gift",
+      "id": "Kirim Hadiah"
+    },
+    "copy_account_button": {
+      "en": "Copy Number",
+      "id": "Salin Nomor"
+    },
+    "copy_address_button": {
+      "en": "Copy Address",
+      "id": "Salin Alamat"
+    },
+    "gift_note": {
+      "en": "Please let us know after sending, so we can thank you.",
+      "id": "Mohon konfirmasi setelah mengirim agar kami dapat mengucapkan terima kasih."
+    },
+    "dresscode_title": {
+      "en": "Dress Code",
+      "id": "Tema Busana"
+    },
+    "dresscode_intro": {
+      "en": "We would be delighted if you dressed in shades of navy, porcelain blue, sand, or ivory.",
+      "id": "Kami akan berbahagia bila Bapak/Ibu berkenan mengenakan busana dengan nuansa biru malam, biru porselen, pasir, atau putih gading."
+    },
+    "wishes_title": {
+      "en": "RSVP & Wishes",
+      "id": "RSVP & Ucapan"
+    },
+    "wishes_intro": {
+      "en": "Leave a message for us. Every prayer you write will be read with gratitude.",
+      "id": "Tinggalkan pesan untuk kami. Setiap doa yang Bapak/Ibu tuliskan akan kami baca."
+    },
+    "inviting_title": {
+      "en": "Our Family",
+      "id": "Keluarga Kami"
+    },
+    "closing_kicker": {
+      "en": "Thank You",
+      "id": "Terima Kasih"
+    },
+    "closing_message": {
+      "en": "For the presence and blessing of family and friends, we thank you most sincerely.",
+      "id": "Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami sekeluarga mengucapkan terima kasih yang sebesar-besarnya."
+    },
+    "wishes_name_label": {
+      "en": "Name",
+      "id": "Nama"
+    },
+    "wishes_name_placeholder": {
+      "en": "Your name",
+      "id": "Nama"
+    },
+    "wishes_whatsapp_placeholder": {
+      "en": "WhatsApp number (optional)",
+      "id": "Nomor WhatsApp (opsional)"
+    },
+    "wishes_attending": {
+      "en": "Attending",
+      "id": "Hadir"
+    },
+    "wishes_not_attending": {
+      "en": "Not Attending",
+      "id": "Tidak Hadir"
+    },
+    "wishes_guest_count": {
+      "en": "Number of guests",
+      "id": "Jumlah tamu"
+    },
+    "wishes_decrease_guests": {
+      "en": "Decrease guest count",
+      "id": "Kurangi jumlah tamu"
+    },
+    "wishes_increase_guests": {
+      "en": "Increase guest count",
+      "id": "Tambah jumlah tamu"
+    },
+    "wishes_message_label": {
+      "en": "Wishes & Prayers",
+      "id": "Ucapan & Doa"
+    },
+    "wishes_message_placeholder": {
+      "en": "Wishes & prayers",
+      "id": "Ucapan & doa"
+    },
+    "wishes_submit": {
+      "en": "Send",
+      "id": "Kirim"
+    },
+    "wishes_empty": {
+      "en": "No wishes yet. Be the first.",
+      "id": "Belum ada ucapan. Jadilah yang pertama."
+    },
+    "wishes_loading": {
+      "en": "Loading wishes...",
+      "id": "Memuat ucapan..."
+    },
+    "wishes_prev": {
+      "en": "Previous",
+      "id": "Sebelumnya"
+    },
+    "wishes_next": {
+      "en": "Next",
+      "id": "Berikutnya"
+    }
+  },
   "n-film": {
     "cover_title": {
       "en": "Now Showing",

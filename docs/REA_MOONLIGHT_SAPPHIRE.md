@@ -1,0 +1,146 @@
+# Moonlight Sapphire — port & section contract
+
+Reference: `https://undangyuk.id/template/biru-purnama-baru` ("Biru Purnama Baru").
+Code: `moonlight-sapphire` · display name **Moonlight Sapphire** · in-house component
+`src/components/templates/moonlight-sapphire/`.
+
+The reference is a navy starry-night scroll invitation: porcelain-blue floral
+ornaments and gilded crescent moons over a repeating star-dot field, a moonlit
+circular cover, large Prata display names, a crescent countdown dial, oval event
+cards, staggered circular gallery tiles, waxing/waning moon-phase love story,
+glass gift cards, and a glass RSVP & wishes form. All 42 reference ornament
+images are vendored under `public/templates/moonlight-sapphire/` (asset
+permission: reference allows redistribution). No reference music or couple
+photos are vendored; the demo uses Aksaraa's own DE photos.
+
+## Order (mandatory brief)
+
+The brief's order is shipped verbatim (the reference's own order differs —
+story before gallery, family before gift, live stream as the film surface — the
+reorder is deliberate):
+
+| # | Section | data-section | Component surface |
+|---|---|---|---|
+| 1 | Cover | `cover` | Full-screen gate/dialog in the cover's starry splash language; names, date, guest name, Open button; music preload on the cover. |
+| 2 | Opening video | `opening-video` | Full-width film plate directly after cover; only when `video_url` exists and `feature_gates.video` + `video_section_visible`. Streams (`preload="metadata"`) on open, never blocks Open. |
+| 3 | Welcome | `welcome` | Greeting card with kicker, names, date, crescent rule and welcome line. |
+| 4 | Kalimat pembuka | `opening` | `opening_title` + `opening_description`; optional `quote_text` / `quote_source` verse rendered in the same band. Hidden when all four are empty. |
+| 5 | Mempelai | `couple` | Bride text (left), overlapping circular portraits + crest, groom text (right); names, full names, parents, Instagram. |
+| 6 | Event | `events` | Arched event cards with moon waxing per card, gold day numeral, time, venue, address, maps outline button; one card branch is safe. |
+| 7 | Countdown | `countdown` | Only when a date exists; oval dial with four date/time-driven cells, calendar CTA, note. |
+| 8 | Love story | `story` | Moon-phase milestone list; optional story photo shows a circular portrait instead of the moon. Gated by `feature_gates.story` and `story_visible`. |
+| 9 | Rundown | `rundown` | Timeline cards in the same glass language; hidden when no rows or `rundown_visible === false`. |
+| 10 | Gallery | `gallery` | Staggered circular tiles inside a `container-type: inline-size` grid (`cqw` rows); single-photo branch centres the tile. Lightbox with Escape/arrow keys. |
+| 11 | Video | `video` | Reference live-stream screen surface: fringe, 16:9 gold-bordered screen (poster + play circle, mounts the same `video_url` on tap), hashtag, gold CTA. Hidden with the same gate as #2. |
+| 12 | Wedding gift | `gift` | Account cards with mini crescent tabs and copy-number buttons, address card with copy-address button, note. Hidden when no accounts and no address; address additionally needs `feature_gates.gift_address`. |
+| 13 | Dress code | `dresscode` | Swatch tray with dotted arc and alternating float translate; portrait fallback copy. Hidden with no colours or `dresscode_visible === false`. |
+| 14 | Wishes | `wishes` | Local `Wishes.tsx`: name, optional WhatsApp, attendance pills, guest stepper, message (1000 chars), approved feed (5/page), pager. Gated by `wish_section_visible`. |
+| 15 | Turut mengundang | `inviting` | Family list with gold diamond separators. Gated by `feature_gates.inviting_families` and `inviting_families_visible`. |
+| 16 | Closing | `closing` | Circular portrait with halo + ring ornament, closing message, kicker, moon rule, names, hashtag, Aksaraa footer. Always renders. |
+
+RSVP/QR is not a section: the shared `InvitationOverlay` bottom dock renders only
+outside preview/demo, after open, with no lightbox open, and with a guest id (or
+flexible link with slug) + profile id.
+
+## Copy sources
+
+Every visible string comes from profile data, `src/lib/i18n.ts` (`t`/`tf`), or
+`template_content` fields registered for `moonlight-sapphire` in
+`src/lib/templateExtras.ts` (59 fields). The copy audit reports **0 literals
+needed in the allowlist** — no `legacy` entries and no `allow` exceptions.
+
+`profile.opening_title` / `profile.opening_description` are the Kalimat Pembuka
+surface; `quote_text` / `quote_source` are optional verse data in the same band.
+`opening_description: true` and `quote: true` in the ContentSpec keep both
+groups editable. `video_url` is the single source for #2 and #11.
+`display_name` supplies the hashtag when present; otherwise it is derived from
+the couple's names.
+
+## Gates, toggles and branches
+
+- Empty arrays/strings hide their section cleanly: events, stories, rundown,
+  gallery, inviting, accounts + address, dress colors, opening copy, film. The
+  closing section always renders.
+- Gate + toggle pairs follow the playbook contract: story (`gates.story` AND
+  `story_visible !== false`), inviting (`gates.inviting_families` AND
+  `inviting_families_visible !== false`), film (`gates.video` AND
+  `video_section_visible !== false`), gift address (`gift_section_visible !==
+  false` AND `gates.gift_address !== false`), wishes (`wish_section_visible !==
+  false`), dress code (`dresscode_visible !== false`).
+- Events: one card renders without a stretched second card; the moon rule only
+  appears between cards (not before the first or after the last).
+- Gallery: one photo uses the centred single-tile grid; many photos continue
+  alternating left/right rows. Story: no image uses the moon phase; an image
+  uses a circular photo.
+- Gift: accounts only / address only / none all work; tabs are not needed.
+- Demo props always carry `preview_mode` + `template_demo`, so the guest dock
+  never renders in preview.
+
+## Media, motion and accessibility
+
+- Music: `<audio loop preload="metadata" data-warm-audio>`; the root
+  `AudioWarmup` upgrades preload on the first interaction, matching the
+  performance invariant. Opening the gate calls `audio.play()` inside the click
+  gesture; the music toggle uses i18n labels.
+- Opening video: no `src`/iframe is mounted until the guest opens; then the
+  direct `<video autoPlay muted loop playsInline controls preload="metadata">`
+  or the embed iframe streams. The Open button is never disabled or gated on
+  media. #11 starts on the cover poster and mounts the same `film` on tap.
+- Reveals: one IntersectionObserver adds `.is-in` to `[data-ms-reveal]`
+  (rootMargin `0px 0px -8% 0px`, threshold 0.06). `prefers-reduced-motion` and
+  `@media (scripting: none)` leave every reveal target visible.
+- Motion keyframes only drive individual `rotate`, `translate`, `scale` and
+  `opacity`; no `transform` keyframes on tilted ornaments. All ornament
+  animations are disabled under `prefers-reduced-motion`.
+- Copy uses `copyPlainText()` from `@/lib/clipboard` only; no direct
+  `navigator.clipboard` / `execCommand` in the template.
+- Classes are scoped under `.ms-root`; ornaments carry empty `alt` and
+  `aria-hidden`; every lazy ornament image has explicit ratio metadata.
+- CSS is scoped under `.ms-root`, with a `< 360px` guard and dark preview
+  background `bg-[#101B3A]`.
+
+## Assets & fonts
+
+- 42 `.webp` ornaments in `public/templates/moonlight-sapphire/` (asterisk
+  reference names unchanged).
+- Fonts vendored: **Prata 400** (display/script) and **Quicksand 300–700**
+  (body), wired through `scripts/fetch-fonts.js`, `scripts/gen-font-css.js`,
+  `public/fonts/manifest.json` and `src/app/fonts.css`.
+- Thumbnail: `public/templates/moonlight-sapphire/thumbnail.webp` (9:19, from
+  the local demo preview).
+
+## Registration
+
+- `TEMPLATE_MAP` + `TEMPLATE_CONFIGS` in `src/components/templates/index.ts`:
+  2 cover slots (Sampul, Penutup), single portraits, story photos, initials
+  off, sections opening_description/quote/countdown/inviting/video/story/
+  gallery/gift/dresscode/rundown on, livestream/contacts off, extras true.
+- `DEMO_PROPS_BY_CODE["moonlight-sapphire"]` in `demoProps.ts` (English sample
+  copy, DE photos, all extras).
+- Preview route `keepDemoIds` and `bg-[#101B3A]` background.
+- Migration `supabase/migrations/20270102000000_moonlight_sapphire.sql`
+  (category `Elegant, Floral`, sort_order 9 = next free slot, tier `Baru`,
+  eligibility copied from `olan`, active).
+
+## Verification
+
+- [x] `npx tsc --noEmit`
+- [x] `npm run audit:copy -- moonlight-sapphire` — clean, 0 allowlisted literals
+- [x] `npm run audit:extras -- moonlight-sapphire` — clean
+- [x] `npm run check:extra-defaults` — up to date
+- [x] `npm run test:unit` — 9/9 pass
+- [ ] `npm run tree:doctor` — blocked on this Windows shell (`2>/dev/null || true`
+      is not valid cmd.exe syntax; the script's first two checks pass)
+- [x] local preview 390×844 + 390×824 + 1440×900: scrollWidth === innerWidth,
+      all 16 `data-section` blocks in order, cover Open button visible without
+      scrolling, demo wishes feed (5/page), lightbox Escape/Arrow keys, demo
+      submit feedback, attendance/stepper toggles, #11 click mounts the film
+- [x] local state matrix: all gates/toggles off → cover, welcome, couple,
+      wishes, closing only (no empty shells); `id-single` → 1 event, 1 gallery
+      tile, 1 story photo, 1 swatch, no runtime errors; `id-default` → Indonesian
+      defaults and `Nama` placeholder; `prefers-reduced-motion` → reveals
+      opacity 1 / translate none / ornament animation none
+- [ ] `npm run check:bilingual` on staging couple — needs staging env/profile
+      (owner/team device has no staging credentials)
+- [ ] staging deploy + smoke on staging couple
+- [ ] `npm run tree:doctor` on a POSIX runner / CI Verify

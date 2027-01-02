@@ -459,6 +459,19 @@ On `main` `f7ab141a`:
   `main`. Live prod preview and real couple page verified at 390x844 and
   1280x900: computed Parisienne normal 400, long names one line centred with
   no overflow, zero console errors; prod health ok.
+- Moonlight Sapphire (`moonlight-sapphire`) ported on team device `tim`
+  (branch `team/tim/moonlight-sapphire`): 42 vendored ornaments, Prata +
+  Quicksand fonts, 16-section order per brief, 59 registered extras, copy audit
+  clean with 0 allowlist entries, extras/default checks clean, tsc clean,
+  unit 9/9, local 390/1440 screenshots and state matrix (empty gates, id
+  defaults, single event/gallery/story, reduced motion, lightbox, wishes)
+  passed. Migration `20270102000000_moonlight_sapphire.sql` (category
+  `Elegant, Floral`, sort_order 9 next free, tier Baru, eligibility from olan,
+  active) is committed in the PR; **staging lane still needs the migration
+  applied/recorded on `jclolnjkjhyjilvymagr` before the schema gate will pass**
+  (team device has no staging DB credentials). Thumbnail
+  `public/templates/moonlight-sapphire/thumbnail.webp` 390×824 from local demo.
+
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),

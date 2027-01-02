@@ -56,6 +56,7 @@ import Florea from "./florea"
 import Romano from "./romano"
 import JazzVintage from "./jazz-vintage"
 import AdatMandailing from "./adat-mandailing"
+import MoonlightSapphire from "./moonlight-sapphire"
 export type { TemplateProps } from "@/types/template"
 
 const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
@@ -115,6 +116,7 @@ const TEMPLATE_MAP: Record<string, ComponentType<TemplateProps>> = {
   romano: Romano,
   florea: Florea,
   "adat-mandailing": AdatMandailing,
+  "moonlight-sapphire": MoonlightSapphire,
 }
 
 export const TEMPLATE_CONFIGS: TemplateConfig[] = [
@@ -2439,6 +2441,49 @@ export const TEMPLATE_CONFIGS: TemplateConfig[] = [
     content: {
       cover_slots: 4,
       cover_slot_labels: ["Sampul", "Kutipan", "Closing", "Simpan Tanggal"],
+      groom_photo: "single",
+      bride_photo: "single",
+      person_photos: true,
+      story_photo: true,
+      initials: false,
+      sections: {
+        opening_description: true,
+        quote: true,
+        countdown: true,
+        inviting: true,
+        video: true,
+        story: true,
+        gallery: true,
+        gift: true,
+        dresscode: true,
+        livestream: false,
+        rundown: true,
+        contacts: false,
+      },
+      extras: true,
+    },
+  },
+  {
+    code: "moonlight-sapphire",
+    name: "Moonlight Sapphire",
+    description:
+      "Undangan biru malam bertabur bintang dengan bulan sabit berlapis emas, bunga porselen, tipografi Prata, hitung mundur bertata oval, galeri lingkaran, cerita cinta bermoon phase, dan RSVP & ucapan.",
+    theme: {
+      fonts: { display: "Prata", script: "Prata", body: "Quicksand" },
+      colors: {
+        surface: "#101B3A",
+        text: "#F4EBD4",
+        accent: "#D6BE8E",
+        accentMuted: "#9DB3DA",
+        overlay: "#1C2B55",
+        dark: "#101B3A",
+      },
+      ornaments: { divider: "line", border: "minimal", frame: "circle" },
+      motion: { enabled: true, duration: 0.8, stagger: 0.08 },
+    },
+    content: {
+      cover_slots: 2,
+      cover_slot_labels: ["Foto Sampul", "Foto Penutup"],
       groom_photo: "single",
       bride_photo: "single",
       person_photos: true,

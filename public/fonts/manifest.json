@@ -1078,5 +1078,41 @@
     "weight": "700",
     "style": "normal",
     "bytes": 32752
+  },
+  "prata-400.woff2": {
+    "family": "Prata",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 11916
+  },
+  "quicksand-300.woff2": {
+    "family": "Quicksand",
+    "weight": "300",
+    "style": "normal",
+    "bytes": 28336
+  },
+  "quicksand-400.woff2": {
+    "family": "Quicksand",
+    "weight": "400",
+    "style": "normal",
+    "bytes": 28336
+  },
+  "quicksand-500.woff2": {
+    "family": "Quicksand",
+    "weight": "500",
+    "style": "normal",
+    "bytes": 28336
+  },
+  "quicksand-600.woff2": {
+    "family": "Quicksand",
+    "weight": "600",
+    "style": "normal",
+    "bytes": 28336
+  },
+  "quicksand-700.woff2": {
+    "family": "Quicksand",
+    "weight": "700",
+    "style": "normal",
+    "bytes": 28336
   }
 }
