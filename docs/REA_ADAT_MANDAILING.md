@@ -22,9 +22,10 @@ mandatory section order.
   (staging needs the row selectable for the `fikri-diana` test; production
   publication remains an owner decision).
 - Migration: `supabase/migrations/20261230000000_adat_mandailing.sql`
-- Demo: `DEMO_PROPS_BY_CODE["adat-mandailing"]` — Aksaraa's own sample couple,
-  venues, stories and photos (Albarn & Faye, `/images/dark-elegance/*`); never
-  the reference couple's names, photos, quotes, stories, venues or bank data.
+- Demo: `DEMO_PROPS_BY_CODE["adat-mandailing"]` — Aksaraa's own sample copy
+  with the owner-supplied Mandailing couple photos (Fikri & Diana, 8 photos in
+  `/templates/adat-mandailing/photos/*`, review 2 Jan 2027); never the reference
+  couple's names, photos, quotes, stories, venues or bank data.
 
 ---
 
@@ -113,7 +114,7 @@ rhythm. No artwork, card or ornament was redrawn.
 | 10 | Gallery | `gallery_photos[]` | empty ⇒ hidden | rows of 3: 1 remaining ⇒ centred 56% tile; 2 remaining ⇒ 48% pair; last row of 1 ⇒ one full print; **landscape photo (naturalWidth > naturalHeight) ⇒ natural aspect ratio + `object-fit: contain` on its print/tile (rounded tile instead of arch) so it is never cropped**; lightbox handles 1 photo (no arrows) | profile gallery; `tc.gallery_title`, `tc.gallery_intro`; hashtag from `display_name` | `md-print`/`md-tile` reveals (perspective turn), flower corner sway; lightbox Esc/←/→ |
 | 10b | Kutipan | `quote_text`, `quote_source`, `cover_photos[1]` (fallback gallery[0]) | `hasKutipan` = quote text or source | no quote copy ⇒ hidden; photo absent ⇒ tighter card padding | profile columns | `md-print`/`md-card` reveal + corner flowers (`md-flower`) |
 | 11 | Video | `video_url` (YouTube/Vimeo embed or direct file) | `feature_gates.video !== false` **and** `video_section_visible !== false` **and** URL non-empty | YouTube ⇒ shared `AutoplayYouTube` (poster until mounted); direct file ⇒ `<video controls muted loop playsInline>` with quote/cover poster; other embed ⇒ lazy iframe after in view | profile `video_url`; `tc.video_title`, `tc.video_intro` | inline autoplay muted when the frame enters the viewport, pause when it leaves (`playOnView` for YouTube, IntersectionObserver 0.35 for file/embed); no click-to-open modal |
-| 12 | Wedding gift | `gift_accounts[]`, `gift_address`, `gift_address_name` | `gift_section_visible !== false`; address additionally needs `feature_gates.gift_address !== false`; empty ⇒ hidden | accounts only ⇒ no address card; address only ⇒ no account cards; any count of accounts | profile columns; `tc.gift_intro_title`, `tc.gift_intro_description`, `tc.gift_address_title`, `tc.copy_account_button`, `tc.gift_note` | `md-ink` gift art + alternating `md-card` reveals; copy label flips to `t("copied")` 2.2 s via `copyPlainText` |
+| 12 | Wedding gift | `gift_accounts[]`, `gift_address`, `gift_address_name` | `gift_section_visible !== false`; address additionally needs `feature_gates.gift_address !== false`; empty ⇒ hidden | accounts only ⇒ no address card; address only ⇒ no account cards; any count of accounts | profile columns; `tc.gift_intro_title`, `tc.gift_intro_description`, `tc.gift_address_title`, `tc.copy_account_button`, `tc.copy_address_button`, `tc.gift_note` | `md-ink` gift art + alternating `md-card` reveals; account number button and Kirim Hadiah address button both copy via `copyPlainText`, label flips to `t("copied")` 2.2 s |
 | 13 | Dress code | `dresscode.title/description/colors[]` | `dresscode_visible !== false` and (title/description/colors non-empty) | 0 colors ⇒ no swatch card; colours accept `{hex}` objects or string hex | profile dresscode (falls back to `tc.dresscode_title`, `tc.dresscode_intro`) | `md-pair` bulang + ampu floats; `md-swatches` slide-in |
 | 14 | Wishes | `/api/wishes` approved feed; name + message form | `wish_section_visible !== false` (always when data absent) | demo id ⇒ 12 sample wishes, no POST; 0 wishes ⇒ empty copy; 10/page with prev/next; 409 ⇒ already-sent feedback | `tc.wishes_title/intro/name_label/name_placeholder/message_label/message_placeholder/submit/empty/prev/next/loading`; `wishNameState` name prefill/lock | `Wishes.tsx`: `md-card` tape, `md-dance` tortor, `md-slap` feed cards, reveal observer |
 | 15 | Turut mengundang | `inviting_families[]` | `feature_gates.inviting_families !== false` **and** `inviting_families_visible !== false`; empty ⇒ hidden | any number of families, gold diamond separator between | profile `inviting_families`; `tc.inviting_title` | `md-slap` card + tape + reveal |
@@ -139,11 +140,14 @@ rhythm. No artwork, card or ornament was redrawn.
    move the quote below the gallery. `quote_text`/`quote_source` + the Kutipan
    cover photo now render in a `kutipan` band immediately after Gallery (before
    Video); Kalimat Pembuka (#4) keeps only `opening_title`/`opening_description`.
-6. **Cover slots are semantic** — 3 slots: `Sampul` (`cover_photos[0]`),
-   `Kutipan` (`cover_photos[1]`, reused by the countdown print like the
-   reference reuses its `image-3`), `Closing` (`cover_photos[2]`). Fallbacks:
-   quote → `gallery[0]`, countdown → quote/cover/gallery[0], closing →
-   `gallery[last]` → `couple.webp`.
+6. **Cover slots are semantic** — 4 slots: `Sampul` (`cover_photos[0]`),
+   `Kutipan` (`cover_photos[1]`, transparent frame following the uploaded
+   natural aspect ratio), `Closing` (`cover_photos[2]`), `Simpan Tanggal`
+   (`cover_photos[3]`, added on review 2 Jan 2027 for the countdown print).
+   Fallbacks: quote → `gallery[0]`, countdown → `Simpan Tanggal` →
+   quote/cover/gallery[0], closing → `gallery[last]` → `couple.webp`.
+   Quote and countdown photos render whole (`object-fit: contain`) at their
+   uploaded ratio instead of being cropped to 1:1 / 4:5.
 7. **RSVP is the shared dock only** — the reference's inline RSVP form
    (attendance, phone, pax) is replaced by the shared `InvitationOverlay`
    (rendered by the template, suppressed in `preview_mode`/`template_demo`).
@@ -163,7 +167,7 @@ rhythm. No artwork, card or ornament was redrawn.
 9. **Reference data never shipped** — names, parents, venues, addresses,
    stories, gallery photos, bank accounts, phone numbers and quotes in the
    reference payload are replaced by `profile` fields; demo uses Aksaraa's
-   Albarn & Faye content.
+   owner-supplied Mandailing couple content (Fikri & Diana) and photos.
 10. **Reference chrome removed** — no UndangYuk footer/theme switcher/preview
     shell; footer is the Aksaraa badge (`BrandFooterMark`). A tiny baked-in
     "© UndangYuk.id" watermark exists in the supplied artwork
@@ -192,12 +196,12 @@ rhythm. No artwork, card or ornament was redrawn.
 ## 5. Files touched
 
 - `src/components/templates/adat-mandailing/{index.tsx, Wishes.tsx, styles.ts, assets.ts, adat-mandailing.css}`
-- `public/templates/adat-mandailing/*` (23 reference ornaments + `thumbnail.webp`)
+- `public/templates/adat-mandailing/*` (23 reference ornaments + `music.m4a` + `photos/*` 8 preview photos + `thumbnail.webp`)
 - `public/fonts/{manifest.json,baloo2-600.woff2,nunitosans-400/500/600/700/800.woff2,robotomono-400/500/700.woff2}`
 - `src/app/fonts.css` (regenerated), `scripts/fetch-fonts.js`, `scripts/gen-font-css.js`
 - `src/components/templates/index.ts` (import + `TEMPLATE_MAP` + `TEMPLATE_CONFIGS`)
 - `src/components/templates/demoProps.ts` (`DEMO_PROPS_BY_CODE["adat-mandailing"]`)
-- `src/lib/templateExtras.ts` (42 `adat-mandailing` extras, bilingual, own block)
+- `src/lib/templateExtras.ts` (43 `adat-mandailing` extras, bilingual, own block)
 - `src/lib/templateExtraDefaults.ts` (regenerated)
 - `src/app/templates/[code]/preview/page.tsx` (`keepDemoIds` + `#F3E7D1` host)
 - `supabase/migrations/20261230000000_adat_mandailing.sql`
@@ -360,3 +364,36 @@ and was re-tested with Chrome headless at 390×844 on the demo preview and the
   `Pause music`). After full scroll the button stays pinned at `y: 12`.
   RSVP dock now sits at the bottom (`y: 772` of 844). No console errors, no
   failed requests, no horizontal overflow.
+
+## 10. Review revision 3 — 2 Jan 2027
+
+PRs #49 (`preview photos and thumbnail`), #50 (`countdown photo slot, quote
+framing, gift copy`) merged; staging deploy run `53249447350` (commit
+`df6e6ac`) succeeded and was re-tested with Chrome headless at 390×844 on the
+demo preview and the `fikri-diana` couple link:
+
+- **Simpan Tanggal photo slot:** `content.cover_slots = 4` with labels
+  `Sampul · Kutipan · Closing · Simpan Tanggal`; the countdown print reads
+  `cover_photos[3]` (fallback quote → cover → `gallery[0]`). Demo and real
+  couple render `photo-portrait-02.webp` in the countdown print at its uploaded
+  ratio (natural 0.80, box 0.81, `object-fit: contain`).
+- **Opening title single line + padding:** opening title (`Warmest Greetings` /
+  `Salam Hangat`) uses `FitLine` (`white-space: nowrap`, measured 1 line at
+  28px) inside a wrapper with `padding: 0 10px` (computed `10px / 10px`).
+- **Kutipan photo follows the uploaded size:** the quote print now uses the
+  natural aspect ratio of the uploaded photo instead of a 1:1 crop. Demo and
+  real couple show the 16:9 landscape photo (`1280×720`, natural 1.78, box
+  1.71, `object-fit: contain`) whole inside the red print frame.
+- **Gift address copy button:** the Kirim Hadiah address card has a
+  `Salin Alamat` / `Copy Address` pill (new bilingual extra
+  `copy_address_button`; defaults regenerated) that copies plain text via
+  `copyPlainText`. Verified click: label flips to `Copied` and clipboard reads
+  `Jl. Gatot Subroto No. 59A, Kuningan Timur, Setiabudi, Jakarta Selatan 12950`
+  (real couple: Salin Alamat on the Mandailing address card).
+- **New template preview photos:** the 8 attached Mandailing photos are
+  converted to webp (`public/templates/adat-mandailing/photos/photo-*.webp`,
+  1.34 MB total) and wired into the demo: 4 cover slots, groom/bride, 3 story
+  photos, 8 gallery photos; `thumbnail.webp` regenerated from the new cover.
+  Demo and real couple show all 8 new photos (0 broken images, 0 console errors,
+  0 failed requests, no horizontal overflow); thumbnail and photo URLs answer
+  200 `image/webp`.
