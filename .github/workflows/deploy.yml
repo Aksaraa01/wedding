@@ -134,9 +134,8 @@ jobs:
           git cat-file -e "${LIVE_COMMIT}^{commit}"
           CHANGED="$(git diff --name-only "$LIVE_COMMIT" HEAD -- supabase/migrations | tr '\n' ' ')"
           if [ -n "$CHANGED" ]; then
-            echo "::warning::Temporary owner-approved bypass for adat-mandailing prod release: migrations differ from live prod ($CHANGED); prod DB applied migrations verified manually (template row + schema_migrations 20261230000000 present)"
-            echo "SKIP_SCHEMA=--skip-schema-check" >> "$GITHUB_ENV"
-            exit 0
+            echo "::error::Migrations differ from live prod ($CHANGED). Add the PROD_DB_PASSWORD secret so check-schema can verify them, or apply the migrations first."
+            exit 1
           fi
           echo "Migration files are identical to live prod - DB schema check is not needed for this build"
           echo "SKIP_SCHEMA=--skip-schema-check" >> "$GITHUB_ENV"
