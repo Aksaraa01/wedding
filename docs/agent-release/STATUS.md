@@ -551,6 +551,16 @@ On `main` `f7ab141a`:
   docs/audits/tsc clean; staging deploy + smoke for this revision to be
   recorded after deploy.
 
+- Moonlight Sapphire reference alignment round 2 (2027-01-02): cover now has
+  the reference staggered entrance (`ms-gate-in`, 1.5s
+  cubic-bezier(.22,.61,.36,1), kicker 0s / photo .2s / names .4s / date .6s /
+  guest .8s / button 1s); #11 video auto-plays inline on open; closing uses
+  centered medallion seam + medallion bloom, blue floral ring, and footer moved
+  after closing bouquet; staging `fikri-diana` events aligned to reference
+  venue/address/times (Akad 09.00–11.00 WIB, Resepsi 19.00–22.00 WIB, Grand
+  Ballroom Hotel Majapahit). Staging data already updated; PR/deploy/smoke to
+  follow in this session.
+
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),
