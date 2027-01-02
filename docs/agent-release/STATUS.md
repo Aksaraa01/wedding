@@ -499,13 +499,20 @@ On `main` `f7ab141a`:
   (empty gates, id defaults, single event/gallery/story, reduced motion,
   lightbox, wishes) passed. Migration `20270102000000_moonlight_sapphire.sql`
   (category `Elegant, Floral`, sort_order 9 next free, tier Baru, eligibility
-  from olan, active) is merged on `main`. **Staging dry-run run `53259945837`
-  failed only at `SCHEMA CHECK FAILED` because the new migration version is
-  not recorded on staging `jclolnjkjhyjilvymagr`** (team device has no staging
-  DB credentials and must not bypass the gate). Next: owner applies/records the
-  migration on staging, then team re-runs `agent.mjs staging --dry-run` and
-  `agent.mjs staging`, smokes `https://wedding-stg.aksaraa.com/templates/
-  moonlight-sapphire/preview` + staging couple, and reports the link.
+  from olan, active) is merged on `main`; version `20270102000000` applied and
+  recorded on staging `jclolnjkjhyjilvymagr` (template row active, sort_order 9).
+  Staging dry-run `53271409107` success and real staging deploy `53271767233`
+  success at `bcda606` (`/api/health` ok). Staging smoke passed on
+  `https://wedding-stg.aksaraa.com/templates/moonlight-sapphire/preview` and
+  couple `fikri-diana` (selected template switched to `moonlight-sapphire`):
+  all 16 `data-section` blocks in order, 390×844 + 1440×900,
+  `scrollWidth === innerWidth`, zero console errors, zero broken images,
+  opening-video iframe mounts on open, 2 events / 7–8 gallery / 3–5 stories /
+  5 rundown / 4 swatches / 2 accounts / 3 family / wishes loaded, guest link
+  `?to=Budi%20%26%20Ani` resolves the guest and shows the RSVP dock (QR chip
+  hidden because `qr_code_book` gate is false on that profile). Preview link:
+  `https://wedding-stg.aksaraa.com/templates/moonlight-sapphire/preview`; couple
+  link: `https://wedding-stg.aksaraa.com/w/fikri-diana`.
 
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all

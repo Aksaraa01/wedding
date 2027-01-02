@@ -140,9 +140,18 @@ the couple's names.
       tile, 1 story photo, 1 swatch, no runtime errors; `id-default` → Indonesian
       defaults and `Nama` placeholder; `prefers-reduced-motion` → reveals
       opacity 1 / translate none / ornament animation none
-- [ ] `npm run check:bilingual` on staging couple — needs staging env/profile
-      (owner/team device has no staging credentials)
-- [ ] staging deploy + smoke on staging couple — blocked: dry-run run
-      `53259945837` failed only at schema gate (migration version not recorded
-      on staging `jclolnjkjhyjilvymagr`; team device cannot apply DB changes)
-- [ ] `npm run tree:doctor` on a POSIX runner / CI Verify
+- [x] staging migration `20270102000000_moonlight_sapphire.sql` applied and
+      recorded on staging `jclolnjkjhyjilvymagr`; template row verified active
+- [x] staging dry-run run `53271409107` success
+- [x] staging deploy run `53271767233` success at `bcda606`; `/api/health` ok
+- [x] staging smoke on `https://wedding-stg.aksaraa.com/templates/
+      moonlight-sapphire/preview` + couple `fikri-diana` (selected template
+      switched to `moonlight-sapphire`) at 390×844 and 1440×900: all 16
+      sections in order, no horizontal overflow, zero console errors, zero
+      broken images, opening-video streams on open, wishes feed loaded, guest
+      `?to=Budi%20%26%20Ani` resolved and RSVP dock rendered (QR chip hidden
+      because `qr_code_book` gate is false on this profile)
+- [ ] `npm run check:bilingual` on staging couple with staging env/profile
+      (not run on team device; local ID default state and staging couple ID
+      copy were checked separately)
+- [x] `npm run tree:doctor` / Verify CI passed on GitHub Actions for PR #56-#60
