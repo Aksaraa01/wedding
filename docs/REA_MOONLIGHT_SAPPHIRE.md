@@ -142,5 +142,7 @@ the couple's names.
       opacity 1 / translate none / ornament animation none
 - [ ] `npm run check:bilingual` on staging couple — needs staging env/profile
       (owner/team device has no staging credentials)
-- [ ] staging deploy + smoke on staging couple
+- [ ] staging deploy + smoke on staging couple — blocked: dry-run run
+      `53259945837` failed only at schema gate (migration version not recorded
+      on staging `jclolnjkjhyjilvymagr`; team device cannot apply DB changes)
 - [ ] `npm run tree:doctor` on a POSIX runner / CI Verify
