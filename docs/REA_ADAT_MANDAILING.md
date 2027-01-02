@@ -379,7 +379,7 @@ demo preview and the `fikri-diana` couple link:
   ratio (natural 0.80, box 0.81, `object-fit: contain`).
 - **Opening title single line + padding:** opening title (`Warmest Greetings` /
   `Salam Hangat`) uses `FitLine` (`white-space: nowrap`, measured 1 line at
-  28px) inside a wrapper with `padding: 0 10px` (computed `10px / 10px`).
+  28px) inside a wrapper with horizontal padding (now 5px, see §11).
 - **Kutipan photo follows the uploaded size:** the quote print now uses the
   natural aspect ratio of the uploaded photo instead of a 1:1 crop. Demo and
   real couple show the 16:9 landscape photo (`1280×720`, natural 1.78, box
@@ -397,3 +397,22 @@ demo preview and the `fikri-diana` couple link:
   Demo and real couple show all 8 new photos (0 broken images, 0 console errors,
   0 failed requests, no horizontal overflow); thumbnail and photo URLs answer
   200 `image/webp`.
+
+## 11. Opening title follow-up — 2 Jan 2027
+
+PRs #52 (`wrap long opening titles`), #53 (`shrink long opening titles to a
+readable floor`) and #54 (`opening title padding 5px`) merged; staging deploy
+run `53252665427` (commit `0827c6c`) succeeded and was verified on the
+`fikri-diana` couple link:
+
+- The opening title now shrinks automatically to stay one line, with a readable
+  floor of half the base size (14px for the 28px opening title; min 12px), and
+  wraps with `overflow-wrap: anywhere` + `text-wrap: balance` only when even
+  that floor cannot fit on one line — never overflowing left.
+- Horizontal padding of the title wrapper is 5px left/right (was 10px).
+- Verified at 390×844: `Salam Hangat` renders 28px, 1 line; medium
+  `Salam Sejahtera untuk Kita Semua` shrinks to 18px, 1 line; long
+  `Salam Sejahtera dan Selamat Datang di Hari Pernikahan Fikri dan Diana`
+  shrinks to the 14px floor and wraps to 2 centred lines. Padding computes
+  `5px / 5px`, title box stays inside its wrapper (63–327 of a 336px card),
+  0 console errors, no horizontal overflow. Test title restored afterwards.
