@@ -1108,11 +1108,15 @@ export default function AdatMandailing(profile: TemplateProps) {
   const guestLabel = (tc.cover_guest_label || "").trim() || (lang === "en" ? "Dear," : "Kepada Yth:")
   const openLabel = (tc.open_button || "").trim() || t("openInvitation", lang)
   const mempelaiTitle = (tc.mempelai_title || "").trim() || (lang === "en" ? "Our Beloved Couple" : "Mempelai Berbahagia")
+  // No default intro under the couple heading: only a couple-written intro
+  // prints. A stored value equal to the retired default sentence is treated
+  // as unset, so couples who never typed it stop seeing it after this change.
+  const mempelaiIntroStored = (tc.mempelai_intro || "").trim()
   const mempelaiIntro =
-    (tc.mempelai_intro || "").trim() ||
-    (lang === "en"
-      ? "By the grace of God, we cordially invite you to celebrate and bless our wedding day."
-      : "Dengan memohon rahmat Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberi restu pada hari bahagia kami.")
+    mempelaiIntroStored === "By the grace of God, we cordially invite you to celebrate and bless our wedding day." ||
+    mempelaiIntroStored === "Dengan memohon rahmat Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberi restu pada hari bahagia kami."
+      ? ""
+      : mempelaiIntroStored
   const openingTitle = (profile.opening_title || "").trim()
   const openingDescription = (profile.opening_description || "").trim()
   const quoteText = (profile.quote_text || "").trim()
