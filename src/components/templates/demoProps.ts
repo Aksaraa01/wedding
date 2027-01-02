@@ -4607,27 +4607,33 @@ DEMO_PROPS_BY_CODE["british-garden"] = {
 }
 
 // Adat Mandailing — Mandailing Memories (merah bulang & gading). Sample copy is
-// Aksaraa's own English demo content (Albarn & Faye, DE photos); no reference
-// couple, parents, venues, stories or gallery photos.
+// Aksaraa's own English demo content, with the Aksaraa-provided Mandailing
+// couple photos (8 attached review photos); no reference couple data.
+const AMD_MEDIA = "/templates/adat-mandailing/photos"
 DEMO_PROPS_BY_CODE["adat-mandailing"] = {
   ...DEMO_PROPS_BY_CODE["sandhya"],
   slug: "demo",
   language: "en",
-  groom_name: "Albarn",
-  bride_name: "Faye",
-  groom_full_name: "David Albarn",
-  bride_full_name: "Faye Reed",
-  couple_initials: "AF",
-  display_name: "#AlbarnFaye2027",
+  groom_name: "Fikri",
+  bride_name: "Diana",
+  groom_full_name: "Fikri Ramadhan Lubis, S.T.",
+  bride_full_name: "Diana Putri Nasution, S.Pd.",
+  couple_initials: "FD",
+  display_name: "#FikriDiana2027",
   estimated_wedding_date: "2027-06-19",
   guest_name: "Honored Guest",
-  cover_photos: [`${DE}/cover-2.webp`, `${DE}/cover-3.webp`, `${DE}/cover-1.webp`],
-  groom_photo_url: [`${DE}/groom.webp`],
-  bride_photo_url: [`${DE}/bride.webp`],
-  groom_parents: "The son of Mr. Albarn & Mrs. Reed",
-  bride_parents: "The daughter of Mr. Reed & Mrs. Reed",
-  groom_instagram: "@wedding.aksaraa",
-  bride_instagram: "@wedding.aksaraa",
+  cover_photos: [
+    `${AMD_MEDIA}/photo-portrait-01.webp`,
+    `${AMD_MEDIA}/photo-landscape-01.webp`,
+    `${AMD_MEDIA}/photo-portrait-04.webp`,
+    `${AMD_MEDIA}/photo-portrait-02.webp`,
+  ],
+  groom_photo_url: [`${AMD_MEDIA}/photo-portrait-03.webp`],
+  bride_photo_url: [`${AMD_MEDIA}/photo-portrait-06.webp`],
+  groom_parents: "The son of Mr. Hendra Lubis & Mrs. Ratna Sari",
+  bride_parents: "The daughter of Mr. Ahmad Nasution & Mrs. Dewi Lestari",
+  groom_instagram: "@fikri.ramadhan",
+  bride_instagram: "@diana.putri",
   opening_title: "Warmest Greetings",
   opening_description:
     "By the grace of God, we cordially invite you to celebrate and bless our wedding day.",
@@ -4658,21 +4664,21 @@ DEMO_PROPS_BY_CODE["adat-mandailing"] = {
       title: "A First Hello",
       description:
         "It began with a borrowed umbrella and a conversation that ran long past the rain. Nothing dramatic — just the quiet feeling that we had met before.",
-      image_url: `${DE}/cover-1.webp`,
+      image_url: `${AMD_MEDIA}/photo-portrait-03.webp`,
     },
     {
       year: "2025-09",
       title: "The Ordinary Days",
       description:
         "Coffee, long walks, and the small rituals that slowly became ours. We learned each other's silences before we ever spoke about forever.",
-      image_url: `${DE}/cover-2.webp`,
+      image_url: `${AMD_MEDIA}/photo-portrait-05.webp`,
     },
     {
       year: "2026-08",
       title: "The Promise",
       description:
         "On a hillside at golden hour, one question and one answer. The rest, we are glad to say, is the day you are here to celebrate with us.",
-      image_url: `${DE}/cover-4.webp`,
+      image_url: `${AMD_MEDIA}/photo-portrait-01.webp`,
     },
   ],
   rundown_visible: true,
@@ -4683,7 +4689,16 @@ DEMO_PROPS_BY_CODE["adat-mandailing"] = {
     { time: "12.00", description: "Lunch and speeches" },
     { time: "14.00", description: "Farewell and thank you" },
   ],
-  gallery_photos: [...DE_GALLERY],
+  gallery_photos: [
+    `${AMD_MEDIA}/photo-portrait-01.webp`,
+    `${AMD_MEDIA}/photo-landscape-01.webp`,
+    `${AMD_MEDIA}/photo-portrait-02.webp`,
+    `${AMD_MEDIA}/photo-portrait-03.webp`,
+    `${AMD_MEDIA}/photo-landscape-02.webp`,
+    `${AMD_MEDIA}/photo-portrait-04.webp`,
+    `${AMD_MEDIA}/photo-portrait-05.webp`,
+    `${AMD_MEDIA}/photo-portrait-06.webp`,
+  ],
   video_url: "https://youtu.be/-ARVwU58l7A",
   track_url: "/templates/adat-mandailing/music.m4a",
   dresscode: {
@@ -4697,15 +4712,15 @@ DEMO_PROPS_BY_CODE["adat-mandailing"] = {
     ],
   },
   gift_accounts: [
-    { provider_name: "Bank Central Asia (BCA)", account_number: "7297648165", account_name: "Faye Reed", type: "bank" },
-    { provider_name: "Bank Mandiri", account_number: "1370012345678", account_name: "David Albarn", type: "bank" },
+    { provider_name: "Bank Central Asia (BCA)", account_number: "7297648165", account_name: "Diana Putri Nasution", type: "bank" },
+    { provider_name: "Bank Mandiri", account_number: "1370012345678", account_name: "Fikri Ramadhan Lubis", type: "bank" },
   ],
   gift_address: "Jl. Gatot Subroto No. 59A, Kuningan Timur, Setiabudi, Jakarta Selatan 12950",
-  gift_address_name: "David Albarn & Faye Reed",
+  gift_address_name: "Fikri & Diana",
   inviting_families: [
-    "The Family of Mr. Albarn & Mrs. Reed",
-    "The Family of Mr. Reed & Mrs. Reed",
-    "The Extended Families of the Bride and Groom",
+    "The Lubis Family",
+    "The Nasution Family",
+    "The Extended Families of Both",
   ],
   feature_gates: { story: true, gift_address: true, inviting_families: true, video: true, qr_code_book: true },
   template_content: {
