@@ -558,8 +558,16 @@ On `main` `f7ab141a`:
   centered medallion seam + medallion bloom, blue floral ring, and footer moved
   after closing bouquet; staging `fikri-diana` events aligned to reference
   venue/address/times (Akad 09.00–11.00 WIB, Resepsi 19.00–22.00 WIB, Grand
-  Ballroom Hotel Majapahit). Staging data already updated; PR/deploy/smoke to
-  follow in this session.
+  Ballroom Hotel Majapahit). Merged via PR #66; staging dry-run `53294510388`
+  success and staging deploy `53295779483` success at `11e222a` (ledger
+  `40c16906`). Staging smoke on `fikri-diana` confirmed cover entrance
+  `ms-gate-in` delays (0/.2/.4/.6/.8/1s), two auto-play YouTube iframes
+  (#2 + #11), Welcome quote Ar-Rum + QS. Ar-Rum: 21 with no "Dengan penuh rasa
+  syukur" anywhere on the page, Kalimat Pembuka only title/description,
+  dresscode single "Busana Acara" title + reference palette rgb(16,27,58) /
+  rgb(157,179,218) / rgb(214,190,142) / rgb(244,235,212), both events reference
+  venue/time/address, closing seam/ring/photo loaded with footer after the
+  closing band, zero console errors, zero broken images, 390px no overflow.
 
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
