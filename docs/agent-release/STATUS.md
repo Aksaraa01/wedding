@@ -536,6 +536,21 @@ On `main` `f7ab141a`:
   delayed, final visible) and scroll `animation-timeline: view()` for reveals,
   ornament swing (`rotate` moving) and `ms-wax` moons; zero console errors.
 
+- Moonlight Sapphire content revision (2027-01-02): moved the `quote_text` /
+  `quote_source` verse block from Kalimat Pembuka (#4) into Welcome (#3), at the
+  spot where the generic "Dengan penuh rasa syukur ..." welcome line was; the
+  `welcome_message` extra was removed from this template (58 extras) so that
+  line is gone. Kalimat Pembuka now renders only `opening_title` +
+  `opening_description`. Staging couple `fikri-diana.opening_description` was
+  updated in staging DB to remove the leading "Dengan penuh rasa syukur, "
+  phrase ("Kami mengundang Bapak/Ibu/Saudara/i ..."). Also fixed dress code
+  title fallback to explicit "Busana Acara" / "Dress Code" (was resolving to
+  i18n "Tema Busana", causing a duplicate kicker) and aligned staging
+  `fikri-diana.dresscode` to the reference palette/copy (Biru Malam, Biru
+  Porselen, Pasir, Putih Gading; "Kami akan berbahagia ..."). Local
+  docs/audits/tsc clean; staging deploy + smoke for this revision to be
+  recorded after deploy.
+
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),

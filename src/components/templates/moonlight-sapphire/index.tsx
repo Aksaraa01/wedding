@@ -610,7 +610,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
   const openingDescription = (profile.opening_description || "").trim()
   const quoteText = (profile.quote_text || "").trim()
   const quoteSource = (profile.quote_source || "").trim()
-  const hasOpening = !!(openingTitle || openingDescription || quoteText || quoteSource)
+  const hasOpening = !!(openingTitle || openingDescription)
 
   const calendarSession =
     events.find((event) => (event.date || "").trim()) ||
@@ -635,11 +635,6 @@ export default function MoonlightSapphire(profile: TemplateProps) {
   const openingVideoKicker = (tc.opening_video_kicker || "").trim() || (lang === "en" ? "Opening Film" : "Film Pembuka")
   const openingVideoTitle = (tc.opening_video_title || "").trim() || (lang === "en" ? "A Glimpse of Us" : "Sepenggal Cerita")
   const welcomeInvite = (tc.welcome_invite || "").trim() || (lang === "en" ? "Our Wedding" : "Pernikahan Kami")
-  const welcomeMessage =
-    (tc.welcome_message || "").trim() ||
-    (lang === "en"
-      ? "With hearts full of gratitude, we invite you to share in our happy day."
-      : "Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami.")
   const openingKicker = (tc.opening_kicker || "").trim() || (lang === "en" ? "A Word of Welcome" : "Kalimat Pembuka")
   const mempelaiTitle = (tc.mempelai_title || "").trim() || (lang === "en" ? "Our Beloved Couple" : "Mempelai Berbahagia")
   const mempelaiIntro =
@@ -694,7 +689,9 @@ export default function MoonlightSapphire(profile: TemplateProps) {
       ? "Please let us know after sending, so we can thank you."
       : "Mohon konfirmasi setelah mengirim agar kami dapat mengucapkan terima kasih.")
   const dressTitle =
-    (tc.dresscode_title || "").trim() || (profile.dresscode?.title || "").trim() || t("secDresscode", lang)
+    (tc.dresscode_title || "").trim() ||
+    (profile.dresscode?.title || "").trim() ||
+    (lang === "en" ? "Dress Code" : "Busana Acara")
   const dressSub = (profile.dresscode?.title || "").trim()
   const dressNote =
     (profile.dresscode?.description || "").trim() ||
@@ -1156,7 +1153,12 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                   duration="12s"
                 />
               </div>
-              <p className="ms-prose ms-center ms-welcome__o-late ms-welcome__msg">{welcomeMessage}</p>
+              {quoteText && (
+                <blockquote className="ms-welcome__o-late ms-welcome__quote">
+                  <p className="ms-welcome__quoteText">{quoteText}</p>
+                  {quoteSource && <cite className="ms-welcome__quoteSource">{quoteSource}</cite>}
+                </blockquote>
+              )}
             </div>
           </div>
         </Section>
@@ -1195,12 +1197,6 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                 <p className="ms-prose ms-center ms-quote__text ms-reveal" data-ms-reveal>
                   {openingDescription}
                 </p>
-              )}
-              {quoteText && (
-                <blockquote className="ms-verse ms-reveal" data-ms-reveal>
-                  <p className="ms-verse__text">{quoteText}</p>
-                  {quoteSource && <cite className="ms-verse__source">{quoteSource}</cite>}
-                </blockquote>
               )}
             </div>
           </Section>

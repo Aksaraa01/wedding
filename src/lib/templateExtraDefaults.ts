@@ -2986,10 +2986,6 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Our Wedding",
       "id": "Pernikahan Kami"
     },
-    "welcome_message": {
-      "en": "With hearts full of gratitude, we invite you to share in our happy day.",
-      "id": "Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami."
-    },
     "opening_kicker": {
       "en": "A Word of Welcome",
       "id": "Kalimat Pembuka"
@@ -3112,7 +3108,7 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
     },
     "dresscode_title": {
       "en": "Dress Code",
-      "id": "Tema Busana"
+      "id": "Busana Acara"
     },
     "dresscode_intro": {
       "en": "We would be delighted if you dressed in shades of navy, porcelain blue, sand, or ivory.",

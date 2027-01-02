@@ -23,8 +23,8 @@ reorder is deliberate):
 |---|---|---|---|
 | 1 | Cover | `cover` | Full-screen gate/dialog in the cover's starry splash language; names, date, guest name, Open button; music preload on the cover. |
 | 2 | Opening video | `opening-video` | Full-width film plate directly after cover; only when `video_url` exists and `feature_gates.video` + `video_section_visible`. Streams (`preload="metadata"`) on open, never blocks Open. |
-| 3 | Welcome | `welcome` | Greeting card with kicker, names, date, crescent rule and welcome line. |
-| 4 | Kalimat pembuka | `opening` | `opening_title` + `opening_description`; optional `quote_text` / `quote_source` verse rendered in the same band. Hidden when all four are empty. |
+| 3 | Welcome | `welcome` | Splash greeting with kicker, names, date, moon/photo scene, and the couple's `quote_text` + `quote_source` verse at the bottom (moved here from Kalimat Pembuka; no generic welcome line). |
+| 4 | Kalimat pembuka | `opening` | `opening_title` + `opening_description` only (the quote moved to Welcome). Hidden when both are empty. |
 | 5 | Mempelai | `couple` | Bride text (left), overlapping circular portraits + crest, groom text (right); names, full names, parents, Instagram. |
 | 6 | Event | `events` | Arched event cards with moon waxing per card, gold day numeral, time, venue, address, maps outline button; one card branch is safe. |
 | 7 | Countdown | `countdown` | Only when a date exists; oval dial with four date/time-driven cells, calendar CTA, note. |
@@ -46,13 +46,19 @@ flexible link with slug) + profile id.
 
 Every visible string comes from profile data, `src/lib/i18n.ts` (`t`/`tf`), or
 `template_content` fields registered for `moonlight-sapphire` in
-`src/lib/templateExtras.ts` (59 fields). The copy audit reports **0 literals
+`src/lib/templateExtras.ts` (58 fields). The copy audit reports **0 literals
 needed in the allowlist** — no `legacy` entries and no `allow` exceptions.
 
 `profile.opening_title` / `profile.opening_description` are the Kalimat Pembuka
-surface; `quote_text` / `quote_source` are optional verse data in the same band.
-`opening_description: true` and `quote: true` in the ContentSpec keep both
-groups editable. `video_url` is the single source for #2 and #11.
+surface; `quote_text` / `quote_source` are the verse rendered at the bottom of
+Welcome (moved out of Kalimat Pembuka on 2027-01-02 at review). The generic
+`welcome_message` extra was removed from this template so the old "Dengan penuh
+rasa syukur ..." line never renders; `opening_description: true` and `quote:
+true` in the ContentSpec keep both groups editable. Dress code title fallback
+is now explicitly "Busana Acara" / "Dress Code" (not the i18n `secDresscode`
+key "Tema Busana"), so the band matches the reference single heading; staging
+`fikri-diana` dresscode data was aligned to the reference palette (Biru Malam,
+Biru Porselen, Pasir, Putih Gading) and reference description. `video_url` is the single source for #2 and #11.
 `display_name` supplies the hashtag when present; otherwise it is derived from
 the couple's names.
 
@@ -90,7 +96,7 @@ closed-cover intro, not from idle oscillation alone. Both layers are ported:
 - **After open (Welcome splash)**: renders the reference splash band with
   staged timings: moon rises 3s, bank/sprig straighten 2.2s at 0.4s, halo fades
   at 2.2s, eyebrow at 2.6s, name 1 at 3.3s, `&` at 4.1s, name 2 at 4.8s, date
-  lines draw at 5.8s, date at 6.2s, welcome message at 6.4s (all
+  lines draw at 5.8s, date at 6.2s, quote verse at 6.4s (all
   cubic-bezier(.42,.1,.32,1)).
 - **Scroll reveals**: every `[data-ms-reveal]` uses the reference range
   `entry 5% cover 42%` and per-band/per-element transforms (quote `scale(1.1)`,

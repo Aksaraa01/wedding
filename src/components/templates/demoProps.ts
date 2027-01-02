@@ -4888,8 +4888,6 @@ DEMO_PROPS_BY_CODE["moonlight-sapphire"] = {
     opening_video_kicker: "Opening Film",
     opening_video_title: "A Glimpse of Us",
     welcome_invite: "Our Wedding",
-    welcome_message:
-      "With hearts full of gratitude, we invite you to share in our happy day.",
     opening_kicker: "A Word of Welcome",
     mempelai_title: "Our Beloved Couple",
     mempelai_intro:
