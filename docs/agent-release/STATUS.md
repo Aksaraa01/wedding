@@ -514,6 +514,22 @@ On `main` `f7ab141a`:
   `https://wedding-stg.aksaraa.com/templates/moonlight-sapphire/preview`; couple
   link: `https://wedding-stg.aksaraa.com/w/fikri-diana`.
 
+- Moonlight Sapphire animation follow-up (2027-01-02): ported the reference
+  closed-cover animation set (`lantern.webp` vendored, 43 webp total) and its
+  2.2s gate fade/scale-out into `opening` phase; rebuilt Welcome as the
+  reference splash band with staged intro timings (moon 3s, flowers .4s, halo
+  2.2s, eyebrow 2.6s, names 3.3/4.1/4.8s, lines 5.8s, date 6.2s, late 6.4s);
+  all band reveals now use the reference `view()` timeline ranges and per-band
+  transforms; ornament wrappers use reference `data-orn` scroll behaviours while
+  inners keep continuous motion; seam/event/story moons wax on scroll via
+  `@property --ms-k`; seam lines draw and story moons scale in. Fallback
+  IntersectionObserver reveals and reduced-motion/scripting-none remain safe.
+  Thumbnail regenerated from the new closed cover (390×824). Local Chrome
+  checks confirmed intro computed values at each timing, scroll reveal
+  `animation-timeline: view()`, ornament swing transform, reduced motion
+  (`animation: none`, opacity 1), zero console errors, 390×824 gate fits
+  exactly (button bottom 788, signature visible).
+
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
 files of any claimed release-tooling PR to `prod` (complete PR, not partial),

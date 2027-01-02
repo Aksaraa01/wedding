@@ -39,6 +39,7 @@ const RATIO: Record<string, string> = {
   "horizon.webp": "980 / 804",
   "medallion.webp": "680 / 653",
   "moon-rule.webp": "460 / 91",
+  "lantern.webp": "116 / 397",
   "oval.webp": "600 / 886",
   "parasol.webp": "660 / 693",
   "petal-01.webp": "120 / 140",
@@ -74,11 +75,15 @@ const RATIO: Record<string, string> = {
 
 const STAR_COLORS = ["#F4EBD4", "#9DB3DA", "#D6BE8E"]
 
-type Motion = "sway" | "swing" | "drift" | "breathe" | "fan" | "rock" | "float" | "spin" | "turn"
+type Motion = "sway" | "swing" | "garland" | "drift" | "breathe" | "fan" | "rock" | "float" | "spin" | "turn"
+
+type ScrollOrn = "still" | "lean" | "swing" | "travel" | "fall" | "rise" | "lift" | "spin" | "open" | "turn" | "rock" | "foot" | "bloom"
 
 type OrnProps = {
   name: string
   motion?: Motion
+  scrollOrn?: ScrollOrn
+  lean?: string
   style?: CSSProperties
   rotate?: string
   scale?: string
@@ -90,24 +95,44 @@ type OrnProps = {
   delay?: string
 }
 
-function Orn({ name, motion, style, rotate, scale, opacity, origin, loading = "lazy", className, duration, delay }: OrnProps) {
+function Orn({
+  name,
+  motion,
+  scrollOrn = "still",
+  lean,
+  style,
+  rotate,
+  scale,
+  opacity,
+  origin,
+  loading = "lazy",
+  className,
+  duration,
+  delay,
+}: OrnProps) {
   const vars: Record<string, string> = {}
   if (duration) vars["--ms-dur"] = duration
   if (delay) vars["--ms-delay"] = delay
+  if (lean) vars["--ms-lean"] = lean
   return (
     <span
-      className={`ms-orn${motion ? ` ms-motion ms-${motion}` : ""}${className ? ` ${className}` : ""}`}
-      style={{ ...style, ...vars } as CSSProperties}
+      className={`ms-orn ms-scroll-${scrollOrn}${className ? ` ${className}` : ""}`}
+      style={{ ...style, ...vars, transformOrigin: origin } as CSSProperties}
       aria-hidden="true"
     >
-      <img
-        src={A(name)}
-        alt=""
-        draggable={false}
-        loading={loading}
-        decoding="async"
-        style={{ aspectRatio: RATIO[name] || "1 / 1", rotate, scale, opacity, transformOrigin: origin }}
-      />
+      <span
+        className={`ms-orn__s${motion ? ` ms-motion ms-${motion}` : ""}`}
+        style={{ opacity, transformOrigin: origin }}
+      >
+        <img
+          src={A(name)}
+          alt=""
+          draggable={false}
+          loading={loading}
+          decoding="async"
+          style={{ aspectRatio: RATIO[name] || "1 / 1", rotate, scale }}
+        />
+      </span>
     </span>
   )
 }
@@ -138,11 +163,24 @@ function StarField({ seed = 0, count = 8 }: { seed?: number; count?: number }) {
   )
 }
 
-function Moon({ k = 0.5, className, style }: { k?: number; className?: string; style?: CSSProperties }) {
+function Moon({
+  k = 0.5,
+  kf,
+  wax = false,
+  className,
+  style,
+}: {
+  k?: number
+  kf?: number
+  wax?: boolean
+  className?: string
+  style?: CSSProperties
+}) {
+  const start = kf ?? k
   return (
     <span
-      className={`ms-moon${className ? ` ${className}` : ""}`}
-      style={{ ["--ms-k" as string]: k, ...style } as CSSProperties}
+      className={`ms-moon${wax ? " ms-moon--wax" : ""}${className ? ` ${className}` : ""}`}
+      style={{ ["--ms-k" as string]: k, ["--ms-kf" as string]: start, ["--ms-kt" as string]: k, ...style } as CSSProperties}
       aria-hidden="true"
     >
       <span className="ms-moon__disc">
@@ -159,7 +197,7 @@ function Seam({ k }: { k: number }) {
   return (
     <span className="ms-seam" aria-hidden="true">
       <span className="ms-seam__line" />
-      <Moon k={k} className="ms-moon--seam" />
+      <Moon k={k} kf={Math.max(0, k - 0.07)} wax className="ms-moon--seam" />
       <span className="ms-seam__line" />
     </span>
   )
@@ -193,16 +231,30 @@ function BandHeading({ kicker, title, divider = true, className }: BandHeadingPr
 }
 
 function BandOrnaments({ variant }: { variant: string }) {
+  if (variant === "welcome") {
+    return (
+      <>
+        <Orn name="fan.webp" motion="fan" scrollOrn="still" style={{ width: 313.8, right: -127.2, top: 163.6 }} rotate="10deg" opacity={0.14} origin="50% 88%" duration="11s" />
+        <Orn name="fringe.webp" motion="garland" scrollOrn="still" style={{ width: 410, left: "calc(50% - 205px)", top: 0 }} opacity={0.9} origin="50% 0%" duration="12s" />
+        <Orn name="tassel.webp" motion="swing" scrollOrn="still" style={{ width: 45.4, left: "calc(50% - 175.8px)", top: 11.3 }} opacity={0.95} origin="50% 0%" duration="11s" />
+        <Orn name="bowl.webp" motion="rock" scrollOrn="still" style={{ width: 146.9, left: -34.4, bottom: -22.5 }} opacity={0.95} origin="50% 100%" duration="13s" />
+        <Orn name="petal-01.webp" motion="drift" scrollOrn="still" style={{ width: 52, left: 30, top: 150 }} opacity={0.7} duration="26s" />
+        <Orn name="petal-07.webp" motion="drift" scrollOrn="still" style={{ width: 44, right: 34, top: 250 }} opacity={0.65} duration="23s" />
+        <Orn name="petal-22.webp" motion="drift" scrollOrn="still" style={{ width: 60, right: 24, top: 360 }} opacity={0.6} duration="29s" />
+        <StarField seed={1} count={10} />
+      </>
+    )
+  }
   if (variant === "quote") {
     return (
       <>
-        <Orn name="wreath.webp" motion="spin" style={{ width: 401.2, left: "calc(50% - 198.5px)", top: 141.4 }} opacity={0.16} duration="150s" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 150, left: -40, top: 0 }} opacity={0.9} origin="0% 0%" />
-        <Orn name="strand-b.webp" motion="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="arc.webp" motion="sway" style={{ width: 84, right: -42, top: "46%" }} opacity={0.6} origin="50% 0%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 140, right: -34, bottom: -16 }} opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-03.webp" motion="drift" style={{ width: 40, left: 26, top: "58%" }} opacity={0.6} duration="24s" />
-        <Orn name="petal-13.webp" motion="drift" style={{ width: 30, right: 40, top: "22%" }} opacity={0.55} duration="27s" />
+        <Orn name="wreath.webp" motion="spin" scrollOrn="spin" style={{ width: 401.2, left: "calc(50% - 198.5px)", top: 141.4 }} opacity={0.16} duration="150s" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 150, left: -40, top: 0 }} opacity={0.9} origin="0% 0%" />
+        <Orn name="strand-b.webp" motion="swing" scrollOrn="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="arc.webp" motion="sway" scrollOrn="lean" lean="-6deg" style={{ width: 84, right: -42, top: "46%" }} opacity={0.6} origin="50% 0%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 140, right: -34, bottom: -16 }} opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-03.webp" motion="drift" scrollOrn="travel" style={{ width: 40, left: 26, top: "58%" }} opacity={0.6} duration="24s" />
+        <Orn name="petal-13.webp" motion="drift" scrollOrn="travel" style={{ width: 30, right: 40, top: "22%" }} opacity={0.55} duration="27s" />
         <StarField seed={2} count={6} />
       </>
     )
@@ -210,16 +262,16 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "couple") {
     return (
       <>
-        <Orn name="strand-a.webp" motion="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 150, right: -46, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
-        <Orn name="tassel.webp" motion="swing" style={{ width: 49.9, right: 27.2, top: -3 }} opacity={1} origin="50% 0%" />
-        <Orn name="arc.webp" motion="sway" style={{ width: 90, right: -42, top: "41%" }} opacity={0.6} origin="50% 0%" />
-        <Orn name="sprig.webp" motion="sway" style={{ width: 114.8, left: -32.3, bottom: -21.3 }} opacity={0.85} origin="57% 100%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 150, right: -38, bottom: -16 }} opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-01.webp" motion="drift" style={{ width: 46, right: 18, top: "30%" }} opacity={0.6} duration="25s" />
-        <Orn name="petal-06.webp" motion="drift" style={{ width: 50, left: 14, top: "62%" }} opacity={0.55} duration="28s" />
-        <Orn name="petal-17.webp" motion="drift" style={{ width: 58, right: 10, top: "80%" }} opacity={0.5} duration="30s" />
-        <Orn name="medallion.webp" motion="float" style={{ width: 354.1, left: "calc(50% - 177.2px)", top: "calc(50% - 171.9px)" }} opacity={0.09} />
+        <Orn name="strand-a.webp" motion="swing" scrollOrn="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 150, right: -46, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
+        <Orn name="tassel.webp" motion="swing" scrollOrn="swing" style={{ width: 49.9, right: 27.2, top: -3 }} opacity={1} origin="50% 0%" />
+        <Orn name="arc.webp" motion="sway" scrollOrn="lean" lean="-6deg" style={{ width: 90, right: -42, top: "41%" }} opacity={0.6} origin="50% 0%" />
+        <Orn name="sprig.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 114.8, left: -32.3, bottom: -21.3 }} opacity={0.85} origin="57% 100%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 150, right: -38, bottom: -16 }} opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-01.webp" motion="drift" scrollOrn="travel" style={{ width: 46, right: 18, top: "30%" }} opacity={0.6} duration="25s" />
+        <Orn name="petal-06.webp" motion="drift" scrollOrn="travel" style={{ width: 50, left: 14, top: "62%" }} opacity={0.55} duration="28s" />
+        <Orn name="petal-17.webp" motion="drift" scrollOrn="travel" style={{ width: 58, right: 10, top: "80%" }} opacity={0.5} duration="30s" />
+        <Orn name="medallion.webp" motion="float" scrollOrn="rise" style={{ width: 354.1, left: "calc(50% - 177.2px)", top: "calc(50% - 171.9px)" }} opacity={0.09} />
         <StarField seed={3} count={6} />
       </>
     )
@@ -227,12 +279,12 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "countdown" || variant === "rundown") {
     return (
       <>
-        <Orn name="corner.webp" motion="sway" style={{ width: 140, left: -44, top: 0 }} opacity={0.9} origin="0% 0%" />
-        <Orn name="strand-b.webp" motion="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="sprig.webp" motion="sway" style={{ width: 110.6, left: -28.2, bottom: -19.2 }} opacity={0.85} origin="57% 100%" />
-        <Orn name="fan.webp" motion="fan" style={{ width: 184.1, right: -70.2, bottom: -25.4 }} rotate="-12deg" opacity={0.9} origin="50% 88%" />
-        <Orn name="petal-05.webp" motion="drift" style={{ width: 44, right: 30, top: "40%" }} opacity={0.65} duration="25s" />
-        <Orn name="petal-18.webp" motion="drift" style={{ width: 12, left: 40, top: "64%" }} opacity={0.8} duration="22s" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 140, left: -44, top: 0 }} opacity={0.9} origin="0% 0%" />
+        <Orn name="strand-b.webp" motion="swing" scrollOrn="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="sprig.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 110.6, left: -28.2, bottom: -19.2 }} opacity={0.85} origin="57% 100%" />
+        <Orn name="fan.webp" motion="fan" scrollOrn="open" style={{ width: 184.1, right: -70.2, bottom: -25.4 }} rotate="-12deg" opacity={0.9} origin="50% 88%" />
+        <Orn name="petal-05.webp" motion="drift" scrollOrn="travel" style={{ width: 44, right: 30, top: "40%" }} opacity={0.65} duration="25s" />
+        <Orn name="petal-18.webp" motion="drift" scrollOrn="travel" style={{ width: 12, left: 40, top: "64%" }} opacity={0.8} duration="22s" />
         <StarField seed={variant === "rundown" ? 10 : 4} count={6} />
       </>
     )
@@ -240,13 +292,13 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "events") {
     return (
       <>
-        <Orn name="fan.webp" motion="fan" style={{ width: 345.2, left: "calc(50% - 172.2px)", top: "calc(30% - 7px)" }} opacity={0.1} origin="50% 88%" />
-        <Orn name="strand-a.webp" motion="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 146, right: -44, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
-        <Orn name="arc.webp" motion="sway" style={{ width: 86, right: -44, top: "55%" }} opacity={0.55} origin="50% 0%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 140, left: -36, bottom: -16 }} scale="-1 1" opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-06.webp" motion="drift" style={{ width: 48, left: 24, top: "34%" }} opacity={0.6} duration="26s" />
-        <Orn name="petal-20.webp" motion="drift" style={{ width: 34, right: 30, top: "78%" }} opacity={0.6} duration="23s" />
+        <Orn name="fan.webp" motion="fan" scrollOrn="open" style={{ width: 345.2, left: "calc(50% - 172.2px)", top: "calc(30% - 7px)" }} opacity={0.1} origin="50% 88%" />
+        <Orn name="strand-a.webp" motion="swing" scrollOrn="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 146, right: -44, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
+        <Orn name="arc.webp" motion="sway" scrollOrn="lean" lean="-6deg" style={{ width: 86, right: -44, top: "55%" }} opacity={0.55} origin="50% 0%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 140, left: -36, bottom: -16 }} scale="-1 1" opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-06.webp" motion="drift" scrollOrn="travel" style={{ width: 48, left: 24, top: "34%" }} opacity={0.6} duration="26s" />
+        <Orn name="petal-20.webp" motion="drift" scrollOrn="travel" style={{ width: 34, right: 30, top: "78%" }} opacity={0.6} duration="23s" />
         <StarField seed={5} count={6} />
       </>
     )
@@ -254,14 +306,14 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "dress") {
     return (
       <>
-        <Orn name="corner.webp" motion="sway" style={{ width: 130, left: -44, top: 0 }} opacity={0.85} origin="0% 0%" />
-        <Orn name="tassel.webp" motion="swing" style={{ width: 49.9, left: 18.9, top: -3 }} opacity={1} origin="50% 0%" />
-        <Orn name="strand-b.webp" motion="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="sprig.webp" motion="sway" style={{ width: 106.3, left: -26.1, bottom: -19.1 }} opacity={0.85} origin="57% 100%" />
-        <Orn name="parasol.webp" motion="turn" style={{ width: 178, right: -65.6, bottom: -30.7 }} rotate="-8deg" opacity={0.95} origin="74% 100%" />
-        <Orn name="petal-09.webp" motion="drift" style={{ width: 42, right: 26, top: "30%" }} opacity={0.6} duration="24s" />
-        <Orn name="petal-02.webp" motion="drift" style={{ width: 34, left: 30, top: "62%" }} opacity={0.6} duration="28s" />
-        <Orn name="wreath.webp" motion="spin" style={{ width: 339.5, left: "calc(50% - 168px)", top: "calc(50% - 177.3px)" }} opacity={0.12} duration="140s" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 130, left: -44, top: 0 }} opacity={0.85} origin="0% 0%" />
+        <Orn name="tassel.webp" motion="swing" scrollOrn="swing" style={{ width: 49.9, left: 18.9, top: -3 }} opacity={1} origin="50% 0%" />
+        <Orn name="strand-b.webp" motion="swing" scrollOrn="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="sprig.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 106.3, left: -26.1, bottom: -19.1 }} opacity={0.85} origin="57% 100%" />
+        <Orn name="parasol.webp" motion="turn" scrollOrn="turn" style={{ width: 178, right: -65.6, bottom: -30.7 }} rotate="-8deg" opacity={0.95} origin="74% 100%" />
+        <Orn name="petal-09.webp" motion="drift" scrollOrn="travel" style={{ width: 42, right: 26, top: "30%" }} opacity={0.6} duration="24s" />
+        <Orn name="petal-02.webp" motion="drift" scrollOrn="travel" style={{ width: 34, left: 30, top: "62%" }} opacity={0.6} duration="28s" />
+        <Orn name="wreath.webp" motion="spin" scrollOrn="spin" style={{ width: 339.5, left: "calc(50% - 168px)", top: "calc(50% - 177.3px)" }} opacity={0.12} duration="140s" />
         <StarField seed={6} count={6} />
       </>
     )
@@ -269,14 +321,14 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "video") {
     return (
       <>
-        <Orn name="medallion.webp" motion="float" style={{ width: 333.3, right: -136.5, top: "calc(18% - 6.5px)" }} opacity={0.08} />
-        <Orn name="strand-a.webp" motion="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 140, right: -44, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
-        <Orn name="arc.webp" motion="sway" style={{ width: 84, left: -44, top: "50%" }} scale="-1 1" opacity={0.55} origin="50% 0%" />
-        <Orn name="sprig.webp" motion="sway" style={{ width: 102.1, left: -26.1, bottom: -18.9 }} opacity={0.85} origin="57% 100%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-14.webp" motion="drift" style={{ width: 42, right: 26, top: "36%" }} opacity={0.6} duration="27s" />
-        <Orn name="petal-04.webp" motion="drift" style={{ width: 56, left: 24, top: "72%" }} opacity={0.6} duration="24s" />
+        <Orn name="medallion.webp" motion="float" scrollOrn="rise" style={{ width: 333.3, right: -136.5, top: "calc(18% - 6.5px)" }} opacity={0.08} />
+        <Orn name="strand-a.webp" motion="swing" scrollOrn="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 140, right: -44, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
+        <Orn name="arc.webp" motion="sway" scrollOrn="lean" lean="-6deg" style={{ width: 84, left: -44, top: "50%" }} scale="-1 1" opacity={0.55} origin="50% 0%" />
+        <Orn name="sprig.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 102.1, left: -26.1, bottom: -18.9 }} opacity={0.85} origin="57% 100%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-14.webp" motion="drift" scrollOrn="travel" style={{ width: 42, right: 26, top: "36%" }} opacity={0.6} duration="27s" />
+        <Orn name="petal-04.webp" motion="drift" scrollOrn="travel" style={{ width: 56, left: 24, top: "72%" }} opacity={0.6} duration="24s" />
         <StarField seed={7} count={6} />
       </>
     )
@@ -284,15 +336,15 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "gallery") {
     return (
       <>
-        <Orn name="horizon.webp" motion="float" style={{ width: 460, left: "calc(50% - 230px)", bottom: -24 }} opacity={0.14} origin="50% 100%" duration="22s" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 146, left: -44, top: 0 }} opacity={0.9} origin="0% 0%" />
-        <Orn name="strand-b.webp" motion="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="sprig.webp" motion="sway" style={{ width: 106.3, left: -30.1, bottom: -17.1 }} opacity={0.9} origin="57% 100%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-16.webp" motion="drift" style={{ width: 30, left: 18, top: "14%" }} opacity={0.6} duration="23s" />
-        <Orn name="petal-21.webp" motion="drift" style={{ width: 12, right: 22, top: "12%" }} opacity={0.8} duration="21s" />
-        <Orn name="petal-17.webp" motion="drift" style={{ width: 44, left: 0, top: "38%" }} opacity={0.6} duration="29s" />
-        <Orn name="petal-19.webp" motion="drift" style={{ width: 42, right: 0, top: "66%" }} opacity={0.55} duration="26s" />
+        <Orn name="horizon.webp" motion="float" scrollOrn="foot" style={{ width: 460, left: "calc(50% - 230px)", bottom: -24 }} opacity={0.14} origin="50% 100%" duration="22s" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 146, left: -44, top: 0 }} opacity={0.9} origin="0% 0%" />
+        <Orn name="strand-b.webp" motion="swing" scrollOrn="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="sprig.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 106.3, left: -30.1, bottom: -17.1 }} opacity={0.9} origin="57% 100%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-16.webp" motion="drift" scrollOrn="travel" style={{ width: 30, left: 18, top: "14%" }} opacity={0.6} duration="23s" />
+        <Orn name="petal-21.webp" motion="drift" scrollOrn="travel" style={{ width: 12, right: 22, top: "12%" }} opacity={0.8} duration="21s" />
+        <Orn name="petal-17.webp" motion="drift" scrollOrn="travel" style={{ width: 44, left: 0, top: "38%" }} opacity={0.6} duration="29s" />
+        <Orn name="petal-19.webp" motion="drift" scrollOrn="travel" style={{ width: 42, right: 0, top: "66%" }} opacity={0.55} duration="26s" />
         <StarField seed={8} count={8} />
       </>
     )
@@ -300,13 +352,13 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "story") {
     return (
       <>
-        <Orn name="strand-a.webp" motion="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 140, right: -44, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
-        <Orn name="bowl.webp" motion="rock" style={{ width: 149, left: -38.5, bottom: -20.6 }} opacity={0.9} origin="50% 100%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-08.webp" motion="drift" style={{ width: 26, left: 6, top: "40%" }} opacity={0.55} duration="25s" />
-        <Orn name="petal-11.webp" motion="drift" style={{ width: 32, right: 8, top: "66%" }} opacity={0.6} duration="28s" />
-        <Orn name="petal-10.webp" motion="drift" style={{ width: 12, left: 12, top: "84%" }} opacity={0.8} duration="22s" />
+        <Orn name="strand-a.webp" motion="swing" scrollOrn="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 140, right: -44, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
+        <Orn name="bowl.webp" motion="rock" scrollOrn="rock" style={{ width: 149, left: -38.5, bottom: -20.6 }} opacity={0.9} origin="50% 100%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-08.webp" motion="drift" scrollOrn="travel" style={{ width: 26, left: 6, top: "40%" }} opacity={0.55} duration="25s" />
+        <Orn name="petal-11.webp" motion="drift" scrollOrn="travel" style={{ width: 32, right: 8, top: "66%" }} opacity={0.6} duration="28s" />
+        <Orn name="petal-10.webp" motion="drift" scrollOrn="travel" style={{ width: 12, left: 12, top: "84%" }} opacity={0.8} duration="22s" />
         <StarField seed={9} count={9} />
       </>
     )
@@ -314,13 +366,13 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "family") {
     return (
       <>
-        <Orn name="vignette.webp" motion="float" style={{ width: 400, left: "calc(50% - 200px)", bottom: -30 }} opacity={0.16} duration="22s" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 140, left: -44, top: 0 }} opacity={0.9} origin="0% 0%" />
-        <Orn name="strand-b.webp" motion="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="sprig.webp" motion="sway" style={{ width: 104.2, left: -28.1, bottom: -19 }} opacity={0.85} origin="57% 100%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 136, right: -34, bottom: -16 }} opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-15.webp" motion="drift" style={{ width: 44, right: 22, top: "28%" }} opacity={0.6} duration="26s" />
-        <Orn name="petal-02.webp" motion="drift" style={{ width: 30, left: 30, top: "58%" }} opacity={0.6} duration="24s" />
+        <Orn name="vignette.webp" motion="float" scrollOrn="lift" style={{ width: 400, left: "calc(50% - 200px)", bottom: -30 }} opacity={0.16} duration="22s" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 140, left: -44, top: 0 }} opacity={0.9} origin="0% 0%" />
+        <Orn name="strand-b.webp" motion="swing" scrollOrn="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="sprig.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 104.2, left: -28.1, bottom: -19 }} opacity={0.85} origin="57% 100%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 136, right: -34, bottom: -16 }} opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-15.webp" motion="drift" scrollOrn="travel" style={{ width: 44, right: 22, top: "28%" }} opacity={0.6} duration="26s" />
+        <Orn name="petal-02.webp" motion="drift" scrollOrn="travel" style={{ width: 30, left: 30, top: "58%" }} opacity={0.6} duration="24s" />
         <StarField seed={11} count={6} />
       </>
     )
@@ -328,14 +380,14 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "gift") {
     return (
       <>
-        <Orn name="parasol.webp" motion="turn" style={{ width: 335, left: -118.3, top: "calc(26% - 8.9px)" }} rotate="-8deg" opacity={0.12} origin="74% 100%" duration="18s" />
-        <Orn name="strand-a.webp" motion="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 140, right: -44, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
-        <Orn name="arc.webp" motion="sway" style={{ width: 86, right: -42, top: "58%" }} opacity={0.55} origin="50% 0%" />
-        <Orn name="sprig.webp" motion="sway" style={{ width: 106.3, left: -28.1, bottom: -19.1 }} opacity={0.85} origin="57% 100%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-12.webp" motion="drift" style={{ width: 60, left: 18, top: "44%" }} opacity={0.6} duration="28s" />
-        <Orn name="petal-20.webp" motion="drift" style={{ width: 32, right: 24, top: "76%" }} opacity={0.6} duration="23s" />
+        <Orn name="parasol.webp" motion="turn" scrollOrn="turn" style={{ width: 335, left: -118.3, top: "calc(26% - 8.9px)" }} rotate="-8deg" opacity={0.12} origin="74% 100%" duration="18s" />
+        <Orn name="strand-a.webp" motion="swing" scrollOrn="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 140, right: -44, top: 0 }} scale="-1 1" opacity={0.9} origin="0% 0%" />
+        <Orn name="arc.webp" motion="sway" scrollOrn="lean" lean="-6deg" style={{ width: 86, right: -42, top: "58%" }} opacity={0.55} origin="50% 0%" />
+        <Orn name="sprig.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 106.3, left: -28.1, bottom: -19.1 }} opacity={0.85} origin="57% 100%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-12.webp" motion="drift" scrollOrn="travel" style={{ width: 60, left: 18, top: "44%" }} opacity={0.6} duration="28s" />
+        <Orn name="petal-20.webp" motion="drift" scrollOrn="travel" style={{ width: 32, right: 24, top: "76%" }} opacity={0.6} duration="23s" />
         <StarField seed={12} count={6} />
       </>
     )
@@ -343,14 +395,14 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "wishes") {
     return (
       <>
-        <Orn name="bowl.webp" motion="rock" style={{ width: 319.4, right: -129.8, top: "calc(40% - 8.1px)" }} opacity={0.12} origin="50% 100%" />
-        <Orn name="corner.webp" motion="sway" style={{ width: 150, left: -40, top: 0 }} opacity={0.9} origin="0% 0%" />
-        <Orn name="strand-b.webp" motion="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="arc.webp" motion="sway" style={{ width: 84, left: -44, top: "62%" }} scale="-1 1" opacity={0.5} origin="50% 0%" />
-        <Orn name="sprig.webp" motion="sway" style={{ width: 106.3, left: -28.1, bottom: -19.1 }} opacity={0.85} origin="57% 100%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
-        <Orn name="petal-03.webp" motion="drift" style={{ width: 40, right: 20, top: "20%" }} opacity={0.6} duration="25s" />
-        <Orn name="petal-12.webp" motion="drift" style={{ width: 56, left: 16, top: "80%" }} opacity={0.6} duration="29s" />
+        <Orn name="bowl.webp" motion="rock" scrollOrn="rock" style={{ width: 319.4, right: -129.8, top: "calc(40% - 8.1px)" }} opacity={0.12} origin="50% 100%" />
+        <Orn name="corner.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 150, left: -40, top: 0 }} opacity={0.9} origin="0% 0%" />
+        <Orn name="strand-b.webp" motion="swing" scrollOrn="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="arc.webp" motion="sway" scrollOrn="lean" lean="-6deg" style={{ width: 84, left: -44, top: "62%" }} scale="-1 1" opacity={0.5} origin="50% 0%" />
+        <Orn name="sprig.webp" motion="sway" scrollOrn="lean" lean="8deg" style={{ width: 106.3, left: -28.1, bottom: -19.1 }} opacity={0.85} origin="57% 100%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 140, right: -36, bottom: -16 }} opacity={0.9} origin="100% 100%" />
+        <Orn name="petal-03.webp" motion="drift" scrollOrn="travel" style={{ width: 40, right: 20, top: "20%" }} opacity={0.6} duration="25s" />
+        <Orn name="petal-12.webp" motion="drift" scrollOrn="travel" style={{ width: 56, left: 16, top: "80%" }} opacity={0.6} duration="29s" />
         <StarField seed={13} count={6} />
       </>
     )
@@ -358,15 +410,15 @@ function BandOrnaments({ variant }: { variant: string }) {
   if (variant === "closing") {
     return (
       <>
-        <Orn name="strand-a.webp" motion="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="strand-b.webp" motion="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
-        <Orn name="petal-06.webp" motion="drift" style={{ width: 48, left: 20, top: "30%" }} opacity={0.6} duration="26s" />
-        <Orn name="petal-19.webp" motion="drift" style={{ width: 56, right: 16, top: "42%" }} opacity={0.55} duration="29s" />
-        <Orn name="petal-13.webp" motion="drift" style={{ width: 30, left: 26, top: "56%" }} opacity={0.6} duration="24s" />
-        <Orn name="petal-18.webp" motion="drift" style={{ width: 12, right: 34, top: "22%" }} opacity={0.8} duration="21s" />
-        <Orn name="horizon.webp" motion="float" style={{ width: 470, left: "calc(50% - 235px)", bottom: -18 }} opacity={1} origin="50% 100%" duration="22s" />
-        <Orn name="bowl.webp" motion="rock" style={{ width: 140.5, left: -34.2, bottom: -18.3 }} opacity={1} origin="50% 100%" />
-        <Orn name="bank.webp" motion="sway" style={{ width: 150, right: -36, bottom: -16 }} opacity={1} origin="100% 100%" />
+        <Orn name="strand-a.webp" motion="swing" scrollOrn="swing" style={{ width: 48, left: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="strand-b.webp" motion="swing" scrollOrn="swing" style={{ width: 48, right: 6, top: 0 }} opacity={0.95} origin="50% 0%" />
+        <Orn name="petal-06.webp" motion="drift" scrollOrn="fall" style={{ width: 48, left: 20, top: "30%" }} opacity={0.6} duration="26s" />
+        <Orn name="petal-19.webp" motion="drift" scrollOrn="fall" style={{ width: 56, right: 16, top: "42%" }} opacity={0.55} duration="29s" />
+        <Orn name="petal-13.webp" motion="drift" scrollOrn="fall" style={{ width: 30, left: 26, top: "56%" }} opacity={0.6} duration="24s" />
+        <Orn name="petal-18.webp" motion="drift" scrollOrn="fall" style={{ width: 12, right: 34, top: "22%" }} opacity={0.8} duration="21s" />
+        <Orn name="horizon.webp" motion="float" scrollOrn="foot" style={{ width: 470, left: "calc(50% - 235px)", bottom: -18 }} opacity={1} origin="50% 100%" duration="22s" />
+        <Orn name="bowl.webp" motion="rock" scrollOrn="rock" style={{ width: 140.5, left: -34.2, bottom: -18.3 }} opacity={1} origin="50% 100%" />
+        <Orn name="bank.webp" motion="sway" scrollOrn="lean" lean="-8deg" style={{ width: 150, right: -36, bottom: -16 }} opacity={1} origin="100% 100%" />
         <StarField seed={15} count={10} />
       </>
     )
@@ -457,7 +509,7 @@ function CountdownClock({
   return (
     <div className="ms-clock" aria-label={t("countdownAria", lang)}>
       {cells.map((cell) => (
-        <div className="ms-clock__cell" key={cell.key}>
+        <div className="ms-clock__cell ms-reveal ms-reveal--cell" data-ms-reveal key={cell.key}>
           <p className="ms-clock__value">{cell.value}</p>
           <p className="ms-clock__label">{cell.label}</p>
         </div>
@@ -492,8 +544,11 @@ export default function MoonlightSapphire(profile: TemplateProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const toastTimer = useRef<number | null>(null)
+  const openTimer = useRef<number | null>(null)
 
-  const [opened, setOpened] = useState(false)
+  const [phase, setPhase] = useState<"shut" | "opening" | "open">("shut")
+  const opened = phase === "open"
+  const mainVisible = phase !== "shut"
   const [playing, setPlaying] = useState(false)
   const [lightbox, setLightbox] = useState<{ photos: string[]; index: number } | null>(null)
   const [videoPlaying, setVideoPlaying] = useState(false)
@@ -699,22 +754,33 @@ export default function MoonlightSapphire(profile: TemplateProps) {
     !!profile.wedding_profile_id
 
   const openGate = useCallback(() => {
-    if (opened) return
-    setOpened(true)
+    if (phase !== "shut") return
+    setPhase("opening")
     window.scrollTo(0, 0)
     const audio = audioRef.current
     if (audio) audio.play().then(() => setPlaying(true), () => setPlaying(false))
-  }, [opened])
+    if (openTimer.current) window.clearTimeout(openTimer.current)
+    openTimer.current = window.setTimeout(() => {
+      setPhase("open")
+      openTimer.current = null
+    }, 2200)
+  }, [phase])
 
   useEffect(() => {
-    document.body.style.overflow = opened ? "" : "hidden"
+    return () => {
+      if (openTimer.current) window.clearTimeout(openTimer.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    document.body.style.overflow = phase === "open" ? "" : "hidden"
     return () => {
       document.body.style.overflow = ""
     }
-  }, [opened])
+  }, [phase])
 
   useEffect(() => {
-    if (!opened) return
+    if (!mainVisible) return
     const root = rootRef.current
     if (!root) return
     const items = Array.from(root.querySelectorAll<HTMLElement>("[data-ms-reveal]"))
@@ -734,7 +800,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
     )
     items.forEach((item) => io.observe(item))
     return () => io.disconnect()
-  }, [opened])
+  }, [mainVisible])
 
   const stepLightbox = useCallback((delta: number) => {
     setLightbox((value) => {
@@ -806,7 +872,12 @@ export default function MoonlightSapphire(profile: TemplateProps) {
   const igLabel = (value: string) => (value.startsWith("@") ? value : `@${value}`)
 
   return (
-    <div ref={rootRef} className={`ms-root${opened ? " is-open" : " is-locked"}`} data-fs="awan">
+    <div
+      ref={rootRef}
+      className={`ms-root${phase === "open" ? " is-open" : phase === "opening" ? " is-opening" : " is-locked"}`}
+      data-fs="awan"
+      data-phase={phase}
+    >
       {hasTrack && (
         <audio
           ref={audioRef}
@@ -826,7 +897,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
         />
       )}
 
-      {hasTrack && opened && (
+      {hasTrack && mainVisible && (
         <button
           type="button"
           className={`ms-music${playing ? " is-playing" : ""}`}
@@ -860,145 +931,120 @@ export default function MoonlightSapphire(profile: TemplateProps) {
         <div className="ms-gate__inner">
           <div className="ms-gate__scene" aria-hidden="true">
             <Orn
-              name="fan.webp"
-              motion="fan"
-              style={{ width: 313.8, right: -127.2, top: 163.6 }}
-              rotate="10deg"
-              opacity={0.14}
-              origin="50% 88%"
+              name="strand-a.webp"
+              motion="swing"
+              scrollOrn="still"
+              style={{ width: 28, left: 4, top: 0 }}
+              opacity={0.95}
+              origin="50% 0%"
               loading="eager"
-              duration="11s"
+              duration="10s"
             />
             <Orn
-              name="fringe.webp"
+              name="lantern.webp"
               motion="swing"
-              style={{ width: 410, left: "calc(50% - 205px)", top: 0 }}
-              opacity={0.9}
+              scrollOrn="still"
+              style={{ width: 28, right: 4, top: 0 }}
+              opacity={0.95}
               origin="50% 0%"
               loading="eager"
               duration="12s"
             />
-            <Orn
-              name="tassel.webp"
-              motion="swing"
-              style={{ width: 45.4, left: "calc(50% - 175.8px)", top: 11.3 }}
-              opacity={0.95}
-              origin="50% 0%"
-              loading="eager"
-              duration="11s"
-            />
-            <Orn
-              name="bowl.webp"
-              motion="rock"
-              style={{ width: 146.9, left: -34.4, bottom: -22.5 }}
-              opacity={0.95}
-              origin="50% 100%"
-              loading="eager"
-              duration="13s"
-            />
-            <Orn
-              name="petal-01.webp"
-              motion="drift"
-              style={{ width: 52, left: 30, top: 150 }}
-              opacity={0.7}
-              loading="eager"
-              duration="26s"
-            />
-            <Orn
-              name="petal-07.webp"
-              motion="drift"
-              style={{ width: 44, right: 34, top: 250 }}
-              opacity={0.65}
-              loading="eager"
-              duration="23s"
-            />
-            <Orn
-              name="petal-22.webp"
-              motion="drift"
-              style={{ width: 60, right: 24, top: 360 }}
-              opacity={0.6}
-              loading="eager"
-              duration="29s"
-            />
-            <StarField seed={1} count={10} />
+            <StarField seed={1} count={8} />
           </div>
 
           <p className="ms-kicker ms-gate__kicker">{coverKicker}</p>
-          <h1 className="ms-gate__names">
-            <span className="ms-gate__name">{groomName}</span>
-            <em className="ms-gate__amp">&amp;</em>
-            <span className="ms-gate__name">{brideName}</span>
-          </h1>
-          {dateLong && (
-            <div className="ms-gate__dateRow">
-              <span className="ms-gate__line" aria-hidden="true" />
-              <p className="ms-gate__date">{dateLong}</p>
-              <span className="ms-gate__line" aria-hidden="true" />
-            </div>
-          )}
 
-          <div className="ms-gate__moonArea">
+          <div className="ms-gate__hero">
             <span className="ms-gate__halo" aria-hidden="true" />
-            <Orn
-              name="horizon.webp"
-              motion="float"
-              style={{
-                width: "calc(var(--ms-d) * 1.517)",
-                left: "calc(50% - var(--ms-d) * .8227)",
-                top: "calc(var(--ms-d) * .0947)",
-              }}
-              opacity={1}
-              loading="eager"
-              duration="21s"
-            />
-            <div className="ms-gate__moonClip">
-              <div className="ms-gate__moonCircle">
-                <span className="ms-gate__moonGlow" aria-hidden="true" />
-                <div className="ms-circle ms-circle--gold">
-                  <img src={cover} alt={coupleLabel} loading="eager" draggable={false} />
-                </div>
+            <div className="ms-gate__photo">
+              <span className="ms-photo__halo ms-gate__photoGlow" aria-hidden="true" />
+              <div className="ms-circle ms-circle--gold ms-gate__circle">
+                <img className="ms-breathe-photo" src={cover} alt={coupleLabel} loading="eager" draggable={false} />
               </div>
             </div>
             <Orn
               name="bank.webp"
               motion="sway"
-              style={{ width: 160, left: "calc(50% - 209px)", top: "calc(var(--ms-d) / 2 + 90px)" }}
-              scale="-1 1"
+              scrollOrn="still"
+              style={{ width: 200, left: "calc(50% + var(--ms-d) / 2 - 127px)", top: "calc(var(--ms-d) - 78px)" }}
               opacity={1}
               origin="100% 100%"
               loading="eager"
-              duration="15s"
+              duration="14s"
             />
             <Orn
               name="sprig.webp"
               motion="sway"
+              scrollOrn="still"
               style={{
-                width: 123.3,
-                left: "calc(50% + 81.5px)",
-                top: "calc(var(--ms-d) / 2 + 86px - 4.3px)",
+                width: 110.6,
+                left: "calc(calc(50% - var(--ms-d) / 2 - 49px) - 2.2px)",
+                top: "calc(calc(var(--ms-d) + 16px) - 3.9px)",
               }}
-              scale="-1 1"
               opacity={1}
               origin="57% 100%"
               loading="eager"
-              duration="13s"
+              duration="12s"
             />
+            <Orn
+              name="petal-05.webp"
+              motion="drift"
+              scrollOrn="still"
+              style={{ width: 30, left: "calc(50% - var(--ms-d) / 2 - 15px)", top: "calc(var(--ms-d) + 34px)" }}
+              opacity={0.8}
+              loading="eager"
+              duration="24s"
+            />
+            <Orn
+              name="petal-14.webp"
+              motion="drift"
+              scrollOrn="still"
+              style={{ width: 26, left: "calc(50% - 75px)", top: "calc(var(--ms-d) + 26px)" }}
+              opacity={0.6}
+              loading="eager"
+              duration="29s"
+            />
+            <Orn
+              name="petal-09.webp"
+              motion="drift"
+              scrollOrn="still"
+              style={{ width: 28, left: "calc(50% + 95px)", top: "calc(var(--ms-d) + 50px)" }}
+              opacity={0.7}
+              loading="eager"
+              duration="27s"
+            />
+            <StarField seed={2} count={8} />
           </div>
 
-          <div className="ms-gate__guest">
-            <span className="ms-gate__guestLabel">{guestLabel}</span>
-            <strong className="ms-gate__guestName">{guestName}</strong>
+          <div className="ms-gate__namesWrap">
+            <h1 className="ms-gate__names">
+              <span className="ms-gate__name">{groomName}</span>
+              <em className="ms-gate__amp">&amp;</em>
+              <span className="ms-gate__name">{brideName}</span>
+            </h1>
+            {dateLong && (
+              <div className="ms-gate__dateRow">
+                <span className="ms-gate__line" aria-hidden="true" />
+                <p className="ms-gate__date">{dateLong}</p>
+                <span className="ms-gate__line" aria-hidden="true" />
+              </div>
+            )}
+            <div className="ms-gate__guest">
+              <span className="ms-gate__guestLabel">{guestLabel}</span>
+              <strong className="ms-gate__guestName">{guestName}</strong>
+            </div>
+            <div className="ms-gate__cta">
+              <button type="button" className="ms-btn ms-btn--gold ms-gate__open" onClick={openGate}>
+                {openLabel}
+              </button>
+            </div>
           </div>
-
-          <button type="button" className="ms-btn ms-btn--gold ms-gate__open" onClick={openGate}>
-            {openLabel}
-          </button>
           <span className="ms-gate__signature">{footerCredit}</span>
         </div>
       </div>
 
-
-      <main className="ms-invitation" aria-hidden={!opened}>
+      <main className="ms-invitation" aria-hidden={!mainVisible}>
         {/* 2 — Opening video */}
         {hasFilm && (
           <Section section="opening-video" className="ms-opening" ariaLabel={openingVideoTitle}>
@@ -1008,7 +1054,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                 <h2 className="ms-opening__title">{openingVideoTitle}</h2>
               </div>
               <div className="ms-opening__frame">
-                {opened && film ? (
+                {mainVisible && film ? (
                   film.kind === "file" ? (
                     <video
                       src={film.src}
@@ -1037,27 +1083,80 @@ export default function MoonlightSapphire(profile: TemplateProps) {
         )}
 
         {/* 3 — Welcome */}
-        <Section section="welcome" className="ms-welcome" ariaLabel={welcomeInvite} seam={0.15}>
+        <Section section="welcome" className="ms-welcome" ariaLabel={welcomeInvite}>
           <BandOrnaments variant="welcome" />
-          <div className="ms-band__inner">
-            <div className="ms-welcome__body ms-reveal" data-ms-reveal>
-              <p className="ms-kicker">{welcomeInvite}</p>
+          <div className="ms-band__inner ms-welcome__inner">
+            <div className="ms-welcome__body">
+              <p className="ms-kicker ms-welcome__o-eyebrow">{welcomeInvite}</p>
               <h2 className="ms-welcome__names">
-                <span>{groomName}</span>
-                <em>&amp;</em>
-                <span>{brideName}</span>
+                <span className="ms-welcome__n1 ms-welcome__name">
+                  <span>{groomName}</span>
+                </span>
+                <em className="ms-welcome__n2 ms-welcome__amp">&amp;</em>
+                <span className="ms-welcome__n3 ms-welcome__name">
+                  <span>{brideName}</span>
+                </span>
               </h2>
-              {dateLong && <p className="ms-welcome__date">{dateLong}</p>}
-              <img
-                className="ms-rule"
-                src={ART.crescentRule}
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                width={340}
-                height={109}
-              />
-              <p className="ms-prose ms-welcome__line">{welcomeMessage}</p>
+              {dateLong && (
+                <div className="ms-welcome__dateRow">
+                  <span className="ms-welcome__o-line ms-welcome__dateLine" aria-hidden="true" />
+                  <p className="ms-welcome__o-date ms-welcome__date">{dateLong}</p>
+                  <span className="ms-welcome__o-line ms-welcome__dateLine" aria-hidden="true" />
+                </div>
+              )}
+              <div className="ms-welcome__moonArea">
+                <span className="ms-welcome__o-halo ms-welcome__halo" aria-hidden="true" />
+                <Orn
+                  name="horizon.webp"
+                  motion="float"
+                  scrollOrn="still"
+                  style={{
+                    width: "calc(var(--ms-d) * 1.517)",
+                    left: "calc(50% - var(--ms-d) * .8227)",
+                    top: "calc(var(--ms-d) * .0947)",
+                  }}
+                  opacity={1}
+                  loading="eager"
+                  duration="21s"
+                />
+                <div className="ms-welcome__moonClip">
+                  <div className="ms-welcome__moonCircle ms-welcome__o-moon">
+                    <span className="ms-welcome__moonGlow ms-welcome__o-glow" aria-hidden="true" />
+                    <div className="ms-circle ms-circle--gold ms-welcome__circle">
+                      <img className="ms-breathe-photo" src={cover} alt={coupleLabel} loading="eager" draggable={false} />
+                    </div>
+                  </div>
+                </div>
+                <Orn
+                  name="bank.webp"
+                  motion="sway"
+                  scrollOrn="still"
+                  className="ms-welcome__o-flower"
+                  style={{ width: 160, left: "calc(50% - 209px)", top: "calc(var(--ms-d) / 2 + 90px)" }}
+                  scale="-1 1"
+                  opacity={1}
+                  origin="100% 100%"
+                  loading="eager"
+                  duration="14s"
+                />
+                <Orn
+                  name="sprig.webp"
+                  motion="sway"
+                  scrollOrn="still"
+                  className="ms-welcome__o-flower"
+                  style={{
+                    width: 123.3,
+                    left: "calc(50% + 81.5px)",
+                    top: "calc(var(--ms-d) / 2 + 86px - 4.3px)",
+                  }}
+                  scale="-1 1"
+                  opacity={1}
+                  origin="57% 100%"
+                  loading="eager"
+                  duration="12s"
+                />
+              </div>
+              <p className="ms-prose ms-center ms-welcome__o-late ms-welcome__msg">{welcomeMessage}</p>
             </div>
           </div>
         </Section>
@@ -1108,7 +1207,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
         )}
 
         {/* 5 — Mempelai */}
-        <Section section="couple" className="ms-couple" ariaLabel={mempelaiTitle} seam={0.23}>
+        <Section section="couple" className="ms-couple" ariaLabel={mempelaiTitle} seam={0.15}>
           <BandOrnaments variant="couple" />
           <div className="ms-band__inner">
             <BandHeading title={mempelaiTitle} />
@@ -1116,7 +1215,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
               {mempelaiIntro}
             </p>
             <div className="ms-couple__grid">
-              <article className="ms-person ms-person--bride ms-reveal ms-reveal--left" data-ms-reveal>
+              <article className="ms-person ms-person--bride ms-reveal ms-reveal--from-l" data-ms-reveal>
                 <p className="ms-person__short">{brideName}</p>
                 {brideFull && brideFull !== brideName && <p className="ms-person__full">{brideFull}</p>}
                 {profile.bride_parents && <p className="ms-person__parents">{profile.bride_parents}</p>}
@@ -1140,31 +1239,32 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                 )}
               </article>
 
-              <div className="ms-couple__photos ms-reveal" data-ms-reveal>
-                <figure className="ms-couple__photo ms-couple__photo--bride">
+              <div className="ms-couple__photos">
+                <figure className="ms-couple__photo ms-couple__photo--bride ms-reveal ms-reveal--rise-b" data-ms-reveal>
                   <span className="ms-photo__halo" aria-hidden="true" />
                   <div className="ms-circle ms-circle--gold">
                     <img src={bridePhoto} alt={brideFull || brideName} loading="lazy" />
                   </div>
                 </figure>
-                <figure className="ms-couple__photo ms-couple__photo--groom">
+                <figure className="ms-couple__photo ms-couple__photo--groom ms-reveal ms-reveal--rise-g" data-ms-reveal>
                   <span className="ms-photo__halo" aria-hidden="true" />
                   <div className="ms-circle ms-circle--gold">
                     <img src={groomPhoto} alt={groomFull || groomName} loading="lazy" />
                   </div>
                 </figure>
                 <img
-                  className="ms-couple__crest"
+                  className="ms-couple__crest ms-reveal ms-reveal--crest"
                   src={ART.crest}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
                   width={130}
                   height={128}
+                  data-ms-reveal
                 />
               </div>
 
-              <article className="ms-person ms-person--groom ms-reveal ms-reveal--right" data-ms-reveal>
+              <article className="ms-person ms-person--groom ms-reveal ms-reveal--from-r" data-ms-reveal>
                 <p className="ms-person__short">{groomName}</p>
                 {groomFull && groomFull !== groomName && <p className="ms-person__full">{groomFull}</p>}
                 {profile.groom_parents && <p className="ms-person__parents">{profile.groom_parents}</p>}
@@ -1193,7 +1293,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
 
         {/* 6 — Event */}
         {events.length > 0 && (
-          <Section section="events" className="ms-events" ariaLabel={eventsTitle} seam={0.32}>
+          <Section section="events" className="ms-events" ariaLabel={eventsTitle} seam={0.23}>
             <BandOrnaments variant="events" />
             <div className="ms-band__inner">
               <BandHeading kicker={eventsKicker} title={eventsTitle} />
@@ -1221,7 +1321,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                       >
                         <span className="ms-event__moon" aria-hidden="true">
                           <span className="ms-event__moon-glow" />
-                          <Moon k={index % 2 === 0 ? 0.5 : 1} />
+                          <Moon k={index % 2 === 0 ? 0.5 : 1} kf={0} wax className="ms-moon--event" />
                         </span>
                         <h3 className="ms-event__name">{event.name || t("weddingEventFallback", lang)}</h3>
                         <span className="ms-event__line" aria-hidden="true" />
@@ -1249,7 +1349,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
 
         {/* 7 — Countdown */}
         {hasCountdown && (
-          <Section section="countdown" className="ms-band--glow ms-countdown" ariaLabel={countdownTitle} seam={0.4}>
+          <Section section="countdown" className="ms-band--glow ms-countdown" ariaLabel={countdownTitle} seam={0.32}>
             <BandOrnaments variant="countdown" />
             <div className="ms-band__inner">
               <p className="ms-kicker ms-reveal" data-ms-reveal>
@@ -1260,8 +1360,8 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                   {countdownDate.replace(",", " · ")}
                 </p>
               )}
-              <div className="ms-countdown__dialWrap ms-reveal" data-ms-reveal>
-                <div className="ms-countdown__dial">
+              <div className="ms-countdown__dialWrap">
+                <div className="ms-countdown__dial ms-reveal ms-reveal--dial" data-ms-reveal>
                   <img
                     className="ms-countdown__oval"
                     src={ART.oval}
@@ -1295,7 +1395,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
 
         {/* 8 — Love story */}
         {stories.length > 0 && (
-          <Section section="story" className="ms-story" ariaLabel={storyTitle} seam={0.57}>
+          <Section section="story" className="ms-story" ariaLabel={storyTitle} seam={0.4}>
             <BandOrnaments variant="story" />
             <div className="ms-band__inner">
               <BandHeading kicker={storyKicker} title={storyTitle} />
@@ -1303,6 +1403,8 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                 {stories.map((story, index) => {
                   const label = storyLabel(story.year, lang)
                   const photoAt = story.image_url ? storyPhotos.indexOf(story.image_url) : -1
+                  const moonK = stories.length <= 1 ? 1 : 0.08 + (index / (stories.length - 1)) * 0.92
+                  const moonKf = index >= Math.floor(stories.length / 2) ? 0.5 : 0
                   return (
                     <li className="ms-story__item ms-reveal" data-ms-reveal key={`${story.title || "story"}-${index}`}>
                       <div className="ms-story__mark">
@@ -1317,7 +1419,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                             <img src={story.image_url} alt="" loading="lazy" />
                           </button>
                         ) : (
-                          <Moon k={0.08 + (index % 5) * 0.18} className="ms-moon--story" />
+                          <Moon k={moonK} kf={moonKf} wax className="ms-moon--story" />
                         )}
                       </div>
                       {label && <p className="ms-kicker ms-story__when">{label}</p>}
@@ -1359,7 +1461,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
             <BandOrnaments variant="gallery" />
             <div className="ms-band__inner">
               <BandHeading kicker={galleryKicker} title={galleryTitle} />
-              <div className={`ms-gallery__wrap ms-reveal${gallery.length === 1 ? " ms-gallery__wrap--single" : ""}`} data-ms-reveal>
+              <div className={`ms-gallery__wrap${gallery.length === 1 ? " ms-gallery__wrap--single" : ""}`}>
                 <div className={`ms-gallery__grid${gallery.length === 1 ? " ms-gallery__grid--single" : ""}`}>
                   {gallery.map((url, index) => {
                     const left = index % 2 === 0
@@ -1367,12 +1469,13 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                       <button
                         key={`${url}-${index}`}
                         type="button"
-                        className={`ms-tile ms-tile--${left ? "l" : "r"}`}
+                        className={`ms-tile ms-tile--${left ? "l" : "r"} ms-reveal ms-reveal--tile-${left ? "l" : "r"}`}
                         style={{
                           gridArea: `${index + 1} / ${left ? 1 : 2} / span 2 / ${left ? 3 : 4}`,
                         }}
                         onClick={() => setLightbox({ photos: gallery, index })}
                         aria-label={tf("openPhoto", lang, { n: index + 1, total: gallery.length })}
+                        data-ms-reveal
                       >
                         <span className="ms-tile__halo" aria-hidden="true" />
                         <span className="ms-circle ms-circle--gold ms-tile__circle">
@@ -1389,7 +1492,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
 
         {/* 11 — Video */}
         {hasFilm && (
-          <Section section="video" className="ms-film" ariaLabel={videoTitle} seam={0.49}>
+          <Section section="video" className="ms-film" ariaLabel={videoTitle} seam={0.66}>
             <BandOrnaments variant="video" />
             <div className="ms-band__inner">
               <BandHeading title={videoTitle} />
@@ -1408,8 +1511,8 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                   height={187}
                 />
               </div>
-              <div className="ms-screen ms-reveal" data-ms-reveal>
-                {opened && videoPlaying && film ? (
+              <div className="ms-screen ms-reveal ms-reveal--screen" data-ms-reveal>
+                {mainVisible && videoPlaying && film ? (
                   <div className="ms-screen__player">
                     {film.kind === "file" ? (
                       <video
@@ -1521,7 +1624,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
 
         {/* 13 — Dress code */}
         {hasDresscode && (
-          <Section section="dresscode" className="ms-band--glow ms-dress" ariaLabel={dressTitle} seam={0.84}>
+          <Section section="dresscode" className="ms-band--glow ms-dress" ariaLabel={dressTitle} seam={0.83}>
             <BandOrnaments variant="dress" />
             <div className="ms-band__inner">
               <BandHeading title={dressTitle} />
@@ -1530,8 +1633,8 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                   {dressSub}
                 </p>
               )}
-              <div className="ms-dress__traywrap ms-reveal" data-ms-reveal>
-                <div className="ms-dress__tray">
+              <div className="ms-dress__traywrap">
+                <div className="ms-dress__tray ms-reveal ms-reveal--tray" data-ms-reveal>
                   <span className="ms-dress__traybg" aria-hidden="true" />
                   <span className="ms-dress__arc" aria-hidden="true" />
                   {dressColors.map((color, index) => {
@@ -1539,12 +1642,13 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                     return (
                       <span
                         key={`${color.hex || color.name}-${index}`}
-                        className="ms-swatch"
+                        className="ms-swatch ms-reveal ms-reveal--swatch"
                         title={color.name || undefined}
                         style={{
                           background: color.hex || "#101B3A",
-                          translate: `0 ${inner ? -14.8 : -6.1}px`,
+                          marginTop: inner ? -14.8 : -6.1,
                         }}
+                        data-ms-reveal
                       />
                     )
                   })}
@@ -1559,7 +1663,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
 
         {/* 14 — Wishes */}
         {wishesOn && (
-          <Section section="wishes" className="ms-band--glow ms-wishes" ariaLabel={wishesTitle} seam={0.9}>
+          <Section section="wishes" className="ms-band--glow ms-wishes" ariaLabel={wishesTitle} seam={0.91}>
             <BandOrnaments variant="wishes" />
             <div className="ms-band__inner">
               <BandHeading title={wishesTitle} />
@@ -1581,7 +1685,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
 
         {/* 15 — Turut mengundang */}
         {honored.length > 0 && (
-          <Section section="inviting" className="ms-band--glow ms-family" ariaLabel={invitingTitle} seam={0.74}>
+          <Section section="inviting" className="ms-band--glow ms-family" ariaLabel={invitingTitle} seam={0.96}>
             <BandOrnaments variant="family" />
             <div className="ms-band__inner">
               <BandHeading title={invitingTitle} />
@@ -1621,6 +1725,7 @@ export default function MoonlightSapphire(profile: TemplateProps) {
                 <Orn
                   name="medallion.webp"
                   motion="float"
+                  scrollOrn="bloom"
                   className="ms-closing__bloom"
                   style={{ width: 100, left: 0, top: -1.9 }}
                   opacity={1}
