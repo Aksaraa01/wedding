@@ -504,6 +504,7 @@ function FitLine({
   className,
   style,
   wrapStyle,
+  allowWrap = false,
 }: {
   as?: "h2" | "p" | "span"
   text: string
@@ -514,10 +515,12 @@ function FitLine({
   className?: string
   style?: CSSProperties
   wrapStyle?: CSSProperties
+  allowWrap?: boolean
 }) {
   const wrapRef = useRef<HTMLSpanElement | null>(null)
   const probeRef = useRef<HTMLSpanElement | null>(null)
   const [fs, setFs] = useState(size)
+  const [wrapped, setWrapped] = useState(false)
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -530,6 +533,14 @@ function FitLine({
       const natural = probe.getBoundingClientRect().width
       if (!avail || !natural) return
       const fit = Math.min(1, avail / natural)
+      // With allowWrap, keep one line by shrinking only while the text stays
+      // readable; past that, wrap onto multiple lines instead of overflowing.
+      if (allowWrap && fit < 0.78) {
+        setWrapped(true)
+        setFs((current) => (current === size ? current : size))
+        return
+      }
+      setWrapped(false)
       const next = Math.max(Math.floor(size * 0.55), Math.min(size, Math.floor(size * fit)))
       setFs((current) => (current === next ? current : next))
     }
@@ -543,7 +554,7 @@ function FitLine({
       ro.disconnect()
       window.removeEventListener("resize", measure)
     }
-  }, [text, size, weight])
+  }, [text, size, weight, allowWrap])
 
   const Tag = as
   return (
@@ -564,7 +575,17 @@ function FitLine({
       >
         {text}
       </span>
-      <Tag className={className} style={{ margin: 0, whiteSpace: "nowrap", ...amScript(fs, color, weight, lh), ...style }}>
+      <Tag
+        className={className}
+        style={{
+          margin: 0,
+          ...(wrapped
+            ? { whiteSpace: "normal", overflowWrap: "anywhere", textWrap: "balance" }
+            : { whiteSpace: "nowrap" }),
+          ...amScript(fs, color, weight, lh),
+          ...style,
+        }}
+      >
         {text}
       </Tag>
     </span>
@@ -1635,6 +1656,7 @@ export default function AdatMandailing(profile: TemplateProps) {
                       size={28}
                       color={AM.redInk}
                       lh={1.15}
+                      allowWrap
                       wrapStyle={{ marginBottom: openingDescription ? 10 : 0 }}
                     />
                   </div>
