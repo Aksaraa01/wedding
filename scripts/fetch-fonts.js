@@ -90,6 +90,10 @@ const FAMILIES = [
   { name: "Baloo 2", weights: ["600"], styles: ["normal"] },
   { name: "Nunito Sans", weights: ["400", "500", "600", "700", "800"], styles: ["normal"] },
   { name: "Roboto Mono", weights: ["400", "500", "700"], styles: ["normal"] },
+  // Moonlight Sapphire: elegant serif display (Prata) + rounded geometric
+  // body (Quicksand), both OFL, served by Google Fonts.
+  { name: "Prata", weights: ["400"], styles: ["normal"] },
+  { name: "Quicksand", weights: ["300", "400", "500", "600", "700"], styles: ["normal"] },
 ];
 
 function cssUrl(f) {

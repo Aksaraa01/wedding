@@ -4770,3 +4770,183 @@ DEMO_PROPS_BY_CODE["adat-mandailing"] = {
       "For the presence and blessing of family and friends, we thank you most sincerely.",
   },
 }
+
+// Moonlight Sapphire — navy starry night, gilded crescent moons and porcelain
+// flowers. Sample copy is Aksaraa's own English demo content (Albarn & Faye,
+// DE photos); no reference couple, parents, venues, stories or gallery photos.
+DEMO_PROPS_BY_CODE["moonlight-sapphire"] = {
+  ...DEMO_PROPS_BY_CODE["sandhya"],
+  slug: "demo",
+  language: "en",
+  groom_name: "Albarn",
+  bride_name: "Faye",
+  groom_full_name: "David Albarn",
+  bride_full_name: "Faye Reed",
+  couple_initials: "AF",
+  display_name: "#AlbarnFaye2027",
+  estimated_wedding_date: "2027-06-19",
+  guest_name: "Our Beloved Guest",
+  cover_photos: [`${DE}/cover-1.webp`, `${DE}/cover-3.webp`],
+  groom_photo_url: [`${DE}/groom.webp`],
+  bride_photo_url: [`${DE}/bride.webp`],
+  groom_parents: "The second son of Mr. Albarn & Mrs. Reed",
+  bride_parents: "The first daughter of Mr. Reed & Mrs. Reed",
+  groom_instagram: "@wedding.aksaraa",
+  bride_instagram: "@wedding.aksaraa",
+  opening_title: "With Blessing and Gratitude",
+  opening_description:
+    "It is our joy and honour to invite you to witness our promise and share in the happiness of our wedding day.",
+  quote_text:
+    "And of all things We created two mates; perhaps you will remember.",
+  quote_source: "QS. Az-Zariyat 49",
+  sessions: [
+    {
+      name: "Holy Matrimony",
+      date: "2027-06-19",
+      time: "09.00 - 11.00 WIB",
+      venue: "The Gherkin Hall",
+      address: "Jl. Gatot Subroto No. 59A, Kuningan Timur, Setiabudi, Jakarta Selatan 12950",
+      maps_url: "https://maps.app.goo.gl/9bRvrJZZ1xcZSoqa6",
+    },
+    {
+      name: "Reception",
+      date: "2027-06-19",
+      time: "19.00 - 22.00 WIB",
+      venue: "The Gherkin Hall",
+      address: "Jl. Gatot Subroto No. 59A, Kuningan Timur, Setiabudi, Jakarta Selatan 12950",
+      maps_url: "https://maps.app.goo.gl/UPxWi9HU1w4A9R1j6",
+    },
+  ],
+  stories: [
+    {
+      year: "2022-03",
+      title: "The First Hello",
+      description:
+        "Two tables across a quiet courtroom, and a case that had nothing to do with either of us.",
+    },
+    {
+      year: "2022-10",
+      title: "Growing Familiar",
+      description:
+        "Ordinary days in Jakarta that slowly became ours: the same route, the same hour, and someone always worth waiting for.",
+    },
+    {
+      year: "2026-08",
+      title: "Choosing Forever",
+      description:
+        "Two years of dinners that always began late because one of us was still at the office.",
+    },
+    {
+      year: "2027-01",
+      title: "The Proposal",
+      description:
+        "Our families met in Bandung, talked for hours, and chose a good day.",
+    },
+    {
+      year: "2027-06",
+      title: "Married",
+      description:
+        "In Jakarta, before our families and dearest friends, we make our promise.",
+    },
+  ],
+  rundown_visible: true,
+  rundown: [
+    { time: "08.30", description: "Guests arrive" },
+    { time: "09.00", description: "Holy matrimony" },
+    { time: "10.30", description: "Family photographs" },
+    { time: "12.00", description: "Lunch and speeches" },
+    { time: "14.00", description: "Farewell and thank you" },
+  ],
+  gallery_photos: [...DE_GALLERY],
+  video_url: "https://youtu.be/-ARVwU58l7A",
+  dresscode: {
+    title: "Dress Code",
+    description:
+      "We would be delighted if you dressed in shades of navy, porcelain blue, sand, or ivory.",
+    colors: [
+      { hex: "#101B3A", name: "Navy" },
+      { hex: "#9DB3DA", name: "Porcelain Blue" },
+      { hex: "#D6BE8E", name: "Sand" },
+      { hex: "#F4EBD4", name: "Ivory" },
+    ],
+  },
+  gift_accounts: [
+    { provider_name: "Bank Central Asia (BCA)", account_number: "7297648165", account_name: "Faye Reed", type: "bank" },
+    { provider_name: "Bank Mandiri", account_number: "1370012345678", account_name: "David Albarn", type: "bank" },
+  ],
+  gift_address: "Jl. Gatot Subroto No. 59A, Kuningan Timur, Setiabudi, Jakarta Selatan 12950",
+  gift_address_name: "David Albarn & Faye Reed",
+  inviting_families: [
+    "The Family of Mr. Albarn & Mrs. Reed",
+    "The Family of Mr. Reed & Mrs. Reed",
+    "The Extended Families of the Bride and Groom",
+  ],
+  feature_gates: { story: true, gift_address: true, inviting_families: true, video: true, qr_code_book: true },
+  template_content: {
+    cover_kicker: "Toward Our Happy Day",
+    cover_guest_label: "Dear,",
+    open_button: "Open Invitation",
+    opening_video_kicker: "Opening Film",
+    opening_video_title: "A Glimpse of Us",
+    welcome_invite: "Our Wedding",
+    welcome_message:
+      "With hearts full of gratitude, we invite you to share in our happy day.",
+    opening_kicker: "A Word of Welcome",
+    mempelai_title: "Our Beloved Couple",
+    mempelai_intro:
+      "By the grace of God, we cordially invite you to celebrate and bless our wedding day.",
+    events_kicker: "Where We Celebrate",
+    events_title: "The Celebration",
+    maps_label: "View Location",
+    countdown_kicker: "Save the Date",
+    countdown_title: "Counting Down",
+    countdown_days: "Days",
+    countdown_hours: "Hours",
+    countdown_minutes: "Minutes",
+    countdown_seconds: "Seconds",
+    save_date_label: "Add to Calendar",
+    save_date_note: "It is an honour for us if you can be present on our special day.",
+    story_kicker: "From Two Tables Apart",
+    love_story_title: "Our Journey",
+    rundown_kicker: "The Day's Flow",
+    rundown_title: "Order of Events",
+    rundown_intro: "Here is the order of our celebration.",
+    gallery_kicker: "A glimpse of our story",
+    gallery_title: "Gallery of Memories",
+    video_title: "Our Film",
+    video_intro: "A glimpse of the days before our big day.",
+    video_cta: "Watch the Film",
+    gift_intro_title: "Wedding Gift",
+    gift_intro_description:
+      "Your prayers and presence are more than enough for us. Should you wish to send a token of love, here are the details.",
+    gift_address_title: "Send a Gift",
+    copy_account_button: "Copy Number",
+    copy_address_button: "Copy Address",
+    gift_note: "Please let us know after sending, so we can thank you.",
+    dresscode_title: "Dress Code",
+    dresscode_intro:
+      "We would be delighted if you dressed in shades of navy, porcelain blue, sand, or ivory.",
+    wishes_title: "RSVP & Wishes",
+    wishes_intro:
+      "Leave a message for us. Every prayer you write will be read with gratitude.",
+    wishes_name_label: "Name",
+    wishes_name_placeholder: "Name",
+    wishes_whatsapp_placeholder: "WhatsApp number (optional)",
+    wishes_attending: "Attending",
+    wishes_not_attending: "Not Attending",
+    wishes_guest_count: "Number of guests",
+    wishes_decrease_guests: "Decrease guest count",
+    wishes_increase_guests: "Increase guest count",
+    wishes_message_label: "Wishes & Prayers",
+    wishes_message_placeholder: "Wishes & prayers",
+    wishes_submit: "Send",
+    wishes_empty: "No wishes yet. Be the first.",
+    wishes_loading: "Loading wishes...",
+    wishes_prev: "Previous",
+    wishes_next: "Next",
+    inviting_title: "Our Family",
+    closing_kicker: "Thank You",
+    closing_message:
+      "For the presence and blessing of family and friends, we thank you most sincerely.",
+  },
+}

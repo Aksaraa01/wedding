@@ -50,6 +50,8 @@
   --font-baloo2: 'Baloo 2', sans-serif;
   --font-nunitosans: 'Nunito Sans', sans-serif;
   --font-robotomono: 'Roboto Mono', sans-serif;
+  --font-prata: 'Prata', serif;
+  --font-quicksand: 'Quicksand', sans-serif;
 }
 @font-face {
   font-family: 'Inter';
@@ -1310,4 +1312,46 @@
   font-weight: 700;
   font-display: swap;
   src: url('/fonts/robotomono-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Prata';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/prata-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/quicksand-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/quicksand-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/quicksand-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/quicksand-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/quicksand-700.woff2') format('woff2');
 }
