@@ -197,14 +197,17 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   API (template row active + schema_migrations row verified). Prod deploy run
   `53264970692` owner-approved + success, build `9CLuMV-qIiYksLd_jMXXs`,
   health/env prod @ `a5becd3`, smoke 56 templates OK, ledger `deployed`
-  `3fae4243`. **Schema-gate note:** prod `PROD_DB_PASSWORD` secret is unset and
-  the Supabase access token lacks `database_config_write`; the first prod run
-  `53262021490` failed at the migration-file fallback after the migration was
-  already applied and verified. With explicit owner approval a temporary
-  one-commit bypass in `.github/workflows/deploy.yml` (`a3f301c1`) skipped the
-  fallback for this dispatch and was reverted immediately after (`e2c95ab2`).
-  Add `PROD_DB_PASSWORD` to the `prod` GitHub environment (or a Supabase token
-  with `database_config_write`) before the next migration-bearing prod release.
+  `3fae4243`. **Schema-gate note:** the first prod run `53262021490` failed at
+  the migration-file fallback because `PROD_DB_PASSWORD` was unset; with
+  explicit owner approval a temporary one-commit bypass in
+  `.github/workflows/deploy.yml` (`a3f301c1`) skipped the fallback for this
+  dispatch and was reverted immediately after (`e2c95ab2`). Follow-up resolved
+  the same day: owner supplied a Supabase token with `database_config_write`,
+  the prod DB password was rotated via Management API and verified through the
+  pooler (204 prod migrations applied, 0 missing), `PROD_DB_PASSWORD` was set
+  on the `prod` GitHub environment, and prod dry-run run `53267342146`
+  confirmed `PROD_DB_PASSWORD is set`, real `schema check (prod)` passed and
+  the pre-deploy guard dry-run passed.
   Live prod preview verified at 390×844 and 1440×900: 15 bands in brief order,
   97/97 images loaded, opening title 28px 1 line padding 5px, countdown/quote
   photos `object-fit: contain`, 8 gallery photos, thumbnail 53,852 B fresh,
@@ -238,8 +241,10 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   - `staging`: `ENV_BUILD_STAGING`, `ENV_RUNTIME_STAGING`, `VPS_SSH_KEY`,
     `VPS_KNOWN_HOSTS`
   - `prod`: `ENV_BUILD_PROD`, `ENV_RUNTIME_PROD`, `VPS_SSH_KEY`,
-    `VPS_KNOWN_HOSTS`
-  - `PROD_DB_PASSWORD` unset; workflow uses existing schema-gate fallback.
+    `VPS_KNOWN_HOSTS`, `PROD_DB_PASSWORD` (set 2027-01-02 via owner-supplied
+    Supabase token with `database_config_write`; prod DB password rotated and
+    verified through the pooler; dry-run run `53267342146` ran the real
+    `check:schema` and confirmed all 204 prod migrations applied)
 - Environments: `staging` and `prod` deployment branch policy = `main` only;
   `prod` required reviewer = `askaraamini` (`prevent_self_review: false`).
 - `deploy.yml` deploy job uses `environment: ${{ inputs.target }}`.

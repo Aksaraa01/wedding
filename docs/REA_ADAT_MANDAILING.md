@@ -434,11 +434,14 @@ Management API and verified (template row active + `schema_migrations` row).
 Prod deploy run `53264970692` owner-approved + success (build
 `9CLuMV-qIiYksLd_jMXXs`, health/env prod @ `a5becd3`, smoke 56 templates OK,
 ledger `deployed` `3fae4243`). Because the prod GitHub environment
-`PROD_DB_PASSWORD` secret is unset and the Supabase access token lacks
-`database_config_write`, a temporary owner-approved schema-gate bypass commit
-(`a3f301c1`) was used for this dispatch and reverted immediately after
-(`e2c95ab2`); add `PROD_DB_PASSWORD` before the next migration-bearing prod
-release. Live prod preview verified at 390×844 and 1440×900: 15 bands in brief
+`PROD_DB_PASSWORD` secret was unset at dispatch time, a temporary
+owner-approved schema-gate bypass commit (`a3f301c1`) was used for this
+dispatch and reverted immediately after (`e2c95ab2`). Follow-up the same day:
+owner supplied a Supabase token with `database_config_write`, prod DB password
+was rotated via Management API and verified through the pooler (all 204 prod
+migrations applied), `PROD_DB_PASSWORD` was set on the `prod` GitHub
+environment, and prod dry-run run `53267342146` confirmed the real
+`schema check (prod)` now runs and passes. Live prod preview verified at 390×844 and 1440×900: 15 bands in brief
 order, 97/97 images loaded, opening title 28px 1 line padding 5px,
 countdown/quote photos `object-fit: contain`, 8 gallery photos, thumbnail
 53,852 B, 0 console errors; `/templates` lists Mandailing Memories and not
