@@ -460,6 +460,10 @@ export const EXTRA_DEFAULTS: Record<string, Record<string, ExtraDefault>> = {
       "en": "Copy",
       "id": "Salin"
     },
+    "copy_address_button": {
+      "en": "Copy Address",
+      "id": "Salin Alamat"
+    },
     "dresscode_title": {
       "en": "Dress Code",
       "id": "Busana Acara"

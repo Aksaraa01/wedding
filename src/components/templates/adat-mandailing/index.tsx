@@ -1129,6 +1129,7 @@ export default function AdatMandailing(profile: TemplateProps) {
       ? "Please let us know after sending, so we can thank you."
       : "Mohon konfirmasi setelah mengirim agar kami dapat mengucapkan terima kasih.")
   const copyAccountLabel = (tc.copy_account_button || "").trim() || (lang === "en" ? "Copy" : "Salin")
+  const copyAddressLabel = (tc.copy_address_button || "").trim() || (lang === "en" ? "Copy Address" : "Salin Alamat")
   const dressTitle =
     (profile.dresscode?.title || "").trim() ||
     (tc.dresscode_title || "").trim() ||
@@ -1175,14 +1176,23 @@ export default function AdatMandailing(profile: TemplateProps) {
   const coverSlot = slots[0] || ""
   const quoteSlot = slots[1] || ""
   const closingSlot = slots[2] || ""
+  const countdownSlot = slots[3] || ""
   const gallery = useMemo(() => flattenPhotos(profile.gallery_photos), [profile.gallery_photos])
-  // Natural dimensions drive the gallery orientation branch: landscape photos
-  // are shown whole (natural ratio, contain) instead of being cropped to 4:5.
+  const quotePhoto = quoteSlot || gallery[0] || ""
+  const countdownPhoto = countdownSlot || quoteSlot || coverSlot || gallery[0] || ""
+  const closingPhoto = closingSlot || gallery[gallery.length - 1] || ""
+  // Natural dimensions drive the orientation-aware frames: landscape gallery
+  // photos are shown whole, and the quote/countdown photos keep the aspect
+  // uploaded in the editor instead of being cropped to a fixed square/4:5.
   const [naturalSizes, setNaturalSizes] = useState<NaturalSizes>({})
+  const probeUrls = useMemo(
+    () => Array.from(new Set([quotePhoto, countdownPhoto, ...gallery].filter(Boolean))),
+    [quotePhoto, countdownPhoto, gallery]
+  )
   useEffect(() => {
     let cancelled = false
     const probes: HTMLImageElement[] = []
-    for (const url of gallery) {
+    for (const url of probeUrls) {
       if (!url) continue
       const img = new window.Image()
       img.onload = () => {
@@ -1200,10 +1210,7 @@ export default function AdatMandailing(profile: TemplateProps) {
       cancelled = true
       for (const img of probes) img.onload = null
     }
-  }, [gallery])
-  const quotePhoto = quoteSlot || gallery[0] || ""
-  const countdownPhoto = quoteSlot || coverSlot || gallery[0] || ""
-  const closingPhoto = closingSlot || gallery[gallery.length - 1] || ""
+  }, [probeUrls])
 
   const brideName = (profile.bride_name || "").trim()
   const groomName = (profile.groom_name || "").trim()
@@ -1621,14 +1628,16 @@ export default function AdatMandailing(profile: TemplateProps) {
                   <img src={AM_ART.cornerFlower} alt="" draggable={false} className="md-flower" style={{ display: "block", width: "100%", maxWidth: "none", height: "auto" }} />
                 </span>
                 {openingTitle && (
-                  <FitLine
-                    as="h2"
-                    text={openingTitle}
-                    size={28}
-                    color={AM.redInk}
-                    lh={1.15}
-                    wrapStyle={{ marginBottom: openingDescription ? 10 : 0 }}
-                  />
+                  <div style={{ padding: "0 10px" }}>
+                    <FitLine
+                      as="h2"
+                      text={openingTitle}
+                      size={28}
+                      color={AM.redInk}
+                      lh={1.15}
+                      wrapStyle={{ marginBottom: openingDescription ? 10 : 0 }}
+                    />
+                  </div>
                 )}
                 {openingDescription && (
                   <p style={{ margin: "0 auto", maxWidth: 280, ...amBody(15, AM.inkSoft, 1.75), textWrap: "pretty" }}>{openingDescription}</p>
@@ -1793,7 +1802,11 @@ export default function AdatMandailing(profile: TemplateProps) {
               {countdownPhoto && (
                 <div data-reveal className="md-print" style={{ marginTop: 26 }}>
                   <PrintFrame width={220} tilt={-2} hold="corners">
-                    <Photo src={countdownPhoto} style={{ width: "100%", aspectRatio: "4 / 5" }} />
+                    <Photo
+                      src={countdownPhoto}
+                      style={{ width: "100%", aspectRatio: naturalAspect(countdownPhoto, naturalSizes) || "4 / 5" }}
+                      fit="contain"
+                    />
                   </PrintFrame>
                 </div>
               )}
@@ -2121,7 +2134,11 @@ export default function AdatMandailing(profile: TemplateProps) {
               {quotePhoto && (
                 <div data-reveal className="md-print" style={{ position: "relative", zIndex: 2, marginBottom: -30 }}>
                   <PrintFrame width={212} tilt={2} hold="top">
-                    <Photo src={quotePhoto} style={{ width: "100%", aspectRatio: "1 / 1" }} />
+                    <Photo
+                      src={quotePhoto}
+                      style={{ width: "100%", aspectRatio: naturalAspect(quotePhoto, naturalSizes) || "1 / 1" }}
+                      fit="contain"
+                    />
                   </PrintFrame>
                 </div>
               )}
@@ -2214,6 +2231,11 @@ export default function AdatMandailing(profile: TemplateProps) {
                       <p style={{ margin: "8px auto 0", maxWidth: 290, ...amBody(15, AM.ink, 1.5), fontWeight: 800 }}>{giftAddressName}</p>
                     )}
                     <p style={{ margin: "6px auto 0", maxWidth: 290, ...amBody(15, AM.inkSoft, 1.6), whiteSpace: "pre-line" }}>{giftAddress}</p>
+                    <div style={{ marginTop: 14 }}>
+                      <button type="button" onClick={() => void handleCopy(giftAddress)} style={amPill(true)}>
+                        {copiedValue === giftAddress ? t("copied", lang) : copyAddressLabel}
+                      </button>
+                    </div>
                   </div>
                 )}
                 <div data-reveal>
