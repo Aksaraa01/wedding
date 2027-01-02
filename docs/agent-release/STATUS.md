@@ -528,7 +528,13 @@ On `main` `f7ab141a`:
   checks confirmed intro computed values at each timing, scroll reveal
   `animation-timeline: view()`, ornament swing transform, reduced motion
   (`animation: none`, opacity 1), zero console errors, 390×824 gate fits
-  exactly (button bottom 788, signature visible).
+  exactly (button bottom 788, signature visible). Merged via PR #63; staging
+  dry-run `53286222613` success and staging deploy `53286440722` success at
+  `c197b60` (ledger `a0febb7e`). Staging smoke on preview + `fikri-diana`
+  confirmed new gate (844px fit, button 795, no broken images), gate-out
+  animation, staged Welcome intro computed values (moon rising, eyebrow/names
+  delayed, final visible) and scroll `animation-timeline: view()` for reveals,
+  ornament swing (`rotate` moving) and `ms-wax` moons; zero console errors.
 
 For future releases follow `runbook.md` §6 (updated `93bb403e`, `a56021dc`):
 owner verifies staging on the `main` ledger, picks product commits and all
