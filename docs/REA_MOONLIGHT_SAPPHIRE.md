@@ -182,6 +182,14 @@ closed-cover intro, not from idle oscillation alone. Both layers are ported:
       recorded on staging `jclolnjkjhyjilvymagr`; template row verified active
 - [x] staging dry-run run `53271409107` success
 - [x] staging deploy run `53271767233` success at `bcda606`; `/api/health` ok
+- [x] animation follow-up PR #63 merged; staging dry-run run `53286222613`
+      success and staging deploy run `53286440722` success at `c197b60`;
+      staging smoke verified new closed cover (844px gate fit, no broken
+      images), 2.2s gate-out opening phase, Welcome intro timings (moon rise,
+      delayed eyebrow/names, final visible), scroll reveals/ornaments using
+      `animation-timeline: view()`, ornament swing rotation, waxing moon
+      animation, zero console errors, 390x844 no overflow; local reduced-motion
+      check (`animation: none`, opacity 1) and 1440x900 welcome/gate verified
 - [x] staging smoke on `https://wedding-stg.aksaraa.com/templates/
       moonlight-sapphire/preview` + couple `fikri-diana` (selected template
       switched to `moonlight-sapphire`) at 390×844 and 1440×900: all 16
