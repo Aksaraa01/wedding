@@ -76,6 +76,44 @@ the couple's names.
 - Demo props always carry `preview_mode` + `template_demo`, so the guest dock
   never renders in preview.
 
+## Animation system (reference view-timeline port)
+
+The reference drives motion from CSS `animation-timeline: view()` and a staged
+closed-cover intro, not from idle oscillation alone. Both layers are ported:
+
+- **Closed cover (gate)**: matches the reference `inv-cover-box` layout and
+  motion — strand-a + lantern swing (10s/12s), halo breathe (14s), photo glow
+  breathe (16s), photo scale breathe (22s), bank/sprig sway (14s/12s), petal
+  drifts (24/27/29s), twinkling stars. On tap the gate fades/scales out
+  (`ms-gate-out`, 2.2s cubic-bezier(.33,0,.2,1), 0–22% hold) while the main
+  invitation mounts behind it; `data-phase` moves `shut → opening → open`.
+- **After open (Welcome splash)**: renders the reference splash band with
+  staged timings: moon rises 3s, bank/sprig straighten 2.2s at 0.4s, halo fades
+  at 2.2s, eyebrow at 2.6s, name 1 at 3.3s, `&` at 4.1s, name 2 at 4.8s, date
+  lines draw at 5.8s, date at 6.2s, welcome message at 6.4s (all
+  cubic-bezier(.42,.1,.32,1)).
+- **Scroll reveals**: every `[data-ms-reveal]` uses the reference range
+  `entry 5% cover 42%` and per-band/per-element transforms (quote `scale(1.1)`,
+  countdown `scale(.86)`, events `translateY(34px) rotate(-1.5deg)`, stage
+  frame `scale(.9)` / swatches `scale(0)`, gallery tiles `translate(±12px,40px)
+  scale(.92)`, screen `scale(.94)`, closing photo `translateY(40px)
+  scale(.94)`, couple portraits rise/crest `rotate(-30deg) scale(.4)`, etc.).
+  Browsers without `animation-timeline` fall back to the existing
+  IntersectionObserver + CSS transitions with the same transforms.
+- **Scroll ornaments**: ornaments carry the reference `data-orn` behaviour
+  (`lean` +8°/-6°/-8° pivots, `swing`, `travel`, `fall`, `rise`, `lift`,
+  `spin`, `open`, `turn`, `rock`, `foot`, `bloom`) on their outer wrapper via
+  `view()` timelines, while the inner element keeps the reference continuous
+  sway/swing/drift/fan/rock/float/spin/turn animation.
+- **Moon phases**: seam moons, event moons and story moons wax on scroll
+  (`@property --ms-k`, `ms-wax` view-timeline from `--ms-kf` to `--ms-kt`),
+  seam lines draw (`scale .45 → 1`), and story moon marks scale `.7 → 1` with
+  glow/ring fade-in. Static fallback keeps the final phase where view timelines
+  are unsupported.
+- Every keyframe uses individual `rotate` / `translate` / `scale` / `opacity`
+  properties (no `transform` keyframes on tilted elements). Reduced motion
+  disables all intro/scroll/ornament animations and forces reveals visible.
+
 ## Media, motion and accessibility
 
 - Music: `<audio loop preload="metadata" data-warm-audio>`; the root
@@ -101,8 +139,8 @@ the couple's names.
 
 ## Assets & fonts
 
-- 42 `.webp` ornaments in `public/templates/moonlight-sapphire/` (asterisk
-  reference names unchanged).
+- 43 `.webp` ornaments in `public/templates/moonlight-sapphire/` (42 band
+  ornaments + `lantern.webp` from the reference closed cover), names unchanged.
 - Fonts vendored: **Prata 400** (display/script) and **Quicksand 300–700**
   (body), wired through `scripts/fetch-fonts.js`, `scripts/gen-font-css.js`,
   `public/fonts/manifest.json` and `src/app/fonts.css`.
