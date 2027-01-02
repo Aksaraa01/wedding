@@ -416,3 +416,30 @@ run `53252665427` (commit `0827c6c`) succeeded and was verified on the
   shrinks to the 14px floor and wraps to 2 centred lines. Padding computes
   `5px / 5px`, title box stays inside its wrapper (63–327 of a 336px card),
   0 console errors, no horizontal overflow. Test title restored afterwards.
+
+## 12. Production release — 2 Jan 2027
+
+Owner requested prod deployment after staging review. Staging review verified
+main `0827c6c` (build `TUPmKKbqTiHG_ZGwQrJuj`) with Chrome headless at 390×844
+and 1440×900 on the demo preview and the `fikri-diana` couple link; the stale
+staging thumbnail edge cache was purged so the regenerated 53,852 B cover is
+served. Product commits (17 adat-mandailing commits) plus the
+`src/lib/brandContact.ts` dependency (file-only from main `0c462260`/`a4f554c2`)
+were cherry-picked onto `prod` (`a419187c` → `a5becd36`); no Moonlight Sapphire
+or other main-only work was included. Prod-branch rehearsal on staging run
+`53261193826` succeeded (build `_FITcBNjBkeLqMVPoohjZ`, smoke 56 templates OK)
+and was verified on main (`7b1c7cab`). Migration
+`20261230000000_adat_mandailing` was applied to prod DB via the Supabase
+Management API and verified (template row active + `schema_migrations` row).
+Prod deploy run `53264970692` owner-approved + success (build
+`9CLuMV-qIiYksLd_jMXXs`, health/env prod @ `a5becd3`, smoke 56 templates OK,
+ledger `deployed` `3fae4243`). Because the prod GitHub environment
+`PROD_DB_PASSWORD` secret is unset and the Supabase access token lacks
+`database_config_write`, a temporary owner-approved schema-gate bypass commit
+(`a3f301c1`) was used for this dispatch and reverted immediately after
+(`e2c95ab2`); add `PROD_DB_PASSWORD` before the next migration-bearing prod
+release. Live prod preview verified at 390×844 and 1440×900: 15 bands in brief
+order, 97/97 images loaded, opening title 28px 1 line padding 5px,
+countdown/quote photos `object-fit: contain`, 8 gallery photos, thumbnail
+53,852 B, 0 console errors; `/templates` lists Mandailing Memories and not
+Moonlight Sapphire.

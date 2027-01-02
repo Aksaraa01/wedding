@@ -1,6 +1,6 @@
 # STATUS — Agent-Driven Development & Release
 
-Last updated: **2026-12-31**
+Last updated: **2027-01-02**
 Owner device used for bootstrap: `DESKTOP-S7J1RLK` (Windows), GitHub account
 `askaraamini` (org/repo admin).
 This file is the living handoff. **Read this first in any new agent session**,
@@ -183,6 +183,33 @@ then follow [README.md](./README.md), [architecture.md](./architecture.md),
   long names autofit 24.87/22.79px mobile (21.94/21.24 on couple) and 26px
   desktop, centre offset 0/-0.01px, 1 line, text within card, no overflow,
   zero console errors. Screenshots `screenshots/lace-person-font/`.
+- **Mandailing Memories (`adat-mandailing`) released to prod** (2027-01-02,
+  owner request). Staging review at main `0827c6c` verified on staging (build
+  `TUPmKKbqTiHG_ZGwQrJuj`, Chrome headless 390×844 + 1440×900 on preview and
+  `fikri-diana`, 0 errors; stale staging thumbnail edge cache was purged so the
+  regenerated 53,852 B cover is served). Prod pick: 17 adat-mandailing commits
+  plus `src/lib/brandContact.ts` dependency (file-only from main `0c462260`/
+  `a4f554c2`) cherry-picked onto prod (`a419187c` → `a5becd36`); pick ledgers
+  on prod `34f63000`/`a5becd36`; prod-branch rehearsal on staging run
+  `53261193826` success (build `_FITcBNjBkeLqMVPoohjZ`, smoke 56 templates OK,
+  health/env staging @ `a5becd3`), verified on main `7b1c7cab`; migration
+  `20261230000000_adat_mandailing` applied to prod DB via Supabase Management
+  API (template row active + schema_migrations row verified). Prod deploy run
+  `53264970692` owner-approved + success, build `9CLuMV-qIiYksLd_jMXXs`,
+  health/env prod @ `a5becd3`, smoke 56 templates OK, ledger `deployed`
+  `3fae4243`. **Schema-gate note:** prod `PROD_DB_PASSWORD` secret is unset and
+  the Supabase access token lacks `database_config_write`; the first prod run
+  `53262021490` failed at the migration-file fallback after the migration was
+  already applied and verified. With explicit owner approval a temporary
+  one-commit bypass in `.github/workflows/deploy.yml` (`a3f301c1`) skipped the
+  fallback for this dispatch and was reverted immediately after (`e2c95ab2`).
+  Add `PROD_DB_PASSWORD` to the `prod` GitHub environment (or a Supabase token
+  with `database_config_write`) before the next migration-bearing prod release.
+  Live prod preview verified at 390×844 and 1440×900: 15 bands in brief order,
+  97/97 images loaded, opening title 28px 1 line padding 5px, countdown/quote
+  photos `object-fit: contain`, 8 gallery photos, thumbnail 53,852 B fresh,
+  0 console errors; `/templates` lists Mandailing Memories and not Moonlight
+  Sapphire.
 - Deploy resilience fixes landed after the 2026-12-27 concurrent-push incident
   (guard ignores ledger/docs commits, pinned SHA dispatch, shared VPS deploy
   lock, gateway active-run 409 guard, richer email/gateway diagnostics — see
