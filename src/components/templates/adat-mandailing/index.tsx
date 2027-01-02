@@ -533,15 +533,19 @@ function FitLine({
       const natural = probe.getBoundingClientRect().width
       if (!avail || !natural) return
       const fit = Math.min(1, avail / natural)
-      // With allowWrap, keep one line by shrinking only while the text stays
-      // readable; past that, wrap onto multiple lines instead of overflowing.
-      if (allowWrap && fit < 0.78) {
+      const ideal = Math.floor(size * fit)
+      const minFs = Math.max(12, Math.round(size * 0.5))
+      // With allowWrap, long titles shrink to fit one line down to a readable
+      // floor (half the base size, at least 12px) and only wrap if even that
+      // floor cannot fit on one line — never overflow to the left.
+      if (allowWrap && ideal < minFs) {
         setWrapped(true)
-        setFs((current) => (current === size ? current : size))
+        setFs((current) => (current === minFs ? current : minFs))
         return
       }
       setWrapped(false)
-      const next = Math.max(Math.floor(size * 0.55), Math.min(size, Math.floor(size * fit)))
+      const floor = allowWrap ? minFs : Math.max(Math.floor(size * 0.55), 12)
+      const next = Math.max(floor, Math.min(size, ideal))
       setFs((current) => (current === next ? current : next))
     }
     measure()
